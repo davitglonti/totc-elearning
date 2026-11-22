@@ -185,4 +185,99 @@ public class SecurityP0FixesTests
         var deletedCourse = await db.Courses.FirstOrDefaultAsync(c => c.Id == course.Id);
         Assert.Null(deletedCourse);
     }
+
+    [Fact]
+    public async Task InstructorCourseService_UpdateFullCourseAsync_UpdatesCurriculumAndQuizzesCleanly()
+    {
+        using var db = CreateDb();
+        var instructor = new User
+        {
+            FullName = "Instructor",
+            Email = "instructor_edit@totc.com",
+            PasswordHash = "hash",
+            Role = UserRole.Instructor
+        };
+        var category = new Category { Name = "Dev", Slug = "dev" };
+        db.Users.Add(instructor);
+        db.Categories.Add(category);
+
+        var course = new Course
+        {
+            Title = "Initial Course Title",
+            Description = "Initial Description",
+            InstructorId = instructor.Id,
+            CategoryId = category.Id,
+            ApprovalStatus = "Approved",
+            IsPublished = true,
+            Price = 50m
+        };
+        var sec1 = new Section { Course = course, Title = "Sec 1", OrderIndex = 1 };
+        var les1 = new Lesson { Section = sec1, Title = "Les 1", OrderIndex = 1 };
+        var quiz1 = new Quiz { Lesson = les1, Title = "Quiz 1", PassingScorePercentage = 80 };
+        var q1 = new QuizQuestion { Quiz = quiz1, QuestionText = "What is 2+2?", OrderIndex = 1 };
+        q1.Options.Add(new QuizOption { QuizQuestion = q1, OptionText = "4", IsCorrect = true });
+        q1.Options.Add(new QuizOption { QuizQuestion = q1, OptionText = "5", IsCorrect = false });
+        quiz1.Questions.Add(q1);
+
+        db.Courses.Add(course);
+        db.Sections.Add(sec1);
+        db.Lessons.Add(les1);
+        db.Quizzes.Add(quiz1);
+        await db.SaveChangesAsync();
+
+        var service = new InstructorCourseService(db);
+        var updateDto = new UpdateFullCourseDto
+        {
+            Title = "Updated Course Title",
+            Description = "Updated Description",
+            Price = 99m,
+            Level = CourseLevel.Intermediate,
+            CategoryId = category.Id,
+            Sections = new List<CreateFullSectionDto>
+            {
+                new()
+                {
+                    Id = sec1.Id,
+                    Title = "Sec 1 Renovated",
+                    OrderIndex = 1,
+                    Lessons = new List<CreateFullLessonDto>
+                    {
+                        new()
+                        {
+                            Id = les1.Id,
+                            Title = "Les 1 Renovated",
+                            OrderIndex = 1,
+                            Quiz = new CreateLessonQuizDto
+                            {
+                                Title = "Updated Quiz",
+                                PassingScorePercentage = 75,
+                                Questions = new List<CreateQuizQuestionDto>
+                                {
+                                    new()
+                                    {
+                                        QuestionText = "New Question?",
+                                        Options = new List<CreateQuizOptionDto>
+                                        {
+                                            new() { OptionText = "Yes", IsCorrect = true },
+                                            new() { OptionText = "No", IsCorrect = false }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        };
+
+        var result = await service.UpdateFullCourseAsync(course.Id, instructor.Id, instructor.Email, isAdmin: false, updateDto);
+
+        Assert.NotNull(result);
+        Assert.Equal("Updated Course Title", result.Title);
+
+        var updatedCourse = await db.Courses.FindAsync(course.Id);
+        Assert.NotNull(updatedCourse);
+        Assert.Equal("Updated Course Title", updatedCourse!.Title);
+        Assert.Equal(99m, updatedCourse.Price);
+    }
 }

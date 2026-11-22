@@ -29,6 +29,8 @@ backend/src/Elearning.API/elearning.db-wal
 # Uploaded media assets in API
 backend/src/Elearning.API/wwwroot/uploads/*
 !backend/src/Elearning.API/wwwroot/uploads/.gitkeep
+protected_uploads/
+**/protected_uploads/
 
 # Environment variables & local secrets
 .env

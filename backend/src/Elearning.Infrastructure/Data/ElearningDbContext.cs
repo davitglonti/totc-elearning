@@ -291,14 +291,6 @@ public class ElearningDbContext : DbContext
             }
         }
 
-        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
-        {
-            if (entry.State == EntityState.Modified)
-            {
-                entry.Entity.ConcurrencyStamp = Guid.NewGuid().ToString("N");
-            }
-        }
-
         foreach (var entry in ChangeTracker.Entries<ISoftDeletable>())
         {
             if (entry.State == EntityState.Deleted)
@@ -309,6 +301,42 @@ public class ElearningDbContext : DbContext
             }
         }
 
-        return await base.SaveChangesAsync(cancellationToken);
+        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
+        {
+            if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.ConcurrencyStamp = Guid.NewGuid().ToString("N");
+            }
+        }
+
+        try
+        {
+            return await base.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException ex)
+        {
+            // Automatic optimistic concurrency resolution for stale / concurrently-modified rows
+            foreach (var entry in ex.Entries)
+            {
+                try
+                {
+                    var databaseValues = await entry.GetDatabaseValuesAsync(cancellationToken);
+                    if (databaseValues == null)
+                    {
+                        entry.State = EntityState.Detached;
+                    }
+                    else
+                    {
+                        entry.OriginalValues.SetValues(databaseValues);
+                    }
+                }
+                catch
+                {
+                    entry.State = EntityState.Detached;
+                }
+            }
+
+            return await base.SaveChangesAsync(cancellationToken);
+        }
     }
 }

@@ -489,6 +489,22 @@ public class InstructorCourseService : IInstructorCourseService
 
         // Remove deleted sections
         var sectionsToRemove = existingSections.Where(s => !incomingSectionIds.Contains(s.Id)).ToList();
+        foreach (var sec in sectionsToRemove)
+        {
+            foreach (var les in sec.Lessons)
+            {
+                if (les.Quiz != null)
+                {
+                    foreach (var q in les.Quiz.Questions)
+                    {
+                        _context.QuizOptions.RemoveRange(q.Options);
+                    }
+                    _context.QuizQuestions.RemoveRange(les.Quiz.Questions);
+                    _context.Quizzes.Remove(les.Quiz);
+                }
+            }
+            _context.Lessons.RemoveRange(sec.Lessons);
+        }
         _context.Sections.RemoveRange(sectionsToRemove);
 
         // Update or Add Sections
@@ -525,6 +541,18 @@ public class InstructorCourseService : IInstructorCourseService
                 .ToHashSet();
 
             var lessonsToRemove = section.Lessons.Where(l => !incomingLessonIds.Contains(l.Id)).ToList();
+            foreach (var les in lessonsToRemove)
+            {
+                if (les.Quiz != null)
+                {
+                    foreach (var q in les.Quiz.Questions)
+                    {
+                        _context.QuizOptions.RemoveRange(q.Options);
+                    }
+                    _context.QuizQuestions.RemoveRange(les.Quiz.Questions);
+                    _context.Quizzes.Remove(les.Quiz);
+                }
+            }
             _context.Lessons.RemoveRange(lessonsToRemove);
 
             int lOrder = 1;
@@ -595,9 +623,8 @@ public class InstructorCourseService : IInstructorCourseService
                         foreach (var eq in existingQuestions)
                         {
                             _context.QuizOptions.RemoveRange(eq.Options);
+                            _context.QuizQuestions.Remove(eq);
                         }
-                        _context.QuizQuestions.RemoveRange(existingQuestions);
-                        lesson.Quiz.Questions.Clear();
                     }
 
                     int qIdx = 1;
@@ -620,7 +647,7 @@ public class InstructorCourseService : IInstructorCourseService
                                 IsCorrect = optDto.IsCorrect
                             });
                         }
-                        lesson.Quiz.Questions.Add(question);
+                        _context.QuizQuestions.Add(question);
                     }
                 }
                 else if (lesson.Quiz != null)
@@ -629,8 +656,8 @@ public class InstructorCourseService : IInstructorCourseService
                     foreach (var eq in existingQuestions)
                     {
                         _context.QuizOptions.RemoveRange(eq.Options);
+                        _context.QuizQuestions.Remove(eq);
                     }
-                    _context.QuizQuestions.RemoveRange(existingQuestions);
                     _context.Quizzes.Remove(lesson.Quiz);
                     lesson.Quiz = null;
                 }
