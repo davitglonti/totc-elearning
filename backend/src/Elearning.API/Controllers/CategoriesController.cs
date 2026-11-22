@@ -11,10 +11,38 @@ namespace Elearning.API.Controllers;
 public class CategoriesController : BaseApiController
 {
     private readonly ICourseService _courseService;
+    private readonly IMediaService _mediaService;
 
-    public CategoriesController(ICourseService courseService)
+    public CategoriesController(ICourseService courseService, IMediaService mediaService)
     {
         _courseService = courseService;
+        _mediaService = mediaService;
+    }
+
+    /// <summary>
+    /// Upload category icon or thumbnail image (Administrator only).
+    /// </summary>
+    [HttpPost("upload-icon")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> UploadCategoryIcon(IFormFile file)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest(new { message = "გთხოვთ აირჩიოთ ფაილი ასატვირთად." });
+
+        if (file.Length > 10 * 1024 * 1024)
+            return BadRequest(new { message = "ფაილის ზომა არ უნდა აღემატებოდეს 10MB-ს." });
+
+        var allowedExtensions = new[] { ".png", ".jpg", ".jpeg", ".webp", ".gif" };
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (!allowedExtensions.Contains(ext))
+            return BadRequest(new { message = "დაშვებულია მხოლოდ სურათის ფაილები (.png, .jpg, .jpeg, .webp, .gif)." });
+
+        using var stream = file.OpenReadStream();
+        var url = await _mediaService.UploadFileAsync(stream, file.FileName, file.ContentType, isPublic: true);
+
+        return Ok(new { url });
     }
 
     /// <summary>

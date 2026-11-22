@@ -1,4 +1,4 @@
-import { request } from './httpClient';
+import { request, API_BASE } from './httpClient';
 
 export const coursesApi = {
   async getAll(params = {}) {
@@ -46,6 +46,26 @@ export const categoriesApi = {
     return request(`/categories/${id}`, {
       method: 'DELETE',
     });
+  },
+
+  async uploadIcon(file) {
+    const token = localStorage.getItem('totc_token');
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await fetch(`${API_BASE}/categories/upload-icon`, {
+      method: 'POST',
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: formData,
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.message || data.error || `ფაილის ატვირთვა ვერ მოხერხდა (${response.status})`);
+    }
+    return data;
   },
 };
 
