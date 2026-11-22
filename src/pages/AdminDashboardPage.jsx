@@ -326,6 +326,17 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
     }
   };
 
+  // Handle rejecting an instructor's course deletion request
+  const handleRejectCourseDeletion = async (courseId, courseTitle) => {
+    try {
+      await api.admin.rejectCourseDeletion(courseId);
+      setActionMessage({ type: 'success', text: `კურსის „${courseTitle}“ წაშლის მოთხოვნა უარყოფილია.` });
+      setCoursesList(prev => prev.map(c => c.id === courseId ? { ...c, deletionRequested: false, deletionReason: null, deletionRequestedAt: null } : c));
+    } catch (err) {
+      setActionMessage({ type: 'error', text: 'მოთხოვნის უარყოფა ვერ მოხერხდა: ' + err.message });
+    }
+  };
+
   // Handle toggle course popular status
   const handleToggleCoursePopular = async (courseId, currentPopularStatus) => {
     try {
@@ -509,6 +520,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
 
   // Pending courses for moderation
   const pendingCourses = coursesList.filter(c => c.approvalStatus === 'PendingApproval');
+  const deletionRequests = coursesList.filter(c => c.deletionRequested);
 
   // Filtered users
   const filteredUsers = usersList.filter(user => {
@@ -544,7 +556,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
     {
       group: 'აკადემია & კურსები',
       items: [
-        { id: 'approvals', label: 'კურსების დამტკიცება', icon: CheckSquare, count: pendingCourses.length, alert: pendingCourses.length > 0 },
+        { id: 'approvals', label: 'კურსების დამტკიცება', icon: CheckSquare, count: pendingCourses.length + deletionRequests.length, alert: (pendingCourses.length + deletionRequests.length) > 0 },
         { id: 'courses', label: 'კურსების კატალოგი', icon: BookOpen, count: coursesList.length, alert: false },
         { id: 'categories', label: 'კატეგორიები', icon: Layers, count: categoriesList.length, alert: false },
       ]
@@ -892,7 +904,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                 </a>
 
                 <div className="px-3 py-1.5 flex items-center justify-between text-[10px] text-slate-400">
-                  <span className="truncate">{currentUser?.email || 'admin@totc.com'}</span>
+                  <span className="truncate">{currentUser?.email || 'datiglonti@gmail.com'}</span>
                   <span className="font-bold text-totc-teal">Admin</span>
                 </div>
               </div>
@@ -1080,9 +1092,12 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
         {activeTab === 'approvals' && (
           <AdminApprovalsTab 
             pendingCourses={pendingCourses}
+            deletionRequests={deletionRequests}
             handleOpenReviewModal={handleOpenReviewModal}
             setRejectDialogCourse={setRejectDialogCourse}
             handleApproveCourse={handleApproveCourse}
+            handleDeleteCourse={handleDeleteCourse}
+            handleRejectCourseDeletion={handleRejectCourseDeletion}
           />
         )}
 

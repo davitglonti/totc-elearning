@@ -109,9 +109,35 @@ public class InstructorCoursesController : BaseApiController
     }
 
     /// <summary>
-    /// Soft delete course authored by the instructor.
+    /// Submit a course deletion request to Administrators (instructors cannot directly delete courses).
+    /// </summary>
+    [HttpPost("courses/{id:guid}/request-deletion")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> RequestCourseDeletion(Guid id, [FromBody] RequestCourseDeletionDto? dto)
+    {
+        if (!CurrentUserId.HasValue && string.IsNullOrWhiteSpace(CurrentUserEmail))
+            return Unauthorized();
+
+        try
+        {
+            await _instructorCourseService.RequestCourseDeletionAsync(id, CurrentUserId ?? Guid.Empty, CurrentUserEmail, dto?.Reason);
+            return Ok(new { message = "კურსის წაშლის მოთხოვნა გაიგზავნა ადმინისტრატორთან." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+    }
+
+    /// <summary>
+    /// Soft delete course (strictly Admin-only; instructors must use request-deletion).
     /// </summary>
     [HttpDelete("courses/{id:guid}")]
+    [Authorize(Roles = "Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> DeleteCourse(Guid id)
     {
@@ -217,14 +243,21 @@ public class InstructorCoursesController : BaseApiController
         if (file == null || file.Length == 0)
             return BadRequest(new { message = "No video file provided." });
 
-        using var stream = file.OpenReadStream();
-        var videoTitle = string.IsNullOrWhiteSpace(title) ? Path.GetFileNameWithoutExtension(file.FileName) : title.Trim();
-        var result = await _bunnyStreamService.UploadVideoAsync(stream, file.FileName, videoTitle);
+        try
+        {
+            using var stream = file.OpenReadStream();
+            var videoTitle = string.IsNullOrWhiteSpace(title) ? Path.GetFileNameWithoutExtension(file.FileName) : title.Trim();
+            var result = await _bunnyStreamService.UploadVideoAsync(stream, file.FileName, videoTitle);
 
-        if (!result.Success)
-            return BadRequest(new { message = result.Message ?? "Failed to upload video to Bunny Stream CDN." });
+            if (!result.Success)
+                return BadRequest(new { message = result.Message ?? "Failed to upload video to Bunny Stream CDN." });
 
-        return Ok(result);
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     /// <summary>

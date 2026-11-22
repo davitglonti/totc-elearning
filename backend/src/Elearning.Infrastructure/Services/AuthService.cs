@@ -8,6 +8,7 @@ using Elearning.Infrastructure.Data;
 using Google.Apis.Auth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -23,19 +24,22 @@ public class AuthService : IAuthService
     private readonly IConfiguration _configuration;
     private readonly IEmailService _emailService;
     private readonly ILogger<AuthService> _logger;
+    private readonly IHostEnvironment? _hostEnvironment;
 
     public AuthService(
         ElearningDbContext context,
         ITokenService tokenService,
         IConfiguration configuration,
         IEmailService emailService,
-        ILogger<AuthService> logger)
+        ILogger<AuthService> logger,
+        IHostEnvironment? hostEnvironment = null)
     {
         _context = context;
         _tokenService = tokenService;
         _configuration = configuration;
         _emailService = emailService;
         _logger = logger;
+        _hostEnvironment = hostEnvironment;
     }
 
     /// <summary>
@@ -138,10 +142,14 @@ public class AuthService : IAuthService
 
         var tokenStr = dto.IdToken.Trim();
         var isDevToken = tokenStr.StartsWith("dev-google-token:", StringComparison.OrdinalIgnoreCase);
-        var isDevEnvironment = _configuration["ASPNETCORE_ENVIRONMENT"] == "Development" ||
-                               string.Equals(_configuration["Environment"], "Development", StringComparison.OrdinalIgnoreCase) ||
-                               string.Equals(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), "Development", StringComparison.OrdinalIgnoreCase) ||
-                               _configuration["IsProduction"] != "true";
+        var isDevEnvironment = _hostEnvironment != null
+            ? _hostEnvironment.IsDevelopment()
+            : string.Equals(
+                _configuration["ASPNETCORE_ENVIRONMENT"]
+                ?? _configuration["Environment"]
+                ?? Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"),
+                "Development",
+                StringComparison.OrdinalIgnoreCase);
 
         if (isDevToken)
         {

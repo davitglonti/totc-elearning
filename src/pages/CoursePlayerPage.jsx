@@ -22,6 +22,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const [activeLesson, setActiveLesson] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentVideoTime, setCurrentVideoTime] = useState(255); // 04:15 in seconds
+  const [seekRequest, setSeekRequest] = useState(null);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview', 'quiz', 'resources', 'qa', 'notes'
   const [loading, setLoading] = useState(true);
   const [completedLessonIds, setCompletedLessonIds] = useState(new Set());
@@ -593,17 +594,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
       setIsLoadingCertificate(false);
     }
 
-    const fallbackCert = {
-      certificateNumber: `TOTC-2026-${Math.random().toString(36).substring(2, 9).toUpperCase()}`,
-      studentName: resolvedUser?.fullName || 'Gloria Rose',
-      courseTitle: courseContent?.title || activeCourse?.title || 'AWS Certified Solutions Architect & Cloud Operations',
-      instructorName: courseContent?.instructorName || activeCourse?.instructorName || 'Lina Wilson',
-      issuedAt: new Date().toISOString(),
-      verificationHash: (Math.random().toString(16).substring(2, 18) + Math.random().toString(16).substring(2, 18)).toLowerCase(),
-      verificationUrl: `/verify/certificate/TOTC-2026`
-    };
-    setEarnedCertificate(fallbackCert);
-    return fallbackCert;
+    return null;
   };
 
   // Auto-fetch certificate once 100% completed
@@ -840,6 +831,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
 
   const handleSeekToTime = (seconds) => {
     setCurrentVideoTime(seconds);
+    setSeekRequest({ seconds, nonce: Date.now() });
     setIsPlaying(true);
   };
 
@@ -1168,6 +1160,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                   title={activeLesson?.title}
                   moduleTitle={courseContent?.sections?.find(s => s.lessons?.some(l => l.id === activeLesson?.id))?.title}
                   currentUser={currentUser}
+                  seekTo={seekRequest}
                   onTimeUpdate={(seconds) => setCurrentVideoTime(seconds)}
                   onEnded={() => {
                     if (activeLesson?.id && !completedLessonIds.has(activeLesson.id)) {

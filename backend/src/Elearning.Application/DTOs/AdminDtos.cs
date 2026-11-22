@@ -71,6 +71,9 @@ public class AdminCourseListItemDto
     public bool IsPublished { get; set; }
     public string ApprovalStatus { get; set; } = "Approved"; // "Approved", "PendingApproval", "Rejected"
     public string? RejectionReason { get; set; }
+    public bool DeletionRequested { get; set; }
+    public string? DeletionReason { get; set; }
+    public DateTime? DeletionRequestedAt { get; set; }
     public int SectionsCount { get; set; }
     public int LessonsCount { get; set; }
     public int StudentsCount { get; set; }

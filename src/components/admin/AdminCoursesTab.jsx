@@ -110,6 +110,11 @@ export function AdminCoursesTab({
                       <span>საჭიროებს ცვლილებებს</span>
                     </span>
                   )}
+                  {course.deletionRequested && (
+                    <span className="mt-1 px-2.5 py-1 rounded-full bg-red-100 text-red-800 font-bold text-[10px] border border-red-300 inline-flex items-center gap-1">
+                      <span>წაშლა მოთხოვნილია</span>
+                    </span>
+                  )}
                 </td>
 
                 <td className="py-3.5 px-4 font-poppins font-black text-totc-navy">

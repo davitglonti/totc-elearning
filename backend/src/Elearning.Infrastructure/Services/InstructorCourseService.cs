@@ -65,6 +65,9 @@ public class InstructorCourseService : IInstructorCourseService
                 IsPublished = c.IsPublished,
                 ApprovalStatus = c.ApprovalStatus,
                 RejectionReason = c.RejectionReason,
+                DeletionRequested = c.DeletionRequested,
+                DeletionReason = c.DeletionReason,
+                DeletionRequestedAt = c.DeletionRequestedAt,
                 SectionsCount = c.Sections.Count,
                 LessonsCount = totalLessons,
                 StudentsCount = studentsCount,
@@ -159,7 +162,7 @@ public class InstructorCourseService : IInstructorCourseService
                         {
                             Title = string.IsNullOrWhiteSpace(lDto.Title) ? $"Lesson {lessonOrder}" : lDto.Title.Trim(),
                             VideoUrl = string.IsNullOrWhiteSpace(lDto.VideoUrl) 
-                                ? "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" 
+                                ? null 
                                 : lDto.VideoUrl.Trim(),
                             DurationMinutes = lDto.DurationMinutes > 0 ? lDto.DurationMinutes : 15,
                             ContentText = lDto.ContentText ?? string.Empty,
@@ -225,7 +228,7 @@ public class InstructorCourseService : IInstructorCourseService
             defaultSection.Lessons.Add(new Lesson
             {
                 Title = "Course Welcome & Overview",
-                VideoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+                VideoUrl = null,
                 DurationMinutes = 10,
                 ContentText = "Welcome to the course. Here are the tools and prerequisites.",
                 IsFreePreview = true,
@@ -283,18 +286,37 @@ public class InstructorCourseService : IInstructorCourseService
         return (course.IsPublished, $"Course is now {stateText}.");
     }
 
-    public async Task DeleteCourseAsync(Guid courseId, Guid userId, bool isAdmin)
+    public async Task RequestCourseDeletionAsync(Guid courseId, Guid userId, string? userEmail, string? reason)
     {
+        var instructor = await ResolveInstructorAsync(userId, userEmail);
         var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == courseId);
         if (course == null)
             throw new KeyNotFoundException("Course not found.");
 
-        if (!isAdmin && course.InstructorId != userId)
-            throw new UnauthorizedAccessException("You are not authorized to delete this course.");
+        if (instructor.Role != UserRole.Admin && course.InstructorId != instructor.Id)
+            throw new UnauthorizedAccessException("You are not authorized to request deletion for this course.");
+
+        course.DeletionRequested = true;
+        course.DeletionReason = string.IsNullOrWhiteSpace(reason) ? "ინსტრუქტორმა მოითხოვა კურსის წაშლა." : reason.Trim();
+        course.DeletionRequestedAt = DateTime.UtcNow;
+        course.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task DeleteCourseAsync(Guid courseId, Guid userId, bool isAdmin)
+    {
+        if (!isAdmin)
+            throw new UnauthorizedAccessException("Only administrators can delete courses. Instructors must submit a deletion request to Admin.");
+
+        var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == courseId);
+        if (course == null)
+            throw new KeyNotFoundException("Course not found.");
 
         // Soft delete to protect relational consistency with existing orders and progress
         course.IsDeleted = true;
         course.DeletedAt = DateTime.UtcNow;
+        course.DeletionRequested = false;
         await _context.SaveChangesAsync();
     }
 
@@ -437,15 +459,13 @@ public class InstructorCourseService : IInstructorCourseService
         course.Level = dto.Level;
         course.IsOpenAccess = dto.IsOpenAccess;
 
-        // If previously rejected or resubmit requested, put back in PendingApproval queue
+        // Non-admin edits to course content/pricing require admin re-review before staying live
         if (!isUserAdmin)
         {
-            if (course.ApprovalStatus == "Rejected" || dto.ResubmitForReview)
-            {
-                course.ApprovalStatus = "PendingApproval";
-                course.RejectionReason = null;
-                course.ApprovedAt = null;
-            }
+            course.ApprovalStatus = "PendingApproval";
+            course.IsPublished = false;
+            course.RejectionReason = null;
+            course.ApprovedAt = null;
         }
         else
         {
@@ -523,7 +543,7 @@ public class InstructorCourseService : IInstructorCourseService
                         SectionId = section.Id,
                         Title = string.IsNullOrWhiteSpace(lDto.Title) ? $"Lesson {lOrder}" : lDto.Title.Trim(),
                         VideoUrl = string.IsNullOrWhiteSpace(lDto.VideoUrl) 
-                            ? "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" 
+                            ? null 
                             : lDto.VideoUrl.Trim(),
                         DurationMinutes = lDto.DurationMinutes > 0 ? lDto.DurationMinutes : 15,
                         ContentText = lDto.ContentText ?? string.Empty,
@@ -540,7 +560,7 @@ public class InstructorCourseService : IInstructorCourseService
                 {
                     lesson.Title = string.IsNullOrWhiteSpace(lDto.Title) ? $"Lesson {lOrder}" : lDto.Title.Trim();
                     lesson.VideoUrl = string.IsNullOrWhiteSpace(lDto.VideoUrl) 
-                        ? "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" 
+                        ? null 
                         : lDto.VideoUrl.Trim();
                     lesson.DurationMinutes = lDto.DurationMinutes > 0 ? lDto.DurationMinutes : 15;
                     lesson.ContentText = lDto.ContentText ?? string.Empty;

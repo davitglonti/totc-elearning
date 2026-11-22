@@ -161,15 +161,23 @@ public class GoogleAuthTests
     [Fact]
     public async Task GoogleAuthAsync_InProductionWithDevToken_ThrowsUnauthorizedAccessException()
     {
-        // Arrange
+        // Arrange — omit IsProduction flag completely to prove Production fails closed by default
         using var context = CreateInMemoryDbContext();
-        var config = CreateConfiguration(environment: "Production", isProduction: "true");
+        var dict = new Dictionary<string, string?>
+        {
+            ["ASPNETCORE_ENVIRONMENT"] = "Production",
+            ["Jwt:Secret"] = "super_secure_jwt_secret_key_minimum_32_characters_long",
+            ["Jwt:Issuer"] = "TOTC-LMS",
+            ["Jwt:Audience"] = "TOTC-Students",
+            ["Jwt:ExpiresInDays"] = "7"
+        };
+        var config = new ConfigurationBuilder().AddInMemoryCollection(dict).Build();
         var tokenService = new TokenService(config);
         var authService = new AuthService(context, tokenService, config);
 
         var dto = new GoogleAuthDto
         {
-            IdToken = "dev-google-token:test@gmail.com:Test",
+            IdToken = "dev-google-token:admin@totc.com:Attacker",
             Role = UserRole.Student
         };
 

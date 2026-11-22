@@ -14,7 +14,13 @@ public class BunnyStreamService : IBunnyStreamService
 {
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
-    private readonly string _localUploadRoot;
+    private readonly string _protectedUploadRoot;
+    private readonly string _tempStagingRoot;
+
+    private static readonly HashSet<string> AllowedVideoExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".mp4", ".webm", ".mov", ".mkv", ".m4v"
+    };
 
     // Active Bunny credentials (loaded from configuration or updated live via Admin API)
     private static BunnyConfigDto _activeConfig = new();
@@ -47,10 +53,16 @@ public class BunnyStreamService : IBunnyStreamService
             Console.WriteLine("[BunnyStreamService] WARNING: BunnyStream:ApiKey or BunnyStream:LibraryId is not configured. Local fallback storage will be used.");
         }
 
-        _localUploadRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "videos");
-        if (!Directory.Exists(_localUploadRoot))
+        _protectedUploadRoot = Path.Combine(Directory.GetCurrentDirectory(), "protected_uploads");
+        if (!Directory.Exists(_protectedUploadRoot))
         {
-            Directory.CreateDirectory(_localUploadRoot);
+            Directory.CreateDirectory(_protectedUploadRoot);
+        }
+
+        _tempStagingRoot = Path.Combine(Path.GetTempPath(), "totc_video_uploads");
+        if (!Directory.Exists(_tempStagingRoot))
+        {
+            Directory.CreateDirectory(_tempStagingRoot);
         }
     }
 
@@ -186,109 +198,172 @@ public class BunnyStreamService : IBunnyStreamService
         }
     }
 
+    private static bool HasValidVideoSignature(string filePath)
+    {
+        Span<byte> header = stackalloc byte[16];
+        using var fs = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var bytesRead = fs.Read(header);
+        if (bytesRead < 12) return false;
+
+        // Reject text/HTML/SVG/XML/script payloads
+        var asciiPrefix = Encoding.ASCII.GetString(header[..bytesRead]).TrimStart().ToLowerInvariant();
+        if (asciiPrefix.StartsWith("<html") || asciiPrefix.StartsWith("<!doc") ||
+            asciiPrefix.StartsWith("<svg") || asciiPrefix.StartsWith("<?xml") ||
+            asciiPrefix.StartsWith("<script"))
+        {
+            return false;
+        }
+
+        // MP4 / MOV / M4V (ISO Base Media: 'ftyp', 'moov', 'mdat', 'free', 'wide' at offset 4)
+        if ((header[4] == (byte)'f' && header[5] == (byte)'t' && header[6] == (byte)'y' && header[7] == (byte)'p') ||
+            (header[4] == (byte)'m' && header[5] == (byte)'o' && header[6] == (byte)'o' && header[7] == (byte)'v') ||
+            (header[4] == (byte)'m' && header[5] == (byte)'d' && header[6] == (byte)'a' && header[7] == (byte)'t') ||
+            (header[4] == (byte)'w' && header[5] == (byte)'i' && header[6] == (byte)'d' && header[7] == (byte)'e') ||
+            (header[4] == (byte)'f' && header[5] == (byte)'r' && header[6] == (byte)'e' && header[7] == (byte)'e'))
+        {
+            return true;
+        }
+
+        // WebM / MKV (EBML header: 0x1A 0x45 0xDF 0xA3)
+        if (header[0] == 0x1A && header[1] == 0x45 && header[2] == 0xDF && header[3] == 0xA3)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
     public async Task<BunnyUploadResult> UploadVideoAsync(Stream fileStream, string fileName, string? videoTitle = null)
     {
+        var ext = Path.GetExtension(fileName)?.ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(ext) || !AllowedVideoExtensions.Contains(ext))
+        {
+            throw new ArgumentException($"Unsupported video format '{ext}'. Allowed formats: .mp4, .webm, .mov, .mkv, .m4v.");
+        }
+
         var title = !string.IsNullOrWhiteSpace(videoTitle) 
             ? videoTitle.Trim() 
             : Path.GetFileNameWithoutExtension(fileName);
 
         var config = _activeConfig;
-        var ext = Path.GetExtension(fileName);
-        if (string.IsNullOrWhiteSpace(ext)) ext = ".mp4";
         var uniqueFileName = $"{Guid.NewGuid():N}{ext}";
-        var localFilePath = Path.Combine(_localUploadRoot, uniqueFileName);
+        var tempFilePath = Path.Combine(_tempStagingRoot, uniqueFileName);
+        var movedToProtected = false;
 
-        // 1. Buffer file stream directly to disk to ensure 100% seekability and zero memory overhead
-        using (var dest = new FileStream(localFilePath, FileMode.Create, FileAccess.Write, FileShare.None))
+        try
         {
-            await fileStream.CopyToAsync(dest);
-        }
-
-        // 2. Attempt upload to Bunny Stream first if Library ID and API Key are present
-        if (!string.IsNullOrWhiteSpace(config.LibraryId) && !string.IsNullOrWhiteSpace(config.ApiKey))
-        {
-            try
+            // 1. Buffer stream outside wwwroot for seekability and magic-byte inspection
+            using (var dest = new FileStream(tempFilePath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                // Step A: Create Video Object in Bunny Video Library
-                using var createReq = new HttpRequestMessage(HttpMethod.Post, $"https://video.bunnycdn.com/library/{config.LibraryId}/videos");
-                createReq.Headers.Add("AccessKey", config.ApiKey);
-                createReq.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-                createReq.Content = new StringContent(
-                    JsonSerializer.Serialize(new { title }),
-                    Encoding.UTF8,
-                    "application/json"
-                );
+                await fileStream.CopyToAsync(dest);
+            }
 
-                using var createResp = await _httpClient.SendAsync(createReq);
-                var createContent = await createResp.Content.ReadAsStringAsync();
+            if (!HasValidVideoSignature(tempFilePath))
+            {
+                throw new ArgumentException("Invalid or corrupted video file signature. Please upload a valid MP4, WebM, MOV, or MKV video.");
+            }
 
-                if (createResp.IsSuccessStatusCode)
+            // 2. Attempt upload to Bunny Stream first if Library ID and API Key are present
+            if (!string.IsNullOrWhiteSpace(config.LibraryId) && !string.IsNullOrWhiteSpace(config.ApiKey))
+            {
+                try
                 {
-                    using var doc = JsonDocument.Parse(createContent);
-                    var videoGuid = doc.RootElement.GetProperty("guid").GetString();
+                    // Step A: Create Video Object in Bunny Video Library
+                    using var createReq = new HttpRequestMessage(HttpMethod.Post, $"https://video.bunnycdn.com/library/{config.LibraryId}/videos");
+                    createReq.Headers.Add("AccessKey", config.ApiKey);
+                    createReq.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    createReq.Content = new StringContent(
+                        JsonSerializer.Serialize(new { title }),
+                        Encoding.UTF8,
+                        "application/json"
+                    );
 
-                    if (!string.IsNullOrWhiteSpace(videoGuid))
+                    using var createResp = await _httpClient.SendAsync(createReq);
+                    var createContent = await createResp.Content.ReadAsStringAsync();
+
+                    if (createResp.IsSuccessStatusCode)
                     {
-                        // Step B: Upload Video Binary Stream to Bunny CDN using seekable FileStream
-                        using (var readFs = new FileStream(localFilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+                        using var doc = JsonDocument.Parse(createContent);
+                        var videoGuid = doc.RootElement.GetProperty("guid").GetString();
+
+                        if (!string.IsNullOrWhiteSpace(videoGuid))
                         {
-                            using var uploadReq = new HttpRequestMessage(HttpMethod.Put, $"https://video.bunnycdn.com/library/{config.LibraryId}/videos/{videoGuid}");
-                            uploadReq.Headers.Add("AccessKey", config.ApiKey);
-                            uploadReq.Content = new StreamContent(readFs);
-                            uploadReq.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-
-                            using var uploadResp = await _httpClient.SendAsync(uploadReq);
-                            if (uploadResp.IsSuccessStatusCode)
+                            // Step B: Upload Video Binary Stream to Bunny CDN using seekable FileStream
+                            using (var readFs = new FileStream(tempFilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
                             {
-                                var cdnHost = string.IsNullOrWhiteSpace(config.CdnHostname) 
-                                    ? "vz-f0959c15-d92.b-cdn.net" 
-                                    : config.CdnHostname;
+                                using var uploadReq = new HttpRequestMessage(HttpMethod.Put, $"https://video.bunnycdn.com/library/{config.LibraryId}/videos/{videoGuid}");
+                                uploadReq.Headers.Add("AccessKey", config.ApiKey);
+                                uploadReq.Content = new StreamContent(readFs);
+                                uploadReq.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
 
-                                return new BunnyUploadResult
+                                using var uploadResp = await _httpClient.SendAsync(uploadReq);
+                                if (uploadResp.IsSuccessStatusCode)
                                 {
-                                    Success = true,
-                                    VideoId = videoGuid,
-                                    Title = title,
-                                    EmbedUrl = $"https://iframe.mediadelivery.net/embed/{config.LibraryId}/{videoGuid}",
-                                    HlsUrl = $"https://{cdnHost}/{videoGuid}/playlist.m3u8",
-                                    DirectPlayUrl = $"https://{cdnHost}/{videoGuid}/play_720p.mp4",
-                                    ThumbnailUrl = $"https://{cdnHost}/{videoGuid}/thumbnail.jpg",
-                                    IsBunnyStream = true,
-                                    Message = "Video uploaded and encoded successfully on Bunny Stream Edge CDN."
-                                };
-                            }
-                            else
-                            {
-                                var uploadErr = await uploadResp.Content.ReadAsStringAsync();
-                                Console.WriteLine($"[BunnyStream] Binary upload failed (HTTP {(int)uploadResp.StatusCode}): {uploadErr}");
+                                    var cdnHost = string.IsNullOrWhiteSpace(config.CdnHostname) 
+                                        ? "vz-f0959c15-d92.b-cdn.net" 
+                                        : config.CdnHostname;
+
+                                    return new BunnyUploadResult
+                                    {
+                                        Success = true,
+                                        VideoId = videoGuid,
+                                        LibraryId = config.LibraryId,
+                                        FileName = uniqueFileName,
+                                        Title = title,
+                                        EmbedUrl = $"https://iframe.mediadelivery.net/embed/{config.LibraryId}/{videoGuid}",
+                                        HlsUrl = $"https://{cdnHost}/{videoGuid}/playlist.m3u8",
+                                        DirectPlayUrl = $"https://{cdnHost}/{videoGuid}/play_720p.mp4",
+                                        ThumbnailUrl = $"https://{cdnHost}/{videoGuid}/thumbnail.jpg",
+                                        IsBunnyStream = true,
+                                        Message = "Video uploaded and encoded successfully on Bunny Stream Edge CDN."
+                                    };
+                                }
+                                else
+                                {
+                                    var uploadErr = await uploadResp.Content.ReadAsStringAsync();
+                                    Console.WriteLine($"[BunnyStream] Binary upload failed (HTTP {(int)uploadResp.StatusCode}): {uploadErr}");
+                                }
                             }
                         }
                     }
+                    else
+                    {
+                        Console.WriteLine($"[BunnyStream] Create video failed (HTTP {(int)createResp.StatusCode}): {createContent}");
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    Console.WriteLine($"[BunnyStream] Create video failed (HTTP {(int)createResp.StatusCode}): {createContent}");
+                    Console.WriteLine($"[BunnyStream] Upload failed: {ex.Message}. Falling back to protected server storage.");
                 }
             }
-            catch (Exception ex)
+
+            // 3. Resilient Fallback: Move validated video into protected_uploads (never wwwroot) and serve via /api/media/secure/
+            var protectedPath = Path.Combine(_protectedUploadRoot, uniqueFileName);
+            File.Move(tempFilePath, protectedPath, overwrite: true);
+            movedToProtected = true;
+
+            var secureUrl = $"/api/media/secure/{uniqueFileName}";
+            return new BunnyUploadResult
             {
-                Console.WriteLine($"[BunnyStream] Upload failed: {ex.Message}. Falling back to resilient server storage.");
+                Success = true,
+                VideoId = uniqueFileName,
+                LibraryId = config.LibraryId,
+                FileName = uniqueFileName,
+                Title = title,
+                EmbedUrl = secureUrl,
+                HlsUrl = secureUrl,
+                DirectPlayUrl = secureUrl,
+                ThumbnailUrl = "/assets/classroom_feature.png",
+                IsBunnyStream = false,
+                Message = "Uploaded to protected server video storage."
+            };
+        }
+        finally
+        {
+            if (!movedToProtected && File.Exists(tempFilePath))
+            {
+                try { File.Delete(tempFilePath); } catch { }
             }
         }
-
-        // 3. Resilient Fallback: The video is already safely saved in local storage!
-        var localUrl = $"/uploads/videos/{uniqueFileName}";
-        return new BunnyUploadResult
-        {
-            Success = true,
-            VideoId = Guid.NewGuid().ToString(),
-            Title = title,
-            EmbedUrl = localUrl,
-            HlsUrl = localUrl,
-            DirectPlayUrl = localUrl,
-            ThumbnailUrl = "/assets/classroom_feature.png",
-            IsBunnyStream = false,
-            Message = "Uploaded to server video storage."
-        };
     }
 }

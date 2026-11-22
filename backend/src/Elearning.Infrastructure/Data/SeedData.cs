@@ -32,7 +32,7 @@ public static class SeedData
         {
             if (string.IsNullOrWhiteSpace(adminEmail))
             {
-                adminEmail = "admin@totc.com";
+                adminEmail = "datiglonti@gmail.com";
             }
             if (string.IsNullOrWhiteSpace(adminPassword))
             {
@@ -44,18 +44,55 @@ public static class SeedData
         if (!string.IsNullOrWhiteSpace(adminEmail) && !string.IsNullOrWhiteSpace(adminPassword))
         {
             var adminLower = adminEmail.Trim().ToLowerInvariant();
-            var existingAdmin = await context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == adminLower || u.Role == UserRole.Admin);
-            if (existingAdmin == null)
+
+            // Remove legacy demo admin@totc.com account when main admin is configured on another email
+            if (adminLower != "admin@totc.com")
+            {
+                var legacyAdmin = await context.Users
+                    .IgnoreQueryFilters()
+                    .FirstOrDefaultAsync(u => u.Email.ToLower() == "admin@totc.com");
+                if (legacyAdmin != null)
+                {
+                    try
+                    {
+                        context.Users.Remove(legacyAdmin);
+                        await context.SaveChangesAsync();
+                    }
+                    catch
+                    {
+                        legacyAdmin.IsDeleted = true;
+                        legacyAdmin.DeletedAt = DateTime.UtcNow;
+                        legacyAdmin.Role = UserRole.Student;
+                        await context.SaveChangesAsync();
+                    }
+                }
+            }
+
+            var existingTargetAdmin = await context.Users
+                .IgnoreQueryFilters()
+                .FirstOrDefaultAsync(u => u.Email.ToLower() == adminLower);
+
+            if (existingTargetAdmin != null)
+            {
+                if (existingTargetAdmin.Role != UserRole.Admin || existingTargetAdmin.IsDeleted)
+                {
+                    existingTargetAdmin.Role = UserRole.Admin;
+                    existingTargetAdmin.IsDeleted = false;
+                    existingTargetAdmin.DeletedAt = null;
+                    await context.SaveChangesAsync();
+                }
+            }
+            else
             {
                 var adminUser = new User
                 {
                     Id = Guid.Parse("20000000-0000-0000-0000-000000000001"),
-                    FullName = "TOTC Administrator",
+                    FullName = "Davit Glonti",
                     Email = adminLower,
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword(adminPassword),
                     Role = UserRole.Admin,
                     AvatarUrl = "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80",
-                    Bio = "Chief Education Officer and Administrator at TOTC."
+                    Bio = "Platform Owner & Chief Administrator at TOTC."
                 };
                 context.Users.Add(adminUser);
                 await context.SaveChangesAsync();
@@ -186,7 +223,7 @@ public static class SeedData
         var lessonAws1 = new Lesson
         {
             Title = "Welcome to AWS Cloud Fundamentals",
-            VideoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+            VideoUrl = null,
             DurationMinutes = 15,
             ContentText = "Welcome to the cloud solutions architect curriculum. In this lesson we establish the core paradigms.",
             IsFreePreview = true,
@@ -249,7 +286,7 @@ public static class SeedData
         var lessonAws2 = new Lesson
         {
             Title = "Designing Scalable VPCs and Subnets",
-            VideoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4",
+            VideoUrl = null,
             DurationMinutes = 25,
             ContentText = "Understanding CIDR blocks, route tables, and internet gateways.",
             IsFreePreview = false,
@@ -333,7 +370,7 @@ public static class SeedData
         awsSection2.Lessons.Add(new Lesson
         {
             Title = "Deploying DynamoDB for Live Student Rosters",
-            VideoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+            VideoUrl = null,
             DurationMinutes = 30,
             ContentText = "High-throughput real-time database architecture for millions of connected students.",
             IsFreePreview = false,
@@ -395,7 +432,7 @@ public static class SeedData
         uiSection1.Lessons.Add(new Lesson
         {
             Title = "Design Tokens, Colors & Poppins Typography",
-            VideoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+            VideoUrl = null,
             DurationMinutes = 20,
             ContentText = "Deep dive into establishing clean typography hierarchies and color tokens.",
             IsFreePreview = true,
@@ -421,7 +458,7 @@ public static class SeedData
         photoSection1.Lessons.Add(new Lesson
         {
             Title = "The Exposure Triangle: Aperture, Shutter & ISO",
-            VideoUrl = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+            VideoUrl = null,
             DurationMinutes = 22,
             ContentText = "Mastering the mechanical fundamentals of modern sensors and lenses.",
             IsFreePreview = true,

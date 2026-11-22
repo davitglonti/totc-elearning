@@ -29,12 +29,20 @@ public class InstructorCourseItemDto
     public bool IsOpenAccess { get; set; }
     public string ApprovalStatus { get; set; } = "Approved";
     public string? RejectionReason { get; set; }
+    public bool DeletionRequested { get; set; }
+    public string? DeletionReason { get; set; }
+    public DateTime? DeletionRequestedAt { get; set; }
     public int SectionsCount { get; set; }
     public int LessonsCount { get; set; }
     public int StudentsCount { get; set; }
     public decimal Revenue { get; set; }
     public double Rating { get; set; }
     public DateTime CreatedAt { get; set; }
+}
+
+public class RequestCourseDeletionDto
+{
+    public string? Reason { get; set; }
 }
 
 public class CreateFullCourseDto

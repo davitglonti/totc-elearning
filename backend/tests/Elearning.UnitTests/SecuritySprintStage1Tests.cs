@@ -203,8 +203,9 @@ public class SecuritySprintStage1Tests
 
         // Assert
         var users = await context.Users.ToListAsync();
-        // Development must have demo admin and demo instructors/students
-        users.Should().Contain(u => u.Email == "admin@totc.com" && u.Role == UserRole.Admin);
+        // Development must have main admin (datiglonti@gmail.com) and demo instructors/students; legacy admin@totc.com must be removed
+        users.Should().Contain(u => u.Email == "datiglonti@gmail.com" && u.Role == UserRole.Admin);
+        users.Should().NotContain(u => u.Email == "admin@totc.com");
         users.Should().Contain(u => u.Email == "lina@totc.com" && u.Role == UserRole.Instructor);
         users.Should().Contain(u => u.Email == "marcus@totc.com" && u.Role == UserRole.Instructor);
         users.Should().Contain(u => u.Email == "sophia@totc.com" && u.Role == UserRole.Instructor);

@@ -1,0 +1,15 @@
+# Exclude local environment files, secrets, local DBs, build artifacts, and user uploads from Docker build context
+**/.env
+**/.env.*
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/bin/
+**/obj/
+**/wwwroot/uploads/
+**/protected_uploads/
+**/.git/
+**/.vs/
+**/.vscode/

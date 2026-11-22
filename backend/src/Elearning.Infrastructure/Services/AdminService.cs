@@ -184,6 +184,9 @@ public class AdminService : IAdminService
                 IsPublished = c.IsPublished,
                 ApprovalStatus = c.ApprovalStatus,
                 RejectionReason = c.RejectionReason,
+                DeletionRequested = c.DeletionRequested,
+                DeletionReason = c.DeletionReason,
+                DeletionRequestedAt = c.DeletionRequestedAt,
                 SectionsCount = c.Sections.Count,
                 LessonsCount = c.Sections.Sum(s => s.Lessons.Count),
                 StudentsCount = c.Enrollments.Count,
@@ -295,6 +298,20 @@ public class AdminService : IAdminService
         return course.IsPopular;
     }
 
+    public async Task<bool> RejectCourseDeletionRequestAsync(Guid courseId)
+    {
+        var course = await _context.Courses.FindAsync(courseId);
+        if (course == null) throw new KeyNotFoundException("Course not found.");
+
+        course.DeletionRequested = false;
+        course.DeletionReason = null;
+        course.DeletionRequestedAt = null;
+        course.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
     public async Task<bool> DeleteCourseAsync(Guid courseId)
     {
         var course = await _context.Courses.FindAsync(courseId);
@@ -303,6 +320,7 @@ public class AdminService : IAdminService
         // Soft delete course to maintain relational integrity with orders and completed enrollments
         course.IsDeleted = true;
         course.DeletedAt = DateTime.UtcNow;
+        course.DeletionRequested = false;
 
         await _context.SaveChangesAsync();
         return true;

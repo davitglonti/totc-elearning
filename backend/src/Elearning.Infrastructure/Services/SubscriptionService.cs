@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Elearning.Application.DTOs;
 using Elearning.Application.Interfaces;
 using Elearning.Domain.Entities;
@@ -13,10 +14,53 @@ namespace Elearning.Infrastructure.Services;
 public class SubscriptionService : ISubscriptionService
 {
     private readonly ElearningDbContext _context;
+    private readonly ISettingsService? _settingsService;
 
-    public SubscriptionService(ElearningDbContext context)
+    public SubscriptionService(ElearningDbContext context, ISettingsService? settingsService = null)
     {
         _context = context;
+        _settingsService = settingsService;
+    }
+
+    private async Task<(decimal Amount, string Currency)> ResolvePlanPriceAsync(string plan, bool isAnnual)
+    {
+        if (string.Equals(plan, "Free", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(plan, "Enterprise", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException($"Plan '{plan}' cannot be activated through paid subscription checkout.");
+        }
+
+        if (_settingsService != null)
+        {
+            try
+            {
+                var settings = await _settingsService.GetSettingsAsync();
+                if (!string.IsNullOrWhiteSpace(settings.MembershipContentJson))
+                {
+                    using var doc = JsonDocument.Parse(settings.MembershipContentJson);
+                    if (doc.RootElement.TryGetProperty("plans", out var plansEl) && plansEl.ValueKind == JsonValueKind.Array)
+                    {
+                        foreach (var item in plansEl.EnumerateArray())
+                        {
+                            var planId = item.TryGetProperty("planId", out var pid) ? pid.GetString() : null;
+                            if (string.Equals(planId, plan, StringComparison.OrdinalIgnoreCase))
+                            {
+                                if (isAnnual && item.TryGetProperty("annualFullPrice", out var ann) && ann.TryGetDecimal(out var annVal) && annVal > 0)
+                                    return (annVal, "GEL");
+                                if (!isAnnual && item.TryGetProperty("monthlyPrice", out var mon) && mon.TryGetDecimal(out var monVal) && monVal > 0)
+                                    return (monVal, "GEL");
+                            }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Fall back to default Pro GEL pricing if CMS JSON is unavailable or malformed
+            }
+        }
+
+        return (isAnnual ? 588.00m : 65.00m, "GEL");
     }
 
     public async Task<SubscribeResponseDto> SubscribeAsync(Guid userId, SubscribeRequestDto dto)
@@ -25,8 +69,9 @@ public class SubscriptionService : ISubscriptionService
         if (user == null) throw new KeyNotFoundException("User not found.");
 
         var plan = string.IsNullOrWhiteSpace(dto.Plan) ? "Pro" : dto.Plan.Trim();
-        var isAnnual = dto.BillingCycle?.Trim().ToLower() == "annual";
-        var amount = isAnnual ? 190.00m : 19.00m;
+        var isAnnual = string.Equals(dto.BillingCycle?.Trim(), "annual", StringComparison.OrdinalIgnoreCase);
+        var normalizedCycle = isAnnual ? "annual" : "monthly";
+        var (expectedAmount, currency) = await ResolvePlanPriceAsync(plan, isAnnual);
 
         // Block direct unpaid self-activation: mandate verified payment session
         if (string.IsNullOrWhiteSpace(dto.PaymentSessionId))
@@ -37,8 +82,10 @@ public class SubscriptionService : ISubscriptionService
                 UserId = user.Id,
                 CourseId = null,
                 OrderType = "Subscription",
-                Amount = amount,
-                Currency = "USD",
+                SubscriptionPlan = plan,
+                BillingCycle = normalizedCycle,
+                Amount = expectedAmount,
+                Currency = currency,
                 PaymentStatus = PaymentStatus.Pending,
                 TransactionId = pendingTransactionId,
                 CreatedAt = DateTime.UtcNow
@@ -54,7 +101,7 @@ public class SubscriptionService : ISubscriptionService
                 $"/checkout/session/{pendingTransactionId}");
         }
 
-        // Validate the payment session order
+        // Validate the payment session order (prevent replay and plan/cycle escalation)
         var paidOrder = await _context.Orders.FirstOrDefaultAsync(o =>
             o.TransactionId == dto.PaymentSessionId &&
             o.UserId == user.Id &&
@@ -65,9 +112,32 @@ public class SubscriptionService : ISubscriptionService
             throw new UnauthorizedAccessException("Invalid or unpaid subscription payment session. Subscription activation requires a verified paid order.");
         }
 
+        if (paidOrder.FulfilledAt.HasValue)
+        {
+            throw new InvalidOperationException("This subscription payment session has already been redeemed.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(paidOrder.SubscriptionPlan) &&
+            !string.Equals(paidOrder.SubscriptionPlan, plan, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new UnauthorizedAccessException("Paid session plan does not match requested subscription plan.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(paidOrder.BillingCycle) &&
+            !string.Equals(paidOrder.BillingCycle, normalizedCycle, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new UnauthorizedAccessException("Paid session billing cycle does not match requested billing cycle.");
+        }
+
+        if (paidOrder.Amount < expectedAmount)
+        {
+            throw new UnauthorizedAccessException("Paid amount is insufficient for the requested subscription plan and billing cycle.");
+        }
+
         var expiresAt = DateTime.UtcNow.AddMonths(isAnnual ? 12 : 1);
 
-        // 1. Update user subscription state
+        // 1. Mark order fulfilled atomically and update user subscription state
+        paidOrder.FulfilledAt = DateTime.UtcNow;
         user.IsSubscribed = true;
         user.SubscriptionPlan = plan;
         user.SubscriptionExpiresAt = expiresAt;

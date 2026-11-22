@@ -527,7 +527,7 @@ export function AdminHomeCmsTab({
                 </h5>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {(homeCmsForm.cloudSoftware?.features || defaultHomeContent.cloudSoftware.features).map((feat, idx) => (
+                  {(homeCmsForm.cloudSoftware?.cards || defaultHomeContent.cloudSoftware.cards || []).map((feat, idx) => (
                     <div key={idx} className="bg-white p-4 rounded-xl border border-gray-200 space-y-3 shadow-xs">
                       <span className="text-[10px] font-bold text-totc-teal uppercase">ბარათი #{idx + 1}</span>
                       <div className="space-y-1">
@@ -535,7 +535,7 @@ export function AdminHomeCmsTab({
                         <input
                           type="text"
                           value={feat.title || ''}
-                          onChange={(e) => updateArrayCms('cloudSoftware', 'features', idx, 'title', e.target.value)}
+                          onChange={(e) => updateArrayCms('cloudSoftware', 'cards', idx, 'title', e.target.value)}
                           placeholder="ბარათის სათაური"
                           className="w-full px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-bold text-totc-navy focus:border-totc-teal outline-none"
                         />
@@ -545,7 +545,7 @@ export function AdminHomeCmsTab({
                         <textarea
                           rows={3}
                           value={feat.desc || ''}
-                          onChange={(e) => updateArrayCms('cloudSoftware', 'features', idx, 'desc', e.target.value)}
+                          onChange={(e) => updateArrayCms('cloudSoftware', 'cards', idx, 'desc', e.target.value)}
                           placeholder="დეტალური აღწერა..."
                           className="w-full px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-totc-gray focus:border-totc-teal outline-none"
                         />
@@ -555,7 +555,7 @@ export function AdminHomeCmsTab({
                         <input
                           type="text"
                           value={feat.icon || ''}
-                          onChange={(e) => updateArrayCms('cloudSoftware', 'features', idx, 'icon', e.target.value)}
+                          onChange={(e) => updateArrayCms('cloudSoftware', 'cards', idx, 'icon', e.target.value)}
                           placeholder="/assets/all_in_one_billing.png"
                           className="w-full px-3 py-1.5 rounded-lg border border-gray-200 text-[11px] text-totc-navy focus:border-totc-teal outline-none"
                         />

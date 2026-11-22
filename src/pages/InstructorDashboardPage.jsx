@@ -59,18 +59,30 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
     }
   };
 
-  // Handle deleting course
-  const handleDeleteCourse = async (courseId, courseTitle) => {
-    if (!window.confirm(`დარწმუნებული ხართ, რომ გსურთ კურსის "${courseTitle}" წაშლა? ყველა ლექცია და ჩარიცხვა წაიშლება.`)) {
-      return;
-    }
+  // Course Deletion Request Modal state (Instructors submit requests to Admin)
+  const [deletionRequestCourse, setDeletionRequestCourse] = useState(null);
+  const [deletionReason, setDeletionReason] = useState('');
+  const [submittingDeletion, setSubmittingDeletion] = useState(false);
 
+  // Handle requesting course deletion from Admin
+  const handleSubmitDeletionRequest = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!deletionRequestCourse) return;
+
+    setSubmittingDeletion(true);
     try {
-      await api.instructor.deleteCourse(courseId);
-      setActionMessage({ type: 'success', text: `კურსი "${courseTitle}" წარმატებით წაიშალა.` });
+      await api.instructor.requestCourseDeletion(deletionRequestCourse.id, deletionReason);
+      setActionMessage({
+        type: 'success',
+        text: `✓ კურსის "${deletionRequestCourse.title}" წაშლის მოთხოვნა გაეგზავნა ადმინისტრატორს განსახილველად.`
+      });
+      setDeletionRequestCourse(null);
+      setDeletionReason('');
       loadInstructorData();
     } catch (err) {
-      setActionMessage({ type: 'error', text: 'კურსის წაშლა ვერ მოხერხდა: ' + err.message });
+      setActionMessage({ type: 'error', text: 'წაშლის მოთხოვნის გაგზავნა ვერ მოხერხდა: ' + err.message });
+    } finally {
+      setSubmittingDeletion(false);
     }
   };
 
@@ -414,13 +426,26 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
                           ნახვა
                         </button>
 
-                        <button
-                          onClick={() => handleDeleteCourse(c.id, c.title)}
-                          className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors"
-                          title="კურსის წაშლა"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {c.deletionRequested ? (
+                          <span
+                            className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold whitespace-nowrap"
+                            title={c.deletionReason || 'წაშლის მოთხოვნა გაგზავნილია ადმინისტრატორთან'}
+                          >
+                            წაშლა მოთხოვნილია
+                          </span>
+                        ) : (
+                          <button
+                            onClick={() => {
+                              setDeletionRequestCourse(c);
+                              setDeletionReason('');
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 text-[11px] font-bold flex items-center gap-1 transition-colors whitespace-nowrap"
+                            title="კურსის წაშლის მოთხოვნის გაგზავნა ადმინთან"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>წაშლის მოთხოვნა</span>
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -456,6 +481,59 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
         )}
 
       </div>
+
+      {/* Course Deletion Request Modal */}
+      {deletionRequestCourse && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-[28px] max-w-md w-full p-6 sm:p-8 shadow-2xl border border-gray-100 space-y-5">
+            <div className="space-y-1.5">
+              <div className="w-11 h-11 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mb-2">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <h3 className="font-poppins font-bold text-lg text-totc-navy">
+                კურსის წაშლის მოთხოვნა
+              </h3>
+              <p className="text-xs text-totc-gray leading-relaxed">
+                კურსის პირდაპირი წაშლა შეზღუდულია, რადგან მასზე შესაძლოა სტუდენტები უკვე იყვნენ ჩაწერილები. გაუგზავნეთ წაშლის მოთხოვნა ადმინისტრატორს კურსისთვის: <strong className="text-totc-navy">„{deletionRequestCourse.title}“</strong>.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-totc-navy">წაშლის მიზეზი (არასავალდებულო)</label>
+              <textarea
+                rows={3}
+                value={deletionReason}
+                onChange={(e) => setDeletionReason(e.target.value)}
+                placeholder="მაგ: კურსი მოძველდა და ჩანაცვლდა ახალი ვერსიით..."
+                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-totc-teal focus:outline-none text-xs text-totc-navy resize-none"
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setDeletionRequestCourse(null);
+                  setDeletionReason('');
+                }}
+                disabled={submittingDeletion}
+                className="px-4 py-2.5 rounded-full text-xs font-bold text-totc-gray hover:bg-gray-100 transition-colors"
+              >
+                გაუქმება
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmitDeletionRequest}
+                disabled={submittingDeletion}
+                className="px-5 py-2.5 rounded-full text-xs font-bold bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-60 flex items-center gap-1.5"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{submittingDeletion ? 'იგზავნება...' : 'მოთხოვნის გაგზავნა'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

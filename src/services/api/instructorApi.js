@@ -29,9 +29,10 @@ export const instructorApi = {
     });
   },
 
-  async deleteCourse(courseId) {
-    return request(`/instructor/courses/${courseId}`, {
-      method: 'DELETE',
+  async requestCourseDeletion(courseId, reason) {
+    return request(`/instructor/courses/${courseId}/request-deletion`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
     });
   },
 
@@ -77,7 +78,7 @@ export const instructorApi = {
 
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open('POST', `${API_BASE}/instructor/media/upload-video`);
+      xhr.open('POST', `${API_BASE}/instructor/media/upload-bunny`);
       if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
 
       if (xhr.upload && onProgress) {

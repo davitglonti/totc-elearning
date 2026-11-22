@@ -4,6 +4,8 @@ public class BunnyUploadResult
 {
     public bool Success { get; set; }
     public string VideoId { get; set; } = string.Empty;
+    public string LibraryId { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
     public string EmbedUrl { get; set; } = string.Empty;
     public string HlsUrl { get; set; } = string.Empty;

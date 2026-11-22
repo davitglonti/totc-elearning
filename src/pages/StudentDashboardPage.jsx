@@ -25,22 +25,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
     } catch (e) {
       console.warn('Could not load certificates from API:', e.message);
     }
-
-    // Fallback: build certificates from any completed courses if backend hasn't synced
-    const completed = (myCourses || []).filter(c => c.isCompleted || c.progressPercentage === 100);
-    const fallbacks = completed.map(c => ({
-      id: c.courseId || c.id,
-      courseId: c.courseId || c.id,
-      courseTitle: c.title,
-      studentName: currentUser?.fullName || 'Gloria Rose',
-      instructorName: c.instructorName || 'TOTC Faculty',
-      certificateNumber: `TOTC-2026-ARCH`,
-      verificationHash: `7e8b2a1c0d4e5f6a7b8c9d0e1f2a3b4c`,
-      issuedAt: new Date().toISOString(),
-      pdfUrl: `/api/certificates/TOTC-2026-ARCH/download`,
-      verificationUrl: `/verify/certificate/TOTC-2026-ARCH`
-    }));
-    setCertificates(fallbacks);
+    setCertificates([]);
   };
 
   const loadMyCourses = async () => {

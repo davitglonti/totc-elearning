@@ -56,39 +56,14 @@ export default function CertificateDetailPage({
               };
             }
           } catch {
-            // Fallback: check my courses
-            const myCourses = await api.enrollments.getMyCourses().catch(() => []);
-            const matched = (myCourses || []).find(c => 
-              (c.id && c.id.toLowerCase() === identifier.toLowerCase()) ||
-              (c.courseId && c.courseId.toLowerCase() === identifier.toLowerCase())
-            ) || myCourses[0];
-
-            if (matched) {
-              data = {
-                courseId: matched.courseId || matched.id,
-                courseTitle: matched.title,
-                studentName: currentUser?.fullName || 'Gloria Rose',
-                instructorName: matched.instructorName || 'Lina Wilson',
-                certificateNumber: 'TOTC-2026-ARCH',
-                verificationHash: '7e8b2a1c0d4e5f6a7b8c9d0e1f2a3b4c',
-                issuedAt: new Date().toISOString()
-              };
-            }
+            data = null;
           }
         }
 
         if (data) {
           setCert(data);
         } else {
-          // Ultimate fallback for student
-          setCert({
-            courseTitle: 'AWS Certified Solutions Architect & Cloud Operations',
-            studentName: currentUser?.fullName || 'Gloria Rose',
-            instructorName: 'Lina Wilson',
-            certificateNumber: identifier.toUpperCase().startsWith('TOTC') ? identifier.toUpperCase() : 'TOTC-2026-ARCH',
-            verificationHash: '7e8b2a1c0d4e5f6a7b8c9d0e1f2a3b4c',
-            issuedAt: new Date().toISOString()
-          });
+          setError('მითითებული ნომრით ან ჰეშით ვერიფიცირებული სერტიფიკატი ვერ მოიძებნა.');
         }
       } catch (err) {
         console.warn('Certificate load error:', err.message);

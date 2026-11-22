@@ -360,7 +360,14 @@ public class CourseService : ICourseService
         if (dto.Price.HasValue) course.Price = dto.Price.Value;
         if (dto.Level.HasValue) course.Level = dto.Level.Value;
         if (dto.CategoryId.HasValue) course.CategoryId = dto.CategoryId.Value;
-        if (dto.IsPublished.HasValue) course.IsPublished = dto.IsPublished.Value;
+        if (dto.IsPublished.HasValue)
+        {
+            if (dto.IsPublished.Value && !isAdmin && !string.Equals(course.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("Course cannot be published until it has been approved by an administrator.");
+            }
+            course.IsPublished = dto.IsPublished.Value;
+        }
         if (dto.IsOpenAccess.HasValue) course.IsOpenAccess = dto.IsOpenAccess.Value;
 
         await _context.SaveChangesAsync();

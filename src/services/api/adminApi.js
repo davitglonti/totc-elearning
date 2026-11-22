@@ -51,6 +51,12 @@ export const adminApi = {
     });
   },
 
+  async rejectCourseDeletion(courseId) {
+    return request(`/admin/courses/${courseId}/reject-deletion`, {
+      method: 'POST',
+    });
+  },
+
   async getCourseReview(courseId) {
     return request(`/admin/courses/${courseId}/review`);
   },

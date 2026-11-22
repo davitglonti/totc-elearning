@@ -232,6 +232,25 @@ public class AdminController : BaseApiController
     }
 
     /// <summary>
+    /// Reject an instructor's course deletion request (keeps the course in catalog).
+    /// </summary>
+    [HttpPost("courses/{id:guid}/reject-deletion")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RejectCourseDeletionRequest(Guid id)
+    {
+        try
+        {
+            await _adminService.RejectCourseDeletionRequestAsync(id);
+            return Ok(new { message = "კურსის წაშლის მოთხოვნა უარყოფილია." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
     /// Soft delete course from catalog.
     /// </summary>
     [HttpDelete("courses/{id:guid}")]

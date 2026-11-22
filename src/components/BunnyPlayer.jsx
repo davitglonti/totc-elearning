@@ -21,7 +21,8 @@ export default function BunnyPlayer({
   onEnded,
   initialTime = 0,
   autoPlay = false,
-  currentUser = null
+  currentUser = null,
+  seekTo = null
 }) {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
@@ -38,6 +39,7 @@ export default function BunnyPlayer({
   const [selectedQuality, setSelectedQuality] = useState('1080p');
   const [isBuffering, setIsBuffering] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [hasMediaError, setHasMediaError] = useState(false);
 
   // UI & DRM Security state
   const [showControls, setShowControls] = useState(true);
@@ -89,6 +91,22 @@ export default function BunnyPlayer({
   };
 
   const finalSrc = resolveSrc(src);
+
+  useEffect(() => {
+    setHasMediaError(false);
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+  }, [finalSrc]);
+
+  useEffect(() => {
+    if (seekTo && typeof seekTo.seconds === 'number' && videoRef.current && finalSrc) {
+      const target = Math.max(0, seekTo.seconds);
+      videoRef.current.currentTime = target;
+      setCurrentTime(target);
+      videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+    }
+  }, [seekTo, finalSrc]);
 
   // Auto-hide controls timer
   const resetControlsTimeout = useCallback(() => {
@@ -442,7 +460,24 @@ export default function BunnyPlayer({
     );
   }
 
-  // Case 2: Bunny-styled Modern Streaming Player
+  // Case 2: Empty / unuploaded lecture video placeholder (prevents <video src=""> media errors)
+  if (!finalSrc) {
+    return (
+      <div className="relative w-full h-full bg-slate-950 rounded-[24px] overflow-hidden shadow-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center space-y-3 font-poppins">
+        <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-[#00CBB8]">
+          <Film className="w-8 h-8" />
+        </div>
+        <div className="space-y-1 max-w-md">
+          <p className="text-sm font-bold text-white">{title || 'ვიდეო ლექცია'}</p>
+          <p className="text-xs text-slate-400">
+            ამ ლექციისთვის ვიდეო ფაილი ჯერ არ არის ატვირთული ან მითითებული.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Case 3: Bunny-styled Modern Streaming Player
   return (
     <div
       ref={containerRef}
@@ -473,8 +508,13 @@ export default function BunnyPlayer({
         onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={handleLoadedMetadata}
         onWaiting={() => setIsBuffering(true)}
-        onPlaying={() => setIsBuffering(false)}
+        onPlaying={() => { setIsBuffering(false); setHasMediaError(false); }}
         onPause={() => setIsPlaying(false)}
+        onError={() => {
+          setIsBuffering(false);
+          setIsPlaying(false);
+          setHasMediaError(true);
+        }}
         onEnded={() => {
           setIsPlaying(false);
           if (onEnded) onEnded();
@@ -486,6 +526,33 @@ export default function BunnyPlayer({
           userSelect: 'none'
         }}
       />
+
+      {/* Playback Error Overlay */}
+      {hasMediaError && (
+        <div className="absolute inset-0 z-30 bg-slate-950/95 flex flex-col items-center justify-center p-6 text-center space-y-4">
+          <div className="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
+            <ShieldAlert className="w-7 h-7" />
+          </div>
+          <div className="space-y-1 max-w-md">
+            <h4 className="text-sm font-bold text-white">ვიდეოს ჩატვირთვა ვერ მოხერხდა</h4>
+            <p className="text-xs text-slate-400">
+              შეამოწმეთ ინტერნეტ კავშირი ან ვიდეო წყაროს ხელმისაწვდომობა (CORS/CDN).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setHasMediaError(false);
+              if (videoRef.current) {
+                videoRef.current.load();
+              }
+            }}
+            className="px-4 py-2 rounded-full bg-[#00CBB8] hover:bg-[#00b5a3] text-white text-xs font-bold transition-colors"
+          >
+            ხელახლა ცდა
+          </button>
+        </div>
+      )}
 
       {/* DRM Transparent Protection Shield Overlay & Forensic Watermark */}
       <div 

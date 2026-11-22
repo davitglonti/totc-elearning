@@ -27,6 +27,11 @@ public class Course : BaseEntity
     public string? RejectionReason { get; set; }
     public DateTime? ApprovedAt { get; set; }
 
+    // Instructor Course Deletion Request Workflow (Admin-only hard/soft delete)
+    public bool DeletionRequested { get; set; } = false;
+    public string? DeletionReason { get; set; }
+    public DateTime? DeletionRequestedAt { get; set; }
+
     // Foreign keys
     public Guid CategoryId { get; set; }
     public Category? Category { get; set; }

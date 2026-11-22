@@ -124,6 +124,7 @@ export default function App() {
   const [selectedInstructor, setSelectedInstructor] = useState(null);
   const [courseToEdit, setCourseToEdit] = useState(null);
   const [selectedCertificateData, setSelectedCertificateData] = useState(null);
+  const [certificateIdentifier, setCertificateIdentifier] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
   const [resetPasswordToken, setResetPasswordToken] = useState('');
   const [enrolledCourseIds, setEnrolledCourseIds] = useState(new Set());
@@ -265,17 +266,9 @@ export default function App() {
         setActivePage('checkout');
       } else if (path.startsWith('/certificates/') || path.startsWith('/verify/certificate/') || path.startsWith('/certificate/')) {
         const parts = path.split('/').filter(Boolean);
-        const rawId = decodeURIComponent(parts[parts.length - 1]);
-        const certNum = rawId.toUpperCase().startsWith('TOTC') ? rawId.toUpperCase() : rawId;
-        const user = api.auth.getCurrentUser();
-        setSelectedCertificateData({
-          certificateNumber: certNum.startsWith('TOTC') ? certNum : 'TOTC-2026-ARCH',
-          verificationHash: rawId,
-          courseTitle: 'AWS Certified Solutions Architect & Cloud Operations',
-          studentName: user?.fullName || 'Gloria Rose',
-          instructorName: 'Lina Wilson',
-          issuedAt: new Date().toISOString()
-        });
+        const rawId = decodeURIComponent(parts[parts.length - 1] || '');
+        setSelectedCertificateData(null);
+        setCertificateIdentifier(rawId);
         setActivePage('certificate-detail');
       } else {
         setActivePage('home');
@@ -645,6 +638,7 @@ export default function App() {
           {activePage === 'certificate-detail' && (
             <CertificateDetailPage
               certificateData={selectedCertificateData}
+              certificateIdentifier={certificateIdentifier}
               setActivePage={handleSafePageTransition}
               currentUser={currentUser}
             />
