@@ -17,17 +17,20 @@ public class InstructorCoursesController : BaseApiController
     private readonly ICourseService _courseService;
     private readonly IMediaService _mediaService;
     private readonly IBunnyStreamService _bunnyStreamService;
+    private readonly IWatchTimeService _watchTimeService;
 
     public InstructorCoursesController(
         IInstructorCourseService instructorCourseService,
         ICourseService courseService, 
         IMediaService mediaService,
-        IBunnyStreamService bunnyStreamService)
+        IBunnyStreamService bunnyStreamService,
+        IWatchTimeService watchTimeService)
     {
         _instructorCourseService = instructorCourseService;
         _courseService = courseService;
         _mediaService = mediaService;
         _bunnyStreamService = bunnyStreamService;
+        _watchTimeService = watchTimeService;
     }
 
     /// <summary>
@@ -49,6 +52,21 @@ public class InstructorCoursesController : BaseApiController
         {
             return Unauthorized(new { message = ex.Message });
         }
+    }
+
+    /// <summary>
+    /// Retrieve instructor watch time metrics, platform pool percentage share, and estimated revenue pool payout.
+    /// </summary>
+    [HttpGet("watch-time/earnings")]
+    [ProducesResponseType(typeof(InstructorWatchTimeEarningsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetWatchTimeEarnings()
+    {
+        if (!CurrentUserId.HasValue)
+            return Unauthorized(new { message = "Authentication required." });
+
+        var earnings = await _watchTimeService.GetInstructorWatchTimeEarningsAsync(CurrentUserId.Value);
+        return Ok(earnings);
     }
 
     /// <summary>

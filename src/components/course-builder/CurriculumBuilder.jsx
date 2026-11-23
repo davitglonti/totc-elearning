@@ -20,6 +20,9 @@ export function CurriculumBuilder({
   uploadProgress,
   uploadNotice,
   setUploadNotice,
+  uploadingProgressMap,
+  uploadNotices,
+  setUploadNotices,
   handleVideoUpload,
   uploadingResourceKey,
   handleResourceUpload,
@@ -139,6 +142,9 @@ export function CurriculumBuilder({
                     uploadProgress={uploadProgress}
                     uploadNotice={uploadNotice}
                     setUploadNotice={setUploadNotice}
+                    uploadingProgressMap={uploadingProgressMap}
+                    uploadNotices={uploadNotices}
+                    setUploadNotices={setUploadNotices}
                     handleVideoUpload={handleVideoUpload}
                     uploadingResourceKey={uploadingResourceKey}
                     handleResourceUpload={handleResourceUpload}

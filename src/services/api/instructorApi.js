@@ -114,4 +114,8 @@ export const instructorApi = {
       xhr.send(formData);
     });
   },
+
+  async getWatchTimeEarnings() {
+    return request('/instructor/watch-time/earnings');
+  },
 };

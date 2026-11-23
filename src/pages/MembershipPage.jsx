@@ -217,9 +217,44 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
       <div className="max-w-[1440px] mx-auto px-6 md:px-12">
         
         {/* =====================================================================
-            VIEW A: ACTIVE SUBSCRIBER MANAGEMENT HUB (When user is PRO)
+            VIEW A-0: ACTIVE CORPORATE B2B LICENSE HUB (When user has org seat)
             ===================================================================== */}
-        {currentUser?.isSubscribed && !viewOtherPlans ? (
+        {currentUser?.hasActiveOrganizationAccess && !currentUser?.isSubscribed && !viewOtherPlans ? (
+          <div className="space-y-8 animate-in fade-in duration-300">
+            <div className="bg-gradient-to-r from-totc-navy via-[#252b4a] to-indigo-700 rounded-[32px] p-8 sm:p-12 text-white shadow-2xl relative overflow-hidden">
+              <div className="relative z-10 max-w-3xl space-y-5">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-400/20 text-indigo-100 border border-indigo-300/30 text-xs font-black uppercase tracking-wider">
+                  <ShieldCheck className="w-4 h-4 text-totc-teal" />
+                  კორპორატიული B2B ლიცენზია აქტიურია
+                </div>
+                <h1 className="font-poppins font-bold text-3xl sm:text-4xl text-white">
+                  თქვენი სასწავლო გამოწერა გააქტიურებულია კომპანიის მიერ
+                </h1>
+                <p className="text-white/85 text-sm sm:text-base leading-relaxed">
+                  ორგანიზაციამ <strong className="text-white">{currentUser.activeOrganizationName || 'თქვენი კომპანია'}</strong> მოგანიჭათ კორპორატიული სასწავლო ადგილი. დამატებითი ინდივიდუალური გამოწერის შეძენა საჭირო არ არის.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    onClick={() => {
+                      setActivePage('dashboard');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="px-6 py-3.5 rounded-full font-bold text-sm bg-totc-teal text-white hover:bg-totc-teal-dark shadow-md flex items-center gap-2"
+                  >
+                    <BookOpen className="w-4 h-4" />
+                    <span>ჩემი სწავლება</span>
+                  </button>
+                  <button
+                    onClick={() => setViewOtherPlans(true)}
+                    className="px-5 py-3.5 rounded-full font-semibold text-xs bg-white/10 text-white hover:bg-white/20 border border-white/20 transition-all"
+                  >
+                    ინდივიდუალური ტარიფების ნახვა
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : currentUser?.isSubscribed && !viewOtherPlans ? (
           <div className="space-y-10 animate-in fade-in duration-300">
             
             {/* Header */}

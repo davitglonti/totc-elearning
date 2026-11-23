@@ -14,10 +14,12 @@ namespace Elearning.Infrastructure.Services;
 public class CertificateService : ICertificateService
 {
     private readonly ElearningDbContext _context;
+    private readonly ICourseAccessService _courseAccessService;
 
-    public CertificateService(ElearningDbContext context)
+    public CertificateService(ElearningDbContext context, ICourseAccessService? courseAccessService = null)
     {
         _context = context;
+        _courseAccessService = courseAccessService ?? new CourseAccessService(_context);
     }
 
     public async Task<List<CertificateDto>> GetUserCertificatesAsync(Guid userId)
@@ -135,8 +137,28 @@ public class CertificateService : ICertificateService
 
         if (course == null) throw new KeyNotFoundException("Course not found.");
 
-        // 3. Verify course completion
+        var hasAccess = await _courseAccessService.HasCourseAccessAsync(userId, courseId);
+        if (!hasAccess)
+        {
+            throw new UnauthorizedAccessException("Active course enrollment is required to issue a certificate.");
+        }
+
+        var enrollment = await _context.Enrollments.FirstOrDefaultAsync(e => e.UserId == userId && e.CourseId == courseId);
+
+        // 3. Gather course curriculum and verify it is non-empty
         var allLessonIds = course.Sections.SelectMany(s => s.Lessons).Select(l => l.Id).ToList();
+        var sectionIds = course.Sections.Select(s => s.Id).ToList();
+        var allCourseQuizzes = await _context.Quizzes
+            .Where(q => (q.LessonId != null && allLessonIds.Contains(q.LessonId.Value)) ||
+                        (q.SectionId != null && sectionIds.Contains(q.SectionId.Value)))
+            .ToListAsync();
+
+        if (allLessonIds.Count == 0 && allCourseQuizzes.Count == 0)
+        {
+            throw new InvalidOperationException("Cannot issue certificate: course has no lessons or assessments to complete.");
+        }
+
+        // 3b. Verify course completion
         if (allLessonIds.Count > 0)
         {
             var completedCount = await _context.LessonProgresses
@@ -148,13 +170,7 @@ public class CertificateService : ICertificateService
             }
         }
 
-        // 3b. Verify all course assessments / quizzes / final exams are passed
-        var sectionIds = course.Sections.Select(s => s.Id).ToList();
-        var allCourseQuizzes = await _context.Quizzes
-            .Where(q => (q.LessonId != null && allLessonIds.Contains(q.LessonId.Value)) ||
-                        (q.SectionId != null && sectionIds.Contains(q.SectionId.Value)))
-            .ToListAsync();
-
+        // 3c. Verify all course assessments / quizzes / final exams are passed
         if (allCourseQuizzes.Count > 0)
         {
             var quizIds = allCourseQuizzes.Select(q => q.Id).ToList();
@@ -176,8 +192,7 @@ public class CertificateService : ICertificateService
 
         _context.Certificates.Add(certificate);
 
-        // 5. Ensure enrollment record is marked completed
-        var enrollment = await _context.Enrollments.FirstOrDefaultAsync(e => e.UserId == userId && e.CourseId == courseId);
+        // 5. Ensure enrollment record is marked completed if one exists
         if (enrollment != null && !enrollment.IsCompleted)
         {
             enrollment.IsCompleted = true;

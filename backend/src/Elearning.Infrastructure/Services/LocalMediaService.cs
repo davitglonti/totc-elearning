@@ -15,6 +15,7 @@ namespace Elearning.Infrastructure.Services;
 public class LocalMediaService : IMediaService
 {
     private readonly ElearningDbContext? _context;
+    private readonly ICourseAccessService? _courseAccessService;
     private readonly string _legacyUploadRoot;
     private readonly string _publicUploadRoot;
     private readonly string _protectedUploadRoot;
@@ -39,9 +40,10 @@ public class LocalMediaService : IMediaService
         ".html", ".htm", ".svg", ".js", ".mjs", ".css", ".exe", ".sh", ".bat", ".ps1", ".cmd", ".vbs", ".php", ".asp", ".aspx", ".jsp", ".jar", ".dll", ".com", ".scr"
     };
 
-    public LocalMediaService(ElearningDbContext context, IConfiguration config)
+    public LocalMediaService(ElearningDbContext context, IConfiguration config, ICourseAccessService? courseAccessService = null)
     {
         _context = context;
+        _courseAccessService = courseAccessService ?? (context != null ? new CourseAccessService(context) : null);
         var baseDir = Directory.GetCurrentDirectory();
 
         var configuredPath = config["Media:UploadPath"];
@@ -61,7 +63,7 @@ public class LocalMediaService : IMediaService
         Directory.CreateDirectory(_protectedUploadRoot);
     }
 
-    public LocalMediaService(IConfiguration config) : this(null!, config)
+    public LocalMediaService(IConfiguration config) : this(null!, config, null)
     {
     }
 
@@ -233,16 +235,7 @@ public class LocalMediaService : IMediaService
             return true;
         }
 
-        // 3. Allow if user has an active Pro subscription
-        var isSubscribed = currentUser.IsSubscribed &&
-            (currentUser.SubscriptionExpiresAt == null || currentUser.SubscriptionExpiresAt > DateTime.UtcNow);
-
-        if (isSubscribed)
-        {
-            return true;
-        }
-
-        // 4. Collect relevant course IDs
+        // 3. Collect relevant course IDs
         var courseIds = matchedLessons
             .Select(l => l.Section?.CourseId)
             .Where(id => id.HasValue)
@@ -255,19 +248,16 @@ public class LocalMediaService : IMediaService
             return false;
         }
 
-        // 5. Allow if user is the course instructor
-        var isCourseInstructor = await _context.Courses
-            .AnyAsync(c => courseIds.Contains(c.Id) && c.InstructorId == currentUser.Id);
-
-        if (isCourseInstructor)
+        // 4. Evaluate unified access (Admin, Instructor, Pro subscription, individual Enrollment, or B2B organization license)
+        var accessService = _courseAccessService ?? new CourseAccessService(_context);
+        foreach (var courseId in courseIds)
         {
-            return true;
+            if (await accessService.HasCourseAccessAsync(currentUser.Id, courseId))
+            {
+                return true;
+            }
         }
 
-        // 6. Allow if user is enrolled in the course
-        var isEnrolled = await _context.Enrollments
-            .AnyAsync(e => courseIds.Contains(e.CourseId) && e.UserId == currentUser.Id);
-
-        return isEnrolled;
+        return false;
     }
 }

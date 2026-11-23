@@ -51,32 +51,9 @@ public class PromoCodeService : IPromoCodeService
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.Code.ToLower() == normalizedCode.ToLower());
 
-        // If not found in database, check standard platform default promo codes as a fallback
         if (promo == null)
         {
-            if (normalizedCode.Equals("totc", StringComparison.OrdinalIgnoreCase))
-            {
-                return BuildSuccessfulResult("TOTC", 20m, 100m, baseAmount);
-            }
-            if (normalizedCode.Equals("totc2026", StringComparison.OrdinalIgnoreCase))
-            {
-                return BuildSuccessfulResult("TOTC2026", 25m, 150m, baseAmount);
-            }
-            if (normalizedCode.Equals("welcome50", StringComparison.OrdinalIgnoreCase))
-            {
-                return BuildSuccessfulResult("WELCOME50", 50m, 50m, baseAmount);
-            }
-
-            return new PromoCodeValidationResultDto
-            {
-                Valid = false,
-                Code = normalizedCode,
-                DiscountPercentage = 0,
-                MaxDiscount = null,
-                DiscountAmount = 0,
-                FinalAmount = baseAmount,
-                Message = $"Promo code '{normalizedCode}' is not valid."
-            };
+            return BuildFailedResult(normalizedCode, baseAmount, $"Promo code '{normalizedCode}' is not valid.");
         }
 
         // Validate promo constraints

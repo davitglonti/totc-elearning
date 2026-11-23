@@ -16,4 +16,5 @@ public class Enrollment : BaseEntity
     public DateTime EnrolledAt { get; set; } = DateTime.UtcNow;
     public bool IsCompleted { get; set; } = false;
     public DateTime? CompletedAt { get; set; }
+    public int TotalWatchedSeconds { get; set; } = 0;
 }

@@ -90,7 +90,21 @@ public class CorporateInquiriesController : BaseApiController
 
         var list = await query
             .OrderByDescending(q => q.CreatedAt)
-            .Select(q => MapToDto(q))
+            .Select(q => new CorporateInquiryDto
+            {
+                Id = q.Id,
+                CompanyName = q.CompanyName,
+                ContactPerson = q.ContactPerson,
+                Email = q.Email,
+                Phone = q.Phone,
+                TeamSize = q.TeamSize,
+                Interests = q.Interests,
+                Message = q.Message,
+                Status = q.Status,
+                AdminNotes = q.AdminNotes,
+                CreatedAt = q.CreatedAt,
+                UpdatedAt = q.UpdatedAt
+            })
             .ToListAsync();
 
         return Ok(list);

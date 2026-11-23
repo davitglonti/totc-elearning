@@ -15,6 +15,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
   const organicShare = settings?.instructorOrganicShare ?? 60;
 
   const [summary, setSummary] = useState(null);
+  const [watchEarnings, setWatchEarnings] = useState(null);
   const [activeTab, setActiveTab] = useState('courses');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -24,8 +25,16 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
   const loadInstructorData = async () => {
     setRefreshing(true);
     try {
-      const data = await api.instructor.getMyCourses();
+      const [data, earnings] = await Promise.all([
+        api.instructor.getMyCourses(),
+        (typeof api.instructor?.getWatchTimeEarnings === 'function'
+          ? api.instructor.getWatchTimeEarnings()
+          : Promise.resolve(null)).catch(() => null),
+      ]);
       setSummary(data);
+      if (earnings) {
+        setWatchEarnings(earnings);
+      }
     } catch (err) {
       console.warn('Failed to load instructor courses:', err);
       setActionMessage({ type: 'error', text: 'კურსების ჩატვირთვა ვერ მოხერხდა: ' + err.message });
@@ -146,8 +155,8 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
           </div>
         )}
 
-        {/* 4 Instructor Metrics - REAL data belonging strictly to this instructor */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-12">
+        {/* Instructor Metrics & Watch Time Telemetry */}
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 sm:gap-6 mb-12">
           {/* My Courses */}
           <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
@@ -196,11 +205,43 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
               <DollarSign className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">შემოსავალი</p>
+              <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">გაყიდვები</p>
               <h3 className="font-poppins font-black text-2xl text-emerald-600">
                 {summary ? `₾${Number(summary.totalRevenue).toLocaleString()}` : <span className="animate-pulse">...</span>}
               </h3>
-              <p className="text-[11px] text-totc-gray font-medium">რეიტინგი: ⭐ {summary?.averageRating || '5.0'}</p>
+              <p className="text-[11px] text-totc-gray font-medium">კურსების პირდაპირი წილი</p>
+            </div>
+          </div>
+
+          {/* Watch Time Hours Card */}
+          <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
+              <Clock className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">ყურების დრო</p>
+              <h3 className="font-poppins font-black text-2xl text-totc-navy">
+                ⏱️ {watchEarnings ? Number(watchEarnings.totalInstructorWatchHours ?? watchEarnings.TotalInstructorWatchHours ?? 0).toFixed(1) : '0.0'} სთ
+              </h3>
+              <p className="text-[11px] text-amber-700 font-medium">
+                {watchEarnings?.percentageOfPlatformPool != null || watchEarnings?.PercentageOfPlatformPool != null
+                  ? `${Number(watchEarnings?.percentageOfPlatformPool ?? watchEarnings?.PercentageOfPlatformPool ?? 0).toFixed(1)}% ფონდის წილი`
+                  : 'სტუდენტების აქტივობა'}
+              </p>
+            </div>
+          </div>
+
+          {/* Subscription Pool Share Card */}
+          <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">სააბონენტო ფონდი</p>
+              <h3 className="font-poppins font-black text-2xl text-indigo-600">
+                ₾{watchEarnings ? Number(watchEarnings.estimatedSubscriptionEarnings ?? watchEarnings.EstimatedSubscriptionEarnings ?? 0).toFixed(2) : '0.00'}
+              </h3>
+              <p className="text-[11px] text-totc-gray font-medium">სავარაუდო ანაზღაურება</p>
             </div>
           </div>
         </div>
@@ -477,7 +518,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
 
         {/* Tab 2: Financial Terms & Conditions (80/20 Payout) */}
         {activeTab === 'finance' && (
-          <InstructorFinanceTab summary={summary} currentUser={currentUser} />
+          <InstructorFinanceTab summary={summary} currentUser={currentUser} watchEarnings={watchEarnings} />
         )}
 
       </div>

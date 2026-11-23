@@ -23,6 +23,7 @@ public class RegisterDto
     public string? Experience { get; set; }
     public string? Website { get; set; }
     public string? AvatarUrl { get; set; }
+    public string? InviteToken { get; set; }
 }
 
 public class LoginDto
@@ -32,6 +33,8 @@ public class LoginDto
 
     [Required]
     public string Password { get; set; } = string.Empty;
+
+    public string? InviteToken { get; set; }
 }
 
 public class GoogleAuthDto
@@ -46,6 +49,7 @@ public class GoogleAuthDto
     public string? Bio { get; set; }
     public string? Education { get; set; }
     public string? Experience { get; set; }
+    public string? InviteToken { get; set; }
 }
 
 public class AuthResponseDto
@@ -70,6 +74,10 @@ public class UserProfileDto
     public string? SubscriptionPlan { get; set; }
     public DateTime? SubscriptionExpiresAt { get; set; }
     public DateTime CreatedAt { get; set; }
+    public bool IsOrgAdmin { get; set; }
+    public bool HasActiveOrganizationAccess { get; set; }
+    public string? ActiveOrganizationName { get; set; }
+    public List<ManagedOrganizationSummaryDto> ManagedOrganizations { get; set; } = new();
 }
 
 public class UpdateProfileDto

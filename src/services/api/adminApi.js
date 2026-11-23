@@ -112,4 +112,8 @@ export const adminApi = {
       method: 'DELETE',
     });
   },
+
+  async getWatchTimeOverview() {
+    return request('/admin/watch-time/overview');
+  },
 };

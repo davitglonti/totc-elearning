@@ -13,13 +13,38 @@ export function LessonMediaUploader({
   uploadProgress,
   uploadNotice,
   setUploadNotice,
+  uploadingProgressMap,
+  uploadNotices,
+  setUploadNotices,
   handleVideoUpload,
   uploadingResourceKey,
   handleResourceUpload,
   handleRemoveResource,
 }) {
   const itemKey = `${sIdx}-${lIdx}`;
-  const isVideoUploading = uploadingKey === itemKey;
+  
+  // Support both multi-upload map and single-key fallback
+  const isVideoUploading = (uploadingProgressMap && uploadingProgressMap[itemKey] !== undefined) || uploadingKey === itemKey;
+  const currentUploadProgress = (uploadingProgressMap && uploadingProgressMap[itemKey] !== undefined)
+    ? uploadingProgressMap[itemKey]
+    : (uploadProgress || 0);
+
+  const currentNotice = (uploadNotices && uploadNotices[itemKey])
+    || (uploadNotice?.key === itemKey ? uploadNotice : null);
+
+  const handleDismissNotice = () => {
+    if (setUploadNotices) {
+      setUploadNotices(prev => {
+        const copy = { ...prev };
+        delete copy[itemKey];
+        return copy;
+      });
+    }
+    if (setUploadNotice) {
+      setUploadNotice(null);
+    }
+  };
+
   const isResourceUploading = uploadingResourceKey === itemKey;
 
   return (
@@ -27,11 +52,14 @@ export function LessonMediaUploader({
       {/* 1. Video Upload / Bunny Stream CDN Management */}
       <div className="space-y-2">
         {!lesson.videoUrl ? (
-          <label className={`cursor-pointer w-full p-4 rounded-xl border-2 border-dashed transition-all flex flex-col sm:flex-row items-center justify-between gap-3 ${
-            isVideoUploading
-              ? 'bg-amber-50 border-amber-300 pointer-events-none'
-              : 'bg-indigo-50/40 hover:bg-indigo-50/80 border-indigo-200 hover:border-indigo-400'
-          }`}>
+          <label 
+            htmlFor={`lesson-video-input-${sIdx}-${lIdx}`}
+            className={`cursor-pointer w-full p-4 rounded-xl border-2 border-dashed transition-all flex flex-col sm:flex-row items-center justify-between gap-3 ${
+              isVideoUploading
+                ? 'bg-amber-50 border-amber-300 pointer-events-none'
+                : 'bg-indigo-50/40 hover:bg-indigo-50/80 border-indigo-200 hover:border-indigo-400'
+            }`}
+          >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
                 {isVideoUploading ? (
@@ -42,10 +70,10 @@ export function LessonMediaUploader({
               </div>
               <div>
                 <p className="text-xs font-bold text-indigo-950">
-                  {isVideoUploading ? `იტვირთება ვიდეო (${uploadProgress}%)...` : 'ატვირთეთ ლექციის ვიდეო ფაილი'}
+                  {isVideoUploading ? `იტვირთება ვიდეო (${currentUploadProgress}%)...` : 'ატვირთეთ ლექციის ვიდეო ფაილი'}
                 </p>
                 <p className="text-[11px] text-indigo-600/80">
-                  აირჩიეთ MP4, MOV ან WebM ფაილი (მაქს. 2GB). იტვირთება პირდაპირ Bunny CDN-ზე.
+                  აირჩიეთ MP4, MOV, WebM, MKV ან AVI ფაილი (მაქს. 2GB). იტვირთება პირდაპირ Bunny CDN-ზე.
                 </p>
               </div>
             </div>
@@ -55,13 +83,16 @@ export function LessonMediaUploader({
             </span>
 
             <input
+              id={`lesson-video-input-${sIdx}-${lIdx}`}
               type="file"
               accept="video/*"
               disabled={isVideoUploading}
               onChange={(e) => {
-                if (e.target.files?.[0]) {
-                  handleVideoUpload(sIdx, lIdx, e.target.files[0], lesson.title);
+                const file = e.target.files?.[0];
+                if (file) {
+                  handleVideoUpload(sIdx, lIdx, file, lesson.title);
                 }
+                e.target.value = '';
               }}
               className="hidden"
             />
@@ -96,15 +127,18 @@ export function LessonMediaUploader({
             </div>
 
             <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-              <label className={`cursor-pointer px-3 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors border shadow-xs ${
-                isVideoUploading
-                  ? 'bg-amber-50 text-amber-700 border-amber-300 pointer-events-none'
-                  : 'bg-white hover:bg-gray-50 text-totc-navy border-gray-200'
-              }`}>
+              <label 
+                htmlFor={`lesson-video-replace-${sIdx}-${lIdx}`}
+                className={`cursor-pointer px-3 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors border shadow-xs ${
+                  isVideoUploading
+                    ? 'bg-amber-50 text-amber-700 border-amber-300 pointer-events-none'
+                    : 'bg-white hover:bg-gray-50 text-totc-navy border-gray-200'
+                }`}
+              >
                 {isVideoUploading ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-amber-600" />
-                    <span>იტვირთება ({uploadProgress}%)...</span>
+                    <span>იტვირთება ({currentUploadProgress}%)...</span>
                   </>
                 ) : (
                   <>
@@ -113,13 +147,16 @@ export function LessonMediaUploader({
                   </>
                 )}
                 <input
+                  id={`lesson-video-replace-${sIdx}-${lIdx}`}
                   type="file"
                   accept="video/*"
                   disabled={isVideoUploading}
                   onChange={(e) => {
-                    if (e.target.files?.[0]) {
-                      handleVideoUpload(sIdx, lIdx, e.target.files[0], lesson.title);
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      handleVideoUpload(sIdx, lIdx, file, lesson.title);
                     }
+                    e.target.value = '';
                   }}
                   className="hidden"
                 />
@@ -145,28 +182,28 @@ export function LessonMediaUploader({
                 <UploadCloud className="w-4 h-4 animate-bounce text-amber-600" />
                 მიმდინარეობს ვიდეო ნაკადის ატვირთვა Bunny CDN-ზე...
               </span>
-              <span className="font-mono">{uploadProgress}%</span>
+              <span className="font-mono">{currentUploadProgress}%</span>
             </div>
             <div className="w-full h-2 bg-amber-200/60 rounded-full overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-amber-500 to-emerald-500 transition-all duration-200 rounded-full"
-                style={{ width: `${uploadProgress}%` }}
+                style={{ width: `${currentUploadProgress}%` }}
               />
             </div>
           </div>
         )}
 
         {/* Video Upload Notice Toast */}
-        {uploadNotice?.key === itemKey && (
+        {currentNotice && (
           <div className={`p-2.5 rounded-xl text-[11px] font-semibold flex items-center justify-between gap-2 ${
-            uploadNotice.isSuccess 
+            currentNotice.isSuccess 
               ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' 
               : 'bg-red-50 border border-red-200 text-red-800'
           }`}>
-            <span>{uploadNotice.message}</span>
+            <span>{currentNotice.message}</span>
             <button 
               type="button" 
-              onClick={() => setUploadNotice(null)} 
+              onClick={handleDismissNotice} 
               className="text-gray-400 hover:text-gray-600 text-xs font-bold"
             >
               ✕
@@ -183,11 +220,14 @@ export function LessonMediaUploader({
             <span>ჩამოსატვირთი მასალები ({lesson.resources?.length || 0})</span>
           </span>
 
-          <label className={`cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 border shadow-2xs ${
-            isResourceUploading
-              ? 'bg-amber-50 text-amber-700 border-amber-300 pointer-events-none'
-              : 'bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
-          }`}>
+          <label 
+            htmlFor={`lesson-resource-input-${sIdx}-${lIdx}`}
+            className={`cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1 border shadow-2xs ${
+              isResourceUploading
+                ? 'bg-amber-50 text-amber-700 border-amber-300 pointer-events-none'
+                : 'bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 border-indigo-200'
+            }`}
+          >
             {isResourceUploading ? (
               <>
                 <Loader2 className="w-3 h-3 animate-spin text-amber-600" />
@@ -200,13 +240,15 @@ export function LessonMediaUploader({
               </>
             )}
             <input
+              id={`lesson-resource-input-${sIdx}-${lIdx}`}
               type="file"
               disabled={isResourceUploading}
               onChange={(e) => {
-                if (e.target.files?.[0]) {
-                  handleResourceUpload(sIdx, lIdx, e.target.files[0]);
-                  e.target.value = '';
+                const file = e.target.files?.[0];
+                if (file) {
+                  handleResourceUpload(sIdx, lIdx, file);
                 }
+                e.target.value = '';
               }}
               className="hidden"
             />

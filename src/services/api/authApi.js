@@ -1,20 +1,33 @@
 import { request } from './httpClient';
 
+const notifyAuthChanged = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('totc-auth-changed'));
+  }
+};
+
 export const authApi = {
-  async login(email, password) {
+  async login(email, password, extra = {}) {
+    const inviteToken = extra?.inviteToken?.trim() || undefined;
     const result = await request('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({
+        email,
+        password,
+        ...(inviteToken ? { inviteToken } : {}),
+      }),
     });
     if (result.token) {
       localStorage.setItem('totc_token', result.token);
       localStorage.setItem('totc_user', JSON.stringify(result.user));
+      notifyAuthChanged();
     }
     return result;
   },
 
   async register(fullName, email, password, role = 'Student', extra = {}) {
     const roleEnum = role === 'Instructor' || role === 1 ? 1 : 0;
+    const inviteToken = extra?.inviteToken?.trim() || undefined;
     const result = await request('/auth/register', {
       method: 'POST',
       body: JSON.stringify({
@@ -22,23 +35,26 @@ export const authApi = {
         email,
         password,
         role: roleEnum,
-        headline: extra.headline,
-        bio: extra.bio,
-        education: extra.education,
-        experience: extra.experience,
-        website: extra.website,
-        avatarUrl: extra.avatarUrl,
+        headline: extra?.headline,
+        bio: extra?.bio,
+        education: extra?.education,
+        experience: extra?.experience,
+        website: extra?.website,
+        avatarUrl: extra?.avatarUrl,
+        ...(inviteToken ? { inviteToken } : {}),
       }),
     });
     if (result.token) {
       localStorage.setItem('totc_token', result.token);
       localStorage.setItem('totc_user', JSON.stringify(result.user));
+      notifyAuthChanged();
     }
     return result;
   },
 
-  async googleLogin({ idToken, role = 'Student', headline, education, experience }) {
+  async googleLogin({ idToken, role = 'Student', headline, education, experience, inviteToken } = {}) {
     const roleEnum = role === 'Instructor' || role === 1 ? 1 : 0;
+    const cleanInviteToken = inviteToken?.trim() || undefined;
     const result = await request('/auth/google', {
       method: 'POST',
       body: JSON.stringify({
@@ -47,11 +63,13 @@ export const authApi = {
         headline,
         education,
         experience,
+        ...(cleanInviteToken ? { inviteToken: cleanInviteToken } : {}),
       }),
     });
     if (result.token) {
       localStorage.setItem('totc_token', result.token);
       localStorage.setItem('totc_user', JSON.stringify(result.user));
+      notifyAuthChanged();
     }
     return result;
   },
@@ -85,11 +103,17 @@ export const authApi = {
   logout() {
     localStorage.removeItem('totc_token');
     localStorage.removeItem('totc_user');
+    notifyAuthChanged();
   },
 
   getCurrentUser() {
     const userStr = localStorage.getItem('totc_user');
-    return userStr ? JSON.parse(userStr) : null;
+    if (!userStr) return null;
+    try {
+      return JSON.parse(userStr);
+    } catch {
+      return null;
+    }
   },
 
   getToken() {

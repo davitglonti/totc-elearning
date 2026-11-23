@@ -82,6 +82,8 @@ public class CertificatesController : BaseApiController
     [HttpPost("courses/{courseId:guid}/claim")]
     [ProducesResponseType(typeof(CertificateDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ClaimCertificate(Guid courseId)
     {
         if (!CurrentUserId.HasValue) return Unauthorized();
@@ -90,6 +92,10 @@ public class CertificatesController : BaseApiController
         {
             var cert = await _certificateService.IssueCertificateAsync(CurrentUserId.Value, courseId);
             return Ok(cert);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
         catch (InvalidOperationException ex)
         {

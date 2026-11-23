@@ -34,11 +34,13 @@ public class CertificateServiceTests
         var lesson = new Lesson { Id = Guid.NewGuid(), SectionId = section.Id, Section = section, Title = "Lesson 1" };
 
         var progress = new LessonProgress { UserId = student.Id, LessonId = lesson.Id, IsCompleted = true, CompletedAt = DateTime.UtcNow };
+        var enrollment = new Enrollment { UserId = student.Id, CourseId = course.Id, EnrolledAt = DateTime.UtcNow, IsCompleted = false };
 
         _context.Users.AddRange(instructor, student);
         _context.Courses.Add(course);
         _context.Sections.Add(section);
         _context.Lessons.Add(lesson);
+        _context.Enrollments.Add(enrollment);
         _context.LessonProgresses.Add(progress);
         await _context.SaveChangesAsync();
 

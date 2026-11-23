@@ -53,6 +53,7 @@ public class AuthService : IAuthService
     private class NullEmailService : IEmailService
     {
         public Task SendPasswordResetEmailAsync(string toEmail, string resetToken, string recipientName) => Task.CompletedTask;
+        public Task SendOrganizationInviteEmailAsync(string toEmail, string organizationName, string inviteToken, string roleLabel) => Task.CompletedTask;
     }
 
     public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto)
@@ -94,11 +95,13 @@ public class AuthService : IAuthService
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
+        await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
+
         var token = _tokenService.GenerateToken(user);
         return new AuthResponseDto
         {
             Token = token,
-            User = MapToProfile(user)
+            User = await MapToProfileAsync(user)
         };
     }
 
@@ -110,11 +113,13 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException("Invalid email address or password.");
         }
 
+        await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
+
         var token = _tokenService.GenerateToken(user);
         return new AuthResponseDto
         {
             Token = token,
-            User = MapToProfile(user)
+            User = await MapToProfileAsync(user)
         };
     }
 
@@ -174,12 +179,16 @@ public class AuthService : IAuthService
         else
         {
             // 2. Cryptographically validate Google ID Token signature with Google's official public keys
-            var settings = new GoogleJsonWebSignature.ValidationSettings();
-            var expectedClientId = _configuration["Google:ClientId"];
-            if (!string.IsNullOrWhiteSpace(expectedClientId))
+            var expectedClientId = _configuration["Google:ClientId"]?.Trim();
+            if (string.IsNullOrWhiteSpace(expectedClientId))
             {
-                settings.Audience = new[] { expectedClientId.Trim() };
+                throw new InvalidOperationException("Google OAuth is not properly configured: 'Google:ClientId' is missing.");
             }
+
+            var settings = new GoogleJsonWebSignature.ValidationSettings
+            {
+                Audience = new[] { expectedClientId }
+            };
 
             GoogleJsonWebSignature.Payload payload;
             try
@@ -245,11 +254,13 @@ public class AuthService : IAuthService
             }
         }
 
+        await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
+
         var token = _tokenService.GenerateToken(user);
         return new AuthResponseDto
         {
             Token = token,
-            User = MapToProfile(user)
+            User = await MapToProfileAsync(user)
         };
     }
 
@@ -261,7 +272,7 @@ public class AuthService : IAuthService
             throw new KeyNotFoundException("User profile not found.");
         }
 
-        return MapToProfile(user);
+        return await MapToProfileAsync(user);
     }
 
     public async Task<UserProfileDto> UpdateProfileAsync(Guid userId, UpdateProfileDto dto)
@@ -303,7 +314,7 @@ public class AuthService : IAuthService
         }
 
         await _context.SaveChangesAsync();
-        return MapToProfile(user);
+        return await MapToProfileAsync(user);
     }
 
     public async Task<InstructorPublicProfileDto> GetInstructorPublicProfileAsync(string idOrName)
@@ -491,8 +502,105 @@ public class AuthService : IAuthService
         _logger.LogInformation("[AuthService] Password reset successfully completed for user {UserId} ({Email})", user.Id, user.Email);
     }
 
-    private static UserProfileDto MapToProfile(User user)
+    /// <summary>
+    /// Links any non-expired pending organization invitations matching the authenticated user's normalized email
+    /// (and never allows an invite token to hijack another email's seat), activating membership without altering User.Role or User.IsSubscribed.
+    /// </summary>
+    private async Task LinkPendingOrganizationInvitesAsync(User user, string? inviteToken)
     {
+        if (string.IsNullOrWhiteSpace(user.Email))
+        {
+            return;
+        }
+
+        var normalizedEmail = user.Email.Trim().ToLowerInvariant();
+        var cleanToken = inviteToken?.Trim();
+        var now = DateTime.UtcNow;
+
+        var candidateInvites = await _context.OrganizationMembers
+            .Include(m => m.Organization)
+            .Where(m =>
+                !m.IsDeleted
+                && m.Status == OrganizationMemberStatus.PendingInvite
+                && (m.Email.ToLower() == normalizedEmail || (!string.IsNullOrEmpty(cleanToken) && m.InviteToken == cleanToken))
+                && m.Organization != null
+                && !m.Organization.IsDeleted
+                && m.Organization.IsActive
+                && m.Organization.SubscriptionEndAt > now)
+            .ToListAsync();
+
+        var matchingInvites = candidateInvites
+            .Where(m =>
+                string.Equals(m.Email.Trim(), normalizedEmail, StringComparison.OrdinalIgnoreCase)
+                && (m.InviteExpiresAt == null || EnsureUtc(m.InviteExpiresAt.Value) > now))
+            .ToList();
+
+        if (matchingInvites.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var invite in matchingInvites)
+        {
+            invite.UserId = user.Id;
+            invite.Status = OrganizationMemberStatus.Active;
+            invite.InviteToken = null;
+            invite.InviteExpiresAt = null;
+            invite.UpdatedAt = now;
+
+            _context.OrganizationAuditLogs.Add(new OrganizationAuditLog
+            {
+                OrganizationId = invite.OrganizationId,
+                ActorUserId = user.Id,
+                TargetEmail = normalizedEmail,
+                Action = OrganizationAuditAction.ActivatedMember,
+                Details = $"Activated {invite.OrgRole} membership for '{normalizedEmail}'.",
+                CreatedAt = now
+            });
+        }
+
+        await _context.SaveChangesAsync();
+    }
+
+    private async Task<UserProfileDto> MapToProfileAsync(User user)
+    {
+        var now = DateTime.UtcNow;
+        var activeMemberships = await _context.OrganizationMembers
+            .AsNoTracking()
+            .Include(m => m.Organization)
+            .Where(m =>
+                m.UserId == user.Id
+                && m.Status == OrganizationMemberStatus.Active
+                && !m.IsDeleted
+                && m.Organization != null
+                && !m.Organization.IsDeleted)
+            .OrderBy(m => m.Organization!.Name)
+            .ToListAsync();
+
+        var managedOrganizations = activeMemberships
+            .Where(m => m.OrgRole == OrganizationRole.OrgAdmin)
+            .Select(m => m.Organization!)
+            .GroupBy(o => o.Id)
+            .Select(g => g.First())
+            .Select(o => new ManagedOrganizationSummaryDto
+            {
+                OrganizationId = o.Id,
+                OrganizationName = o.Name,
+                IsActive = o.IsActive,
+                SeatLimit = o.SeatLimit,
+                SubscriptionEndAt = o.SubscriptionEndAt
+            })
+            .ToList();
+
+        var activeCourseOrg = activeMemberships
+            .Where(m =>
+                m.ConsumesSeat
+                && m.Organization!.IsActive
+                && EnsureUtc(m.Organization.SubscriptionStartAt) <= now
+                && EnsureUtc(m.Organization.SubscriptionEndAt) > now)
+            .Select(m => m.Organization!)
+            .FirstOrDefault();
+
         return new UserProfileDto
         {
             Id = user.Id,
@@ -505,10 +613,24 @@ public class AuthService : IAuthService
             Education = user.Education,
             Experience = user.Experience,
             Website = user.Website,
-            IsSubscribed = user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > DateTime.UtcNow),
+            IsSubscribed = user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > now),
             SubscriptionPlan = user.SubscriptionPlan,
             SubscriptionExpiresAt = user.SubscriptionExpiresAt,
-            CreatedAt = user.CreatedAt
+            CreatedAt = user.CreatedAt,
+            IsOrgAdmin = managedOrganizations.Count > 0,
+            HasActiveOrganizationAccess = activeCourseOrg != null,
+            ActiveOrganizationName = activeCourseOrg?.Name,
+            ManagedOrganizations = managedOrganizations
+        };
+    }
+
+    private static DateTime EnsureUtc(DateTime value)
+    {
+        return value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
         };
     }
 }

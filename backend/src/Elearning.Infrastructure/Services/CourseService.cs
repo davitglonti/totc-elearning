@@ -14,11 +14,16 @@ public class CourseService : ICourseService
 {
     private readonly ElearningDbContext _context;
     private readonly IMemoryCache? _cache;
+    private readonly ICourseAccessService _courseAccessService;
 
-    public CourseService(ElearningDbContext context, IMemoryCache? cache = null)
+    public CourseService(
+        ElearningDbContext context,
+        IMemoryCache? cache = null,
+        ICourseAccessService? courseAccessService = null)
     {
         _context = context;
         _cache = cache;
+        _courseAccessService = courseAccessService ?? new CourseAccessService(_context);
     }
 
     public async Task<PagedResult<CourseDto>> GetCoursesAsync(CourseFilterParams filter)
@@ -142,9 +147,17 @@ public class CourseService : ICourseService
             user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == currentUserEmail.ToLower());
         }
 
-        var isSubscribed = user != null && user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > DateTime.UtcNow);
         var isInstructorOrAdmin = user != null && (user.Role == Domain.Enums.UserRole.Admin || course.InstructorId == user.Id || (!string.IsNullOrWhiteSpace(user.Email) && course.Instructor != null && course.Instructor.Email.ToLower() == user.Email.ToLower()));
-        var isEnrolled = isInstructorOrAdmin || isSubscribed || (user != null && await _context.Enrollments.AnyAsync(e => e.CourseId == courseId && e.UserId == user.Id));
+        var isPubliclyPublished = !course.IsDeleted
+            && course.IsPublished
+            && string.Equals(course.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase);
+
+        if (!isPubliclyPublished && !isInstructorOrAdmin)
+        {
+            return null;
+        }
+
+        var isEnrolled = isInstructorOrAdmin || (user != null && await _courseAccessService.HasCourseAccessAsync(user.Id, courseId));
 
         var dto = new CourseDetailDto
         {

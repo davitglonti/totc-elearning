@@ -150,4 +150,28 @@ public class PromoCodeServiceTests
         result.Valid.Should().BeFalse();
         result.Message.Should().Contain("usage limit");
     }
+
+    [Theory]
+    [InlineData("totc")]
+    [InlineData("totc2026")]
+    [InlineData("welcome50")]
+    public async Task ValidatePromoCodeAsync_RemovedHardcodedCodesNotInDb_ReturnsInvalid(string code)
+    {
+        // Arrange
+        var request = new ValidatePromoCodeRequestDto
+        {
+            Code = code,
+            Amount = 100.00m
+        };
+
+        // Act
+        var result = await _service.ValidatePromoCodeAsync(request);
+
+        // Assert
+        result.Valid.Should().BeFalse();
+        result.DiscountPercentage.Should().Be(0m);
+        result.DiscountAmount.Should().Be(0m);
+        result.FinalAmount.Should().Be(100.00m);
+        result.Message.Should().Be($"Promo code '{code}' is not valid.");
+    }
 }

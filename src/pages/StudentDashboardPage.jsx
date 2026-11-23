@@ -14,6 +14,20 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('all'); // 'all', 'in-progress', 'completed', 'certificates'
   const [searchTerm, setSearchTerm] = useState('');
+  const [watchStats, setWatchStats] = useState(null);
+
+  const loadWatchStats = async () => {
+    try {
+      const stats = typeof api.learning?.getStudentWatchStats === 'function'
+        ? await api.learning.getStudentWatchStats()
+        : null;
+      if (stats) {
+        setWatchStats(stats);
+      }
+    } catch (err) {
+      console.warn('Could not load student watch stats:', err?.message);
+    }
+  };
 
   const loadCertificates = async (myCourses = []) => {
     try {
@@ -43,9 +57,11 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
 
   useEffect(() => {
     loadMyCourses();
+    loadWatchStats();
 
     const handleProgressUpdate = () => {
       loadMyCourses();
+      loadWatchStats();
     };
 
     window.addEventListener('totc-lesson-completed', handleProgressUpdate);
@@ -111,6 +127,21 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                   <span>⭐ {currentUser.subscriptionPlan || 'PRO'} სრული წვდომა აქტიურია</span>
                 </div>
               )}
+
+              {currentUser?.hasActiveOrganizationAccess && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-black tracking-wide uppercase shadow-sm border border-indigo-200">
+                  <span>🏢 {currentUser.activeOrganizationName || 'კორპორატიული'} — B2B წვდომა აქტიურია</span>
+                </div>
+              )}
+
+              {(watchStats?.mostWatchedCourseTitle || watchStats?.MostWatchedCourseTitle || watchStats?.mostActiveCourseTitle || watchStats?.MostActiveCourseTitle) && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-totc-teal text-xs font-bold tracking-wide border border-teal-200 shadow-2xs">
+                  <span className="text-totc-gray">ყველაზე აქტიური კურსი:</span>
+                  <span className="font-extrabold">
+                    {watchStats.mostWatchedCourseTitle || watchStats.MostWatchedCourseTitle || watchStats.mostActiveCourseTitle || watchStats.MostActiveCourseTitle}
+                  </span>
+                </div>
+              )}
             </div>
 
             <h1 className="font-poppins font-bold text-3xl sm:text-4xl text-totc-navy">
@@ -129,12 +160,14 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               <Compass className="w-4 h-4" />
               კურსების კატალოგი
             </button>
-            <button
-              onClick={() => setActivePage('membership')}
-              className="px-6 py-3 rounded-full font-semibold text-sm bg-white border border-gray-200 text-totc-navy hover:bg-gray-50 transition-all shadow-sm"
-            >
-              Pro პაკეტზე გადასვლა
-            </button>
+            {!currentUser?.isSubscribed && !currentUser?.hasActiveOrganizationAccess && (
+              <button
+                onClick={() => setActivePage('membership')}
+                className="px-6 py-3 rounded-full font-semibold text-sm bg-white border border-gray-200 text-totc-navy hover:bg-gray-50 transition-all shadow-sm"
+              >
+                Pro პაკეტზე გადასვლა
+              </button>
+            )}
           </div>
         </div>
 
@@ -154,9 +187,37 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500 shrink-0">
               <Clock className="w-6 h-6" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">ნასწავლი საათები</p>
-              <h3 className="font-poppins font-bold text-2xl text-totc-navy">{estimatedHours} სთ</h3>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">სასწავლო დრო</p>
+              <h3 className="font-poppins font-bold text-2xl text-totc-navy flex items-center gap-1.5">
+                <span>
+                  ⏱️ {(() => {
+                    const sec = Number(watchStats?.totalWatchSeconds ?? watchStats?.TotalWatchSeconds ?? 0);
+                    if (sec > 0) {
+                      if (sec >= 3600) return `${(sec / 3600).toFixed(1)} სთ`;
+                      const mins = Math.floor(sec / 60);
+                      const remSec = sec % 60;
+                      if (mins > 0) return remSec > 0 ? `${mins} წთ ${remSec} წმ` : `${mins} წთ`;
+                      return `${sec} წმ`;
+                    }
+                    const hrs = watchStats?.totalWatchHours ?? watchStats?.TotalWatchHours;
+                    return hrs != null ? `${Number(hrs).toFixed(1)} სთ` : `${estimatedHours} სთ`;
+                  })()}
+                </span>
+              </h3>
+              {(watchStats?.mostWatchedCourseTitle || watchStats?.MostWatchedCourseTitle || watchStats?.mostActiveCourseTitle || watchStats?.MostActiveCourseTitle) ? (
+                <div
+                  className="mt-1.5 flex items-center gap-1"
+                  title={`ყველაზე აქტიური კურსი: ${watchStats.mostWatchedCourseTitle || watchStats.MostWatchedCourseTitle || watchStats.mostActiveCourseTitle || watchStats.MostActiveCourseTitle}`}
+                >
+                  <span className="text-[10px] text-totc-gray font-medium shrink-0">აქტიური:</span>
+                  <span className="inline-block max-w-[140px] truncate text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-totc-teal border border-teal-200">
+                    {watchStats.mostWatchedCourseTitle || watchStats.MostWatchedCourseTitle || watchStats.mostActiveCourseTitle || watchStats.MostActiveCourseTitle}
+                  </span>
+                </div>
+              ) : (
+                <p className="text-[11px] text-totc-gray mt-0.5">აქტიური ყურების დრო</p>
+              )}
             </div>
           </div>
 

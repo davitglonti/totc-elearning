@@ -21,6 +21,7 @@ import {
   AdminCmsSettingsTab,
   AdminMembershipCmsTab,
   AdminCorporateInquiriesTab,
+  AdminOrganizationsTab,
   CourseReviewModal,
   CreateInstructorModal
 } from '../components/admin';
@@ -39,6 +40,8 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
   const [ordersList, setOrdersList] = useState([]);
   const [categoriesList, setCategoriesList] = useState([]);
   const [corporateInquiriesList, setCorporateInquiriesList] = useState([]);
+  const [organizationsList, setOrganizationsList] = useState([]);
+  const [watchTimeOverview, setWatchTimeOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [actionMessage, setActionMessage] = useState(null);
@@ -133,13 +136,15 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
   const loadAdminData = async () => {
     try {
       setRefreshing(true);
-      const [statsData, usersData, coursesData, ordersData, categoriesData, inquiriesData] = await Promise.all([
+      const [statsData, usersData, coursesData, ordersData, categoriesData, inquiriesData, organizationsData, watchTimeData] = await Promise.all([
         api.admin.getStats(),
         api.admin.getUsers(),
         api.admin.getCourses(),
         api.admin.getOrders(),
         api.categories.getAll(),
         api.corporateInquiries.getAll().catch(() => []),
+        api.adminOrganizations.getAll().catch(() => []),
+        (typeof api.admin?.getWatchTimeOverview === 'function' ? api.admin.getWatchTimeOverview() : Promise.resolve(null)).catch(() => null),
       ]);
 
       setStats(statsData);
@@ -148,6 +153,8 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       setOrdersList(ordersData || []);
       setCategoriesList(categoriesData || []);
       setCorporateInquiriesList(inquiriesData || []);
+      setOrganizationsList(Array.isArray(organizationsData) ? organizationsData : []);
+      setWatchTimeOverview(watchTimeData);
     } catch (err) {
       console.error('Failed to load admin telemetry:', err);
       setActionMessage({ type: 'error', text: 'ადმინის API-სთან დაკავშირების შეცდომა: ' + err.message });
@@ -565,6 +572,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       group: 'მომხმარებლები & ორგანიზაციები',
       items: [
         { id: 'users', label: 'მომხმარებლები & როლები', icon: Users, count: usersList.length, alert: false },
+        { id: 'organizations', label: 'ორგანიზაციები / B2B', icon: Building2, count: organizationsList.length, alert: false },
         { 
           id: 'corporate_inquiries', 
           label: 'კორპორატიული მოთხოვნები', 
@@ -615,6 +623,12 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       category: 'მომხმარებლები',
       description: 'სტუდენტების, ინსტრუქტორებისა და ადმინისტრატორების მართვა, როლების მინიჭება და ახალი ინსტრუქტორის რეგისტრაცია.',
       icon: Users
+    },
+    organizations: {
+      title: 'ორგანიზაციები / B2B ლიცენზიები',
+      category: 'მომხმარებლები & ორგანიზაციები',
+      description: 'კორპორატიული ორგანიზაციების, ლიცენზირებული ადგილების (Seats), კურსებზე წვდომისა და HR ადმინისტრატორების მართვა.',
+      icon: Building2
     },
     corporate_inquiries: {
       title: 'კორპორატიული შეთავაზების მოთხოვნები',
@@ -1085,7 +1099,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
 
             {/* Tab 1: Overview */}
             {activeTab === 'overview' && (
-              <AdminOverviewTab stats={stats} ordersList={ordersList} setActiveTab={setActiveTab} />
+              <AdminOverviewTab stats={stats} ordersList={ordersList} watchTimeOverview={watchTimeOverview} setActiveTab={setActiveTab} />
             )}
 
         {/* Tab 2: Approvals */}
@@ -1117,7 +1131,17 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
           />
         )}
 
-        {/* Tab 3.5: Corporate Inquiries */}
+        {/* Tab 3.5: B2B Organizations */}
+        {activeTab === 'organizations' && (
+          <AdminOrganizationsTab
+            organizations={organizationsList}
+            courses={coursesList}
+            onRefresh={loadAdminData}
+            setActionMessage={setActionMessage}
+          />
+        )}
+
+        {/* Tab 3.6: Corporate Inquiries */}
         {activeTab === 'corporate_inquiries' && (
           <AdminCorporateInquiriesTab 
             inquiries={corporateInquiriesList}

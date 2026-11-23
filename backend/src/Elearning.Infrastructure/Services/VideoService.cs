@@ -13,11 +13,16 @@ public class VideoService : IVideoService
 {
     private readonly ElearningDbContext _context;
     private readonly IBunnyStreamService _bunnyStreamService;
+    private readonly ICourseAccessService _courseAccessService;
 
-    public VideoService(ElearningDbContext context, IBunnyStreamService bunnyStreamService)
+    public VideoService(
+        ElearningDbContext context,
+        IBunnyStreamService bunnyStreamService,
+        ICourseAccessService? courseAccessService = null)
     {
         _context = context;
         _bunnyStreamService = bunnyStreamService;
+        _courseAccessService = courseAccessService ?? new CourseAccessService(_context);
     }
 
     public async Task<SignedVideoPlaybackDto> GetAuthorizedPlaybackAsync(
@@ -87,25 +92,8 @@ public class VideoService : IVideoService
             throw new UnauthorizedAccessException("User not found.");
         }
 
-        // 3. Authorization Rule B: Administrators and the course instructor have full access
-        var isInstructorOrAdmin = user.Role == UserRole.Admin || course.InstructorId == user.Id;
-        if (isInstructorOrAdmin)
-        {
-            return _bunnyStreamService.GenerateSignedPlayback(resolvedVideoId, ttlSeconds);
-        }
-
-        // 3. Authorization Rule C: Actively enrolled students have access
-        var isEnrolled = await _context.Enrollments.AnyAsync(
-            e => e.CourseId == parentCourseId && e.UserId == user.Id);
-        if (isEnrolled)
-        {
-            return _bunnyStreamService.GenerateSignedPlayback(resolvedVideoId, ttlSeconds);
-        }
-
-        // 3. Authorization Rule D: Users with active platform subscription have access
-        var isSubscribed = user.IsSubscribed &&
-            (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > DateTime.UtcNow);
-        if (isSubscribed)
+        // 3. Authorization Rules B/C/D + B2B: Admin, course instructor, enrolled student, active Pro subscriber, or B2B licensed member
+        if (await _courseAccessService.HasCourseAccessAsync(user.Id, parentCourseId))
         {
             return _bunnyStreamService.GenerateSignedPlayback(resolvedVideoId, ttlSeconds);
         }

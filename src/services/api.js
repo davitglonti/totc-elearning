@@ -12,6 +12,7 @@ import { adminApi } from './api/adminApi';
 import { certificatesApi } from './api/certificatesApi';
 import { settingsApi, paymentsApi, promoCodesApi, subscriptionsApi } from './api/settingsApi';
 import { corporateInquiriesApi } from './api/corporateInquiriesApi';
+import { adminOrganizationsApi, companyApi } from './api/organizationsApi';
 
 export {
   request,
@@ -32,6 +33,8 @@ export {
   promoCodesApi,
   subscriptionsApi,
   corporateInquiriesApi,
+  adminOrganizationsApi,
+  companyApi,
 };
 
 export const api = {
@@ -51,6 +54,8 @@ export const api = {
   quizzes: quizzesApi,
   admin: adminApi,
   corporateInquiries: corporateInquiriesApi,
+  adminOrganizations: adminOrganizationsApi,
+  company: companyApi,
 };
 
 export default api;

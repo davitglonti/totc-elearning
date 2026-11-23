@@ -114,6 +114,9 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const authorId = (courseContent?.instructorId || activeCourse?.instructorId || '').toString().toLowerCase().trim();
   const userFullName = (resolvedUser?.fullName || '').toLowerCase().trim();
   const authorName = (courseContent?.instructorName || activeCourse?.instructorName || '').toLowerCase().trim();
+  const targetCourseId = activeCourse?.courseId || activeCourse?.id;
+  const courseId = targetCourseId;
+  const courseData = courseContent;
 
   // Helper to ensure local uploaded videos resolve to the backend server
   const resolveVideoUrl = (url) => {
@@ -1160,8 +1163,16 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                   title={activeLesson?.title}
                   moduleTitle={courseContent?.sections?.find(s => s.lessons?.some(l => l.id === activeLesson?.id))?.title}
                   currentUser={currentUser}
+                  courseId={courseData?.id || targetCourseId || courseId}
+                  lessonId={activeLesson?.id}
+                  initialTime={activeLesson?.lastWatchedPositionSeconds || 0}
                   seekTo={seekRequest}
-                  onTimeUpdate={(seconds) => setCurrentVideoTime(seconds)}
+                  onTimeUpdate={(seconds) => {
+                    setCurrentVideoTime(seconds);
+                    if (activeLesson?.id) {
+                      activeLesson.lastWatchedPositionSeconds = seconds;
+                    }
+                  }}
                   onEnded={() => {
                     if (activeLesson?.id && !completedLessonIds.has(activeLesson.id)) {
                       handleCompleteCurrentLesson();

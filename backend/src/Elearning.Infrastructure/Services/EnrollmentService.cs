@@ -14,17 +14,25 @@ public class EnrollmentService : IEnrollmentService
 {
     private readonly ElearningDbContext _context;
     private readonly ICertificateService? _certificateService;
+    private readonly ICourseAccessService _courseAccessService;
 
-    public EnrollmentService(ElearningDbContext context, ICertificateService? certificateService = null)
+    public EnrollmentService(
+        ElearningDbContext context,
+        ICertificateService? certificateService = null,
+        ICourseAccessService? courseAccessService = null)
     {
         _context = context;
         _certificateService = certificateService;
+        _courseAccessService = courseAccessService ?? new CourseAccessService(_context);
     }
 
     public async Task<List<MyCourseDto>> GetUserCoursesAsync(Guid userId)
     {
         var user = await _context.Users.FindAsync(userId);
         var isSubscribed = user != null && user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > DateTime.UtcNow);
+        var (hasAllOrgCourses, selectedOrgCourseIds) = user != null
+            ? await _courseAccessService.GetOrganizationCourseAccessAsync(userId)
+            : (false, new HashSet<Guid>());
 
         var enrollments = await _context.Enrollments
             .Include(e => e.Course).ThenInclude(c => c!.Instructor)
@@ -62,18 +70,24 @@ public class EnrollmentService : IEnrollmentService
                 TotalLessonsCount = totalLessons,
                 ProgressPercentage = percentage,
                 IsCompleted = e.IsCompleted || (totalLessons > 0 && completedCount == totalLessons),
-                IsProAccess = isSubscribed
+                IsProAccess = isSubscribed || hasAllOrgCourses || selectedOrgCourseIds.Contains(e.CourseId)
             });
         }
 
-        // If user is a Pro Subscriber, automatically include all other published courses!
-        if (isSubscribed)
+        // Dynamically include published+approved courses unlocked via personal Pro subscription or B2B organization license (without creating Enrollment rows)
+        if (isSubscribed || hasAllOrgCourses || selectedOrgCourseIds.Count > 0)
         {
-            var otherCourses = await _context.Courses
+            var dynamicCoursesQuery = _context.Courses
                 .Include(c => c.Instructor)
                 .Include(c => c.Sections).ThenInclude(s => s.Lessons)
-                .Where(c => c.IsPublished && !enrolledCourseIds.Contains(c.Id))
-                .ToListAsync();
+                .Where(c => !c.IsDeleted && c.IsPublished && c.ApprovalStatus == "Approved" && !enrolledCourseIds.Contains(c.Id));
+
+            if (!isSubscribed && !hasAllOrgCourses)
+            {
+                dynamicCoursesQuery = dynamicCoursesQuery.Where(c => selectedOrgCourseIds.Contains(c.Id));
+            }
+
+            var otherCourses = await dynamicCoursesQuery.ToListAsync();
 
             foreach (var c in otherCourses)
             {
@@ -119,14 +133,19 @@ public class EnrollmentService : IEnrollmentService
         if (course == null)
             throw new KeyNotFoundException("Course not found.");
 
-        var isSubscribed = user != null && user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > DateTime.UtcNow);
-        var isInstructorOrAdmin = user != null && (user.Role == Domain.Enums.UserRole.Admin || course.InstructorId == user.Id || (!string.IsNullOrWhiteSpace(user.Email) && course.Instructor != null && course.Instructor.Email.ToLower() == user.Email.ToLower()));
+        var isInstructorOrAdmin = IsInstructorOrAdmin(user, course);
 
-        // Access is granted if user is the course instructor, admin, individually enrolled, OR has an active Pro subscription!
-        var isEnrolled = isInstructorOrAdmin || isSubscribed || (user != null && await _context.Enrollments.AnyAsync(e => e.CourseId == courseId && e.UserId == user.Id));
+        if (!IsCoursePublished(course) && !isInstructorOrAdmin)
+        {
+            throw new UnauthorizedAccessException("This course is not currently published.");
+        }
 
+        // Access is granted if user is the course instructor, admin, individually enrolled, active Pro subscriber, or B2B licensed
+        var isEnrolled = isInstructorOrAdmin || (user != null && await _courseAccessService.HasCourseAccessAsync(user.Id, courseId));
+
+        var progressUserId = user?.Id ?? userId;
         var userProgressMap = await _context.LessonProgresses
-            .Where(lp => lp.UserId == userId)
+            .Where(lp => lp.UserId == progressUserId)
             .ToDictionaryAsync(lp => lp.LessonId, lp => lp);
 
         var allLessons = course.Sections.SelectMany(s => s.Lessons).ToList();
@@ -185,16 +204,26 @@ public class EnrollmentService : IEnrollmentService
     public async Task<bool> CompleteLessonAsync(Guid lessonId, Guid userId, CompleteLessonDto dto)
     {
         var lesson = await _context.Lessons
-            .Include(l => l.Section).ThenInclude(s => s!.Course)
+            .Include(l => l.Section)
+                .ThenInclude(s => s!.Course)
+                    .ThenInclude(c => c!.Instructor)
             .FirstOrDefaultAsync(l => l.Id == lessonId);
 
         if (lesson == null)
             throw new KeyNotFoundException("Lesson not found.");
 
+        var lessonCourse = lesson.Section?.Course;
+        var user = await _context.Users.FindAsync(userId);
+        var isInstructorOrAdmin = lessonCourse != null && IsInstructorOrAdmin(user, lessonCourse);
+
+        if (lessonCourse == null || (!IsCoursePublished(lessonCourse) && !isInstructorOrAdmin))
+        {
+            throw new UnauthorizedAccessException("This course is not currently published.");
+        }
+
         var courseId = lesson.Section!.CourseId;
 
-        // Auto-enroll active Pro subscriber if not explicitly enrolled
-        var user = await _context.Users.FindAsync(userId);
+        // Auto-enroll active personal Pro subscriber only (NEVER create Enrollment rows for B2B org access)
         var isSubscribed = user != null && user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > DateTime.UtcNow);
         var isEnrolled = await _context.Enrollments.AnyAsync(e => e.CourseId == courseId && e.UserId == userId);
 
@@ -211,7 +240,9 @@ public class EnrollmentService : IEnrollmentService
             isEnrolled = true;
         }
 
-        if (!isEnrolled && !lesson.IsFreePreview)
+        var hasAccess = isEnrolled || await _courseAccessService.HasCourseAccessAsync(userId, courseId);
+
+        if (!hasAccess && !lesson.IsFreePreview)
         {
             throw new UnauthorizedAccessException("You must be enrolled in the course to complete lessons.");
         }
@@ -290,8 +321,8 @@ public class EnrollmentService : IEnrollmentService
             // Persist lesson progress before querying completed counts so the newly completed final lesson is included.
             await _context.SaveChangesAsync();
 
-            // Check if all lessons are now complete to mark enrollment completed and issue Certificate
-            if (isEnrolled && dto.MarkAsComplete)
+            // Check if all lessons are now complete to mark enrollment completed (if present) and issue Certificate
+            if (hasAccess && dto.MarkAsComplete)
             {
                 var allLessonIds = await _context.Lessons
                     .Where(l => l.Section!.CourseId == courseId)
@@ -380,6 +411,9 @@ public class EnrollmentService : IEnrollmentService
         if (course == null)
             throw new KeyNotFoundException("Course not found.");
 
+        if (!IsCoursePublished(course))
+            throw new InvalidOperationException("Cannot enroll in an unpublished or deleted course.");
+
         var alreadyEnrolled = await _context.Enrollments.AnyAsync(e => e.UserId == userId && e.CourseId == courseId);
         if (alreadyEnrolled)
             return true; // Already active
@@ -396,6 +430,12 @@ public class EnrollmentService : IEnrollmentService
 
             if (!isSubscribed && !isInstructorOrAdmin && !hasPaidOrder)
             {
+                if (await _courseAccessService.HasCourseAccessAsync(userId, courseId))
+                {
+                    // B2B organization access is evaluated dynamically; never persist a permanent Enrollment row
+                    return true;
+                }
+
                 throw new UnauthorizedAccessException("This is a paid course. Enrollment requires an active Pro subscription or a completed paid order.");
             }
         }
@@ -433,8 +473,8 @@ public class EnrollmentService : IEnrollmentService
 
     public async Task<ReviewDto> AddCourseReviewAsync(Guid courseId, Guid userId, CreateReviewDto dto)
     {
-        var isEnrolled = await _context.Enrollments.AnyAsync(e => e.CourseId == courseId && e.UserId == userId);
-        if (!isEnrolled)
+        var hasAccess = await _courseAccessService.HasCourseAccessAsync(userId, courseId);
+        if (!hasAccess)
             throw new UnauthorizedAccessException("Only enrolled students can review this course.");
 
         var review = new Review
@@ -462,4 +502,17 @@ public class EnrollmentService : IEnrollmentService
             CreatedAt = review.CreatedAt
         };
     }
+
+    private static bool IsCoursePublished(Course course) =>
+        !course.IsDeleted
+        && course.IsPublished
+        && string.Equals(course.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsInstructorOrAdmin(User? user, Course course) =>
+        user != null && (
+            user.Role == UserRole.Admin
+            || course.InstructorId == user.Id
+            || (!string.IsNullOrWhiteSpace(user.Email)
+                && course.Instructor != null
+                && string.Equals(course.Instructor.Email, user.Email, StringComparison.OrdinalIgnoreCase)));
 }

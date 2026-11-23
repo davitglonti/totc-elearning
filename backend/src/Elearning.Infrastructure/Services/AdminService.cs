@@ -54,12 +54,56 @@ public class AdminService : IAdminService
 
     public async Task<List<AdminUserListItemDto>> GetUsersAsync()
     {
-        return await _context.Users
+        var users = await _context.Users
             .AsNoTracking()
             .Include(u => u.AuthoredCourses)
             .Include(u => u.Enrollments)
             .OrderByDescending(u => u.CreatedAt)
-            .Select(u => new AdminUserListItemDto
+            .ToListAsync();
+
+        var userWatchStats = await _context.WatchTimeRecords
+            .AsNoTracking()
+            .GroupBy(w => w.UserId)
+            .Select(g => new
+            {
+                UserId = g.Key,
+                TotalSeconds = g.Sum(x => x.WatchedSeconds)
+            })
+            .ToDictionaryAsync(x => x.UserId, x => x.TotalSeconds);
+
+        var mostWatchedCourses = await _context.WatchTimeRecords
+            .AsNoTracking()
+            .GroupBy(w => new { w.UserId, w.CourseId })
+            .Select(g => new
+            {
+                g.Key.UserId,
+                g.Key.CourseId,
+                TotalSeconds = g.Sum(x => x.WatchedSeconds)
+            })
+            .OrderByDescending(x => x.TotalSeconds)
+            .ToListAsync();
+
+        var topCourseByUser = mostWatchedCourses
+            .GroupBy(x => x.UserId)
+            .ToDictionary(g => g.Key, g => g.First().CourseId);
+
+        var topCourseIds = topCourseByUser.Values.Distinct().ToList();
+        var courseTitles = await _context.Courses
+            .AsNoTracking()
+            .Where(c => topCourseIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => c.Title);
+
+        return users.Select(u =>
+        {
+            var userSeconds = userWatchStats.GetValueOrDefault(u.Id, 0);
+            var watchHours = Math.Round((double)userSeconds / 3600.0, 1);
+            string? mostWatchedTitle = null;
+            if (topCourseByUser.TryGetValue(u.Id, out var cid) && courseTitles.TryGetValue(cid, out var title))
+            {
+                mostWatchedTitle = title;
+            }
+
+            return new AdminUserListItemDto
             {
                 Id = u.Id,
                 FullName = u.FullName,
@@ -71,9 +115,11 @@ public class AdminService : IAdminService
                 AvatarUrl = u.AvatarUrl,
                 CreatedAt = u.CreatedAt,
                 AuthoredCoursesCount = u.AuthoredCourses.Count,
-                EnrollmentsCount = u.Enrollments.Count
-            })
-            .ToListAsync();
+                EnrollmentsCount = u.Enrollments.Count,
+                TotalWatchHours = watchHours,
+                MostWatchedCourseTitle = mostWatchedTitle
+            };
+        }).ToList();
     }
 
     public async Task<AdminUserListItemDto> CreateInstructorAsync(CreateInstructorDto dto)

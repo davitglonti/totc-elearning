@@ -70,6 +70,7 @@ var useSqlServer = connectionString.Contains("Server=", StringComparison.Ordinal
 
 builder.Services.AddDbContext<ElearningDbContext>(options =>
 {
+    options.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
     if (useSqlServer)
     {
         options.UseSqlServer(connectionString);
@@ -102,6 +103,9 @@ builder.Services.AddScoped<ISettingsService, SettingsService>();
 builder.Services.AddScoped<IVideoService, VideoService>();
 builder.Services.AddScoped<IInstructorCourseService, InstructorCourseService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<IWatchTimeService, WatchTimeService>();
+builder.Services.AddScoped<ICourseAccessService, CourseAccessService>();
+builder.Services.AddScoped<IOrganizationService, OrganizationService>();
 
 // Health Checks & Observability
 builder.Services.AddHealthChecks()
@@ -341,6 +345,13 @@ app.Use(async (context, next) =>
                 statusCode = StatusCodes.Status400BadRequest;
                 title = "Bad Request";
                 type = "https://tools.ietf.org/html/rfc7231#section-6.5.1";
+                break;
+
+            case DbUpdateConcurrencyException:
+                statusCode = StatusCodes.Status409Conflict;
+                title = "Conflict";
+                type = "https://tools.ietf.org/html/rfc7231#section-6.5.8";
+                detail = "The resource was modified or deleted by another request. Please refresh and try again.";
                 break;
 
             case QuizCooldownException cooldownEx:

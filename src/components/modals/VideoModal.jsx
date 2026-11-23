@@ -1,44 +1,88 @@
-import React from 'react';
-import { X, Play } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { X, Play, Video, Sparkles } from 'lucide-react';
+import BunnyPlayer from '../BunnyPlayer';
 
-export function VideoModal({ isOpen, onClose }) {
+export function VideoModal({ 
+  isOpen, 
+  onClose, 
+  videoUrl, 
+  title, 
+  courseTitle, 
+  poster,
+  currentUser 
+}) {
+  // Close on Escape key press
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl bg-black rounded-3xl overflow-hidden shadow-2xl border border-white/20">
-        
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/20 hover:bg-white/40 flex items-center justify-center text-white transition-colors"
-        >
-          <X className="w-6 h-6" />
-        </button>
-
-        {/* Video Player */}
-        <div className="aspect-video w-full relative bg-slate-900 flex flex-col justify-between p-6">
-          <div className="z-10 flex items-center justify-between text-white">
-            <div className="flex items-center gap-3">
-              <span className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
-              <span className="font-semibold text-lg">TOTC ვირტუალური საკლასო ოთახის დემო</span>
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
+      onClick={onClose}
+    >
+      <div 
+        className="relative w-full max-w-5xl bg-slate-950 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-white/10 flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Header Bar */}
+        <div className="px-5 py-3.5 bg-slate-900 border-b border-white/10 flex items-center justify-between text-white z-20">
+          <div className="flex items-center gap-2.5 min-w-0 pr-4">
+            <span className="w-8 h-8 rounded-xl bg-teal-500/20 text-totc-teal flex items-center justify-center shrink-0">
+              <Video className="w-4 h-4 text-totc-teal" />
+            </span>
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-white truncate">
+                {title || 'კურსის გაცნობითი ვიდეო ლექცია'}
+              </h3>
+              {courseTitle && (
+                <p className="text-[11px] text-gray-400 truncate">
+                  {courseTitle}
+                </p>
+              )}
             </div>
-            <span className="text-xs bg-white/20 px-3 py-1 rounded-full">ინტერაქტიული ტური</span>
           </div>
 
-          <div className="flex flex-col items-center justify-center space-y-4 my-auto">
-            <div className="w-20 h-20 rounded-full bg-totc-cyan flex items-center justify-center text-white shadow-2xl">
-              <Play className="w-8 h-8 fill-white ml-1" />
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 flex items-center justify-center text-white transition-colors shrink-0"
+            title="დახურვა (Esc)"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Video Player Container */}
+        <div className="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
+          {videoUrl ? (
+            <BunnyPlayer
+              src={videoUrl}
+              poster={poster || '/assets/classroom_feature.png'}
+              title={title || 'კურსის გაცნობითი ვიდეო'}
+              moduleTitle={courseTitle || 'TOTC E-Learning'}
+              autoPlay={true}
+              currentUser={currentUser}
+            />
+          ) : (
+            <div className="flex flex-col items-center justify-center p-8 text-center text-white/80 space-y-3">
+              <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center">
+                <Play className="w-7 h-7 text-totc-teal fill-totc-teal ml-1" />
+              </div>
+              <p className="font-semibold text-base">
+                ამ კურსზე საცდელი ვიდეო ჯერ არ არის ატვირთული
+              </p>
+              <p className="text-xs text-gray-400 max-w-sm">
+                ინსტრუქტორი უახლოეს პერიოდში განათავსებს შესავალ ვიდეო ლექციას.
+              </p>
             </div>
-            <p className="text-white font-medium text-lg max-w-md text-center">
-              გაეცანით რევოლუციურ Zoom-ინტეგრირებულ ინტერაქტიულ სასწავლო ინსტრუმენტებს.
-            </p>
-          </div>
-
-          <div className="z-10 flex items-center justify-between text-xs text-white/60 border-t border-white/10 pt-4">
-            <span>HD 1080p • 60 FPS</span>
-            <span>ხანგრძლივობა: 2:45</span>
-          </div>
+          )}
         </div>
 
       </div>

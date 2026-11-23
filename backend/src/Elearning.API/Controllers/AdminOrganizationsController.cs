@@ -1,0 +1,106 @@
+using Elearning.Application.DTOs;
+using Elearning.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Elearning.API.Controllers;
+
+/// <summary>
+/// SuperAdmin endpoints for provisioning and managing B2B corporate organizations, seat limits, and OrgAdmins.
+/// </summary>
+[Authorize(Roles = "Admin")]
+[Route("api/admin/organizations")]
+public class AdminOrganizationsController : BaseApiController
+{
+    private readonly IOrganizationService _organizationService;
+
+    public AdminOrganizationsController(IOrganizationService organizationService)
+    {
+        _organizationService = organizationService;
+    }
+
+    /// <summary>
+    /// List all B2B organizations with seat telemetry and assigned HR administrators.
+    /// </summary>
+    [HttpGet]
+    [ProducesResponseType(typeof(List<OrganizationSummaryDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll()
+    {
+        var organizations = await _organizationService.GetAllOrganizationsAsync();
+        return Ok(organizations);
+    }
+
+    /// <summary>
+    /// Create a new B2B corporate organization and optionally invite/activate an initial OrgAdmin.
+    /// </summary>
+    [HttpPost]
+    [ProducesResponseType(typeof(OrganizationSummaryDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Create([FromBody] CreateOrganizationDto dto)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        return await ExecuteSafeAsync(async () =>
+        {
+            var created = await _organizationService.CreateOrganizationAsync(dto, CurrentUserId.Value);
+            return StatusCode(StatusCodes.Status201Created, created);
+        });
+    }
+
+    /// <summary>
+    /// Update an organization's seat limit, access type, selected courses, active status, domain, or subscription window.
+    /// </summary>
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(typeof(OrganizationSummaryDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateOrganizationDto dto)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        return await ExecuteSafeAsync(async () =>
+        {
+            var updated = await _organizationService.UpdateOrganizationAsync(id, dto, CurrentUserId.Value);
+            return Ok(updated);
+        });
+    }
+
+    /// <summary>
+    /// Add or remove an OrgAdmin (HR representative) for a B2B organization.
+    /// </summary>
+    [HttpPost("{id:guid}/admins")]
+    [ProducesResponseType(typeof(OrganizationSummaryDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ManageAdmin(Guid id, [FromBody] ManageOrganizationAdminDto dto)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        return await ExecuteSafeAsync(async () =>
+        {
+            var updated = await _organizationService.ManageOrganizationAdminAsync(id, dto, CurrentUserId.Value);
+            return Ok(updated);
+        });
+    }
+
+    private async Task<IActionResult> ExecuteSafeAsync(Func<Task<IActionResult>> action)
+    {
+        try
+        {
+            return await action();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+}

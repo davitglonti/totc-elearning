@@ -24,6 +24,8 @@ const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const InstructorProfilePage = lazy(() => import('./pages/InstructorProfilePage'));
 const CertificateDetailPage = lazy(() => import('./pages/CertificateDetailPage'));
 const CorporateInquiryPage = lazy(() => import('./pages/CorporateInquiryPage'));
+const CompanyDashboardPage = lazy(() => import('./pages/CompanyDashboardPage'));
+const InvitePage = lazy(() => import('./pages/InvitePage'));
 
 function PageLoadingFallback() {
   return (
@@ -57,7 +59,7 @@ const slugify = (text, id) => {
 /**
  * Maps page state to the browser's address bar URL path
  */
-const getPathForPage = (page, course, playCourse, instructor) => {
+const getPathForPage = (page, course, playCourse, instructor, extraToken) => {
   switch (page) {
     case 'home':
       return '/';
@@ -69,6 +71,12 @@ const getPathForPage = (page, course, playCourse, instructor) => {
       return '/forgot-password';
     case 'reset-password':
       return '/reset-password';
+    case 'invite': {
+      const tok = typeof extraToken === 'string' ? extraToken.trim() : '';
+      return tok ? `/invite?token=${encodeURIComponent(tok)}` : '/invite';
+    }
+    case 'company-dashboard':
+      return '/company-dashboard';
     case 'instructor-profile': {
       const name = instructor?.fullName || instructor?.instructorName || instructor?.name || (typeof instructor === 'string' ? instructor : 'profile');
       return `/instructor/${slugify(name, instructor?.id)}`;
@@ -116,6 +124,82 @@ const getPathForPage = (page, course, playCourse, instructor) => {
   }
 };
 
+/**
+ * Pure authorization resolver for protected routes
+ */
+const resolveAuthorizedRoute = (targetPage, user) => {
+  if (targetPage === 'dashboard' || targetPage === 'course-player') {
+    if (!user) {
+      return {
+        allowed: false,
+        page: 'login',
+        notice: 'Please log in to access your personal courses and learning dashboard.',
+      };
+    }
+    return { allowed: true, page: targetPage, notice: '' };
+  }
+
+  if (targetPage === 'instructor-dashboard' || targetPage === 'create-course' || targetPage === 'edit-course') {
+    if (!user) {
+      return {
+        allowed: false,
+        page: 'login',
+        notice: 'Instructor credentials required to access the Instructor Studio.',
+      };
+    }
+    if (user.role !== 'Instructor' && user.role !== 'Admin') {
+      return {
+        allowed: false,
+        page: 'dashboard',
+        notice: 'Access denied: You need an Instructor account to view this page.',
+      };
+    }
+    return { allowed: true, page: targetPage, notice: '' };
+  }
+
+  if (targetPage === 'admin-dashboard') {
+    if (!user) {
+      return {
+        allowed: false,
+        page: 'login',
+        notice: 'Admin credentials required to access the Admin Console.',
+      };
+    }
+    if (user.role !== 'Admin') {
+      return {
+        allowed: false,
+        page: user.role === 'Instructor' ? 'instructor-dashboard' : 'dashboard',
+        notice: 'Access denied: Administrator privileges required.',
+      };
+    }
+    return { allowed: true, page: targetPage, notice: '' };
+  }
+
+  if (targetPage === 'company-dashboard') {
+    if (!user) {
+      return {
+        allowed: false,
+        page: 'login',
+        notice: 'Organization Administrator credentials required to access the Company Dashboard.',
+      };
+    }
+    if (!user.isOrgAdmin) {
+      return {
+        allowed: false,
+        page: user.role === 'Admin'
+          ? 'admin-dashboard'
+          : user.role === 'Instructor'
+          ? 'instructor-dashboard'
+          : 'dashboard',
+        notice: 'Access denied: Organization Administrator (OrgAdmin) privileges required.',
+      };
+    }
+    return { allowed: true, page: targetPage, notice: '' };
+  }
+
+  return { allowed: true, page: targetPage, notice: '' };
+};
+
 export default function App() {
   const [activePage, setActivePage] = useState('home');
   const [isScrolled, setIsScrolled] = useState(false);
@@ -127,13 +211,24 @@ export default function App() {
   const [certificateIdentifier, setCertificateIdentifier] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
   const [resetPasswordToken, setResetPasswordToken] = useState('');
+  const [inviteToken, setInviteToken] = useState('');
   const [enrolledCourseIds, setEnrolledCourseIds] = useState(new Set());
   const [securityNotice, setSecurityNotice] = useState('');
 
   // Modals state
   const [authModal, setAuthModal] = useState({ isOpen: false, mode: 'login' });
   const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [videoModalData, setVideoModalData] = useState(null);
   const [assessmentModalOpen, setAssessmentModalOpen] = useState(false);
+
+  const handleOpenVideoModal = (data = null) => {
+    setVideoModalData(data);
+    setVideoModalOpen(true);
+  };
+  const handleCloseVideoModal = () => {
+    setVideoModalOpen(false);
+    setVideoModalData(null);
+  };
 
   // Synchronize enrolled courses set for direct classroom routing
   useEffect(() => {
@@ -154,70 +249,115 @@ export default function App() {
   }, [currentUser]);
 
   useEffect(() => {
-    // 1. Check local storage for existing session
+    let mounted = true;
+    // 1. Check local storage for existing session & sync fresh profile if token exists
     const user = api.auth.getCurrentUser();
     if (user) {
       setCurrentUser(user);
     }
 
+    const syncProfileOnMount = async () => {
+      if (!api.auth.getToken()) return null;
+      try {
+        const profile = await api.users.getProfile();
+        if (mounted && profile) {
+          setCurrentUser(profile);
+          localStorage.setItem('totc_user', JSON.stringify(profile));
+        }
+        return profile;
+      } catch {
+        // Handle 401 or transient network errors silently
+        return null;
+      }
+    };
+
+    const profilePromise = syncProfileOnMount();
+
     // 2. Synchronize route and load course from browser URL on initial visit or refresh (F5)
     const syncRouteFromUrl = async () => {
       const path = window.location.pathname.toLowerCase();
+      const cleanPath = path.length > 1 ? path.replace(/\/+$/, '') : path;
 
-      try {
-        const coursesRes = await api.courses.getAll({ pageSize: 50 });
-        const allAvailableCourses = coursesRes.items || [];
-
-        // Route: /learn/:courseSlug (Interactive Video Classroom)
-        if (path.startsWith('/learn/')) {
-          const rawSlug = decodeURIComponent(path.replace('/learn/', '').replace(/\/$/, ''));
-          const matched = allAvailableCourses.find(c => 
-            (c.id && c.id.toLowerCase() === rawSlug) || 
-            (c.courseId && c.courseId.toLowerCase() === rawSlug) ||
-            slugify(c.title, c.id) === rawSlug ||
-            (c.title && c.title.toLowerCase().startsWith(rawSlug.replace(/-+$/, '')))
-          ) || allAvailableCourses[0];
-          if (matched) {
-            setActiveCourseToPlay(matched);
-            setSelectedCourse(matched);
-          }
-          setActivePage('course-player');
-          return;
+      const navigateGuardedFromUrl = (targetPage) => {
+        const activeUser = api.auth.getCurrentUser();
+        const decision = resolveAuthorizedRoute(targetPage, activeUser);
+        if (!decision.allowed) {
+          setSecurityNotice(decision.notice);
+          const fallbackPath = getPathForPage(decision.page);
+          window.history.replaceState({ page: decision.page, path: fallbackPath }, '', fallbackPath);
+        } else {
+          setSecurityNotice('');
         }
+        setActivePage(decision.page);
+      };
 
-        // Route: /courses/:courseSlug (Course Detail Page)
-        if (path.startsWith('/courses/')) {
-          const rawSlug = decodeURIComponent(path.replace('/courses/', '').replace(/\/$/, ''));
-          if (rawSlug && rawSlug !== 'all' && rawSlug !== 'catalog') {
-            const matched = allAvailableCourses.find(c => 
-              (c.id && c.id.toLowerCase() === rawSlug) || 
+      if ((path.startsWith('/learn/') || cleanPath === '/learn') && !api.auth.getCurrentUser()) {
+        navigateGuardedFromUrl('course-player');
+        return;
+      }
+
+      if (path.startsWith('/learn/') || cleanPath === '/learn' || path.startsWith('/courses/')) {
+        try {
+          const coursesRes = await api.courses.getAll({ pageSize: 50 });
+          const allAvailableCourses = coursesRes.items || [];
+
+          // Route: /learn/:courseSlug (Interactive Video Classroom)
+          if (path.startsWith('/learn/') || cleanPath === '/learn') {
+            const rawSlug = decodeURIComponent(path.replace(/^\/learn\/?/, '').replace(/\/$/, ''));
+            const matched = allAvailableCourses.find(c =>
+              (c.id && c.id.toLowerCase() === rawSlug) ||
               (c.courseId && c.courseId.toLowerCase() === rawSlug) ||
               slugify(c.title, c.id) === rawSlug ||
               (c.title && c.title.toLowerCase().startsWith(rawSlug.replace(/-+$/, '')))
             ) || allAvailableCourses[0];
             if (matched) {
-              setSelectedCourse(matched);
               setActiveCourseToPlay(matched);
+              setSelectedCourse(matched);
             }
-            const activeUser = api.auth.getCurrentUser();
-            if (activeUser && (activeUser.isSubscribed || activeUser.role === 'Admin')) {
-              setActivePage('course-player');
+            navigateGuardedFromUrl('course-player');
+            return;
+          }
+
+          // Route: /courses/:courseSlug (Course Detail Page)
+          if (path.startsWith('/courses/')) {
+            const rawSlug = decodeURIComponent(path.replace('/courses/', '').replace(/\/$/, ''));
+            if (rawSlug && rawSlug !== 'all' && rawSlug !== 'catalog') {
+              const matched = allAvailableCourses.find(c =>
+                (c.id && c.id.toLowerCase() === rawSlug) ||
+                (c.courseId && c.courseId.toLowerCase() === rawSlug) ||
+                slugify(c.title, c.id) === rawSlug ||
+                (c.title && c.title.toLowerCase().startsWith(rawSlug.replace(/-+$/, '')))
+              ) || allAvailableCourses[0];
+              if (matched) {
+                setSelectedCourse(matched);
+                setActiveCourseToPlay(matched);
+              }
+              const activeUser = api.auth.getCurrentUser();
+              if (activeUser && (activeUser.isSubscribed || activeUser.role === 'Admin')) {
+                navigateGuardedFromUrl('course-player');
+                return;
+              }
+              setSecurityNotice('');
+              setActivePage('course-detail');
+              return;
+            } else {
+              setSecurityNotice('');
+              setActivePage('courses');
               return;
             }
-            setActivePage('course-detail');
-            return;
-          } else {
-            setActivePage('courses');
+          }
+        } catch (err) {
+          console.warn('Could not sync course from URL:', err.message);
+          if (path.startsWith('/learn/') || cleanPath === '/learn') {
+            navigateGuardedFromUrl('course-player');
             return;
           }
         }
-      } catch (err) {
-        console.warn('Could not sync course from URL:', err.message);
       }
 
       // Standard route mappings
       const loggedInUser = api.auth.getCurrentUser();
-      if (loggedInUser && (path === '/login' || path === '/register')) {
+      if (loggedInUser && (cleanPath === '/login' || cleanPath === '/register')) {
         const dest = loggedInUser.role === 'Instructor'
           ? 'instructor-dashboard'
           : loggedInUser.role === 'Admin'
@@ -225,47 +365,66 @@ export default function App() {
           : 'dashboard';
         const destPath = getPathForPage(dest);
         window.history.replaceState({ page: dest, path: destPath }, '', destPath);
+        setSecurityNotice('');
         setActivePage(dest);
         return;
       }
 
-      if (path === '/reset-password' || path.startsWith('/reset-password')) {
+      setSecurityNotice('');
+
+      if (cleanPath === '/invite' || cleanPath.startsWith('/invite/')) {
+        const params = new URLSearchParams(window.location.search);
+        const tok = (params.get('token') || '').trim();
+        setInviteToken(tok);
+        setActivePage('invite');
+      } else if (cleanPath === '/company-dashboard' || cleanPath.startsWith('/company-dashboard/')) {
+        if (api.auth.getToken() && !api.auth.getCurrentUser()?.isOrgAdmin) {
+          await profilePromise;
+        }
+        navigateGuardedFromUrl('company-dashboard');
+      } else if (cleanPath === '/reset-password' || cleanPath.startsWith('/reset-password')) {
         const params = new URLSearchParams(window.location.search);
         const tok = params.get('token') || params.get('resetToken') || '';
         setResetPasswordToken(tok);
         setActivePage('reset-password');
-      } else if (path === '/forgot-password') {
+      } else if (cleanPath === '/forgot-password') {
         setActivePage('forgot-password');
-      } else if (path === '/login') {
+      } else if (cleanPath === '/login') {
         setActivePage('login');
-      } else if (path === '/register') {
+      } else if (cleanPath === '/register') {
         setActivePage('register');
-      } else if (path.startsWith('/instructor/') && !path.startsWith('/instructor/courses') && !path.startsWith('/instructor/studio')) {
-        const rawInstructor = decodeURIComponent(path.replace('/instructor/', '').replace(/\/$/, ''));
+      } else if (cleanPath === '/instructor/courses/new' || cleanPath === '/create-course') {
+        navigateGuardedFromUrl('create-course');
+      } else if (
+        cleanPath === '/instructor' ||
+        cleanPath.startsWith('/instructor/studio') ||
+        cleanPath.startsWith('/instructor/courses')
+      ) {
+        navigateGuardedFromUrl('instructor-dashboard');
+      } else if (cleanPath.startsWith('/instructor/')) {
+        const rawInstructor = decodeURIComponent(cleanPath.replace('/instructor/', '').replace(/\/$/, ''));
         setSelectedInstructor(rawInstructor);
         setActivePage('instructor-profile');
-      } else if (path === '/courses') {
+      } else if (cleanPath.startsWith('/instructor')) {
+        navigateGuardedFromUrl('instructor-dashboard');
+      } else if (cleanPath === '/courses') {
         setActivePage('courses');
-      } else if (path === '/my-courses' || path === '/dashboard') {
-        setActivePage('dashboard');
-      } else if (path === '/instructor/courses/new' || path === '/create-course') {
-        setActivePage('create-course');
-      } else if (path.startsWith('/instructor')) {
-        setActivePage('instructor-dashboard');
-      } else if (path === '/admin') {
-        setActivePage('admin-dashboard');
-      } else if (path === '/membership') {
+      } else if (cleanPath === '/my-courses' || cleanPath === '/dashboard') {
+        navigateGuardedFromUrl('dashboard');
+      } else if (cleanPath === '/admin' || cleanPath.startsWith('/admin/')) {
+        navigateGuardedFromUrl('admin-dashboard');
+      } else if (cleanPath === '/membership') {
         setActivePage('membership');
-      } else if (path === '/corporate-inquiry' || path === '/corporateinquiry' || path === '/enterprise') {
+      } else if (cleanPath === '/corporate-inquiry' || cleanPath === '/corporateinquiry' || cleanPath === '/enterprise') {
         setActivePage('corporate-inquiry');
-      } else if (path.startsWith('/blog/')) {
+      } else if (cleanPath.startsWith('/blog/')) {
         setActivePage('blog-detail');
-      } else if (path === '/blog') {
+      } else if (cleanPath === '/blog') {
         setActivePage('blog');
-      } else if (path === '/checkout') {
+      } else if (cleanPath === '/checkout') {
         setActivePage('checkout');
-      } else if (path.startsWith('/certificates/') || path.startsWith('/verify/certificate/') || path.startsWith('/certificate/')) {
-        const parts = path.split('/').filter(Boolean);
+      } else if (cleanPath.startsWith('/certificates/') || cleanPath.startsWith('/verify/certificate/') || cleanPath.startsWith('/certificate/')) {
+        const parts = cleanPath.split('/').filter(Boolean);
         const rawId = decodeURIComponent(parts[parts.length - 1] || '');
         setSelectedCertificateData(null);
         setCertificateIdentifier(rawId);
@@ -290,10 +449,23 @@ export default function App() {
     window.addEventListener('scroll', handleScroll);
 
     return () => {
+      mounted = false;
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('scroll', handleScroll);
     };
   }, []);
+
+  // Reactive authorization guard on activePage / currentUser changes
+  useEffect(() => {
+    const activeUser = currentUser || api.auth.getCurrentUser();
+    const decision = resolveAuthorizedRoute(activePage, activeUser);
+    if (!decision.allowed) {
+      setSecurityNotice(decision.notice);
+      const fallbackPath = getPathForPage(decision.page);
+      window.history.replaceState({ page: decision.page, path: fallbackPath }, '', fallbackPath);
+      setActivePage(decision.page);
+    }
+  }, [activePage, currentUser]);
 
   const openAuthModal = (mode = 'login') => {
     const effectiveUser = currentUser || api.auth.getCurrentUser();
@@ -341,6 +513,22 @@ export default function App() {
       }
     }
 
+    // Guard protected routes uniformly via resolveAuthorizedRoute
+    const authDecision = resolveAuthorizedRoute(targetPage, effectiveUser);
+    if (!authDecision.allowed) {
+      setSecurityNotice(authDecision.notice);
+      if (!effectiveUser) {
+        openAuthModal('login');
+      } else {
+        const fallbackPath = getPathForPage(authDecision.page);
+        if (window.location.pathname !== fallbackPath) {
+          window.history.replaceState({ page: authDecision.page, path: fallbackPath }, '', fallbackPath);
+        }
+        setActivePage(authDecision.page);
+      }
+      return;
+    }
+
     // Save relevant course payload if provided
     if (extraData) {
       if (targetPage === 'course-detail' || targetPage === 'checkout') {
@@ -354,30 +542,11 @@ export default function App() {
         setSelectedCertificateData(extraData);
       } else if (targetPage === 'reset-password' && typeof extraData === 'string') {
         setResetPasswordToken(extraData);
+      } else if (targetPage === 'invite' && typeof extraData === 'string') {
+        setInviteToken(extraData);
       }
     } else if (targetPage === 'course-player' && selectedCourse && !activeCourseToPlay) {
       setActiveCourseToPlay(selectedCourse);
-    }
-
-    // Guard: Student Dashboard & Course Player require authentication
-    if ((targetPage === 'dashboard' || targetPage === 'course-player') && !effectiveUser) {
-      setSecurityNotice('Please log in to access your personal courses and learning dashboard.');
-      openAuthModal('login');
-      return;
-    }
-
-    // Guard: Instructor Studio & Course Creation require Instructor or Admin role
-    if (targetPage === 'instructor-dashboard' || targetPage === 'create-course' || targetPage === 'edit-course') {
-      if (!effectiveUser) {
-        setSecurityNotice('Instructor credentials required to access the Instructor Studio.');
-        openAuthModal('login');
-        return;
-      }
-      if (effectiveUser.role !== 'Instructor' && effectiveUser.role !== 'Admin') {
-        setSecurityNotice('Access denied: You need an Instructor account to view this page.');
-        setActivePage('dashboard');
-        return;
-      }
     }
 
     if (targetPage === 'edit-course') {
@@ -386,27 +555,15 @@ export default function App() {
       setCourseToEdit(null);
     }
 
-    // Guard: Admin Console requires Admin role
-    if (targetPage === 'admin-dashboard') {
-      if (!effectiveUser) {
-        setSecurityNotice('Admin credentials required to access the Admin Console.');
-        openAuthModal('login');
-        return;
-      }
-      if (effectiveUser.role !== 'Admin') {
-        setSecurityNotice('Access denied: Administrator privileges required.');
-        setActivePage('dashboard');
-        return;
-      }
-    }
-
     setSecurityNotice('');
     setActivePage(targetPage);
 
     // Update Browser Address Bar URL with clean, SEO-friendly path
     const activeC = extraData || (targetPage === 'course-player' ? activeCourseToPlay : selectedCourse);
-    const newPath = getPathForPage(targetPage, activeC, activeC, extraData || selectedInstructor);
-    if (window.location.pathname !== newPath) {
+    const activeTok = targetPage === 'invite' ? (typeof extraData === 'string' ? extraData : inviteToken) : null;
+    const newPath = getPathForPage(targetPage, activeC, activeC, extraData || selectedInstructor, activeTok);
+    const currentFullUrl = newPath.includes('?') ? (window.location.pathname + window.location.search) : window.location.pathname;
+    if (currentFullUrl !== newPath) {
       window.history.pushState({ page: targetPage, path: newPath }, '', newPath);
     }
   };
@@ -439,6 +596,9 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const effectiveRenderUser = currentUser || api.auth.getCurrentUser();
+  const renderAuthDecision = resolveAuthorizedRoute(activePage, effectiveRenderUser);
+
   return (
     <div className="min-h-screen flex flex-col font-poppins text-totc-navy bg-white selection:bg-totc-teal selection:text-white">
       {/* Sticky/Floating Responsive Navbar with User Dropdown */}
@@ -464,14 +624,14 @@ export default function App() {
           {activePage === 'home' && (
             <LandingPage
               openAuthModal={openAuthModal}
-              openVideoModal={() => setVideoModalOpen(true)}
+              openVideoModal={() => handleOpenVideoModal(null)}
               openAssessmentModal={() => setAssessmentModalOpen(true)}
               setActivePage={handleSafePageTransition}
             />
           )}
 
           {/* Student Dashboard / My Courses (Protected) */}
-          {activePage === 'dashboard' && (
+          {activePage === 'dashboard' && renderAuthDecision.allowed && (
             <StudentDashboardPage
               currentUser={currentUser}
               setActivePage={handleSafePageTransition}
@@ -483,7 +643,7 @@ export default function App() {
           )}
 
           {/* Interactive Classroom Video Player (Protected) */}
-          {activePage === 'course-player' && (
+          {activePage === 'course-player' && renderAuthDecision.allowed && (
             <CoursePlayerPage
               activeCourse={activeCourseToPlay}
               setActivePage={handleSafePageTransition}
@@ -492,7 +652,7 @@ export default function App() {
           )}
 
           {/* Instructor Studio (Protected) */}
-          {activePage === 'instructor-dashboard' && (
+          {activePage === 'instructor-dashboard' && renderAuthDecision.allowed && (
             <InstructorDashboardPage
               currentUser={currentUser}
               setActivePage={handleSafePageTransition}
@@ -508,7 +668,7 @@ export default function App() {
           )}
 
           {/* Course Creation & Editing Studio (Protected) */}
-          {(activePage === 'create-course' || activePage === 'edit-course') && (
+          {(activePage === 'create-course' || activePage === 'edit-course') && renderAuthDecision.allowed && (
             <CreateCoursePage
               currentUser={currentUser}
               courseToEdit={courseToEdit}
@@ -521,7 +681,7 @@ export default function App() {
           )}
 
           {/* Admin Console (Protected) */}
-          {activePage === 'admin-dashboard' && (
+          {activePage === 'admin-dashboard' && renderAuthDecision.allowed && (
             <AdminDashboardPage
               currentUser={currentUser}
               setActivePage={handleSafePageTransition}
@@ -530,6 +690,62 @@ export default function App() {
                 handleSafePageTransition('course-detail', course);
               }}
             />
+          )}
+
+          {/* HR Company Representative Dashboard (Protected - OrgAdmin) */}
+          {activePage === 'company-dashboard' && renderAuthDecision.allowed && (
+            <CompanyDashboardPage
+              currentUser={currentUser}
+              setActivePage={handleSafePageTransition}
+            />
+          )}
+
+          {/* Organization Invitation Onboarding Page */}
+          {activePage === 'invite' && (
+            <InvitePage
+              token={inviteToken}
+              currentUser={currentUser}
+              setActivePage={handleSafePageTransition}
+              onUserUpdated={(updatedUser) => {
+                setCurrentUser(updatedUser);
+                if (updatedUser) {
+                  localStorage.setItem('totc_user', JSON.stringify(updatedUser));
+                } else {
+                  localStorage.removeItem('totc_user');
+                }
+                window.dispatchEvent(new Event('totc-auth-changed'));
+              }}
+              onLogout={() => {
+                api.auth.logout();
+                setCurrentUser(null);
+                setSecurityNotice('');
+              }}
+            />
+          )}
+
+          {/* Defense-in-depth fallback if a protected route is active without authorization */}
+          {!renderAuthDecision.allowed && (
+            !effectiveRenderUser ? (
+              <AuthPage
+                initialMode="login"
+                setActivePage={handleSafePageTransition}
+                onAuthSuccess={handleAuthSuccess}
+              />
+            ) : (
+              <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center space-y-4">
+                <div className="max-w-md w-full bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-4 shadow-sm">
+                  <h2 className="text-lg font-bold text-totc-navy">Access Denied</h2>
+                  <p className="text-sm text-totc-gray">{renderAuthDecision.notice}</p>
+                  <button
+                    type="button"
+                    onClick={() => handleSafePageTransition(renderAuthDecision.page)}
+                    className="px-5 py-2.5 rounded-full bg-totc-teal text-white text-xs font-bold hover:bg-totc-teal-dark transition-colors"
+                  >
+                    Return to Dashboard
+                  </button>
+                </div>
+              </div>
+            )
           )}
 
           {/* Dedicated Login & Registration Pages */}
@@ -594,7 +810,7 @@ export default function App() {
             <CourseDetailPage
               selectedCourse={selectedCourse}
               setActivePage={handleSafePageTransition}
-              openVideoModal={() => setVideoModalOpen(true)}
+              openVideoModal={handleOpenVideoModal}
               currentUser={currentUser}
               onSelectCourseToPlay={(course) => {
                 setActiveCourseToPlay(course);
@@ -661,7 +877,12 @@ export default function App() {
 
       <VideoModal
         isOpen={videoModalOpen}
-        onClose={() => setVideoModalOpen(false)}
+        onClose={handleCloseVideoModal}
+        videoUrl={videoModalData?.videoUrl}
+        title={videoModalData?.title}
+        courseTitle={videoModalData?.courseTitle}
+        poster={videoModalData?.poster}
+        currentUser={currentUser}
       />
 
       <AssessmentModal

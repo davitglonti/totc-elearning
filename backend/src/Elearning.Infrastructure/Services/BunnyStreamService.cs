@@ -19,7 +19,7 @@ public class BunnyStreamService : IBunnyStreamService
 
     private static readonly HashSet<string> AllowedVideoExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".mp4", ".webm", ".mov", ".mkv", ".m4v"
+        ".mp4", ".webm", ".mov", ".mkv", ".m4v", ".avi"
     };
 
     // Active Bunny credentials (loaded from configuration or updated live via Admin API)
@@ -230,6 +230,13 @@ public class BunnyStreamService : IBunnyStreamService
             return true;
         }
 
+        // AVI (RIFF....AVI )
+        if (header[0] == (byte)'R' && header[1] == (byte)'I' && header[2] == (byte)'F' && header[3] == (byte)'F' &&
+            header[8] == (byte)'A' && header[9] == (byte)'V' && header[10] == (byte)'I' && header[11] == (byte)' ')
+        {
+            return true;
+        }
+
         return false;
     }
 
@@ -238,7 +245,7 @@ public class BunnyStreamService : IBunnyStreamService
         var ext = Path.GetExtension(fileName)?.ToLowerInvariant();
         if (string.IsNullOrWhiteSpace(ext) || !AllowedVideoExtensions.Contains(ext))
         {
-            throw new ArgumentException($"Unsupported video format '{ext}'. Allowed formats: .mp4, .webm, .mov, .mkv, .m4v.");
+            throw new ArgumentException($"Unsupported video format '{ext}'. Allowed formats: .mp4, .webm, .mov, .mkv, .m4v, .avi.");
         }
 
         var title = !string.IsNullOrWhiteSpace(videoTitle) 

@@ -15,11 +15,16 @@ public class AdminController : BaseApiController
 {
     private readonly IAdminService _adminService;
     private readonly IBunnyStreamService _bunnyService;
+    private readonly IWatchTimeService _watchTimeService;
 
-    public AdminController(IAdminService adminService, IBunnyStreamService bunnyService)
+    public AdminController(
+        IAdminService adminService,
+        IBunnyStreamService bunnyService,
+        IWatchTimeService watchTimeService)
     {
         _adminService = adminService;
         _bunnyService = bunnyService;
+        _watchTimeService = watchTimeService;
     }
 
     /// <summary>
@@ -42,6 +47,19 @@ public class AdminController : BaseApiController
     {
         var users = await _adminService.GetUsersAsync();
         return Ok(users);
+    }
+
+    /// <summary>
+    /// Retrieve platform-wide watch time telemetry, top watched courses, and instructor payout distributions.
+    /// </summary>
+    [HttpGet("watch-time/overview")]
+    [ProducesResponseType(typeof(AdminWatchTimeAnalyticsDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetWatchTimeOverview(
+        [FromQuery] DateTime? fromDate = null,
+        [FromQuery] DateTime? toDate = null)
+    {
+        var analytics = await _watchTimeService.GetAdminWatchTimeAnalyticsAsync(fromDate, toDate);
+        return Ok(analytics);
     }
 
     /// <summary>

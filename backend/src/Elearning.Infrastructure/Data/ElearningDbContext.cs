@@ -31,6 +31,11 @@ public class ElearningDbContext : DbContext
     public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
     public DbSet<CorporateInquiry> CorporateInquiries => Set<CorporateInquiry>();
+    public DbSet<WatchTimeRecord> WatchTimeRecords => Set<WatchTimeRecord>();
+    public DbSet<Organization> Organizations => Set<Organization>();
+    public DbSet<OrganizationCourse> OrganizationCourses => Set<OrganizationCourse>();
+    public DbSet<OrganizationMember> OrganizationMembers => Set<OrganizationMember>();
+    public DbSet<OrganizationAuditLog> OrganizationAuditLogs => Set<OrganizationAuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -269,6 +274,114 @@ public class ElearningDbContext : DbContext
             entity.Property(s => s.Value).IsRequired();
             entity.HasIndex(s => s.Key).IsUnique();
         });
+
+        // WatchTimeRecord telemetry & index configuration
+        modelBuilder.Entity<WatchTimeRecord>(entity =>
+        {
+            entity.HasIndex(w => new { w.UserId, w.CourseId });
+            entity.HasIndex(w => w.CourseId);
+            entity.HasIndex(w => new { w.InstructorId, w.CreatedAt });
+
+            entity.HasOne(w => w.User)
+                  .WithMany()
+                  .HasForeignKey(w => w.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(w => w.Course)
+                  .WithMany()
+                  .HasForeignKey(w => w.CourseId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(w => w.Lesson)
+                  .WithMany()
+                  .HasForeignKey(w => w.LessonId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(w => w.Instructor)
+                  .WithMany()
+                  .HasForeignKey(w => w.InstructorId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Organization (B2B Corporate Licensing) configuration
+        modelBuilder.Entity<Organization>(entity =>
+        {
+            entity.Property(o => o.Name).IsRequired().HasMaxLength(200);
+            entity.Property(o => o.AllowedDomain).HasMaxLength(120);
+            entity.Property(o => o.AccessType).HasConversion<string>().HasMaxLength(32);
+            entity.Property(o => o.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(64);
+        });
+
+        // OrganizationCourse join configuration
+        modelBuilder.Entity<OrganizationCourse>(entity =>
+        {
+            entity.HasKey(oc => new { oc.OrganizationId, oc.CourseId });
+
+            entity.HasOne(oc => oc.Organization)
+                  .WithMany(o => o.OrganizationCourses)
+                  .HasForeignKey(oc => oc.OrganizationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(oc => oc.Course)
+                  .WithMany()
+                  .HasForeignKey(oc => oc.CourseId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(oc => oc.Organization != null && !oc.Organization.IsDeleted && oc.Course != null && !oc.Course.IsDeleted);
+        });
+
+        // OrganizationMember configuration & active/pending seat uniqueness
+        modelBuilder.Entity<OrganizationMember>(entity =>
+        {
+            entity.Property(m => m.Email).IsRequired().HasMaxLength(256);
+            entity.Property(m => m.OrgRole).HasConversion<string>().HasMaxLength(32);
+            entity.Property(m => m.Status).HasConversion<string>().HasMaxLength(32);
+            entity.Property(m => m.InviteToken).HasMaxLength(128);
+            entity.Property(m => m.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(64);
+
+            entity.HasIndex(m => m.InviteToken);
+            entity.HasIndex(m => new { m.OrganizationId, m.Email })
+                  .IsUnique()
+                  .HasFilter("\"Status\" IN ('PendingInvite', 'Active') AND \"IsDeleted\" = false");
+
+            entity.HasOne(m => m.Organization)
+                  .WithMany(o => o.Members)
+                  .HasForeignKey(m => m.OrganizationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(m => m.User)
+                  .WithMany()
+                  .HasForeignKey(m => m.UserId)
+                  .IsRequired(false)
+                  .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(m => m.AssignedByUser)
+                  .WithMany()
+                  .HasForeignKey(m => m.AssignedByUserId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // OrganizationAuditLog configuration
+        modelBuilder.Entity<OrganizationAuditLog>(entity =>
+        {
+            entity.Property(a => a.TargetEmail).IsRequired().HasMaxLength(256);
+            entity.Property(a => a.Action).HasConversion<string>().HasMaxLength(64);
+            entity.Property(a => a.Details).HasMaxLength(2000);
+
+            entity.HasIndex(a => new { a.OrganizationId, a.CreatedAt });
+
+            entity.HasOne(a => a.Organization)
+                  .WithMany(o => o.AuditLogs)
+                  .HasForeignKey(a => a.OrganizationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(a => a.ActorUser)
+                  .WithMany()
+                  .HasForeignKey(a => a.ActorUserId)
+                  .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasQueryFilter(a => a.Organization != null && !a.Organization.IsDeleted);
+        });
     }
 
     /// <summary>
@@ -309,34 +422,6 @@ public class ElearningDbContext : DbContext
             }
         }
 
-        try
-        {
-            return await base.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException ex)
-        {
-            // Automatic optimistic concurrency resolution for stale / concurrently-modified rows
-            foreach (var entry in ex.Entries)
-            {
-                try
-                {
-                    var databaseValues = await entry.GetDatabaseValuesAsync(cancellationToken);
-                    if (databaseValues == null)
-                    {
-                        entry.State = EntityState.Detached;
-                    }
-                    else
-                    {
-                        entry.OriginalValues.SetValues(databaseValues);
-                    }
-                }
-                catch
-                {
-                    entry.State = EntityState.Detached;
-                }
-            }
-
-            return await base.SaveChangesAsync(cancellationToken);
-        }
+        return await base.SaveChangesAsync(cancellationToken);
     }
 }

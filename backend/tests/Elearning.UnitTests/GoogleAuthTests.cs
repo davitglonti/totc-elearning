@@ -184,4 +184,24 @@ public class GoogleAuthTests
         // Act & Assert
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => authService.GoogleAuthAsync(dto));
     }
+
+    [Fact]
+    public async Task GoogleAuthAsync_WithRealTokenAndEmptyClientId_ThrowsInvalidOperationException()
+    {
+        // Arrange
+        using var context = CreateInMemoryDbContext();
+        var config = CreateConfiguration(environment: "Production", isProduction: "true", clientId: "");
+        var tokenService = new TokenService(config);
+        var authService = new AuthService(context, tokenService, config);
+
+        var dto = new GoogleAuthDto
+        {
+            IdToken = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.fake-signature",
+            Role = UserRole.Student
+        };
+
+        // Act & Assert
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => authService.GoogleAuthAsync(dto));
+        Assert.Contains("Google:ClientId", ex.Message);
+    }
 }

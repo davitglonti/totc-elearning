@@ -1,0 +1,1148 @@
+using System.Net.Mail;
+using System.Security.Cryptography;
+using Elearning.Application.DTOs;
+using Elearning.Application.Interfaces;
+using Elearning.Domain.Entities;
+using Elearning.Domain.Enums;
+using Elearning.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Logging;
+
+namespace Elearning.Infrastructure.Services;
+
+/// <summary>
+/// Implements SuperAdmin B2B organization management, HR company dashboard operations,
+/// concurrency-safe seat allocation, strict tenant isolation, and public invite validation.
+/// </summary>
+public class OrganizationService : IOrganizationService
+{
+    private readonly ElearningDbContext _context;
+    private readonly IEmailService _emailService;
+    private readonly ILogger<OrganizationService> _logger;
+
+    public OrganizationService(
+        ElearningDbContext context,
+        IEmailService emailService,
+        ILogger<OrganizationService> logger)
+    {
+        _context = context;
+        _emailService = emailService;
+        _logger = logger;
+    }
+
+    public async Task<List<OrganizationSummaryDto>> GetAllOrganizationsAsync()
+    {
+        var now = DateTime.UtcNow;
+        var organizations = await _context.Organizations
+            .AsNoTracking()
+            .Include(o => o.OrganizationCourses)
+            .Include(o => o.Members)
+                .ThenInclude(m => m.User)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+
+        return organizations.Select(o => MapToOrganizationSummary(o, now)).ToList();
+    }
+
+    public async Task<OrganizationSummaryDto> CreateOrganizationAsync(CreateOrganizationDto dto, Guid actorUserId)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Name))
+        {
+            throw new ArgumentException("Organization name is required.");
+        }
+
+        if (dto.SeatLimit <= 0)
+        {
+            throw new ArgumentException("SeatLimit must be greater than 0.");
+        }
+
+        var accessType = ParseAccessType(dto.AccessType);
+        var startAt = EnsureUtc(dto.SubscriptionStartAt);
+        var endAt = EnsureUtc(dto.SubscriptionEndAt);
+        if (endAt <= startAt)
+        {
+            throw new ArgumentException("SubscriptionEndAt must be after SubscriptionStartAt.");
+        }
+
+        var normalizedDomain = NormalizeDomain(dto.AllowedDomain);
+        var distinctCourseIds = await ValidateSelectedCoursesAsync(accessType, dto.CourseIds);
+
+        string? initialAdminEmail = null;
+        if (!string.IsNullOrWhiteSpace(dto.InitialAdminEmail))
+        {
+            initialAdminEmail = NormalizeAndValidateEmail(dto.InitialAdminEmail);
+        }
+
+        var now = DateTime.UtcNow;
+        var actorEmail = await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == actorUserId)
+            .Select(u => u.Email)
+            .FirstOrDefaultAsync();
+
+        await using var transaction = _context.Database.IsRelational()
+            ? await _context.Database.BeginTransactionAsync()
+            : null;
+
+        var org = new Organization
+        {
+            Name = dto.Name.Trim(),
+            SeatLimit = dto.SeatLimit,
+            AccessType = accessType,
+            SubscriptionStartAt = startAt,
+            SubscriptionEndAt = endAt,
+            IsActive = dto.IsActive,
+            AllowedDomain = normalizedDomain,
+            CreatedAt = now
+        };
+
+        if (accessType == OrganizationAccessType.SelectedCourses)
+        {
+            foreach (var courseId in distinctCourseIds)
+            {
+                org.OrganizationCourses.Add(new OrganizationCourse
+                {
+                    OrganizationId = org.Id,
+                    CourseId = courseId
+                });
+            }
+        }
+
+        _context.Organizations.Add(org);
+        AddAuditLog(
+            org.Id,
+            actorUserId,
+            initialAdminEmail ?? actorEmail ?? "organization",
+            OrganizationAuditAction.CreatedOrg,
+            $"Created organization '{org.Name}' with {org.SeatLimit} seats ({accessType}).",
+            now);
+
+        await _context.SaveChangesAsync();
+
+        string? pendingInviteToken = null;
+        if (!string.IsNullOrEmpty(initialAdminEmail))
+        {
+            var (_, token) = await CreateOrActivateMemberAsync(
+                org,
+                initialAdminEmail,
+                OrganizationRole.OrgAdmin,
+                dto.InitialAdminConsumesSeat,
+                actorUserId,
+                now,
+                validateDomain: false);
+            pendingInviteToken = token;
+        }
+
+        if (transaction != null)
+        {
+            await transaction.CommitAsync();
+        }
+
+        if (!string.IsNullOrEmpty(pendingInviteToken) && !string.IsNullOrEmpty(initialAdminEmail))
+        {
+            await TrySendInviteEmailAsync(initialAdminEmail, org.Name, pendingInviteToken, "OrgAdmin");
+        }
+
+        return await GetOrganizationSummaryByIdAsync(org.Id);
+    }
+
+    public async Task<OrganizationSummaryDto> UpdateOrganizationAsync(Guid organizationId, UpdateOrganizationDto dto, Guid actorUserId)
+    {
+        if (dto.Name != null && string.IsNullOrWhiteSpace(dto.Name))
+        {
+            throw new ArgumentException("Organization name cannot be empty.");
+        }
+
+        if (dto.SeatLimit <= 0)
+        {
+            throw new ArgumentException("SeatLimit must be greater than 0.");
+        }
+
+        var accessType = ParseAccessType(dto.AccessType);
+        var normalizedDomain = NormalizeDomain(dto.AllowedDomain);
+        var distinctCourseIds = await ValidateSelectedCoursesAsync(accessType, dto.CourseIds);
+
+        var org = await _context.Organizations
+            .Include(o => o.OrganizationCourses)
+            .FirstOrDefaultAsync(o => o.Id == organizationId);
+
+        if (org == null)
+        {
+            throw new KeyNotFoundException("Organization not found.");
+        }
+
+        var startAt = dto.SubscriptionStartAt.HasValue
+            ? EnsureUtc(dto.SubscriptionStartAt.Value)
+            : EnsureUtc(org.SubscriptionStartAt);
+        var endAt = EnsureUtc(dto.SubscriptionEndAt);
+        if (endAt <= startAt)
+        {
+            throw new ArgumentException("SubscriptionEndAt must be after SubscriptionStartAt.");
+        }
+
+        var now = DateTime.UtcNow;
+        var previousSeatLimit = org.SeatLimit;
+
+        if (!string.IsNullOrWhiteSpace(dto.Name))
+        {
+            org.Name = dto.Name.Trim();
+        }
+
+        org.SeatLimit = dto.SeatLimit;
+        org.AccessType = accessType;
+        org.SubscriptionStartAt = startAt;
+        org.SubscriptionEndAt = endAt;
+        org.IsActive = dto.IsActive;
+        org.AllowedDomain = normalizedDomain;
+        org.UpdatedAt = now;
+
+        // Reconcile selected courses cleanly
+        if (accessType == OrganizationAccessType.AllCourses)
+        {
+            if (org.OrganizationCourses.Any())
+            {
+                _context.OrganizationCourses.RemoveRange(org.OrganizationCourses);
+            }
+        }
+        else
+        {
+            var targetSet = distinctCourseIds.ToHashSet();
+            var toRemove = org.OrganizationCourses.Where(oc => !targetSet.Contains(oc.CourseId)).ToList();
+            if (toRemove.Count > 0)
+            {
+                _context.OrganizationCourses.RemoveRange(toRemove);
+            }
+
+            var existingIds = org.OrganizationCourses.Select(oc => oc.CourseId).ToHashSet();
+            foreach (var courseId in distinctCourseIds.Where(id => !existingIds.Contains(id)))
+            {
+                _context.OrganizationCourses.Add(new OrganizationCourse
+                {
+                    OrganizationId = org.Id,
+                    CourseId = courseId
+                });
+            }
+        }
+
+        var actorEmail = await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == actorUserId)
+            .Select(u => u.Email)
+            .FirstOrDefaultAsync() ?? "admin";
+
+        var auditDetails = previousSeatLimit != org.SeatLimit
+            ? $"Updated seat limit from {previousSeatLimit} to {org.SeatLimit} (AccessType: {accessType}, IsActive: {org.IsActive})."
+            : $"Updated organization license configuration (SeatLimit: {org.SeatLimit}, AccessType: {accessType}, IsActive: {org.IsActive}).";
+
+        AddAuditLog(
+            org.Id,
+            actorUserId,
+            actorEmail,
+            OrganizationAuditAction.UpdatedSeatLimit,
+            auditDetails,
+            now);
+
+        await _context.SaveChangesAsync();
+        return await GetOrganizationSummaryByIdAsync(org.Id);
+    }
+
+    public async Task<OrganizationSummaryDto> ManageOrganizationAdminAsync(Guid organizationId, ManageOrganizationAdminDto dto, Guid actorUserId)
+    {
+        var action = dto.Action?.Trim();
+        var isAdd = string.Equals(action, "Add", StringComparison.OrdinalIgnoreCase);
+        var isRemove = string.Equals(action, "Remove", StringComparison.OrdinalIgnoreCase);
+        if (!isAdd && !isRemove)
+        {
+            throw new ArgumentException("Action must be 'Add' or 'Remove'.");
+        }
+
+        var normalizedEmail = NormalizeAndValidateEmail(dto.Email);
+        var now = DateTime.UtcNow;
+
+        if (isAdd)
+        {
+            await using var transaction = await BeginOrganizationLockTransactionAsync(organizationId);
+
+            var org = await _context.Organizations.FirstOrDefaultAsync(o => o.Id == organizationId);
+            if (org == null)
+            {
+                throw new KeyNotFoundException("Organization not found.");
+            }
+
+            var (_, pendingToken) = await CreateOrActivateMemberAsync(
+                org,
+                normalizedEmail,
+                OrganizationRole.OrgAdmin,
+                dto.ConsumesSeat,
+                actorUserId,
+                now,
+                validateDomain: false);
+
+            if (transaction != null)
+            {
+                await transaction.CommitAsync();
+            }
+
+            if (!string.IsNullOrEmpty(pendingToken))
+            {
+                await TrySendInviteEmailAsync(normalizedEmail, org.Name, pendingToken, "OrgAdmin");
+            }
+        }
+        else
+        {
+            var orgExists = await _context.Organizations.AsNoTracking().AnyAsync(o => o.Id == organizationId);
+            if (!orgExists)
+            {
+                throw new KeyNotFoundException("Organization not found.");
+            }
+
+            var adminMember = await _context.OrganizationMembers
+                .FirstOrDefaultAsync(m =>
+                    m.OrganizationId == organizationId
+                    && m.Email.ToLower() == normalizedEmail
+                    && m.OrgRole == OrganizationRole.OrgAdmin
+                    && !m.IsDeleted
+                    && m.Status != OrganizationMemberStatus.Revoked);
+
+            if (adminMember == null)
+            {
+                throw new KeyNotFoundException($"Active or pending OrgAdmin '{normalizedEmail}' was not found in this organization.");
+            }
+
+            adminMember.Status = OrganizationMemberStatus.Revoked;
+            adminMember.RevokedAt = now;
+            adminMember.InviteToken = null;
+            adminMember.InviteExpiresAt = null;
+            adminMember.UpdatedAt = now;
+
+            AddAuditLog(
+                organizationId,
+                actorUserId,
+                normalizedEmail,
+                OrganizationAuditAction.RevokedMember,
+                $"Revoked OrgAdmin role for '{normalizedEmail}'.",
+                now);
+
+            await _context.SaveChangesAsync();
+        }
+
+        return await GetOrganizationSummaryByIdAsync(organizationId);
+    }
+
+    public async Task<CompanyDashboardDto> GetCompanyDashboardAsync(Guid actorUserId, Guid? requestedOrganizationId = null)
+    {
+        var (verifiedOrg, managedOrgs) = await ResolveAndVerifyOrgAdminAsync(actorUserId, requestedOrganizationId);
+        var now = DateTime.UtcNow;
+
+        var members = await _context.OrganizationMembers
+            .AsNoTracking()
+            .Include(m => m.User)
+            .Where(m => m.OrganizationId == verifiedOrg.Id && !m.IsDeleted)
+            .OrderByDescending(m => m.AssignedAt)
+            .ToListAsync();
+
+        var (activeSeats, pendingInvites, usedSeats) = ComputeSeatCounts(members, now);
+
+        return new CompanyDashboardDto
+        {
+            OrganizationId = verifiedOrg.Id,
+            OrganizationName = verifiedOrg.Name,
+            IsActive = verifiedOrg.IsActive,
+            AccessType = verifiedOrg.AccessType.ToString(),
+            AllowedDomain = verifiedOrg.AllowedDomain,
+            SubscriptionStartAt = verifiedOrg.SubscriptionStartAt,
+            SubscriptionEndAt = verifiedOrg.SubscriptionEndAt,
+            SeatLimit = verifiedOrg.SeatLimit,
+            UsedSeats = usedSeats,
+            ActiveSeats = activeSeats,
+            PendingInvites = pendingInvites,
+            AvailableSeats = Math.Max(0, verifiedOrg.SeatLimit - usedSeats),
+            ManagedOrganizations = managedOrgs,
+            Members = members.Select(m => MapToMemberDto(m, m.User?.FullName, now)).ToList()
+        };
+    }
+
+    public async Task<OrganizationMemberDto> AddMemberAsync(Guid actorUserId, AddOrganizationMemberDto dto)
+    {
+        var (verifiedOrg, _) = await ResolveAndVerifyOrgAdminAsync(actorUserId, dto.OrganizationId);
+        var normalizedEmail = NormalizeAndValidateEmail(dto.Email);
+        var now = DateTime.UtcNow;
+
+        await using var transaction = await BeginOrganizationLockTransactionAsync(verifiedOrg.Id);
+
+        // Reload fresh organization state after acquiring row lock
+        var org = await _context.Organizations.FirstOrDefaultAsync(o => o.Id == verifiedOrg.Id);
+        if (org == null || org.IsDeleted)
+        {
+            throw new KeyNotFoundException("Organization not found.");
+        }
+
+        if (!org.IsActive || EnsureUtc(org.SubscriptionEndAt) <= now)
+        {
+            throw new InvalidOperationException("Cannot invite members because the organization subscription is inactive or expired.");
+        }
+
+        var (member, pendingToken) = await CreateOrActivateMemberAsync(
+            org,
+            normalizedEmail,
+            OrganizationRole.Employee,
+            consumesSeat: true,
+            actorUserId,
+            now,
+            validateDomain: true);
+
+        if (transaction != null)
+        {
+            await transaction.CommitAsync();
+        }
+
+        if (!string.IsNullOrEmpty(pendingToken))
+        {
+            await TrySendInviteEmailAsync(normalizedEmail, org.Name, pendingToken, "Employee");
+        }
+
+        var fullName = member.UserId.HasValue
+            ? await _context.Users.AsNoTracking().Where(u => u.Id == member.UserId.Value).Select(u => u.FullName).FirstOrDefaultAsync()
+            : null;
+
+        return MapToMemberDto(member, fullName, now);
+    }
+
+    public async Task RevokeMemberAsync(Guid actorUserId, Guid memberId, Guid? requestedOrganizationId = null)
+    {
+        var (verifiedOrg, _) = await ResolveAndVerifyOrgAdminAsync(actorUserId, requestedOrganizationId);
+        var now = DateTime.UtcNow;
+
+        var member = await _context.OrganizationMembers
+            .FirstOrDefaultAsync(m => m.Id == memberId && m.OrganizationId == verifiedOrg.Id && !m.IsDeleted);
+
+        if (member == null)
+        {
+            throw new KeyNotFoundException("Organization member not found in your organization.");
+        }
+
+        if (member.OrgRole == OrganizationRole.OrgAdmin)
+        {
+            throw new UnauthorizedAccessException("Organization administrators cannot be revoked from the HR portal.");
+        }
+
+        if (member.Status == OrganizationMemberStatus.Revoked)
+        {
+            throw new InvalidOperationException("This member's access has already been revoked.");
+        }
+
+        member.Status = OrganizationMemberStatus.Revoked;
+        member.RevokedAt = now;
+        member.InviteToken = null;
+        member.InviteExpiresAt = null;
+        member.UpdatedAt = now;
+
+        AddAuditLog(
+            verifiedOrg.Id,
+            actorUserId,
+            member.Email,
+            OrganizationAuditAction.RevokedMember,
+            $"Revoked access for '{member.Email}'.",
+            now);
+
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<OrganizationMemberDto> ResendInviteAsync(Guid actorUserId, Guid memberId, Guid? requestedOrganizationId = null)
+    {
+        var (verifiedOrg, _) = await ResolveAndVerifyOrgAdminAsync(actorUserId, requestedOrganizationId);
+        var now = DateTime.UtcNow;
+
+        await using var transaction = await BeginOrganizationLockTransactionAsync(verifiedOrg.Id);
+
+        var org = await _context.Organizations.FirstOrDefaultAsync(o => o.Id == verifiedOrg.Id);
+        if (org == null || org.IsDeleted)
+        {
+            throw new KeyNotFoundException("Organization not found.");
+        }
+
+        if (!org.IsActive || EnsureUtc(org.SubscriptionEndAt) <= now)
+        {
+            throw new InvalidOperationException("Cannot resend invitations because the organization subscription is inactive or expired.");
+        }
+
+        var member = await _context.OrganizationMembers
+            .Include(m => m.User)
+            .FirstOrDefaultAsync(m => m.Id == memberId && m.OrganizationId == verifiedOrg.Id && !m.IsDeleted);
+
+        if (member == null)
+        {
+            throw new KeyNotFoundException("Organization member not found in your organization.");
+        }
+
+        if (member.Status != OrganizationMemberStatus.PendingInvite)
+        {
+            throw new InvalidOperationException("Invitations can only be resent for pending members.");
+        }
+
+        // If an expired pending invite freed its seat earlier, verify seat capacity before reactivating the invite
+        if (member.ConsumesSeat && member.InviteExpiresAt.HasValue && EnsureUtc(member.InviteExpiresAt.Value) <= now)
+        {
+            var seatMembers = await _context.OrganizationMembers
+                .AsNoTracking()
+                .Where(m => m.OrganizationId == org.Id && m.ConsumesSeat && !m.IsDeleted && m.Status != OrganizationMemberStatus.Revoked)
+                .ToListAsync();
+            var (_, _, usedSeats) = ComputeSeatCounts(seatMembers, now);
+            if (usedSeats >= org.SeatLimit)
+            {
+                throw new InvalidOperationException($"All {org.SeatLimit} seats for '{org.Name}' are currently occupied.");
+            }
+        }
+
+        var newToken = GenerateInviteToken();
+        member.InviteToken = newToken;
+        member.InviteExpiresAt = now.AddDays(7);
+        member.UpdatedAt = now;
+
+        AddAuditLog(
+            org.Id,
+            actorUserId,
+            member.Email,
+            OrganizationAuditAction.InvitedMember,
+            $"Resent organization invitation to '{member.Email}'.",
+            now);
+
+        await _context.SaveChangesAsync();
+
+        if (transaction != null)
+        {
+            await transaction.CommitAsync();
+        }
+
+        await TrySendInviteEmailAsync(member.Email, org.Name, newToken, member.OrgRole.ToString());
+
+        return MapToMemberDto(member, member.User?.FullName, now);
+    }
+
+    public async Task<List<OrganizationAuditLogDto>> GetAuditLogsAsync(Guid actorUserId, Guid? requestedOrganizationId = null)
+    {
+        var (verifiedOrg, _) = await ResolveAndVerifyOrgAdminAsync(actorUserId, requestedOrganizationId);
+
+        var logs = await _context.OrganizationAuditLogs
+            .AsNoTracking()
+            .Include(a => a.ActorUser)
+            .Where(a => a.OrganizationId == verifiedOrg.Id)
+            .OrderByDescending(a => a.CreatedAt)
+            .Take(500)
+            .ToListAsync();
+
+        return logs.Select(a => new OrganizationAuditLogDto
+        {
+            Id = a.Id,
+            OrganizationId = a.OrganizationId,
+            ActorUserId = a.ActorUserId,
+            ActorEmail = a.ActorUser?.Email,
+            ActorName = a.ActorUser?.FullName,
+            TargetEmail = a.TargetEmail,
+            Action = a.Action.ToString(),
+            Details = a.Details,
+            CreatedAt = a.CreatedAt
+        }).ToList();
+    }
+
+    public async Task<InviteValidationDto> ValidateInviteTokenAsync(string token)
+    {
+        if (string.IsNullOrWhiteSpace(token))
+        {
+            return new InviteValidationDto
+            {
+                IsValid = false,
+                Status = "Invalid",
+                Message = "მოწვევის ტოკენი მითითებული არ არის."
+            };
+        }
+
+        var cleanToken = token.Trim();
+        var now = DateTime.UtcNow;
+
+        var member = await _context.OrganizationMembers
+            .AsNoTracking()
+            .Include(m => m.Organization)
+            .FirstOrDefaultAsync(m => m.InviteToken == cleanToken && !m.IsDeleted);
+
+        if (member == null || member.Organization == null || member.Organization.IsDeleted)
+        {
+            return new InviteValidationDto
+            {
+                IsValid = false,
+                Status = "Invalid",
+                Message = "მოწვევის ბმული არასწორია ან ვერ მოიძებნა."
+            };
+        }
+
+        if (member.Status == OrganizationMemberStatus.Revoked || !member.Organization.IsActive)
+        {
+            return new InviteValidationDto
+            {
+                IsValid = false,
+                Status = "Revoked",
+                OrganizationName = member.Organization.Name,
+                Email = member.Email,
+                OrgRole = member.OrgRole.ToString(),
+                Message = !member.Organization.IsActive
+                    ? "ორგანიზაციის ლიცენზია დროებით შეჩერებულია."
+                    : "ეს მოწვევა გაუქმებულია ორგანიზაციის ადმინისტრატორის მიერ."
+            };
+        }
+
+        if (member.Status == OrganizationMemberStatus.Active)
+        {
+            return new InviteValidationDto
+            {
+                IsValid = false,
+                Status = "AlreadyAccepted",
+                OrganizationName = member.Organization.Name,
+                Email = member.Email,
+                OrgRole = member.OrgRole.ToString(),
+                UserExists = true,
+                Message = "ეს მოწვევა უკვე გააქტიურებულია."
+            };
+        }
+
+        if (EnsureUtc(member.Organization.SubscriptionEndAt) <= now
+            || (member.InviteExpiresAt.HasValue && EnsureUtc(member.InviteExpiresAt.Value) <= now))
+        {
+            return new InviteValidationDto
+            {
+                IsValid = false,
+                Status = "Expired",
+                OrganizationName = member.Organization.Name,
+                Email = member.Email,
+                OrgRole = member.OrgRole.ToString(),
+                ExpiresAt = member.InviteExpiresAt,
+                Message = "მოწვევის ან ორგანიზაციის ლიცენზიის ვადა ამოიწურა."
+            };
+        }
+
+        var userExists = await _context.Users
+            .AsNoTracking()
+            .AnyAsync(u => u.Email.ToLower() == member.Email.ToLower());
+
+        return new InviteValidationDto
+        {
+            IsValid = true,
+            Status = "Valid",
+            OrganizationName = member.Organization.Name,
+            Email = member.Email,
+            OrgRole = member.OrgRole.ToString(),
+            ExpiresAt = member.InviteExpiresAt,
+            UserExists = userExists,
+            Message = "მოწვევა ვალიდურია."
+        };
+    }
+
+    private async Task<(OrganizationMember Member, string? PendingToken)> CreateOrActivateMemberAsync(
+        Organization org,
+        string normalizedEmail,
+        OrganizationRole role,
+        bool consumesSeat,
+        Guid actorUserId,
+        DateTime now,
+        bool validateDomain)
+    {
+        if (validateDomain)
+        {
+            ValidateAllowedDomain(normalizedEmail, org.AllowedDomain);
+        }
+
+        var existing = await _context.OrganizationMembers
+            .FirstOrDefaultAsync(m =>
+                m.OrganizationId == org.Id
+                && m.Email.ToLower() == normalizedEmail
+                && !m.IsDeleted
+                && m.Status != OrganizationMemberStatus.Revoked);
+
+        if (existing != null)
+        {
+            if (existing.Status == OrganizationMemberStatus.Active)
+            {
+                if (role == OrganizationRole.OrgAdmin && existing.OrgRole == OrganizationRole.Employee)
+                {
+                    if (!existing.ConsumesSeat && consumesSeat)
+                    {
+                        await EnforceSeatCapacityAsync(org, now);
+                    }
+
+                    existing.OrgRole = OrganizationRole.OrgAdmin;
+                    existing.ConsumesSeat = consumesSeat;
+                    existing.UpdatedAt = now;
+
+                    AddAuditLog(
+                        org.Id,
+                        actorUserId,
+                        normalizedEmail,
+                        OrganizationAuditAction.ActivatedMember,
+                        $"Promoted active member '{normalizedEmail}' to OrgAdmin.",
+                        now);
+
+                    await _context.SaveChangesAsync();
+                    return (existing, null);
+                }
+
+                throw new InvalidOperationException(role == OrganizationRole.OrgAdmin
+                    ? $"'{normalizedEmail}' is already an active OrgAdmin for this organization."
+                    : $"'{normalizedEmail}' is already an active member of this organization.");
+            }
+
+            if (IsActivePendingInvite(existing, now))
+            {
+                if (role == OrganizationRole.OrgAdmin && existing.OrgRole == OrganizationRole.Employee)
+                {
+                    if (!existing.ConsumesSeat && consumesSeat)
+                    {
+                        await EnforceSeatCapacityAsync(org, now);
+                    }
+
+                    existing.OrgRole = OrganizationRole.OrgAdmin;
+                    existing.ConsumesSeat = consumesSeat;
+                    existing.UpdatedAt = now;
+
+                    AddAuditLog(
+                        org.Id,
+                        actorUserId,
+                        normalizedEmail,
+                        OrganizationAuditAction.InvitedMember,
+                        $"Updated pending invite for '{normalizedEmail}' to OrgAdmin.",
+                        now);
+
+                    await _context.SaveChangesAsync();
+                    return (existing, null);
+                }
+
+                throw new InvalidOperationException($"An active invitation has already been sent to '{normalizedEmail}'.");
+            }
+
+            // Revoke expired pending invite before inserting replacement so filtered unique index never conflicts
+            existing.Status = OrganizationMemberStatus.Revoked;
+            existing.RevokedAt = now;
+            existing.InviteToken = null;
+            existing.InviteExpiresAt = null;
+            existing.UpdatedAt = now;
+            await _context.SaveChangesAsync();
+        }
+
+        if (consumesSeat)
+        {
+            await EnforceSeatCapacityAsync(org, now);
+        }
+
+        var existingUser = await _context.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail);
+
+        if (existingUser != null)
+        {
+            var member = new OrganizationMember
+            {
+                OrganizationId = org.Id,
+                UserId = existingUser.Id,
+                Email = normalizedEmail,
+                OrgRole = role,
+                ConsumesSeat = consumesSeat,
+                Status = OrganizationMemberStatus.Active,
+                InviteToken = null,
+                InviteExpiresAt = null,
+                AssignedByUserId = actorUserId,
+                AssignedAt = now,
+                CreatedAt = now
+            };
+
+            _context.OrganizationMembers.Add(member);
+            AddAuditLog(
+                org.Id,
+                actorUserId,
+                normalizedEmail,
+                OrganizationAuditAction.ActivatedMember,
+                $"Added and activated existing user '{normalizedEmail}' ({role}).",
+                now);
+
+            await _context.SaveChangesAsync();
+            return (member, null);
+        }
+
+        var inviteToken = GenerateInviteToken();
+        var pendingMember = new OrganizationMember
+        {
+            OrganizationId = org.Id,
+            UserId = null,
+            Email = normalizedEmail,
+            OrgRole = role,
+            ConsumesSeat = consumesSeat,
+            Status = OrganizationMemberStatus.PendingInvite,
+            InviteToken = inviteToken,
+            InviteExpiresAt = now.AddDays(7),
+            AssignedByUserId = actorUserId,
+            AssignedAt = now,
+            CreatedAt = now
+        };
+
+        _context.OrganizationMembers.Add(pendingMember);
+        AddAuditLog(
+            org.Id,
+            actorUserId,
+            normalizedEmail,
+            OrganizationAuditAction.InvitedMember,
+            $"Invited '{normalizedEmail}' ({role}).",
+            now);
+
+        await _context.SaveChangesAsync();
+        return (pendingMember, inviteToken);
+    }
+
+    private async Task EnforceSeatCapacityAsync(Organization org, DateTime now)
+    {
+        var seatMembers = await _context.OrganizationMembers
+            .AsNoTracking()
+            .Where(m =>
+                m.OrganizationId == org.Id
+                && m.ConsumesSeat
+                && !m.IsDeleted
+                && m.Status != OrganizationMemberStatus.Revoked)
+            .ToListAsync();
+
+        var (_, _, usedSeats) = ComputeSeatCounts(seatMembers, now);
+        if (usedSeats >= org.SeatLimit)
+        {
+            throw new InvalidOperationException($"All {org.SeatLimit} licensed seats for '{org.Name}' are currently occupied.");
+        }
+    }
+
+    private async Task<IDbContextTransaction?> BeginOrganizationLockTransactionAsync(Guid organizationId)
+    {
+        if (!_context.Database.IsRelational())
+        {
+            return null;
+        }
+
+        var transaction = await _context.Database.BeginTransactionAsync();
+        try
+        {
+            await _context.Database.ExecuteSqlRawAsync(
+                @"SELECT ""Id"" FROM ""Organizations"" WHERE ""Id"" = {0} FOR UPDATE",
+                organizationId);
+            return transaction;
+        }
+        catch
+        {
+            await transaction.DisposeAsync();
+            throw;
+        }
+    }
+
+    private async Task<(Organization VerifiedOrg, List<ManagedOrganizationSummaryDto> ManagedOrgs)> ResolveAndVerifyOrgAdminAsync(
+        Guid actorUserId,
+        Guid? requestedOrganizationId)
+    {
+        var memberships = await _context.OrganizationMembers
+            .AsNoTracking()
+            .Include(m => m.Organization)
+            .Where(m =>
+                m.UserId == actorUserId
+                && m.OrgRole == OrganizationRole.OrgAdmin
+                && m.Status == OrganizationMemberStatus.Active
+                && !m.IsDeleted
+                && m.Organization != null
+                && !m.Organization.IsDeleted)
+            .OrderBy(m => m.Organization!.Name)
+            .ToListAsync();
+
+        if (memberships.Count == 0)
+        {
+            throw new UnauthorizedAccessException("Organization administrator privileges are required.");
+        }
+
+        var distinctOrgs = memberships
+            .Select(m => m.Organization!)
+            .GroupBy(o => o.Id)
+            .Select(g => g.First())
+            .ToList();
+
+        var managedSummaries = distinctOrgs.Select(o => new ManagedOrganizationSummaryDto
+        {
+            OrganizationId = o.Id,
+            OrganizationName = o.Name,
+            IsActive = o.IsActive,
+            SeatLimit = o.SeatLimit,
+            SubscriptionEndAt = o.SubscriptionEndAt
+        }).ToList();
+
+        Organization? targetOrg;
+        if (requestedOrganizationId.HasValue)
+        {
+            targetOrg = distinctOrgs.FirstOrDefault(o => o.Id == requestedOrganizationId.Value);
+            if (targetOrg == null)
+            {
+                throw new UnauthorizedAccessException("You are not authorized to access this organization.");
+            }
+        }
+        else
+        {
+            var now = DateTime.UtcNow;
+            targetOrg = distinctOrgs.FirstOrDefault(o => o.IsActive && EnsureUtc(o.SubscriptionEndAt) > now)
+                ?? distinctOrgs[0];
+        }
+
+        return (targetOrg, managedSummaries);
+    }
+
+    private async Task<OrganizationSummaryDto> GetOrganizationSummaryByIdAsync(Guid organizationId)
+    {
+        var now = DateTime.UtcNow;
+        var org = await _context.Organizations
+            .AsNoTracking()
+            .Include(o => o.OrganizationCourses)
+            .Include(o => o.Members)
+                .ThenInclude(m => m.User)
+            .FirstOrDefaultAsync(o => o.Id == organizationId);
+
+        if (org == null)
+        {
+            throw new KeyNotFoundException("Organization not found.");
+        }
+
+        return MapToOrganizationSummary(org, now);
+    }
+
+    private async Task<List<Guid>> ValidateSelectedCoursesAsync(OrganizationAccessType accessType, IEnumerable<Guid>? courseIds)
+    {
+        if (accessType != OrganizationAccessType.SelectedCourses)
+        {
+            return new List<Guid>();
+        }
+
+        var distinctIds = (courseIds ?? Enumerable.Empty<Guid>())
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToList();
+
+        if (distinctIds.Count == 0)
+        {
+            throw new ArgumentException("At least one course ID must be selected when AccessType is 'SelectedCourses'.");
+        }
+
+        var existingCount = await _context.Courses
+            .AsNoTracking()
+            .CountAsync(c => !c.IsDeleted && distinctIds.Contains(c.Id));
+
+        if (existingCount != distinctIds.Count)
+        {
+            throw new ArgumentException("One or more selected course IDs do not exist.");
+        }
+
+        return distinctIds;
+    }
+
+    private void AddAuditLog(
+        Guid organizationId,
+        Guid actorUserId,
+        string targetEmail,
+        OrganizationAuditAction action,
+        string details,
+        DateTime now)
+    {
+        _context.OrganizationAuditLogs.Add(new OrganizationAuditLog
+        {
+            OrganizationId = organizationId,
+            ActorUserId = actorUserId,
+            TargetEmail = string.IsNullOrWhiteSpace(targetEmail) ? "system" : targetEmail,
+            Action = action,
+            Details = details,
+            CreatedAt = EnsureUtc(now)
+        });
+    }
+
+    private async Task TrySendInviteEmailAsync(string toEmail, string orgName, string token, string roleLabel)
+    {
+        try
+        {
+            await _emailService.SendOrganizationInviteEmailAsync(toEmail, orgName, token, roleLabel);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[OrganizationService] Failed to send organization invite email to {Email} for '{Organization}'", toEmail, orgName);
+        }
+    }
+
+    private static OrganizationSummaryDto MapToOrganizationSummary(Organization org, DateTime now)
+    {
+        var members = org.Members.Where(m => !m.IsDeleted).ToList();
+        var (activeSeats, pendingInvites, usedSeats) = ComputeSeatCounts(members, now);
+
+        return new OrganizationSummaryDto
+        {
+            Id = org.Id,
+            Name = org.Name,
+            SeatLimit = org.SeatLimit,
+            UsedSeats = usedSeats,
+            ActiveSeats = activeSeats,
+            PendingInvites = pendingInvites,
+            AccessType = org.AccessType.ToString(),
+            SubscriptionStartAt = org.SubscriptionStartAt,
+            SubscriptionEndAt = org.SubscriptionEndAt,
+            IsActive = org.IsActive,
+            AllowedDomain = org.AllowedDomain,
+            CourseIds = org.OrganizationCourses.Select(oc => oc.CourseId).ToList(),
+            Admins = members
+                .Where(m => m.OrgRole == OrganizationRole.OrgAdmin)
+                .OrderBy(m => m.Status == OrganizationMemberStatus.Revoked ? 1 : 0)
+                .ThenBy(m => m.Email)
+                .Select(m => new OrganizationAdminItemDto
+                {
+                    MemberId = m.Id,
+                    UserId = m.UserId,
+                    Email = m.Email,
+                    FullName = m.User?.FullName,
+                    Status = m.Status.ToString(),
+                    ConsumesSeat = m.ConsumesSeat
+                })
+                .ToList(),
+            CreatedAt = org.CreatedAt
+        };
+    }
+
+    private static OrganizationMemberDto MapToMemberDto(OrganizationMember member, string? fullName, DateTime now)
+    {
+        var isInviteExpired = member.Status == OrganizationMemberStatus.PendingInvite
+            && member.InviteExpiresAt.HasValue
+            && EnsureUtc(member.InviteExpiresAt.Value) <= now;
+
+        return new OrganizationMemberDto
+        {
+            Id = member.Id,
+            UserId = member.UserId,
+            Email = member.Email,
+            FullName = fullName,
+            OrgRole = member.OrgRole.ToString(),
+            ConsumesSeat = member.ConsumesSeat,
+            Status = member.Status.ToString(),
+            InviteExpiresAt = member.InviteExpiresAt,
+            IsInviteExpired = isInviteExpired,
+            AssignedAt = member.AssignedAt,
+            RevokedAt = member.RevokedAt
+        };
+    }
+
+    private static (int ActiveSeats, int PendingInvites, int UsedSeats) ComputeSeatCounts(
+        IEnumerable<OrganizationMember> members,
+        DateTime now)
+    {
+        var activeSeats = 0;
+        var pendingInvites = 0;
+
+        foreach (var member in members)
+        {
+            if (member.IsDeleted || !member.ConsumesSeat)
+            {
+                continue;
+            }
+
+            if (member.Status == OrganizationMemberStatus.Active)
+            {
+                activeSeats++;
+            }
+            else if (IsActivePendingInvite(member, now))
+            {
+                pendingInvites++;
+            }
+        }
+
+        return (activeSeats, pendingInvites, activeSeats + pendingInvites);
+    }
+
+    private static bool IsActivePendingInvite(OrganizationMember member, DateTime now)
+    {
+        if (member.Status != OrganizationMemberStatus.PendingInvite)
+        {
+            return false;
+        }
+
+        return !member.InviteExpiresAt.HasValue || EnsureUtc(member.InviteExpiresAt.Value) > now;
+    }
+
+    private static OrganizationAccessType ParseAccessType(string? rawAccessType)
+    {
+        if (string.IsNullOrWhiteSpace(rawAccessType)
+            || !Enum.TryParse<OrganizationAccessType>(rawAccessType.Trim(), ignoreCase: true, out var parsed)
+            || !Enum.IsDefined(parsed))
+        {
+            throw new ArgumentException("AccessType must be 'AllCourses' or 'SelectedCourses'.");
+        }
+
+        return parsed;
+    }
+
+    private static string NormalizeAndValidateEmail(string? rawEmail)
+    {
+        if (string.IsNullOrWhiteSpace(rawEmail))
+        {
+            throw new ArgumentException("Email address is required.");
+        }
+
+        var normalized = rawEmail.Trim().ToLowerInvariant();
+        if (normalized.Contains(' ') || !MailAddress.TryCreate(normalized, out var parsed) || parsed.Address != normalized)
+        {
+            throw new ArgumentException($"'{rawEmail}' is not a valid email address.");
+        }
+
+        return normalized;
+    }
+
+    private static string? NormalizeDomain(string? rawDomain)
+    {
+        if (string.IsNullOrWhiteSpace(rawDomain))
+        {
+            return null;
+        }
+
+        var normalized = rawDomain.Trim().TrimStart('@').ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(normalized)
+            || normalized.Contains(' ')
+            || normalized.Contains('@')
+            || !normalized.Contains('.')
+            || normalized.StartsWith('.')
+            || normalized.EndsWith('.'))
+        {
+            throw new ArgumentException("AllowedDomain must be a valid domain name (e.g., 'company.ge' or '@company.ge').");
+        }
+
+        return normalized;
+    }
+
+    private static void ValidateAllowedDomain(string normalizedEmail, string? allowedDomain)
+    {
+        var normalizedDomain = NormalizeDomain(allowedDomain);
+        if (string.IsNullOrEmpty(normalizedDomain))
+        {
+            return;
+        }
+
+        if (!normalizedEmail.EndsWith("@" + normalizedDomain, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                $"Email '{normalizedEmail}' is not permitted. Only '@{normalizedDomain}' corporate addresses are allowed.");
+        }
+    }
+
+    private static string GenerateInviteToken()
+    {
+        var tokenBytes = new byte[32];
+        RandomNumberGenerator.Fill(tokenBytes);
+        return Convert.ToHexString(tokenBytes).ToLowerInvariant();
+    }
+
+    private static DateTime EnsureUtc(DateTime value)
+    {
+        return value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+        };
+    }
+}

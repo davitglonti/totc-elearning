@@ -12,4 +12,13 @@ public interface IEmailService
     /// <param name="resetToken">The raw, unhashed 32-byte cryptographic token.</param>
     /// <param name="recipientName">The recipient's full name for personalization.</param>
     Task SendPasswordResetEmailAsync(string toEmail, string resetToken, string recipientName);
+
+    /// <summary>
+    /// Sends a B2B corporate organization invitation email with an activation link.
+    /// </summary>
+    /// <param name="toEmail">Invited recipient's email address.</param>
+    /// <param name="organizationName">Name of the inviting organization.</param>
+    /// <param name="inviteToken">Raw 32-byte cryptographic invite token.</param>
+    /// <param name="roleLabel">Assigned organization role label (e.g., OrgAdmin or Employee).</param>
+    Task SendOrganizationInviteEmailAsync(string toEmail, string organizationName, string inviteToken, string roleLabel);
 }

@@ -56,7 +56,23 @@ public class PaymentService : IPaymentService
                 var promoEntity = await _context.PromoCodes.FirstOrDefaultAsync(p => p.Code.ToLower() == promoResult.Code.ToLower());
                 if (promoEntity != null)
                 {
-                    promoEntity.CurrentUsageCount++;
+                    if (_context.Database.IsRelational())
+                    {
+                        var updatedRows = await _context.PromoCodes
+                            .Where(p => p.Id == promoEntity.Id && p.CurrentUsageCount < p.MaxUsageCount)
+                            .ExecuteUpdateAsync(s => s
+                                .SetProperty(p => p.CurrentUsageCount, p => p.CurrentUsageCount + 1)
+                                .SetProperty(p => p.UpdatedAt, (DateTime?)DateTime.UtcNow));
+
+                        if (updatedRows == 0)
+                        {
+                            throw new InvalidOperationException("This promo code has reached its maximum usage limit.");
+                        }
+                    }
+                    else
+                    {
+                        promoEntity.CurrentUsageCount++;
+                    }
                 }
             }
         }

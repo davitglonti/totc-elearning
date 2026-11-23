@@ -26,6 +26,26 @@ export const learningApi = {
       }),
     });
   },
+
+  async recordWatchTime(courseId, lessonId, watchedSeconds, options = {}, currentPositionSeconds = null) {
+    const payload = {
+      courseId,
+      lessonId,
+      watchedSeconds,
+    };
+    if (typeof currentPositionSeconds === 'number' && Number.isFinite(currentPositionSeconds) && currentPositionSeconds >= 0) {
+      payload.currentPositionSeconds = Math.floor(currentPositionSeconds);
+    }
+    return request('/learning/watch-time', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      ...options,
+    });
+  },
+
+  async getStudentWatchStats() {
+    return request('/learning/student-stats');
+  },
 };
 
 export const quizzesApi = {

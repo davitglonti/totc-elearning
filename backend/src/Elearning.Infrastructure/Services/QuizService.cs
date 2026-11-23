@@ -15,31 +15,49 @@ public class QuizService : IQuizService
 {
     private readonly ElearningDbContext _context;
     private readonly IEnrollmentService _enrollmentService;
+    private readonly ICourseAccessService _courseAccessService;
 
-    public QuizService(ElearningDbContext context, IEnrollmentService enrollmentService)
+    public QuizService(
+        ElearningDbContext context,
+        IEnrollmentService enrollmentService,
+        ICourseAccessService? courseAccessService = null)
     {
         _context = context;
         _enrollmentService = enrollmentService;
+        _courseAccessService = courseAccessService ?? new CourseAccessService(_context);
     }
 
     public async Task<QuizDto?> GetQuizByLessonIdAsync(Guid lessonId, Guid userId)
     {
         var lesson = await _context.Lessons
             .AsNoTracking()
-            .Include(l => l.Section).ThenInclude(s => s!.Course)
+            .Include(l => l.Section)
+                .ThenInclude(s => s!.Course)
+                    .ThenInclude(c => c!.Instructor)
             .FirstOrDefaultAsync(l => l.Id == lessonId);
 
         if (lesson == null) return null;
 
-        var courseId = lesson.Section!.CourseId;
+        if (lesson.Section == null || lesson.Section.Course == null)
+        {
+            throw new UnauthorizedAccessException("Cannot verify course enrollment for this quiz.");
+        }
 
-        // Verify access: student must be enrolled, pro subscriber, author, or admin (or lesson is free preview)
+        var course = lesson.Section.Course;
+        var courseId = lesson.Section.CourseId;
+
+        // Verify access: student must be enrolled, pro subscriber, B2B licensed, author, or admin (or lesson is free preview)
         var user = await _context.Users.FindAsync(userId);
-        var isSubscribed = user != null && user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > DateTime.UtcNow);
-        var isInstructorOrAdmin = user != null && (user.Role == UserRole.Admin || lesson.Section.Course?.InstructorId == user.Id);
-        var isEnrolled = await _context.Enrollments.AnyAsync(e => e.CourseId == courseId && e.UserId == userId);
+        var isInstructorOrAdmin = IsInstructorOrAdmin(user, course);
 
-        if (!isEnrolled && !isSubscribed && !isInstructorOrAdmin && !lesson.IsFreePreview)
+        if (!IsCoursePublished(course) && !isInstructorOrAdmin)
+        {
+            throw new UnauthorizedAccessException("This course is not currently published.");
+        }
+
+        var hasAccess = lesson.IsFreePreview || await _courseAccessService.HasCourseAccessAsync(userId, courseId);
+
+        if (!hasAccess)
         {
             throw new UnauthorizedAccessException("You must be enrolled in the course to access lecture quizzes.");
         }
@@ -76,8 +94,8 @@ public class QuizService : IQuizService
     public async Task<QuizSubmitResultDto> SubmitQuizAsync(Guid quizId, Guid userId, QuizSubmitRequestDto dto)
     {
         var quiz = await _context.Quizzes
-            .Include(q => q.Lesson).ThenInclude(l => l!.Section).ThenInclude(s => s!.Course)
-            .Include(q => q.Section).ThenInclude(s => s!.Course)
+            .Include(q => q.Lesson).ThenInclude(l => l!.Section).ThenInclude(s => s!.Course).ThenInclude(c => c!.Instructor)
+            .Include(q => q.Section).ThenInclude(s => s!.Course).ThenInclude(c => c!.Instructor)
             .Include(q => q.Questions)
                 .ThenInclude(qu => qu.Options)
             .FirstOrDefaultAsync(q => q.Id == quizId);
@@ -85,21 +103,28 @@ public class QuizService : IQuizService
         if (quiz == null)
             throw new KeyNotFoundException("Quiz not found.");
 
+        var course = quiz.Lesson?.Section?.Course ?? quiz.Section?.Course;
         var courseId = quiz.Lesson?.Section?.CourseId ?? quiz.Section?.CourseId;
-        var courseInstructorId = quiz.Lesson?.Section?.Course?.InstructorId ?? quiz.Section?.Course?.InstructorId;
+
+        if (!courseId.HasValue || course == null)
+        {
+            throw new UnauthorizedAccessException("Cannot verify course enrollment for this quiz.");
+        }
 
         // Verify access / enrollment
-        if (courseId.HasValue)
-        {
-            var user = await _context.Users.FindAsync(userId);
-            var isSubscribed = user != null && user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > DateTime.UtcNow);
-            var isInstructorOrAdmin = user != null && (user.Role == UserRole.Admin || courseInstructorId == user.Id);
-            var isEnrolled = await _context.Enrollments.AnyAsync(e => e.CourseId == courseId.Value && e.UserId == userId);
+        var user = await _context.Users.FindAsync(userId);
+        var isInstructorOrAdmin = IsInstructorOrAdmin(user, course);
 
-            if (!isEnrolled && !isSubscribed && !isInstructorOrAdmin && !(quiz.Lesson?.IsFreePreview ?? false))
-            {
-                throw new UnauthorizedAccessException("Enrollment is required to submit quiz assessments.");
-            }
+        if (!IsCoursePublished(course) && !isInstructorOrAdmin)
+        {
+            throw new UnauthorizedAccessException("This course is not currently published.");
+        }
+
+        var hasAccess = (quiz.Lesson?.IsFreePreview ?? false) || await _courseAccessService.HasCourseAccessAsync(userId, courseId.Value);
+
+        if (!hasAccess)
+        {
+            throw new UnauthorizedAccessException("Enrollment is required to submit quiz assessments.");
         }
 
         // 1. Server-Side Proctoring Cooldown Gate:
@@ -198,4 +223,17 @@ public class QuizService : IQuizService
             QuestionFeedbacks = feedbacks
         };
     }
+
+    private static bool IsCoursePublished(Course course) =>
+        !course.IsDeleted
+        && course.IsPublished
+        && string.Equals(course.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsInstructorOrAdmin(User? user, Course course) =>
+        user != null && (
+            user.Role == UserRole.Admin
+            || course.InstructorId == user.Id
+            || (!string.IsNullOrWhiteSpace(user.Email)
+                && course.Instructor != null
+                && string.Equals(course.Instructor.Email, user.Email, StringComparison.OrdinalIgnoreCase)));
 }

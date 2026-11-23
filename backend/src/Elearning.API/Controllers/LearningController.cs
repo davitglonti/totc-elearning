@@ -12,10 +12,12 @@ namespace Elearning.API.Controllers;
 public class LearningController : BaseApiController
 {
     private readonly IEnrollmentService _enrollmentService;
+    private readonly IWatchTimeService _watchTimeService;
 
-    public LearningController(IEnrollmentService enrollmentService)
+    public LearningController(IEnrollmentService enrollmentService, IWatchTimeService watchTimeService)
     {
         _enrollmentService = enrollmentService;
+        _watchTimeService = watchTimeService;
     }
 
     /// <summary>
@@ -23,6 +25,8 @@ public class LearningController : BaseApiController
     /// </summary>
     [HttpGet("/api/courses/{courseId:guid}/learn")]
     [ProducesResponseType(typeof(CourseLearnDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetCourseContent(Guid courseId)
     {
         if (!CurrentUserId.HasValue) return Unauthorized();
@@ -31,6 +35,10 @@ public class LearningController : BaseApiController
         {
             var content = await _enrollmentService.GetCourseLearningContentAsync(courseId, CurrentUserId.Value, CurrentUserEmail);
             return Ok(content);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
         }
         catch (KeyNotFoundException ex)
         {
@@ -64,5 +72,56 @@ public class LearningController : BaseApiController
         {
             return BadRequest(new { message = ex.Message });
         }
+    }
+
+    /// <summary>
+    /// Processes video playback heartbeat telemetry for enrolled students.
+    /// Anti-cheat validated: 1 to 30 seconds per heartbeat.
+    /// </summary>
+    [HttpPost("watch-time")]
+    [ProducesResponseType(typeof(RecordWatchTimeResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> RecordWatchTime([FromBody] RecordWatchTimeDto dto)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        try
+        {
+            var result = await _watchTimeService.RecordWatchTimeAsync(
+                CurrentUserId.Value,
+                dto.CourseId,
+                dto.LessonId,
+                dto.WatchedSeconds,
+                dto.CurrentPositionSeconds);
+
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Retrieve learning telemetry and watch statistics for the authenticated student.
+    /// </summary>
+    [HttpGet("student-stats")]
+    [ProducesResponseType(typeof(StudentWatchStatsDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetStudentStats()
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        var stats = await _watchTimeService.GetStudentWatchStatsAsync(CurrentUserId.Value);
+        return Ok(stats);
     }
 }

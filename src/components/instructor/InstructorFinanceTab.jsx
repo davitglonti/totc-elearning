@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useSettings } from '../../context/SettingsContext';
 
-export function InstructorFinanceTab({ summary, currentUser }) {
+export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
   const { settings } = useSettings();
   
   // Dynamic admin-controlled revenue sharing rates & payout parameters
@@ -221,6 +221,35 @@ export function InstructorFinanceTab({ summary, currentUser }) {
         </div>
 
       </div>
+
+      {/* Watch-Time Pro-Rata Subscription Pool Card */}
+      {watchEarnings && (
+        <div className="bg-gradient-to-r from-indigo-900 to-[#1e1b4b] rounded-[24px] p-6 sm:p-7 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-6 border border-indigo-700/50">
+          <div className="space-y-1.5 max-w-xl">
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 text-[10px] font-bold uppercase tracking-wider">
+                Watch-Time Pro-Rata სააბონენტო ფონდი
+              </span>
+              <span className="text-xs text-amber-300 font-bold">
+                ⭐ {subPoolShare}% ფონდი
+              </span>
+            </div>
+            <h4 className="font-poppins font-bold text-lg text-white">
+              სააბონენტო ყურების დრო და დამატებითი შემოსავალი
+            </h4>
+            <p className="text-xs text-indigo-200 leading-relaxed">
+              გამომწერების მიერ თქვენი კურსების ყურების საერთო დროა <strong className="text-white">⏱️ {Number(watchEarnings?.totalInstructorWatchHours ?? watchEarnings?.TotalInstructorWatchHours ?? 0).toFixed(1)} სთ</strong> (პლატფორმის სააბონენტო აუზის <strong className="text-emerald-300">{Number(watchEarnings?.percentageOfPlatformPool ?? watchEarnings?.PercentageOfPlatformPool ?? 0).toFixed(1)}%</strong>).
+            </p>
+          </div>
+          <div className="text-left md:text-right shrink-0 bg-white/10 p-4 rounded-2xl border border-white/10 backdrop-blur-xs">
+            <span className="text-[11px] font-semibold text-indigo-200 uppercase tracking-wider block">სავარაუდო სააბონენტო შემოსავალი</span>
+            <span className="font-poppins font-black text-2xl text-emerald-300">
+              ₾{Number(watchEarnings?.estimatedSubscriptionEarnings ?? watchEarnings?.EstimatedSubscriptionEarnings ?? 0).toFixed(2)}
+            </span>
+            <span className="block text-[10px] text-indigo-300 mt-0.5">ჩაირიცხება ყოველთვიურ ფონდთან ერთად</span>
+          </div>
+        </div>
+      )}
 
       {/* Revenue Models Comparison: Direct Purchase vs All-Access Subscription */}
       <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">

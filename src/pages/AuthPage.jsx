@@ -16,7 +16,8 @@ import {
   Eye,
   EyeOff,
   ArrowLeft,
-  Check
+  Check,
+  Building2
 } from 'lucide-react';
 import { api } from '../services/api';
 import { GoogleAccountChooserModal } from '../components/modals/GoogleAccountChooserModal';
@@ -51,7 +52,12 @@ export default function AuthPage({
   initialMode = 'login',
   setActivePage,
   onAuthSuccess,
-  openAuthModal
+  openAuthModal,
+  inviteToken = '',
+  prefilledEmail = '',
+  inviteOrgName = '',
+  inviteRole = '',
+  embedded = false
 }) {
   const [mode, setMode] = useState(initialMode);
   const [loading, setLoading] = useState(false);
@@ -63,8 +69,22 @@ export default function AuthPage({
 
   // Form inputs (strictly student public registration)
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(prefilledEmail || '');
+  const [emailTouched, setEmailTouched] = useState(false);
   const [password, setPassword] = useState('');
+
+  // Keep latest inviteToken accessible inside Google GIS callback
+  const inviteTokenRef = useRef(inviteToken);
+  useEffect(() => {
+    inviteTokenRef.current = inviteToken;
+  }, [inviteToken]);
+
+  // Prefill email when invitation target email is provided and user hasn't edited it
+  useEffect(() => {
+    if (prefilledEmail && !emailTouched) {
+      setEmail(prefilledEmail);
+    }
+  }, [prefilledEmail, emailTouched]);
 
   // Google OAuth 2.0 Integration State
   const [googleClientId, setGoogleClientId] = useState('');
@@ -72,8 +92,9 @@ export default function AuthPage({
   const [showGoogleChooser, setShowGoogleChooser] = useState(false);
   const googleBtnContainerRef = useRef(null);
 
-  // Guard: if user is already authenticated, redirect them away immediately
+  // Guard: if user is already authenticated on standalone auth pages, redirect them away immediately
   useEffect(() => {
+    if (inviteToken || embedded) return;
     const existing = api.auth.getCurrentUser();
     if (existing) {
       if (existing.role === 'Instructor') {
@@ -84,7 +105,7 @@ export default function AuthPage({
         setActivePage('dashboard');
       }
     }
-  }, [setActivePage]);
+  }, [setActivePage, inviteToken, embedded]);
 
   // Fetch Google Auth Config on Mount
   useEffect(() => {
@@ -127,9 +148,11 @@ export default function AuthPage({
 
     try {
       // Public registration / login is strictly for students
+      const activeInviteToken = (inviteTokenRef.current || inviteToken || '').trim() || undefined;
       const res = await api.auth.googleLogin({
         idToken: response.credential,
-        role: 'Student'
+        role: 'Student',
+        ...(activeInviteToken ? { inviteToken: activeInviteToken } : {})
       });
 
       setSuccessMsg(`🎉 Google-ით ავტორიზაცია წარმატებით დასრულდა (${res.user?.fullName || ''})! გადამისამართება...`);
@@ -190,7 +213,7 @@ export default function AuthPage({
       }, 250);
       return () => clearInterval(timer);
     }
-  }, [googleClientId, mode]);
+  }, [googleClientId, mode, inviteToken]);
 
   const handleStandardSubmit = async (e) => {
     e.preventDefault();
@@ -199,6 +222,8 @@ export default function AuthPage({
     setLoading(true);
 
     try {
+      const activeInviteToken = (inviteToken || '').trim() || undefined;
+
       if (mode === 'forgot-password') {
         await api.auth.forgotPassword(email.trim());
         setForgotSuccess(true);
@@ -207,11 +232,21 @@ export default function AuthPage({
       }
 
       if (mode === 'login') {
-        const res = await api.auth.login(email.trim(), password);
+        const res = await api.auth.login(
+          email.trim(),
+          password,
+          activeInviteToken ? { inviteToken: activeInviteToken } : {}
+        );
         if (onAuthSuccess) onAuthSuccess(res.user);
       } else {
         // Public registration is strictly for students
-        const res = await api.auth.register(fullName.trim(), email.trim(), password, 'Student');
+        const res = await api.auth.register(
+          fullName.trim(),
+          email.trim(),
+          password,
+          'Student',
+          activeInviteToken ? { inviteToken: activeInviteToken } : {}
+        );
         if (onAuthSuccess) onAuthSuccess(res.user);
       }
     } catch (err) {
@@ -221,15 +256,8 @@ export default function AuthPage({
     }
   };
 
-  return (
-    <div className="min-h-[calc(100vh-80px)] bg-gradient-to-b from-slate-50 via-teal-50/15 to-slate-100 flex flex-col justify-center items-center py-8 sm:py-12 px-4 sm:px-6 relative overflow-hidden">
-      {/* Subtle Ambient Background Glows */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[350px] bg-gradient-to-tr from-[#49BBBD]/15 via-[#23BDEE]/10 to-purple-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-6 left-6 w-64 h-64 bg-[#49BBBD]/8 rounded-full blur-2xl pointer-events-none" />
-      <div className="absolute top-6 right-6 w-64 h-64 bg-[#2F327D]/5 rounded-full blur-2xl pointer-events-none" />
-
-      {/* Main Centered Proportional Card */}
-      <div className="relative z-10 w-full max-w-[460px] sm:max-w-[480px] bg-white rounded-3xl border border-slate-200/80 shadow-[0_20px_50px_rgba(47,50,125,0.08)] p-6 sm:p-9 space-y-5 transition-all">
+  const authCard = (
+      <div className={`relative z-10 w-full ${embedded ? 'max-w-none' : 'max-w-[460px] sm:max-w-[480px]'} bg-white rounded-3xl border border-slate-200/80 shadow-[0_20px_50px_rgba(47,50,125,0.08)] p-6 sm:p-9 space-y-5 transition-all`}>
         
         {/* Top Header */}
         <div className="text-center space-y-2">
@@ -260,6 +288,25 @@ export default function AuthPage({
               : 'დაიწყეთ ონლაინ სწავლა TOTC-ის სტუდენტურ საზოგადოებაში.'}
           </p>
         </div>
+
+        {/* Subtle Invitation Banner when inviteToken is present */}
+        {Boolean(inviteToken) && mode !== 'forgot-password' && (
+          <div className="p-3.5 rounded-2xl bg-indigo-50/80 border border-indigo-200/80 text-indigo-950 text-xs flex items-start gap-2.5">
+            <div className="w-7 h-7 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+              <Building2 className="w-4 h-4" />
+            </div>
+            <div className="space-y-0.5 text-left min-w-0">
+              <p className="font-bold text-indigo-950">
+                კორპორატიული მოწვევა{inviteOrgName ? ` — ${inviteOrgName}` : ''}
+              </p>
+              <p className="text-[11px] text-indigo-800/90 leading-relaxed">
+                {prefilledEmail
+                  ? `შედით ან დარეგისტრირდით მისამართით ${prefilledEmail}, რათა გააქტიუროთ წვდომა${inviteRole === 'OrgAdmin' ? ' (OrgAdmin)' : ''}.`
+                  : 'ავტორიზაციის ან რეგისტრაციის დასრულებისთანავე თქვენი ორგანიზაციული წვდომა ავტომატურად გააქტიურდება.'}
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Full-Width Mode Switcher (Aligned 100% with inputs) */}
         {mode !== 'forgot-password' && (
@@ -346,7 +393,10 @@ export default function AuthPage({
                       type="email"
                       required
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmailTouched(true);
+                        setEmail(e.target.value);
+                      }}
                       placeholder="name@example.com"
                       className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
                     />
@@ -447,7 +497,10 @@ export default function AuthPage({
                     type="email"
                     required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmailTouched(true);
+                      setEmail(e.target.value);
+                    }}
                     placeholder="name@example.com"
                     className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
                   />
@@ -564,6 +617,30 @@ export default function AuthPage({
           </>
         )}
       </div>
+  );
+
+  if (embedded) {
+    return (
+      <>
+        {authCard}
+        <GoogleAccountChooserModal
+          isOpen={showGoogleChooser}
+          onClose={() => setShowGoogleChooser(false)}
+          role="Student"
+          onSelectAccount={handleSelectGoogleAccount}
+        />
+      </>
+    );
+  }
+
+  return (
+    <div className="min-h-[calc(100vh-80px)] bg-gradient-to-b from-slate-50 via-teal-50/15 to-slate-100 flex flex-col justify-center items-center py-8 sm:py-12 px-4 sm:px-6 relative overflow-hidden">
+      {/* Subtle Ambient Background Glows */}
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[350px] bg-gradient-to-tr from-[#49BBBD]/15 via-[#23BDEE]/10 to-purple-500/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-6 left-6 w-64 h-64 bg-[#49BBBD]/8 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute top-6 right-6 w-64 h-64 bg-[#2F327D]/5 rounded-full blur-2xl pointer-events-none" />
+
+      {authCard}
 
       {/* Feature Highlights Pills Under Card */}
       <div className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs text-slate-500 font-medium px-4 max-w-lg mx-auto text-center">

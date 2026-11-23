@@ -22,11 +22,20 @@ export default function BunnyPlayer({
   initialTime = 0,
   autoPlay = false,
   currentUser = null,
-  seekTo = null
+  seekTo = null,
+  courseId = null,
+  lessonId = null,
 }) {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const activeUser = currentUser || api.auth.getCurrentUser();
+
+  // Watch Time Heartbeat Tracking Refs (TSK-WatchTime)
+  const courseIdRef = useRef(courseId);
+  const lessonIdRef = useRef(lessonId);
+  const accumulatedSecondsRef = useRef(0);
+  const currentPositionRef = useRef(initialTime > 0 ? Math.floor(initialTime) : 0);
+  const lastSavedPositionRef = useRef(initialTime > 0 ? Math.floor(initialTime) : 0);
 
   // Playback state
   const [isPlaying, setIsPlaying] = useState(false);
@@ -92,6 +101,94 @@ export default function BunnyPlayer({
 
   const finalSrc = resolveSrc(src);
 
+  // Synchronize courseId / lessonId refs and flush on switch
+  useEffect(() => {
+    if (courseIdRef.current !== courseId || lessonIdRef.current !== lessonId) {
+      const prevPos = Math.floor(currentPositionRef.current || 0);
+      if (accumulatedSecondsRef.current >= 5 && courseIdRef.current && lessonIdRef.current) {
+        const prevCId = courseIdRef.current;
+        const prevLId = lessonIdRef.current;
+        const pending = accumulatedSecondsRef.current;
+        accumulatedSecondsRef.current = 0;
+        lastSavedPositionRef.current = prevPos;
+        api.learning.recordWatchTime(prevCId, prevLId, pending, { keepalive: true }, prevPos).catch((err) => {
+          console.warn('Watch time flush error on lesson switch:', err?.message || err);
+        });
+      } else {
+        if (lessonIdRef.current && prevPos > 0 && prevPos !== lastSavedPositionRef.current) {
+          lastSavedPositionRef.current = prevPos;
+          api.learning.completeLesson(lessonIdRef.current, prevPos, false).catch(() => {});
+        }
+        accumulatedSecondsRef.current = 0;
+      }
+      courseIdRef.current = courseId;
+      lessonIdRef.current = lessonId;
+      const nextInitial = initialTime > 0 ? Math.floor(initialTime) : 0;
+      currentPositionRef.current = nextInitial;
+      lastSavedPositionRef.current = nextInitial;
+    }
+  }, [courseId, lessonId, initialTime]);
+
+  const flushPendingWatchTime = useCallback(() => {
+    const pending = accumulatedSecondsRef.current;
+    const cId = courseIdRef.current;
+    const lId = lessonIdRef.current;
+    const pos = Math.floor(videoRef.current?.currentTime ?? currentPositionRef.current ?? 0);
+    accumulatedSecondsRef.current = 0;
+    if (pending >= 5 && cId && lId) {
+      lastSavedPositionRef.current = pos;
+      api.learning.recordWatchTime(cId, lId, pending, { keepalive: true }, pos).catch((err) => {
+        console.warn('Watch time pending flush error:', err?.message || err);
+      });
+    } else if (lId && pos > 0 && pos !== lastSavedPositionRef.current) {
+      lastSavedPositionRef.current = pos;
+      api.learning.completeLesson(lId, pos, false).catch(() => {});
+    }
+  }, []);
+
+  // Watch Time Heartbeat Interval Timer (TSK-WatchTime)
+  useEffect(() => {
+    if (!isPlaying || !courseId || !lessonId) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      // Pause accumulator if tab is hidden
+      if (document.hidden) {
+        return;
+      }
+
+      accumulatedSecondsRef.current += 1;
+
+      if (accumulatedSecondsRef.current >= 15) {
+        accumulatedSecondsRef.current = 0;
+        const pos = Math.floor(videoRef.current?.currentTime ?? currentPositionRef.current ?? 0);
+        lastSavedPositionRef.current = pos;
+        api.learning.recordWatchTime(courseId, lessonId, 15, {}, pos).catch((err) => {
+          console.warn('Watch time heartbeat error:', err?.message || err);
+        });
+      }
+    }, 1000);
+
+    return () => {
+      clearInterval(interval);
+      // Flush pending watch time on pause or unmount
+      flushPendingWatchTime();
+    };
+  }, [isPlaying, courseId, lessonId, flushPendingWatchTime]);
+
+  // Unmount and page unload listener
+  useEffect(() => {
+    const handlePageHide = () => {
+      flushPendingWatchTime();
+    };
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      window.removeEventListener('pagehide', handlePageHide);
+      flushPendingWatchTime();
+    };
+  }, [flushPendingWatchTime]);
+
   useEffect(() => {
     setHasMediaError(false);
     setIsPlaying(false);
@@ -101,12 +198,13 @@ export default function BunnyPlayer({
 
   useEffect(() => {
     if (seekTo && typeof seekTo.seconds === 'number' && videoRef.current && finalSrc) {
+      flushPendingWatchTime();
       const target = Math.max(0, seekTo.seconds);
       videoRef.current.currentTime = target;
       setCurrentTime(target);
       videoRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
     }
-  }, [seekTo, finalSrc]);
+  }, [seekTo, finalSrc, flushPendingWatchTime]);
 
   // Auto-hide controls timer
   const resetControlsTimeout = useCallback(() => {
@@ -136,23 +234,26 @@ export default function BunnyPlayer({
     } else {
       videoRef.current.pause();
       setIsPlaying(false);
+      flushPendingWatchTime();
     }
     setPulsePlayIcon(true);
     setTimeout(() => setPulsePlayIcon(false), 450);
     resetControlsTimeout();
-  }, [resetControlsTimeout]);
+  }, [resetControlsTimeout, flushPendingWatchTime]);
 
   // Seek video by delta seconds (-10s / +10s)
   const seekRelative = useCallback((seconds) => {
+    flushPendingWatchTime();
     if (!videoRef.current) return;
     const newTime = Math.max(0, Math.min(videoRef.current.duration || 0, videoRef.current.currentTime + seconds));
     videoRef.current.currentTime = newTime;
     setCurrentTime(newTime);
     resetControlsTimeout();
-  }, [resetControlsTimeout]);
+  }, [resetControlsTimeout, flushPendingWatchTime]);
 
   // Scrub bar interaction
   const handleScrubberChange = (e) => {
+    flushPendingWatchTime();
     if (!videoRef.current || !duration) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -264,6 +365,7 @@ export default function BunnyPlayer({
   const handleTimeUpdate = () => {
     if (!videoRef.current) return;
     const t = videoRef.current.currentTime;
+    currentPositionRef.current = t;
     setCurrentTime(t);
     if (onTimeUpdate) {
       onTimeUpdate(Math.floor(t));
@@ -278,9 +380,15 @@ export default function BunnyPlayer({
 
   const handleLoadedMetadata = () => {
     if (!videoRef.current) return;
-    setDuration(videoRef.current.duration || 0);
+    const videoDuration = videoRef.current.duration || 0;
+    setDuration(videoDuration);
     if (initialTime > 0) {
-      videoRef.current.currentTime = initialTime;
+      const resumeAt = videoDuration > 3 && initialTime >= videoDuration - 2
+        ? 0
+        : Math.max(0, initialTime);
+      videoRef.current.currentTime = resumeAt;
+      currentPositionRef.current = resumeAt;
+      setCurrentTime(resumeAt);
     }
   };
 
@@ -350,15 +458,18 @@ export default function BunnyPlayer({
   // Tab switch / Screen Recording App Background Detection
   useEffect(() => {
     const handleVisibilityChange = () => {
-      if (document.hidden && videoRef.current && !videoRef.current.paused) {
-        videoRef.current.pause();
-        setIsPlaying(false);
-        triggerDrmNotice('⏸️ ვიდეო შეჩერებულია ფანჯრის გადართვის გამო (უსაფრთხოების რეჟიმი)');
+      if (document.hidden) {
+        flushPendingWatchTime();
+        if (videoRef.current && !videoRef.current.paused) {
+          videoRef.current.pause();
+          setIsPlaying(false);
+          triggerDrmNotice('⏸️ ვიდეო შეჩერებულია ფანჯრის გადართვის გამო (უსაფრთხოების რეჟიმი)');
+        }
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [triggerDrmNotice]);
+  }, [triggerDrmNotice, flushPendingWatchTime]);
 
   // Fullscreen change listener
   useEffect(() => {
@@ -395,11 +506,20 @@ export default function BunnyPlayer({
       const eventType = payload.event || payload.type || payload.name;
       const eventTime = payload.currentTime ?? payload.time ?? payload.seconds;
 
-      if (eventType === 'bunny:timeupdate' || eventType === 'timeupdate') {
+      if (eventType === 'bunny:play' || eventType === 'play') {
+        setIsPlaying(true);
+      } else if (eventType === 'bunny:pause' || eventType === 'pause') {
+        setIsPlaying(false);
+        flushPendingWatchTime();
+      } else if (eventType === 'bunny:seeking' || eventType === 'seeking' || eventType === 'bunny:seeked' || eventType === 'seeked') {
+        flushPendingWatchTime();
+      } else if (eventType === 'bunny:timeupdate' || eventType === 'timeupdate') {
         if (typeof eventTime === 'number' && onTimeUpdate) {
           onTimeUpdate(Math.floor(eventTime));
         }
       } else if (eventType === 'bunny:ended' || eventType === 'ended') {
+        setIsPlaying(false);
+        flushPendingWatchTime();
         if (onEnded) {
           onEnded();
         }
@@ -408,7 +528,7 @@ export default function BunnyPlayer({
 
     window.addEventListener('message', handleBunnyMessage);
     return () => window.removeEventListener('message', handleBunnyMessage);
-  }, [onTimeUpdate, onEnded]);
+  }, [onTimeUpdate, onEnded, flushPendingWatchTime]);
 
   const formatTime = (seconds) => {
     if (isNaN(seconds) || seconds < 0) return '00:00';
@@ -505,18 +625,27 @@ export default function BunnyPlayer({
         onDragStart={(e) => { e.preventDefault(); return false; }}
         onClick={togglePlay}
         onDoubleClick={toggleFullscreen}
+        onPlay={() => setIsPlaying(true)}
         onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={handleLoadedMetadata}
         onWaiting={() => setIsBuffering(true)}
-        onPlaying={() => { setIsBuffering(false); setHasMediaError(false); }}
-        onPause={() => setIsPlaying(false)}
+        onPlaying={() => { setIsBuffering(false); setHasMediaError(false); setIsPlaying(true); }}
+        onPause={() => {
+          setIsPlaying(false);
+          flushPendingWatchTime();
+        }}
+        onSeeking={() => {
+          flushPendingWatchTime();
+        }}
         onError={() => {
           setIsBuffering(false);
           setIsPlaying(false);
           setHasMediaError(true);
+          flushPendingWatchTime();
         }}
         onEnded={() => {
           setIsPlaying(false);
+          flushPendingWatchTime();
           if (onEnded) onEnded();
         }}
         className="w-full h-full object-contain cursor-pointer pointer-events-auto"

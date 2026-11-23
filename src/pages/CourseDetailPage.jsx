@@ -143,6 +143,28 @@ export default function CourseDetailPage({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  // Find first playable video lecture in this course (prefer free preview, or first lesson with a videoUrl)
+  const allCourseLessons = (courseData.sections || []).flatMap(s => s.lessons || []);
+  const firstVideoLesson = allCourseLessons.find(l => Boolean(l.videoUrl && l.isFreePreview))
+    || allCourseLessons.find(l => Boolean(l.videoUrl));
+  const firstVideoUrl = firstVideoLesson?.videoUrl || courseData.introVideoUrl || courseData.videoUrl;
+
+  const handleHeroVideoClick = () => {
+    if (isEnrolled) {
+      handleStartClassroom();
+      return;
+    }
+
+    if (openVideoModal) {
+      openVideoModal({
+        videoUrl: firstVideoUrl,
+        title: firstVideoLesson?.title || 'კურსის შესავალი ვიდეო',
+        courseTitle: courseData.title,
+        poster: courseData.thumbnailUrl || '/assets/classroom_feature.png'
+      });
+    }
+  };
+
   // Fallback curriculum when backend has no sections populated
   const fallbackCurriculum = [
     {
@@ -280,12 +302,12 @@ export default function CourseDetailPage({
           <div className="lg:col-span-8 space-y-10">
             {/* Video Hero Preview */}
             <div
-              onClick={() => isEnrolled ? handleStartClassroom() : openVideoModal()}
+              onClick={handleHeroVideoClick}
               className="relative rounded-[24px] overflow-hidden bg-slate-900 group cursor-pointer shadow-xl"
             >
               <img
-                src="/assets/classroom_feature.png"
-                alt="Course Video Preview"
+                src={courseData.thumbnailUrl || "/assets/classroom_feature.png"}
+                alt={courseData.title || "Course Video Preview"}
                 className="w-full h-[320px] sm:h-[420px] object-cover opacity-85 group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/30 transition-colors">
@@ -294,7 +316,13 @@ export default function CourseDetailPage({
                 </div>
               </div>
               <div className="absolute bottom-4 left-6 text-white text-sm font-medium drop-shadow flex items-center gap-2">
-                <span>{isEnrolled ? 'დააჭირეთ სასწავლო ფლეიერში გადასასვლელად' : 'დააჭირეთ კურსის გაცნობითი ვიდეოს სანახავად'}</span>
+                <span>
+                  {isEnrolled 
+                    ? 'დააჭირეთ სასწავლო ფლეიერში გადასასვლელად' 
+                    : (firstVideoUrl 
+                        ? `დააჭირეთ პირველი ვიდეოს სანახავად (${firstVideoLesson?.title || 'შესავალი ლექცია'})` 
+                        : 'დააჭირეთ კურსის გაცნობითი ვიდეოს სანახავად')}
+                </span>
                 {isAuthor && (
                   <span className="px-2 py-0.5 rounded bg-purple-600 text-[11px] font-bold text-white uppercase tracking-wider">
                     ავტორის წვდომა
@@ -389,7 +417,20 @@ export default function CourseDetailPage({
                           return (
                             <div
                               key={lesson.id || lIdx}
-                              onClick={() => canPlay && handleStartClassroom(lesson)}
+                              onClick={() => {
+                                if (isEnrolled) {
+                                  handleStartClassroom(lesson);
+                                } else if (lesson.isFreePreview && lesson.videoUrl && openVideoModal) {
+                                  openVideoModal({
+                                    videoUrl: lesson.videoUrl,
+                                    title: lesson.title,
+                                    courseTitle: courseData.title,
+                                    poster: courseData.thumbnailUrl || '/assets/classroom_feature.png'
+                                  });
+                                } else if (canPlay) {
+                                  handleStartClassroom(lesson);
+                                }
+                              }}
                               className={`p-3 rounded-xl flex items-center justify-between transition-all ${
                                 canPlay 
                                   ? 'bg-white hover:bg-teal-50/70 border border-gray-100 hover:border-totc-teal/40 cursor-pointer shadow-xs group' 

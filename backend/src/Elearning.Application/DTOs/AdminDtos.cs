@@ -51,6 +51,8 @@ public class AdminUserListItemDto
     public DateTime CreatedAt { get; set; }
     public int AuthoredCoursesCount { get; set; }
     public int EnrollmentsCount { get; set; }
+    public double TotalWatchHours { get; set; }
+    public string? MostWatchedCourseTitle { get; set; }
 }
 
 public class UpdateUserRoleDto

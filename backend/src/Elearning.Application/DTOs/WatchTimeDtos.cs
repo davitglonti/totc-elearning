@@ -1,0 +1,112 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Elearning.Application.DTOs;
+
+/// <summary>
+/// Payload sent by the video player heartbeat telemetry.
+/// </summary>
+public class RecordWatchTimeDto
+{
+    [Required]
+    public Guid CourseId { get; set; }
+
+    [Required]
+    public Guid LessonId { get; set; }
+
+    [Range(1, 30, ErrorMessage = "Watched seconds must be between 1 and 30 seconds per heartbeat.")]
+    public int WatchedSeconds { get; set; }
+
+    [Range(0, 86400)]
+    public int? CurrentPositionSeconds { get; set; }
+}
+
+public class RecordWatchTimeResponseDto
+{
+    public bool Success { get; set; } = true;
+    public int RecordedSeconds { get; set; }
+    public int TotalWatchedSeconds { get; set; }
+    public int LastWatchedPositionSeconds { get; set; }
+    public string Message { get; set; } = "Watch time recorded successfully.";
+}
+
+/// <summary>
+/// Student watch time telemetry and progress metrics.
+/// </summary>
+public class StudentWatchStatsDto
+{
+    public int TotalWatchSeconds { get; set; }
+    public double TotalWatchHours { get; set; }
+    public string? MostWatchedCourseTitle { get; set; }
+    public int MostWatchedCourseSeconds { get; set; }
+    public List<StudentCourseWatchStatDto> CourseStats { get; set; } = new();
+}
+
+public class StudentCourseWatchStatDto
+{
+    public Guid CourseId { get; set; }
+    public string CourseTitle { get; set; } = string.Empty;
+    public string? ThumbnailUrl { get; set; }
+    public int WatchedSeconds { get; set; }
+    public double WatchedHours { get; set; }
+    public int CompletedLessonsCount { get; set; }
+    public int TotalLessonsCount { get; set; }
+    public int ProgressPercentage { get; set; }
+}
+
+/// <summary>
+/// Platform-wide watch time telemetry & instructor pool distribution for Administrators.
+/// </summary>
+public class AdminWatchTimeAnalyticsDto
+{
+    public int TotalPlatformWatchSeconds { get; set; }
+    public double TotalPlatformWatchHours { get; set; }
+    public decimal SubscriptionPoolTotal { get; set; }
+    public List<TopCourseWatchDto> TopCoursesByWatchTime { get; set; } = new();
+    public List<InstructorPayoutShareDto> InstructorPayoutShares { get; set; } = new();
+}
+
+public class TopCourseWatchDto
+{
+    public Guid CourseId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Instructor { get; set; } = string.Empty;
+    public double WatchHours { get; set; }
+    public int WatchedSeconds { get; set; }
+    public int StudentsCount { get; set; }
+}
+
+public class InstructorPayoutShareDto
+{
+    public Guid InstructorId { get; set; }
+    public string InstructorName { get; set; } = string.Empty;
+    public string InstructorEmail { get; set; } = string.Empty;
+    public double WatchHours { get; set; }
+    public int WatchedSeconds { get; set; }
+    public double PercentageShare { get; set; }
+    public decimal EstimatedPayoutFromPool { get; set; }
+}
+
+/// <summary>
+/// Instructor watch time telemetry and estimated pool earnings breakdown.
+/// </summary>
+public class InstructorWatchTimeEarningsDto
+{
+    public Guid InstructorId { get; set; }
+    public double TotalInstructorWatchHours { get; set; }
+    public int TotalInstructorWatchSeconds { get; set; }
+    public double PercentageOfPlatformPool { get; set; }
+    public decimal EstimatedSubscriptionEarnings { get; set; }
+    public decimal PlatformPoolTotal { get; set; }
+    public List<InstructorCourseWatchBreakdownDto> CourseBreakdown { get; set; } = new();
+}
+
+public class InstructorCourseWatchBreakdownDto
+{
+    public Guid CourseId { get; set; }
+    public string CourseTitle { get; set; } = string.Empty;
+    public string? ThumbnailUrl { get; set; }
+    public int WatchedSeconds { get; set; }
+    public double WatchedHours { get; set; }
+    public int StudentsCount { get; set; }
+    public decimal EstimatedEarnings { get; set; }
+}

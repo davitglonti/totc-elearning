@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   Menu, X, ChevronDown, BookOpen, User, CreditCard, 
-  LogOut, LayoutDashboard, Shield, Sparkles 
+  LogOut, LayoutDashboard, Shield, Sparkles, Building2 
 } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 
@@ -51,9 +51,13 @@ export default function Navbar({
       { name: 'მთავარი', id: 'home' },
       { name: 'კურსები', id: 'courses' },
       ...(currentUser ? [{ name: 'ჩემი სწავლა', id: 'dashboard' }] : []),
-      { name: 'გამოწერა', id: 'membership' },
+      ...(!currentUser?.hasActiveOrganizationAccess ? [{ name: 'გამოწერა', id: 'membership' }] : []),
       { name: 'ბლოგი', id: 'blog' },
     ];
+  }
+
+  if (currentUser?.isOrgAdmin) {
+    navLinks = [...navLinks, { name: 'კომპანიის პანელი', id: 'company-dashboard' }];
   }
 
   const handleNavClick = (id) => {
@@ -108,14 +112,14 @@ export default function Navbar({
         </button>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-10">
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-9">
           {navLinks.map((link) => {
             const isActive = activePage === link.id;
             return (
               <button
                 key={link.id}
                 onClick={() => handleNavClick(link.id)}
-                className={`text-base font-medium transition-all duration-200 relative py-1 focus:outline-none flex items-center gap-1.5 ${
+                className={`text-base font-medium transition-all duration-200 relative py-1 focus:outline-none flex items-center gap-1.5 whitespace-nowrap ${
                   isLightNav
                     ? isActive
                       ? 'text-totc-teal font-semibold'
@@ -126,6 +130,7 @@ export default function Navbar({
                 }`}
               >
                 {link.id === 'dashboard' && <BookOpen className="w-4 h-4 text-totc-teal" />}
+                {link.id === 'company-dashboard' && <Building2 className="w-4 h-4 text-totc-teal" />}
                 {link.name}
                 {isActive && (
                   <span
@@ -169,6 +174,15 @@ export default function Navbar({
                         PRO
                       </span>
                     )}
+                    {currentUser.hasActiveOrganizationAccess && (
+                      <span
+                        title={currentUser.activeOrganizationName || 'კორპორატიული წვდომა'}
+                        className="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-black uppercase tracking-wide inline-flex items-center gap-0.5"
+                      >
+                        <Building2 className="w-2.5 h-2.5" />
+                        <span>B2B</span>
+                      </span>
+                    )}
                   </div>
                 </div>
                 <ChevronDown className={`w-4 h-4 text-totc-gray group-hover:text-totc-navy transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : ''}`} />
@@ -182,13 +196,21 @@ export default function Navbar({
                     <p className="text-xs text-totc-gray font-medium">შესული ხართ როგორც</p>
                     <p className="text-sm font-bold text-totc-navy truncate">{currentUser.fullName}</p>
                     <p className="text-xs text-totc-gray truncate">{currentUser.email}</p>
-                    <div className="flex items-center gap-1.5 mt-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                       <span className="px-2 py-0.5 rounded-full bg-totc-teal-light text-totc-teal text-[10px] font-bold uppercase">
                         {currentUser.role}
                       </span>
                       {currentUser.isSubscribed && (
                         <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black uppercase tracking-wide">
                           ⭐ PRO ALL-ACCESS
+                        </span>
+                      )}
+                      {currentUser.hasActiveOrganizationAccess && (
+                        <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold inline-flex items-center gap-1 max-w-full">
+                          <Building2 className="w-3 h-3 shrink-0" />
+                          <span className="truncate">
+                            {currentUser.activeOrganizationName || 'კორპორატიული'}
+                          </span>
                         </span>
                       )}
                     </div>
@@ -270,14 +292,28 @@ export default function Navbar({
                           <span>კურსების დათვალიერება</span>
                         </button>
 
-                        <button
-                          onClick={() => handleNavClick('membership')}
-                          className="w-full px-4 py-2 text-left text-sm text-totc-navy hover:bg-gray-50 flex items-center gap-3 transition-colors"
-                        >
-                          <CreditCard className="w-4 h-4 text-totc-orange" />
-                          <span>გამოწერა და გადახდა</span>
-                        </button>
+                        {!currentUser?.hasActiveOrganizationAccess && (
+                          <button
+                            onClick={() => handleNavClick('membership')}
+                            className="w-full px-4 py-2 text-left text-sm text-totc-navy hover:bg-gray-50 flex items-center gap-3 transition-colors"
+                          >
+                            <CreditCard className="w-4 h-4 text-totc-orange" />
+                            <span>გამოწერა და გადახდა</span>
+                          </button>
+                        )}
                       </>
+                    )}
+
+                    {currentUser.isOrgAdmin && (
+                      <button
+                        onClick={() => handleNavClick('company-dashboard')}
+                        className={`w-full px-4 py-2 text-left text-sm flex items-center gap-3 transition-colors ${
+                          activePage === 'company-dashboard' ? 'bg-totc-teal-light text-totc-teal font-semibold' : 'text-totc-navy hover:bg-gray-50'
+                        }`}
+                      >
+                        <Building2 className="w-4 h-4 text-indigo-600" />
+                        <span>კომპანიის პანელი</span>
+                      </button>
                     )}
                   </div>
 
@@ -354,7 +390,17 @@ export default function Navbar({
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-totc-navy truncate">{currentUser.fullName}</p>
                 <p className="text-xs text-totc-gray truncate">{currentUser.email}</p>
-                <span className="text-[10px] font-bold text-totc-teal uppercase">{currentUser.role}</span>
+                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                  <span className="text-[10px] font-bold text-totc-teal uppercase">{currentUser.role}</span>
+                  {currentUser.hasActiveOrganizationAccess && (
+                    <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold inline-flex items-center gap-1">
+                      <Building2 className="w-2.5 h-2.5" />
+                      <span className="truncate max-w-[140px]">
+                        {currentUser.activeOrganizationName || 'B2B'}
+                      </span>
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           )}

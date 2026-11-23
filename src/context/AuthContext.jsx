@@ -7,11 +7,24 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(() => api.auth.getCurrentUser());
   const [loading, setLoading] = useState(true);
 
-  // Sync session on mount and listen to storage events across tabs
+  // Sync session on mount, silently refresh profile if token exists, and listen to auth/storage events
   useEffect(() => {
+    let mounted = true;
     const user = api.auth.getCurrentUser();
     setCurrentUser(user);
     setLoading(false);
+
+    if (api.auth.getToken()) {
+      api.users.getProfile()
+        .then((profile) => {
+          if (!mounted || !profile) return;
+          setCurrentUser(profile);
+          localStorage.setItem('totc_user', JSON.stringify(profile));
+        })
+        .catch(() => {
+          // Handle 401 or network errors silently on mount sync
+        });
+    }
 
     const handleStorageChange = (e) => {
       if (e.key === 'totc_user') {
@@ -20,15 +33,36 @@ export function AuthProvider({ children }) {
         } catch {
           setCurrentUser(null);
         }
+      } else if (e.key === 'totc_token' && !e.newValue) {
+        setCurrentUser(null);
       }
     };
 
+    const handleAuthChanged = () => {
+      setCurrentUser(api.auth.getCurrentUser());
+    };
+
     window.addEventListener('storage', handleStorageChange);
-    return () => window.removeEventListener('storage', handleStorageChange);
+    window.addEventListener('totc-auth-changed', handleAuthChanged);
+    return () => {
+      mounted = false;
+      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener('totc-auth-changed', handleAuthChanged);
+    };
   }, []);
 
-  const login = useCallback(async (email, password) => {
-    const result = await api.auth.login(email, password);
+  const refreshProfile = useCallback(async () => {
+    if (!api.auth.getToken()) return null;
+    const profile = await api.users.getProfile();
+    if (profile) {
+      setCurrentUser(profile);
+      localStorage.setItem('totc_user', JSON.stringify(profile));
+    }
+    return profile;
+  }, []);
+
+  const login = useCallback(async (email, password, extra = {}) => {
+    const result = await api.auth.login(email, password, extra);
     if (result?.user) {
       setCurrentUser(result.user);
     }
@@ -60,18 +94,24 @@ export function AuthProvider({ children }) {
     setCurrentUser(updatedUser);
     if (updatedUser) {
       localStorage.setItem('totc_user', JSON.stringify(updatedUser));
+    } else {
+      localStorage.removeItem('totc_user');
     }
   }, []);
 
   const value = {
     currentUser,
     setCurrentUser: updateUser,
+    refreshProfile,
     isAuthenticated: Boolean(currentUser),
     role: currentUser?.role || 'Guest',
     isStudent: currentUser?.role === 'Student',
     isInstructor: currentUser?.role === 'Instructor' || currentUser?.role === 'Admin',
     isAdmin: currentUser?.role === 'Admin',
     isSubscribed: Boolean(currentUser?.isSubscribed),
+    isOrgAdmin: Boolean(currentUser?.isOrgAdmin),
+    managedOrganizations: currentUser?.managedOrganizations || [],
+    hasActiveOrganizationAccess: Boolean(currentUser?.hasActiveOrganizationAccess),
     login,
     register,
     googleLogin,

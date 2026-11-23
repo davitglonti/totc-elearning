@@ -145,9 +145,30 @@ export function AdminUsersTab({
 
                   <td className="py-3.5 px-4 font-semibold text-totc-navy">
                     {user.role === 'Instructor' ? (
-                      <span className="text-purple-700">{user.authoredCoursesCount} საავტორო კურსი</span>
+                      <span className="text-purple-700">{user.authoredCoursesCount || 0} საავტორო კურსი</span>
                     ) : (
-                      <span>{user.enrollmentsCount} ჩარიცხვა</span>
+                      <div className="flex flex-col gap-1 items-start">
+                        <div className="flex items-center gap-2">
+                          <span>{user.enrollmentsCount || 0} ჩარიცხვა</span>
+                          <span 
+                            className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-totc-teal border border-teal-200 shadow-2xs"
+                            title="ნანახი ვიდეოების საერთო დრო"
+                          >
+                            ⏱️ {Number(user.totalWatchHours ?? user.TotalWatchHours ?? user.watchHours ?? 0).toFixed(1)} სთ
+                          </span>
+                        </div>
+                        {(user.mostWatchedCourseTitle || user.MostWatchedCourseTitle || user.mostActiveCourseTitle) && (
+                          <div 
+                            className="flex items-center gap-1 text-[10px] text-totc-gray max-w-[170px]"
+                            title={`ყველაზე აქტიური კურსი: ${user.mostWatchedCourseTitle || user.MostWatchedCourseTitle || user.mostActiveCourseTitle}`}
+                          >
+                            <span className="text-slate-400 shrink-0 font-normal">კურსი:</span>
+                            <span className="truncate font-semibold text-totc-navy bg-slate-100 px-1.5 py-0.5 rounded">
+                              {user.mostWatchedCourseTitle || user.MostWatchedCourseTitle || user.mostActiveCourseTitle}
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     )}
                   </td>
 

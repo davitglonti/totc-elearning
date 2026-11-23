@@ -1,9 +1,54 @@
-import React from 'react';
-import { Users, DollarSign, ArrowUpRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Users, DollarSign, ArrowUpRight, Clock, Award, Sparkles } from 'lucide-react';
+import { api } from '../../services/api';
+import { request } from '../../services/api/httpClient';
 
-export function AdminOverviewTab({ stats, ordersList = [], setActiveTab }) {
+export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: initialOverview, setActiveTab }) {
+  const [watchTimeOverview, setWatchTimeOverview] = useState(initialOverview || null);
+
+  useEffect(() => {
+    if (initialOverview) {
+      setWatchTimeOverview(initialOverview);
+      return;
+    }
+
+    const fetchWatchOverview = async () => {
+      try {
+        const data = typeof api?.admin?.getWatchTimeOverview === 'function'
+          ? await api.admin.getWatchTimeOverview()
+          : await request('/admin/watch-time/overview').catch(() => null);
+        if (data) {
+          setWatchTimeOverview(data);
+        }
+      } catch (err) {
+        console.warn('Could not load watch time overview in AdminOverviewTab:', err);
+      }
+    };
+
+    fetchWatchOverview();
+  }, [initialOverview]);
+
+  const formatDuration = (seconds, fallbackHours = 0) => {
+    const sec = Number(seconds ?? 0);
+    if (sec > 0) {
+      if (sec >= 3600) return `${(sec / 3600).toFixed(1)} სთ`;
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      if (mins > 0) return rem > 0 ? `${mins} წთ ${rem} წმ` : `${mins} წთ`;
+      return `${sec} წმ`;
+    }
+    return `${Number(fallbackHours ?? 0).toFixed(1)} სთ`;
+  };
+
+  const topCourses = watchTimeOverview?.topCoursesByWatchTime || watchTimeOverview?.TopCoursesByWatchTime || [];
+  const instructorShares = watchTimeOverview?.instructorPayoutShares || watchTimeOverview?.InstructorPayoutShares || [];
+  const totalPlatformSeconds = Number(watchTimeOverview?.totalPlatformWatchSeconds ?? watchTimeOverview?.TotalPlatformWatchSeconds ?? 0);
+  const totalPlatformHours = Number(watchTimeOverview?.totalPlatformWatchHours ?? watchTimeOverview?.TotalPlatformWatchHours ?? 0);
+  const activeWatchers = watchTimeOverview?.activeWatchersCount ?? watchTimeOverview?.ActiveWatchersCount ?? topCourses.reduce((sum, c) => sum + Number(c.studentsCount ?? c.StudentsCount ?? 0), 0);
+
   return (
     <div className="space-y-8">
+      {/* Demographic and Transactions Row */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
         {/* Role Distribution breakdown */}
@@ -79,6 +124,148 @@ export function AdminOverviewTab({ stats, ordersList = [], setActiveTab }) {
             {ordersList.length === 0 && (
               <div className="p-8 text-center text-totc-gray text-xs">
                 ტრანზაქციების ჩანაწერები ჯერ არ არის.
+              </div>
+            )}
+          </div>
+        </div>
+
+      </div>
+
+      {/* Watch Time & Subscription Pool Analytics Widgets */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        {/* Widget 1: ტოპ კურსები ყურების დროის მიხედვით */}
+        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 className="font-poppins font-bold text-lg text-totc-navy flex items-center gap-2">
+              <Clock className="w-5 h-5 text-totc-teal shrink-0" />
+              <span>ტოპ კურსები ყურების დროის მიხედვით</span>
+            </h3>
+            <span className="self-start sm:self-auto text-xs font-bold text-totc-teal bg-teal-50 px-2.5 py-1 rounded-full border border-teal-100">
+              ჯამში ⏱️ {formatDuration(totalPlatformSeconds, totalPlatformHours)}
+            </span>
+          </div>
+          <p className="text-xs text-totc-gray">
+            სტუდენტების რეალური აქტივობა და ნანახი ვიდეოების საერთო ხანგრძლივობა კურსებზე ({activeWatchers} აქტიური მსმენელი).
+          </p>
+
+          <div className="space-y-3 pt-1">
+            {topCourses.map((c, idx) => {
+              const courseTitle = c.title || c.Title || c.courseTitle || c.CourseTitle || 'უსათაურო კურსი';
+              const instructorName = c.instructor || c.Instructor || c.instructorName || c.InstructorName || 'ინსტრუქტორი';
+              const watchedSeconds = Number(c.watchedSeconds ?? c.WatchedSeconds ?? 0);
+              const watchHours = Number(c.watchHours ?? c.WatchHours ?? 0);
+              const studentsCount = c.studentsCount ?? c.StudentsCount ?? 0;
+              const maxMetric = Math.max(
+                ...topCourses.map(item => Number(item.watchedSeconds ?? item.WatchedSeconds ?? item.watchHours ?? item.WatchHours ?? 0)),
+                1
+              );
+              const currentMetric = watchedSeconds > 0 ? watchedSeconds : watchHours;
+              const percent = Math.min(100, Math.round((currentMetric / maxMetric) * 100));
+
+              return (
+                <div key={c.courseId || c.CourseId || idx} className="p-4 bg-gray-50/80 rounded-2xl border border-gray-100/80 space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
+                        idx === 0 ? 'bg-amber-100 text-amber-800' :
+                        idx === 1 ? 'bg-slate-200 text-slate-700' :
+                        idx === 2 ? 'bg-orange-100 text-orange-800' : 'bg-gray-100 text-totc-gray'
+                      }`}>
+                        #{idx + 1}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-totc-navy truncate" title={courseTitle}>
+                          {courseTitle}
+                        </p>
+                        <p className="text-[11px] text-totc-gray truncate">
+                          ავტორი: <span className="font-medium text-totc-navy">{instructorName}</span> • {studentsCount} მსმენელი
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-teal-50 text-totc-teal border border-teal-200">
+                        ⏱️ {formatDuration(watchedSeconds, watchHours)}
+                      </span>
+                    </div>
+                  </div>
+                  {/* Visual watch time bar */}
+                  <div className="w-full bg-gray-200/70 h-1.5 rounded-full overflow-hidden">
+                    <div 
+                      className="bg-totc-teal h-full rounded-full transition-all duration-500" 
+                      style={{ width: `${Math.max(5, percent)}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+
+            {topCourses.length === 0 && (
+              <div className="p-8 text-center text-totc-gray text-xs bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
+                ყურების დროის მონაცემები ჯერ არ არის დაფიქსირებული.
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Widget 2: ლექტორების საათობრივი სააბონენტო ფონდი */}
+        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 className="font-poppins font-bold text-lg text-totc-navy flex items-center gap-2">
+              <Award className="w-5 h-5 text-purple-600 shrink-0" />
+              <span>ლექტორების საათობრივი სააბონენტო ფონდი</span>
+            </h3>
+            <span className="self-start sm:self-auto text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-100">
+              PRO სააბონენტო აუზი
+            </span>
+          </div>
+          <p className="text-xs text-totc-gray">
+            სააბონენტო შემოსავლის განაწილება ინსტრუქტორებზე მათი კურსების ყურების საათების პროპორციულად.
+          </p>
+
+          <div className="space-y-3 pt-1">
+            {instructorShares.map((inst, idx) => {
+              const name = inst.instructorName || inst.InstructorName || 'ინსტრუქტორი';
+              const email = inst.instructorEmail || inst.InstructorEmail || '';
+              const watchedSeconds = Number(inst.watchedSeconds ?? inst.WatchedSeconds ?? 0);
+              const watchHours = Number(inst.watchHours ?? inst.WatchHours ?? 0);
+              const percentageShare = Number(inst.percentageShare ?? inst.PercentageShare ?? 0).toFixed(1);
+              const payout = Number(inst.estimatedPayoutFromPool ?? inst.EstimatedPayoutFromPool ?? 0).toFixed(2);
+
+              return (
+                <div key={inst.instructorId || inst.InstructorId || idx} className="p-4 bg-gray-50/80 rounded-2xl border border-gray-100/80 space-y-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-totc-navy truncate">
+                        {name}
+                      </p>
+                      <p className="text-[11px] text-totc-gray truncate">
+                        {email} • <span className="font-semibold text-purple-700">⏱️ {formatDuration(watchedSeconds, watchHours)}</span>
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="font-poppins font-black text-sm text-emerald-600">
+                        ₾{payout}
+                      </span>
+                      <div className="text-[10px] font-bold text-purple-700">
+                        წილი: {percentageShare}%
+                      </div>
+                    </div>
+                  </div>
+                  {/* Share percentage bar */}
+                  <div className="w-full bg-gray-200/70 h-1.5 rounded-full overflow-hidden">
+                    <div 
+                      className="bg-purple-600 h-full rounded-full transition-all duration-500" 
+                      style={{ width: `${Math.max(3, Number(percentageShare))}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+
+            {instructorShares.length === 0 && (
+              <div className="p-8 text-center text-totc-gray text-xs bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
+                სააბონენტო ფონდის განაწილების მონაცემები ჯერ არ არის დაფიქსირებული.
               </div>
             )}
           </div>

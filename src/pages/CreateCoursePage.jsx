@@ -115,6 +115,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
               orderIndex: l.orderIndex,
               resources: l.resources || [],
               quiz: l.quiz ? {
+                id: l.quiz.id,
                 title: l.quiz.title || `ცოდნის შემოწმება: ${l.title}`,
                 description: l.quiz.description || 'შეამოწმეთ ამ ლექციის მასალის ათვისების დონე.',
                 passingScorePercentage: l.quiz.passingScorePercentage || 70,
@@ -146,113 +147,143 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
 
   // Section Management
   const handleAddSection = () => {
-    const newSecNum = sections.length + 1;
-    setSections([
-      ...sections,
-      {
-        id: `sec-${Date.now()}`,
-        title: `მოდული ${newSecNum}: პრაქტიკული გამოყენება`,
-        orderIndex: newSecNum,
-        lessons: [
-          {
-            id: `les-${Date.now()}`,
-            title: `ლექცია 1: ძირითადი იმპლემენტაცია`,
-            videoUrl: '',
-            durationMinutes: 15,
-            contentText: 'პრაქტიკული განხილვა, დემონსტრაცია და დავალებები.',
-            isFreePreview: false,
-            lessonType: 'Video',
-            orderIndex: 1,
-            resources: [],
-            quiz: null
-          }
-        ]
-      }
-    ]);
+    setSections(prev => {
+      const newSecNum = prev.length + 1;
+      return [
+        ...prev,
+        {
+          id: `sec-${Date.now()}`,
+          title: `მოდული ${newSecNum}: პრაქტიკული გამოყენება`,
+          orderIndex: newSecNum,
+          lessons: [
+            {
+              id: `les-${Date.now()}`,
+              title: `ლექცია 1: ძირითადი იმპლემენტაცია`,
+              videoUrl: '',
+              durationMinutes: 15,
+              contentText: 'პრაქტიკული განხილვა, დემონსტრაცია და დავალებები.',
+              isFreePreview: false,
+              lessonType: 'Video',
+              orderIndex: 1,
+              resources: [],
+              quiz: null
+            }
+          ]
+        }
+      ];
+    });
   };
 
   const handleRemoveSection = (secIndex) => {
-    if (sections.length <= 1) {
-      alert('კურსი უნდა შეიცავდეს მინიმუმ ერთ მოდულს.');
-      return;
-    }
-    setSections(sections.filter((_, idx) => idx !== secIndex));
+    setSections(prev => {
+      if (prev.length <= 1) {
+        alert('კურსი უნდა შეიცავდეს მინიმუმ ერთ მოდულს.');
+        return prev;
+      }
+      return prev.filter((_, idx) => idx !== secIndex);
+    });
   };
 
   const handleSectionTitleChange = (secIndex, val) => {
-    const updated = [...sections];
-    updated[secIndex].title = val;
-    setSections(updated);
+    setSections(prev => prev.map((s, idx) => idx === secIndex ? { ...s, title: val } : s));
   };
 
   // Lesson Management within Section
   const handleAddLesson = (secIndex) => {
-    const updated = [...sections];
-    const newLesNum = updated[secIndex].lessons.length + 1;
-    updated[secIndex].lessons.push({
-      id: `les-${Date.now()}`,
-      title: `ლექცია ${newLesNum}: პრაქტიკული ვორქშოპი`,
-      videoUrl: '',
-      durationMinutes: 15,
-      contentText: 'ძირითადი კონცეფციები, ვიდეო გაკვეთილი და ნაბიჯ-ნაბიჯ სავარჯიშოები.',
-      isFreePreview: false,
-      lessonType: 'Video',
-      orderIndex: newLesNum,
-      resources: [],
-      quiz: null
-    });
-    setSections(updated);
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== secIndex) return sec;
+      const newLesNum = (sec.lessons?.length || 0) + 1;
+      return {
+        ...sec,
+        lessons: [
+          ...(sec.lessons || []),
+          {
+            id: `les-${Date.now()}`,
+            title: `ლექცია ${newLesNum}: პრაქტიკული ვორქშოპი`,
+            videoUrl: '',
+            durationMinutes: 15,
+            contentText: 'ძირითადი კონცეფციები, ვიდეო გაკვეთილი და ნაბიჯ-ნაბიჯ სავარჯიშოები.',
+            isFreePreview: false,
+            lessonType: 'Video',
+            orderIndex: newLesNum,
+            resources: [],
+            quiz: null
+          }
+        ]
+      };
+    }));
   };
 
   const handleAddFinalExam = (secIndex) => {
-    const updated = [...sections];
-    const newLesNum = updated[secIndex].lessons.length + 1;
-    updated[secIndex].lessons.push({
-      id: `les-${Date.now()}`,
-      title: `მოდული ${secIndex + 1} – ფინალური გამოცდა`,
-      videoUrl: '',
-      durationMinutes: 20,
-      contentText: 'მოდულის შემაჯამებელი საგამოცდო ტესტი. სტუდენტმა წარმატებით უნდა ჩააბაროს ეს გამოცდა (მინიმუმ 70%), რათა განბლოკოს შემდეგი მოდული.',
-      isFreePreview: false,
-      lessonType: 'Quiz',
-      orderIndex: newLesNum,
-      resources: [],
-      quiz: {
-        title: `მოდული ${secIndex + 1} – ფინალური გამოცდა`,
-        description: 'შემაჯამებელი გამოცდა. საგამოცდო მონიტორინგი და ჩანართის კონტროლი ჩართულია.',
-        passingScorePercentage: 70,
-        questions: [
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== secIndex) return sec;
+      const newLesNum = (sec.lessons?.length || 0) + 1;
+      return {
+        ...sec,
+        lessons: [
+          ...(sec.lessons || []),
           {
-            id: `q-${Date.now()}-1`,
-            questionText: 'რა არის ამ მოდულის ძირითადი საკვანძო პრინციპი?',
-            explanation: 'სწორი პასუხი წარმოადგენს მოდულის მთავარ არქიტექტურულ პრინციპს.',
-            options: [
-              { id: `opt-${Date.now()}-1`, optionText: 'მთავარი არქიტექტურული პრინციპი და სტანდარტი', isCorrect: true },
-              { id: `opt-${Date.now()}-2`, optionText: 'არასწორი ვარიანტი A', isCorrect: false },
-              { id: `opt-${Date.now()}-3`, optionText: 'არასწორი ვარიანტი B', isCorrect: false },
-              { id: `opt-${Date.now()}-4`, optionText: 'არასწორი ვარიანტი C', isCorrect: false }
-            ]
+            id: `les-${Date.now()}`,
+            title: `მოდული ${secIndex + 1} – ფინალური გამოცდა`,
+            videoUrl: '',
+            durationMinutes: 20,
+            contentText: 'მოდულის შემაჯამებელი საგამოცდო ტესტი. სტუდენტმა წარმატებით უნდა ჩააბაროს ეს გამოცდა (მინიმუმ 70%), რათა განბლოკოს შემდეგი მოდული.',
+            isFreePreview: false,
+            lessonType: 'Quiz',
+            orderIndex: newLesNum,
+            resources: [],
+            quiz: {
+              title: `მოდული ${secIndex + 1} – ფინალური გამოცდა`,
+              description: 'შემაჯამებელი გამოცდა. საგამოცდო მონიტორინგი და ჩანართის კონტროლი ჩართულია.',
+              passingScorePercentage: 70,
+              questions: [
+                {
+                  id: `q-${Date.now()}-1`,
+                  questionText: 'რა არის ამ მოდულის ძირითადი საკვანძო პრინციპი?',
+                  explanation: 'სწორი პასუხი წარმოადგენს მოდულის მთავარ არქიტექტურულ პრინციპს.',
+                  options: [
+                    { id: `opt-${Date.now()}-1`, optionText: 'მთავარი არქიტექტურული პრინციპი და სტანდარტი', isCorrect: true },
+                    { id: `opt-${Date.now()}-2`, optionText: 'არასწორი ვარიანტი A', isCorrect: false },
+                    { id: `opt-${Date.now()}-3`, optionText: 'არასწორი ვარიანტი B', isCorrect: false },
+                    { id: `opt-${Date.now()}-4`, optionText: 'არასწორი ვარიანტი C', isCorrect: false }
+                  ]
+                }
+              ]
+            }
           }
         ]
-      }
-    });
-    setSections(updated);
+      };
+    }));
   };
 
   const handleRemoveLesson = (secIndex, lesIndex) => {
-    const updated = [...sections];
-    if (updated[secIndex].lessons.length <= 1) {
-      alert('მოდული უნდა შეიცავდეს მინიმუმ ერთ ლექციას.');
-      return;
-    }
-    updated[secIndex].lessons = updated[secIndex].lessons.filter((_, idx) => idx !== lesIndex);
-    setSections(updated);
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== secIndex) return sec;
+      if (sec.lessons.length <= 1) {
+        alert('მოდული უნდა შეიცავდეს მინიმუმ ერთ ლექციას.');
+        return sec;
+      }
+      return {
+        ...sec,
+        lessons: sec.lessons.filter((_, lI) => lI !== lesIndex)
+      };
+    }));
   };
 
   const handleLessonChange = (secIndex, lesIndex, field, value) => {
-    const updated = [...sections];
-    updated[secIndex].lessons[lesIndex][field] = value;
-    setSections(updated);
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== secIndex) return sec;
+      return {
+        ...sec,
+        lessons: sec.lessons.map((les, lI) => {
+          if (lI !== lesIndex) return les;
+          return {
+            ...les,
+            [field]: value
+          };
+        })
+      };
+    }));
   };
 
   // Custom Course Artwork Upload State & Handler
@@ -306,10 +337,19 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
         desc: `ლექციის დანართი (${sizeStr})`
       };
 
-      const updated = [...sections];
-      const currentRes = updated[sIdx].lessons[lIdx].resources || [];
-      updated[sIdx].lessons[lIdx].resources = [...currentRes, newResource];
-      setSections(updated);
+      setSections(prev => prev.map((sec, sI) => {
+        if (sI !== sIdx) return sec;
+        return {
+          ...sec,
+          lessons: sec.lessons.map((les, lI) => {
+            if (lI !== lIdx) return les;
+            return {
+              ...les,
+              resources: [...(les.resources || []), newResource]
+            };
+          })
+        };
+      }));
     } catch (err) {
       console.error('Resource upload failed:', err);
       alert('ფაილის ატვირთვა ვერ მოხერხდა: ' + (err.message || 'ქსელის შეცდომა'));
@@ -319,139 +359,258 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
   };
 
   const handleRemoveResource = (sIdx, lIdx, rIdx) => {
-    const updated = [...sections];
-    const currentRes = updated[sIdx].lessons[lIdx].resources || [];
-    updated[sIdx].lessons[lIdx].resources = currentRes.filter((_, idx) => idx !== rIdx);
-    setSections(updated);
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== sIdx) return sec;
+      return {
+        ...sec,
+        lessons: sec.lessons.map((les, lI) => {
+          if (lI !== lIdx) return les;
+          return {
+            ...les,
+            resources: (les.resources || []).filter((_, idx) => idx !== rIdx)
+          };
+        })
+      };
+    }));
   };
 
   // Knowledge Check Quiz Builder Handlers per Lesson
   const [expandedQuizKey, setExpandedQuizKey] = useState(null);
 
   const handleToggleQuiz = (sIdx, lIdx) => {
-    const updated = [...sections];
-    const currentLesson = updated[sIdx].lessons[lIdx];
     const itemKey = `${sIdx}-${lIdx}`;
-
-    if (currentLesson.quiz) {
-      if (window.confirm('დარწმუნებული ხართ, რომ გსურთ ამ ლექციიდან ტესტის წაშლა?')) {
-        currentLesson.quiz = null;
-        if (expandedQuizKey === itemKey) setExpandedQuizKey(null);
-        setSections(updated);
-      }
-    } else {
-      currentLesson.quiz = {
-        title: `ცოდნის შემოწმება: ${currentLesson.title || 'ლექციის ტესტი'}`,
-        description: 'უპასუხეთ კითხვებს ლექციის მასალის შესამოწმებლად.',
-        passingScorePercentage: 70,
-        questions: [
-          {
-            id: `q-${Date.now()}`,
-            questionText: 'რა არის ამ ლექციის მთავარი არქიტექტურული დასკვნა?',
-            explanation: 'გადახედეთ ვიდეო ლექციას ძირითადი პრინციპების დასაზუსტებლად.',
-            options: [
-              { id: `opt-${Date.now()}-1`, optionText: 'პირველი ძირითადი პრინციპი', isCorrect: true },
-              { id: `opt-${Date.now()}-2`, optionText: 'ალტერნატიული ვარიანტი', isCorrect: false }
-            ]
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== sIdx) return sec;
+      return {
+        ...sec,
+        lessons: sec.lessons.map((les, lI) => {
+          if (lI !== lIdx) return les;
+          if (les.quiz) {
+            if (window.confirm('დარწმუნებული ხართ, რომ გსურთ ამ ლექციიდან ტესტის წაშლა?')) {
+              if (expandedQuizKey === itemKey) setExpandedQuizKey(null);
+              return { ...les, quiz: null };
+            }
+            return les;
+          } else {
+            setExpandedQuizKey(itemKey);
+            return {
+              ...les,
+              quiz: {
+                title: `ცოდნის შემოწმება: ${les.title || 'ლექციის ტესტი'}`,
+                description: 'უპასუხეთ კითხვებს ლექციის მასალის შესამოწმებლად.',
+                passingScorePercentage: 70,
+                questions: [
+                  {
+                    id: `q-${Date.now()}`,
+                    questionText: 'რა არის ამ ლექციის მთავარი არქიტექტურული დასკვნა?',
+                    explanation: 'გადახედეთ ვიდეო ლექციას ძირითადი პრინციპების დასაზუსტებლად.',
+                    options: [
+                      { id: `opt-${Date.now()}-1`, optionText: 'პირველი ძირითადი პრინციპი', isCorrect: true },
+                      { id: `opt-${Date.now()}-2`, optionText: 'ალტერნატიული ვარიანტი', isCorrect: false }
+                    ]
+                  }
+                ]
+              }
+            };
           }
-        ]
+        })
       };
-      setSections(updated);
-      setExpandedQuizKey(itemKey);
-    }
+    }));
   };
 
   const handleAddQuizQuestion = (sIdx, lIdx) => {
-    const updated = [...sections];
-    const quiz = updated[sIdx].lessons[lIdx].quiz;
-    if (!quiz) return;
-
-    const qNum = (quiz.questions?.length || 0) + 1;
-    quiz.questions = [
-      ...(quiz.questions || []),
-      {
-        id: `q-${Date.now()}`,
-        questionText: `კითხვა ${qNum}`,
-        explanation: '',
-        options: [
-          { id: `opt-${Date.now()}-1`, optionText: 'ვარიანტი A (სწორი)', isCorrect: true },
-          { id: `opt-${Date.now()}-2`, optionText: 'ვარიანტი B', isCorrect: false }
-        ]
-      }
-    ];
-    setSections(updated);
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== sIdx) return sec;
+      return {
+        ...sec,
+        lessons: sec.lessons.map((les, lI) => {
+          if (lI !== lIdx || !les.quiz) return les;
+          const qNum = (les.quiz.questions?.length || 0) + 1;
+          return {
+            ...les,
+            quiz: {
+              ...les.quiz,
+              questions: [
+                ...(les.quiz.questions || []),
+                {
+                  id: `q-${Date.now()}`,
+                  questionText: `კითხვა ${qNum}`,
+                  explanation: '',
+                  options: [
+                    { id: `opt-${Date.now()}-1`, optionText: 'ვარიანტი A (სწორი)', isCorrect: true },
+                    { id: `opt-${Date.now()}-2`, optionText: 'ვარიანტი B', isCorrect: false }
+                  ]
+                }
+              ]
+            }
+          };
+        })
+      };
+    }));
   };
 
   const handleRemoveQuizQuestion = (sIdx, lIdx, qIdx) => {
-    const updated = [...sections];
-    const quiz = updated[sIdx].lessons[lIdx].quiz;
-    if (!quiz || !quiz.questions) return;
-    if (quiz.questions.length <= 1) {
-      alert('ტესტი უნდა შეიცავდეს მინიმუმ ერთ კითხვას.');
-      return;
-    }
-    quiz.questions = quiz.questions.filter((_, idx) => idx !== qIdx);
-    setSections(updated);
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== sIdx) return sec;
+      return {
+        ...sec,
+        lessons: sec.lessons.map((les, lI) => {
+          if (lI !== lIdx || !les.quiz || !les.quiz.questions) return les;
+          if (les.quiz.questions.length <= 1) {
+            alert('ტესტი უნდა შეიცავდეს მინიმუმ ერთ კითხვას.');
+            return les;
+          }
+          return {
+            ...les,
+            quiz: {
+              ...les.quiz,
+              questions: les.quiz.questions.filter((_, idx) => idx !== qIdx)
+            }
+          };
+        })
+      };
+    }));
   };
 
   const handleQuizQuestionChange = (sIdx, lIdx, qIdx, field, val) => {
-    const updated = [...sections];
-    const quiz = updated[sIdx].lessons[lIdx].quiz;
-    if (!quiz || !quiz.questions?.[qIdx]) return;
-    quiz.questions[qIdx][field] = val;
-    setSections(updated);
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== sIdx) return sec;
+      return {
+        ...sec,
+        lessons: sec.lessons.map((les, lI) => {
+          if (lI !== lIdx || !les.quiz?.questions?.[qIdx]) return les;
+          return {
+            ...les,
+            quiz: {
+              ...les.quiz,
+              questions: les.quiz.questions.map((q, idx) =>
+                idx === qIdx ? { ...q, [field]: val } : q
+              )
+            }
+          };
+        })
+      };
+    }));
   };
 
   const handleAddQuizOption = (sIdx, lIdx, qIdx) => {
-    const updated = [...sections];
-    const question = updated[sIdx].lessons[lIdx].quiz?.questions?.[qIdx];
-    if (!question) return;
-    question.options = [
-      ...(question.options || []),
-      {
-        id: `opt-${Date.now()}-${(question.options?.length || 0) + 1}`,
-        optionText: `ვარიანტი ${(question.options?.length || 0) + 1}`,
-        isCorrect: false
-      }
-    ];
-    setSections(updated);
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== sIdx) return sec;
+      return {
+        ...sec,
+        lessons: sec.lessons.map((les, lI) => {
+          if (lI !== lIdx || !les.quiz?.questions?.[qIdx]) return les;
+          const question = les.quiz.questions[qIdx];
+          const newOpt = {
+            id: `opt-${Date.now()}-${(question.options?.length || 0) + 1}`,
+            optionText: `ვარიანტი ${(question.options?.length || 0) + 1}`,
+            isCorrect: false
+          };
+          return {
+            ...les,
+            quiz: {
+              ...les.quiz,
+              questions: les.quiz.questions.map((q, idx) =>
+                idx === qIdx ? { ...q, options: [...(q.options || []), newOpt] } : q
+              )
+            }
+          };
+        })
+      };
+    }));
   };
 
   const handleRemoveQuizOption = (sIdx, lIdx, qIdx, oIdx) => {
-    const updated = [...sections];
-    const question = updated[sIdx].lessons[lIdx].quiz?.questions?.[qIdx];
-    if (!question || !question.options) return;
-    if (question.options.length <= 2) {
-      alert('კითხვას უნდა ჰქონდეს მინიმუმ 2 სავარაუდო პასუხი.');
-      return;
-    }
-    const wasCorrect = question.options[oIdx].isCorrect;
-    question.options = question.options.filter((_, idx) => idx !== oIdx);
-    if (wasCorrect && question.options.length > 0) {
-      question.options[0].isCorrect = true;
-    }
-    setSections(updated);
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== sIdx) return sec;
+      return {
+        ...sec,
+        lessons: sec.lessons.map((les, lI) => {
+          if (lI !== lIdx || !les.quiz?.questions?.[qIdx]?.options) return les;
+          const question = les.quiz.questions[qIdx];
+          if (question.options.length <= 2) {
+            alert('კითხვას უნდა ჰქონდეს მინიმუმ 2 სავარაუდო პასუხი.');
+            return les;
+          }
+          const wasCorrect = question.options[oIdx].isCorrect;
+          let newOpts = question.options.filter((_, idx) => idx !== oIdx);
+          if (wasCorrect && newOpts.length > 0) {
+            newOpts[0] = { ...newOpts[0], isCorrect: true };
+          }
+          return {
+            ...les,
+            quiz: {
+              ...les.quiz,
+              questions: les.quiz.questions.map((q, idx) =>
+                idx === qIdx ? { ...q, options: newOpts } : q
+              )
+            }
+          };
+        })
+      };
+    }));
   };
 
   const handleQuizOptionChange = (sIdx, lIdx, qIdx, oIdx, text) => {
-    const updated = [...sections];
-    const question = updated[sIdx].lessons[lIdx].quiz?.questions?.[qIdx];
-    if (!question || !question.options?.[oIdx]) return;
-    question.options[oIdx].optionText = text;
-    setSections(updated);
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== sIdx) return sec;
+      return {
+        ...sec,
+        lessons: sec.lessons.map((les, lI) => {
+          if (lI !== lIdx || !les.quiz?.questions?.[qIdx]?.options?.[oIdx]) return les;
+          return {
+            ...les,
+            quiz: {
+              ...les.quiz,
+              questions: les.quiz.questions.map((q, idx) => {
+                if (idx !== qIdx) return q;
+                return {
+                  ...q,
+                  options: q.options.map((opt, optI) =>
+                    optI === oIdx ? { ...opt, optionText: text } : opt
+                  )
+                };
+              })
+            }
+          };
+        })
+      };
+    }));
   };
 
   const handleSetCorrectOption = (sIdx, lIdx, qIdx, oIdx) => {
-    const updated = [...sections];
-    const question = updated[sIdx].lessons[lIdx].quiz?.questions?.[qIdx];
-    if (!question || !question.options) return;
-    question.options.forEach((opt, idx) => {
-      opt.isCorrect = (idx === oIdx);
-    });
-    setSections(updated);
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== sIdx) return sec;
+      return {
+        ...sec,
+        lessons: sec.lessons.map((les, lI) => {
+          if (lI !== lIdx || !les.quiz?.questions?.[qIdx]?.options) return les;
+          return {
+            ...les,
+            quiz: {
+              ...les.quiz,
+              questions: les.quiz.questions.map((q, idx) => {
+                if (idx !== qIdx) return q;
+                return {
+                  ...q,
+                  options: q.options.map((opt, optI) => ({
+                    ...opt,
+                    isCorrect: optI === oIdx
+                  }))
+                };
+              })
+            }
+          };
+        })
+      };
+    }));
   };
 
-  // Direct Video Upload to Bunny Stream CDN with Live Progress
+  // Direct Video Upload to Bunny Stream CDN with Live Progress (multi-item safe)
+  const [uploadingProgressMap, setUploadingProgressMap] = useState({});
+  const [uploadNotices, setUploadNotices] = useState({});
+
+  // Legacy single key compatibility
   const [uploadingKey, setUploadingKey] = useState(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadNotice, setUploadNotice] = useState(null);
@@ -459,11 +618,17 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
   const handleVideoUpload = async (sIdx, lIdx, file, lessonTitle) => {
     if (!file) return;
     const itemKey = `${sIdx}-${lIdx}`;
+    setUploadingProgressMap(prev => ({ ...prev, [itemKey]: 0 }));
     setUploadingKey(itemKey);
     setUploadProgress(0);
+    setUploadNotices(prev => {
+      const copy = { ...prev };
+      delete copy[itemKey];
+      return copy;
+    });
     setUploadNotice(null);
 
-    // Try extracting duration from local file metadata
+    // Try extracting duration from local file metadata asynchronously
     try {
       const tempVideo = document.createElement('video');
       tempVideo.preload = 'metadata';
@@ -484,6 +649,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
         file,
         lessonTitle || `Lecture ${sIdx + 1}.${lIdx + 1}`,
         (percent) => {
+          setUploadingProgressMap(prev => ({ ...prev, [itemKey]: percent }));
           setUploadProgress(percent);
         }
       );
@@ -493,21 +659,30 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
         handleLessonChange(sIdx, lIdx, 'videoUrl', finalUrl);
       }
 
-      setUploadNotice({
+      const noticeObj = {
         key: itemKey,
         isSuccess: true,
         message: res.isBunnyStream 
           ? `✓ ვიდეო დამუშავდა და აიტვირთა Bunny Stream CDN-ზე (ბიბლიოთეკა: ${res.libraryId || '805955'})`
           : `✓ ვიდეო შენახულია სერვერის CDN საცავში: ${res.fileName}`
-      });
+      };
+      setUploadNotices(prev => ({ ...prev, [itemKey]: noticeObj }));
+      setUploadNotice(noticeObj);
     } catch (err) {
       console.error('Video upload error:', err);
-      setUploadNotice({
+      const errNotice = {
         key: itemKey,
         isSuccess: false,
         message: 'ატვირთვა ვერ მოხერხდა: ' + (err.message || 'ქსელის შეცდომა')
-      });
+      };
+      setUploadNotices(prev => ({ ...prev, [itemKey]: errNotice }));
+      setUploadNotice(errNotice);
     } finally {
+      setUploadingProgressMap(prev => {
+        const copy = { ...prev };
+        delete copy[itemKey];
+        return copy;
+      });
       setUploadingKey(null);
     }
   };
@@ -555,14 +730,17 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
               desc: r.desc || r.description || ''
             })),
             quiz: l.quiz && l.quiz.questions?.length > 0 ? {
+              id: l.quiz.id && !String(l.quiz.id).startsWith('quiz-') ? l.quiz.id : null,
               title: l.quiz.title?.trim() || `Knowledge Check: ${l.title}`,
               description: l.quiz.description?.trim() || 'Test your knowledge of this lecture.',
               passingScorePercentage: parseInt(l.quiz.passingScorePercentage, 10) || 70,
               questions: l.quiz.questions.map((q, qIdx) => ({
+                id: q.id && !String(q.id).startsWith('q-') ? q.id : null,
                 questionText: q.questionText?.trim() || `Question ${qIdx + 1}`,
                 explanation: q.explanation?.trim() || '',
                 orderIndex: qIdx + 1,
                 options: (q.options || []).map((o, oIdx) => ({
+                  id: o.id && !String(o.id).startsWith('opt-') ? o.id : null,
                   optionText: o.optionText?.trim() || `Option ${oIdx + 1}`,
                   isCorrect: Boolean(o.isCorrect),
                   orderIndex: oIdx + 1
@@ -769,6 +947,9 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
               uploadProgress={uploadProgress}
               uploadNotice={uploadNotice}
               setUploadNotice={setUploadNotice}
+              uploadingProgressMap={uploadingProgressMap}
+              uploadNotices={uploadNotices}
+              setUploadNotices={setUploadNotices}
               handleVideoUpload={handleVideoUpload}
               uploadingResourceKey={uploadingResourceKey}
               handleResourceUpload={handleResourceUpload}
