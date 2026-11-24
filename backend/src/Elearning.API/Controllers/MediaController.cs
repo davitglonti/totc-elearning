@@ -15,11 +15,16 @@ public class MediaController : BaseApiController
 {
     private readonly IMediaService _mediaService;
     private readonly IConfiguration _configuration;
+    private readonly IRefundService? _refundService;
 
-    public MediaController(IMediaService mediaService, IConfiguration configuration)
+    public MediaController(
+        IMediaService mediaService,
+        IConfiguration configuration,
+        IRefundService? refundService = null)
     {
         _mediaService = mediaService;
         _configuration = configuration;
+        _refundService = refundService;
     }
 
     /// <summary>
@@ -52,6 +57,18 @@ public class MediaController : BaseApiController
         if (string.IsNullOrWhiteSpace(filePath) || !System.IO.File.Exists(filePath))
         {
             return NotFound(new { message = "Requested media file was not found." });
+        }
+
+        if (userId.HasValue && !isAdmin && _refundService != null)
+        {
+            try
+            {
+                await _refundService.MarkCourseResourceDownloadedAsync(userId.Value, fileName);
+            }
+            catch
+            {
+                // Resource download tracking must never block protected media delivery.
+            }
         }
 
         var contentType = _mediaService.GetContentType(fileName);

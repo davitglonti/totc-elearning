@@ -78,6 +78,13 @@ export const adminApi = {
     return request('/admin/orders');
   },
 
+  async processOrderRefund(orderId, approve, adminNote = '') {
+    return request(`/admin/orders/${orderId}/refund`, {
+      method: 'POST',
+      body: JSON.stringify({ approve, adminNote }),
+    });
+  },
+
   async getBunnyConfig() {
     return request('/admin/bunny-stream');
   },

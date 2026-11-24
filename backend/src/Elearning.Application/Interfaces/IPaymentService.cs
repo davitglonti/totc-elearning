@@ -7,6 +7,6 @@ namespace Elearning.Application.Interfaces;
 /// </summary>
 public interface IPaymentService
 {
-    Task<CheckoutResponseDto> CreateCheckoutSessionAsync(Guid userId, CheckoutRequestDto dto);
+    Task<CheckoutResponseDto> CreateCheckoutSessionAsync(Guid userId, CheckoutRequestDto dto, string? clientIpAddress = null);
     Task<bool> HandlePaymentWebhookAsync(PaymentWebhookDto dto);
 }

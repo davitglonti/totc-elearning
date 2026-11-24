@@ -5,6 +5,7 @@ public class CheckoutRequestDto
     public Guid CourseId { get; set; }
     public string? CouponCode { get; set; }
     public string PaymentProvider { get; set; } = "stripe"; // "stripe", "bog", "tbc"
+    public bool AcceptRefundPolicy { get; set; }
 }
 
 public class CheckoutResponseDto

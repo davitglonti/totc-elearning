@@ -14,10 +14,21 @@ export const settingsApi = {
 };
 
 export const paymentsApi = {
-  async createCheckout(courseId, couponCode = null) {
+  async createCheckout(courseId, couponCode = null, acceptRefundPolicy = true) {
     return request('/payments/checkout', {
       method: 'POST',
-      body: JSON.stringify({ courseId, couponCode }),
+      body: JSON.stringify({ courseId, couponCode, acceptRefundPolicy }),
+    });
+  },
+
+  async getMyOrders() {
+    return request('/payments/my-orders');
+  },
+
+  async requestRefund(orderId, reason) {
+    return request(`/payments/orders/${orderId}/refund-request`, {
+      method: 'POST',
+      body: JSON.stringify({ reason }),
     });
   },
 };

@@ -18,6 +18,7 @@ public class Organization : BaseEntity
 
     // Navigation properties
     public ICollection<OrganizationCourse> OrganizationCourses { get; set; } = new List<OrganizationCourse>();
+    public ICollection<OrganizationCategory> OrganizationCategories { get; set; } = new List<OrganizationCategory>();
     public ICollection<OrganizationMember> Members { get; set; } = new List<OrganizationMember>();
     public ICollection<OrganizationAuditLog> AuditLogs { get; set; } = new List<OrganizationAuditLog>();
 }

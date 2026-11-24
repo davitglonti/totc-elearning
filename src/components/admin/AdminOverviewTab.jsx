@@ -75,6 +75,14 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
               <span className="font-poppins font-black text-xl text-amber-700">{stats?.proSubscribers || 0}</span>
             </div>
 
+            <div className="p-4 rounded-2xl bg-teal-50/60 border border-teal-100/60 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-semibold text-teal-900">🏢 B2B ორგანიზაციები & სტუდენტები</p>
+                <p className="text-[11px] text-teal-700">{stats?.totalOrganizations || 0} ორგანიზაცია • აქტიური ადგილებით</p>
+              </div>
+              <span className="font-poppins font-black text-xl text-totc-teal">{stats?.organizationStudentsCount || 0}</span>
+            </div>
+
             <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-100/60 flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-purple-900">სერტიფიცირებული ინსტრუქტორები</p>
@@ -102,30 +110,36 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
           </div>
 
           <div className="space-y-3">
-            {ordersList.slice(0, 4).map(order => (
-              <div key={order.id} className="p-4 bg-gray-50/80 rounded-2xl border border-gray-100 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-totc-navy truncate">{order.itemTitle}</p>
-                  <p className="text-[11px] text-totc-gray truncate">
-                    მყიდველი: <span className="text-totc-navy font-semibold">{order.userEmail}</span> • {new Date(order.createdAt).toLocaleDateString('ka-GE')}
-                  </p>
-                </div>
-                <div className="text-right shrink-0">
-                  <span className="font-poppins font-black text-sm text-emerald-600">
-                    ₾{Number(order.amount).toFixed(2)}
-                  </span>
-                  <div className="text-[10px] font-bold text-emerald-700 uppercase">
-                    {order.paymentStatus}
+            {(() => {
+              const paidOrders = ordersList.filter(o => String(o.paymentStatus).toLowerCase() === 'paid');
+              if (paidOrders.length === 0) {
+                return (
+                  <div className="p-8 text-center text-totc-gray text-xs bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
+                    დადასტურებული ფინანსური ტრანზაქციები ჯერ არ არის.
+                  </div>
+                );
+              }
+              return paidOrders.slice(0, 4).map(order => (
+                <div key={order.id} className="p-4 bg-gray-50/80 rounded-2xl border border-gray-100 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-totc-navy truncate">
+                      {order.orderType === 'Subscription' ? '⭐ Pro გამოწერა' : order.itemTitle}
+                    </p>
+                    <p className="text-[11px] text-totc-gray truncate">
+                      მყიდველი: <span className="text-totc-navy font-semibold">{order.userEmail}</span> • {new Date(order.createdAt).toLocaleDateString('ka-GE')}
+                    </p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span className="font-poppins font-black text-sm text-emerald-600">
+                      ₾{Number(order.amount).toFixed(2)}
+                    </span>
+                    <div className="text-[10px] font-bold text-emerald-700 uppercase">
+                      დადასტურებული
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-
-            {ordersList.length === 0 && (
-              <div className="p-8 text-center text-totc-gray text-xs">
-                ტრანზაქციების ჩანაწერები ჯერ არ არის.
-              </div>
-            )}
+              ));
+            })()}
           </div>
         </div>
 

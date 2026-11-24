@@ -30,9 +30,9 @@ public class EnrollmentService : IEnrollmentService
     {
         var user = await _context.Users.FindAsync(userId);
         var isSubscribed = user != null && user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > DateTime.UtcNow);
-        var (hasAllOrgCourses, selectedOrgCourseIds) = user != null
+        var (hasAllOrgCourses, selectedOrgCourseIds, selectedOrgCategoryIds) = user != null
             ? await _courseAccessService.GetOrganizationCourseAccessAsync(userId)
-            : (false, new HashSet<Guid>());
+            : (false, new HashSet<Guid>(), new HashSet<Guid>());
 
         var enrollments = await _context.Enrollments
             .Include(e => e.Course).ThenInclude(c => c!.Instructor)
@@ -75,7 +75,7 @@ public class EnrollmentService : IEnrollmentService
         }
 
         // Dynamically include published+approved courses unlocked via personal Pro subscription or B2B organization license (without creating Enrollment rows)
-        if (isSubscribed || hasAllOrgCourses || selectedOrgCourseIds.Count > 0)
+        if (isSubscribed || hasAllOrgCourses || selectedOrgCourseIds.Count > 0 || selectedOrgCategoryIds.Count > 0)
         {
             var dynamicCoursesQuery = _context.Courses
                 .Include(c => c.Instructor)
@@ -84,7 +84,8 @@ public class EnrollmentService : IEnrollmentService
 
             if (!isSubscribed && !hasAllOrgCourses)
             {
-                dynamicCoursesQuery = dynamicCoursesQuery.Where(c => selectedOrgCourseIds.Contains(c.Id));
+                dynamicCoursesQuery = dynamicCoursesQuery.Where(c =>
+                    selectedOrgCourseIds.Contains(c.Id) || selectedOrgCategoryIds.Contains(c.CategoryId));
             }
 
             var otherCourses = await dynamicCoursesQuery.ToListAsync();

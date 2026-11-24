@@ -7,5 +7,5 @@ namespace Elearning.Application.Interfaces;
 public interface ICourseAccessService
 {
     Task<bool> HasCourseAccessAsync(Guid userId, Guid courseId);
-    Task<(bool HasAllCourses, HashSet<Guid> SelectedCourseIds)> GetOrganizationCourseAccessAsync(Guid userId);
+    Task<(bool HasAllCourses, HashSet<Guid> SelectedCourseIds, HashSet<Guid> SelectedCategoryIds)> GetOrganizationCourseAccessAsync(Guid userId);
 }

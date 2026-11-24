@@ -8,6 +8,10 @@ public class InstructorSummaryDto
     public int TotalLessons { get; set; }
     public int TotalStudents { get; set; }
     public decimal TotalRevenue { get; set; }
+    public decimal ClearedRevenue { get; set; }
+    public decimal BufferedRevenue { get; set; }
+    public int EarlyReleasedOrdersCount { get; set; }
+    public int RefundedOrdersCount { get; set; }
     public double AverageRating { get; set; }
     public List<InstructorCourseItemDto> Courses { get; set; } = new();
 }

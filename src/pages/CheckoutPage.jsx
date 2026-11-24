@@ -10,6 +10,8 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
   const [processing, setProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successOrder, setSuccessOrder] = useState(null);
+  const [acceptRefundPolicy, setAcceptRefundPolicy] = useState(false);
+  const [policyError, setPolicyError] = useState(false);
 
   // Form inputs
   const [cardholderName, setCardholderName] = useState(currentUser?.fullName || '');
@@ -69,10 +71,17 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
   const handleCompleteOrder = async (e) => {
     e.preventDefault();
     setErrorMessage('');
+    setPolicyError(false);
 
     const effectiveUser = currentUser || api.auth.getCurrentUser();
     if (!effectiveUser) {
       setErrorMessage('შეძენის დასასრულებლად გთხოვთ გაიაროთ ავტორიზაცია ან რეგისტრაცია.');
+      return;
+    }
+
+    if (acceptRefundPolicy !== true) {
+      setPolicyError(true);
+      setErrorMessage('შეკვეთის დასასრულებლად გთხოვთ მონიშნოთ თანხმობა თანხის დაბრუნების პოლიტიკაზე.');
       return;
     }
 
@@ -82,7 +91,8 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
       // 1. Initialize real backend checkout session
       const checkoutRes = await api.payments.createCheckout(
         courseId,
-        discountPercent > 0 ? coupon.trim() : null
+        discountPercent > 0 ? coupon.trim() : null,
+        acceptRefundPolicy
       );
 
       // 2. Automatically register course enrollment for student
@@ -406,6 +416,42 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                 </div>
               </div>
 
+              {/* Required Refund Policy Consent */}
+              <div
+                className={`p-3.5 rounded-2xl border transition-colors ${
+                  policyError && !acceptRefundPolicy
+                    ? 'bg-rose-50/90 border-rose-300'
+                    : acceptRefundPolicy
+                      ? 'bg-emerald-50/60 border-emerald-200'
+                      : 'bg-slate-50 border-gray-200'
+                }`}
+              >
+                <label className="flex items-start gap-3 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={acceptRefundPolicy}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setAcceptRefundPolicy(checked);
+                      if (checked) {
+                        setPolicyError(false);
+                        setErrorMessage('');
+                      }
+                    }}
+                    aria-required="true"
+                    className="mt-0.5 w-4 h-4 rounded border-gray-300 text-totc-teal focus:ring-totc-teal shrink-0 cursor-pointer accent-[#49BBBD]"
+                  />
+                  <span className="text-[11px] leading-relaxed text-totc-navy font-medium">
+                    ვეთანხმები დაბრუნების პოლიტიკას: თანხის დაბრუნება შესაძლებელია შეძენიდან 14 დღის განმავლობაში მხოლოდ მაშინ, თუ კურსის 20%-ზე ნაკლებია ნანახი, არ არის ჩამოტვირთული მასალები, არ არის ჩაბარებული ტესტი და არ არის გაცემული სერტიფიკატი. <span className="text-rose-600 font-bold">*</span>
+                  </span>
+                </label>
+                {policyError && !acceptRefundPolicy && (
+                  <p className="text-[11px] text-rose-700 font-semibold mt-2 pl-7">
+                    გაგრძელებამდე აუცილებელია დაბრუნების პოლიტიკაზე თანხმობის მონიშვნა.
+                  </p>
+                )}
+              </div>
+
               {/* Complete Order Button */}
               <button
                 type="submit"
@@ -422,7 +468,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
 
               <div className="flex items-center justify-center gap-2 text-xs text-totc-gray pt-2">
                 <ShieldCheck className="w-4 h-4 text-totc-teal" />
-                <span>თანხის დაბრუნების 30-დღიანი გარანტია</span>
+                <span>14-დღიანი პირობითი გარანტია (20%-ზე ნაკლები მოხმარებისას)</span>
               </div>
             </div>
           </div>

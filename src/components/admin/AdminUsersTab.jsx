@@ -134,13 +134,26 @@ export function AdminUsersTab({
                   </td>
 
                   <td className="py-3.5 px-4">
-                    {user.isSubscribed ? (
-                      <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-[10px] tracking-wide inline-flex items-center gap-1">
-                        ⭐ PRO პაკეტი
-                      </span>
-                    ) : (
-                      <span className="text-totc-gray font-medium text-[11px]">უფასო პაკეტი</span>
-                    )}
+                    <div className="flex flex-col gap-1 items-start">
+                      {user.isSubscribed && (
+                        <span className="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-[10px] tracking-wide inline-flex items-center gap-1">
+                          ⭐ PRO პაკეტი
+                        </span>
+                      )}
+                      {user.hasActiveOrganizationAccess && (
+                        <span className="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 font-black text-[10px] tracking-wide inline-flex items-center gap-1">
+                          🏢 B2B • {user.organizationName || 'კორპორატიული'}
+                        </span>
+                      )}
+                      {user.isOrgAdmin && (
+                        <span className="px-2.5 py-1 rounded-full bg-teal-100 text-totc-teal font-black text-[10px] tracking-wide inline-flex items-center gap-1">
+                          🛡️ B2B HR • {user.orgAdminOrganizationName || 'ადმინი'}
+                        </span>
+                      )}
+                      {!user.isSubscribed && !user.hasActiveOrganizationAccess && !user.isOrgAdmin && (
+                        <span className="text-totc-gray font-medium text-[11px]">უფასო პაკეტი</span>
+                      )}
+                    </div>
                   </td>
 
                   <td className="py-3.5 px-4 font-semibold text-totc-navy">

@@ -27,6 +27,8 @@ public class AdminStatsDto
     public int TotalInstructors { get; set; }
     public int TotalStudents { get; set; }
     public int ProSubscribers { get; set; }
+    public int TotalOrganizations { get; set; }
+    public int OrganizationStudentsCount { get; set; }
     public int TotalCourses { get; set; }
     public int PublishedCourses { get; set; }
     public int PendingApprovals { get; set; }
@@ -53,6 +55,10 @@ public class AdminUserListItemDto
     public int EnrollmentsCount { get; set; }
     public double TotalWatchHours { get; set; }
     public string? MostWatchedCourseTitle { get; set; }
+    public bool HasActiveOrganizationAccess { get; set; }
+    public string? OrganizationName { get; set; }
+    public bool IsOrgAdmin { get; set; }
+    public string? OrgAdminOrganizationName { get; set; }
 }
 
 public class UpdateUserRoleDto
@@ -97,6 +103,7 @@ public class RejectCourseDto
 public class AdminOrderListItemDto
 {
     public Guid Id { get; set; }
+    public Guid? CourseId { get; set; }
     public string UserFullName { get; set; } = string.Empty;
     public string UserEmail { get; set; } = string.Empty;
     public string ItemTitle { get; set; } = string.Empty;
@@ -106,4 +113,20 @@ public class AdminOrderListItemDto
     public string PaymentStatus { get; set; } = string.Empty;
     public string? TransactionId { get; set; }
     public DateTime CreatedAt { get; set; }
+    public int WatchedSeconds { get; set; }
+    public double ConsumptionPercent { get; set; }
+    public bool HasCertificate { get; set; }
+    public bool HasPassedQuiz { get; set; }
+    public bool HasDownloadedResources { get; set; }
+    public bool RefundPolicyAccepted { get; set; }
+    public DateTime? RefundPolicyAcceptedAt { get; set; }
+    public string RefundStatus { get; set; } = "None";
+    public string? RefundReason { get; set; }
+    public DateTime? RefundRequestedAt { get; set; }
+    public string? RefundAdminNote { get; set; }
+    public bool IsRefundEligible { get; set; }
+    public string RefundBlockReasonCode { get; set; } = "None";
+    public string? RefundBlockReason { get; set; }
+    public bool IsBufferCleared { get; set; }
+    public int BufferDaysRemaining { get; set; }
 }

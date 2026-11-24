@@ -37,12 +37,18 @@ public class OrganizationService : IOrganizationService
         var organizations = await _context.Organizations
             .AsNoTracking()
             .Include(o => o.OrganizationCourses)
+            .Include(o => o.OrganizationCategories)
             .Include(o => o.Members)
                 .ThenInclude(m => m.User)
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync();
 
-        return organizations.Select(o => MapToOrganizationSummary(o, now)).ToList();
+        var watchStatsMap = await BuildOrganizationWatchStatsMapAsync(organizations);
+        return organizations.Select(o =>
+        {
+            watchStatsMap.TryGetValue(o.Id, out var stats);
+            return MapToOrganizationSummary(o, now, stats.TotalSeconds, stats.TopCourses);
+        }).ToList();
     }
 
     public async Task<OrganizationSummaryDto> CreateOrganizationAsync(CreateOrganizationDto dto, Guid actorUserId)
@@ -67,6 +73,7 @@ public class OrganizationService : IOrganizationService
 
         var normalizedDomain = NormalizeDomain(dto.AllowedDomain);
         var distinctCourseIds = await ValidateSelectedCoursesAsync(accessType, dto.CourseIds);
+        var distinctCategoryIds = await ValidateSelectedCategoriesAsync(accessType, dto.CategoryIds);
 
         string? initialAdminEmail = null;
         if (!string.IsNullOrWhiteSpace(dto.InitialAdminEmail))
@@ -105,6 +112,17 @@ public class OrganizationService : IOrganizationService
                 {
                     OrganizationId = org.Id,
                     CourseId = courseId
+                });
+            }
+        }
+        else if (accessType == OrganizationAccessType.SelectedCategories)
+        {
+            foreach (var categoryId in distinctCategoryIds)
+            {
+                org.OrganizationCategories.Add(new OrganizationCategory
+                {
+                    OrganizationId = org.Id,
+                    CategoryId = categoryId
                 });
             }
         }
@@ -162,9 +180,11 @@ public class OrganizationService : IOrganizationService
         var accessType = ParseAccessType(dto.AccessType);
         var normalizedDomain = NormalizeDomain(dto.AllowedDomain);
         var distinctCourseIds = await ValidateSelectedCoursesAsync(accessType, dto.CourseIds);
+        var distinctCategoryIds = await ValidateSelectedCategoriesAsync(accessType, dto.CategoryIds);
 
         var org = await _context.Organizations
             .Include(o => o.OrganizationCourses)
+            .Include(o => o.OrganizationCategories)
             .FirstOrDefaultAsync(o => o.Id == organizationId);
 
         if (org == null)
@@ -197,15 +217,18 @@ public class OrganizationService : IOrganizationService
         org.AllowedDomain = normalizedDomain;
         org.UpdatedAt = now;
 
-        // Reconcile selected courses cleanly
-        if (accessType == OrganizationAccessType.AllCourses)
+        // Reconcile selected courses & categories cleanly
+        if (accessType != OrganizationAccessType.SelectedCourses && org.OrganizationCourses.Any())
         {
-            if (org.OrganizationCourses.Any())
-            {
-                _context.OrganizationCourses.RemoveRange(org.OrganizationCourses);
-            }
+            _context.OrganizationCourses.RemoveRange(org.OrganizationCourses);
         }
-        else
+
+        if (accessType != OrganizationAccessType.SelectedCategories && org.OrganizationCategories.Any())
+        {
+            _context.OrganizationCategories.RemoveRange(org.OrganizationCategories);
+        }
+
+        if (accessType == OrganizationAccessType.SelectedCourses)
         {
             var targetSet = distinctCourseIds.ToHashSet();
             var toRemove = org.OrganizationCourses.Where(oc => !targetSet.Contains(oc.CourseId)).ToList();
@@ -221,6 +244,25 @@ public class OrganizationService : IOrganizationService
                 {
                     OrganizationId = org.Id,
                     CourseId = courseId
+                });
+            }
+        }
+        else if (accessType == OrganizationAccessType.SelectedCategories)
+        {
+            var targetCategorySet = distinctCategoryIds.ToHashSet();
+            var categoriesToRemove = org.OrganizationCategories.Where(oc => !targetCategorySet.Contains(oc.CategoryId)).ToList();
+            if (categoriesToRemove.Count > 0)
+            {
+                _context.OrganizationCategories.RemoveRange(categoriesToRemove);
+            }
+
+            var existingCategoryIds = org.OrganizationCategories.Select(oc => oc.CategoryId).ToHashSet();
+            foreach (var categoryId in distinctCategoryIds.Where(id => !existingCategoryIds.Contains(id)))
+            {
+                _context.OrganizationCategories.Add(new OrganizationCategory
+                {
+                    OrganizationId = org.Id,
+                    CategoryId = categoryId
                 });
             }
         }
@@ -897,6 +939,7 @@ public class OrganizationService : IOrganizationService
         var org = await _context.Organizations
             .AsNoTracking()
             .Include(o => o.OrganizationCourses)
+            .Include(o => o.OrganizationCategories)
             .Include(o => o.Members)
                 .ThenInclude(m => m.User)
             .FirstOrDefaultAsync(o => o.Id == organizationId);
@@ -906,7 +949,9 @@ public class OrganizationService : IOrganizationService
             throw new KeyNotFoundException("Organization not found.");
         }
 
-        return MapToOrganizationSummary(org, now);
+        var watchStatsMap = await BuildOrganizationWatchStatsMapAsync(new[] { org });
+        watchStatsMap.TryGetValue(org.Id, out var stats);
+        return MapToOrganizationSummary(org, now, stats.TotalSeconds, stats.TopCourses);
     }
 
     private async Task<List<Guid>> ValidateSelectedCoursesAsync(OrganizationAccessType accessType, IEnumerable<Guid>? courseIds)
@@ -933,6 +978,35 @@ public class OrganizationService : IOrganizationService
         if (existingCount != distinctIds.Count)
         {
             throw new ArgumentException("One or more selected course IDs do not exist.");
+        }
+
+        return distinctIds;
+    }
+
+    private async Task<List<Guid>> ValidateSelectedCategoriesAsync(OrganizationAccessType accessType, IEnumerable<Guid>? categoryIds)
+    {
+        if (accessType != OrganizationAccessType.SelectedCategories)
+        {
+            return new List<Guid>();
+        }
+
+        var distinctIds = (categoryIds ?? Enumerable.Empty<Guid>())
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToList();
+
+        if (distinctIds.Count == 0)
+        {
+            throw new ArgumentException("At least one category ID must be selected when AccessType is 'SelectedCategories'.");
+        }
+
+        var existingCount = await _context.Categories
+            .AsNoTracking()
+            .CountAsync(c => !c.IsDeleted && distinctIds.Contains(c.Id));
+
+        if (existingCount != distinctIds.Count)
+        {
+            throw new ArgumentException("One or more selected category IDs do not exist.");
         }
 
         return distinctIds;
@@ -969,7 +1043,99 @@ public class OrganizationService : IOrganizationService
         }
     }
 
-    private static OrganizationSummaryDto MapToOrganizationSummary(Organization org, DateTime now)
+    private async Task<Dictionary<Guid, (int TotalSeconds, List<OrganizationCourseWatchStatDto> TopCourses)>> BuildOrganizationWatchStatsMapAsync(
+        IEnumerable<Organization> organizations)
+    {
+        var orgList = organizations.ToList();
+        var result = new Dictionary<Guid, (int TotalSeconds, List<OrganizationCourseWatchStatDto> TopCourses)>();
+        if (orgList.Count == 0)
+        {
+            return result;
+        }
+
+        var orgUserPairs = orgList
+            .SelectMany(o => o.Members
+                .Where(m => !m.IsDeleted && m.UserId.HasValue && m.Status != OrganizationMemberStatus.Revoked)
+                .Select(m => new { OrgId = o.Id, UserId = m.UserId!.Value }))
+            .Distinct()
+            .ToList();
+
+        var allUserIds = orgUserPairs.Select(p => p.UserId).Distinct().ToList();
+        if (allUserIds.Count == 0)
+        {
+            return result;
+        }
+
+        var userCourseWatchRows = await _context.WatchTimeRecords
+            .AsNoTracking()
+            .Where(w => allUserIds.Contains(w.UserId) && w.WatchedSeconds > 0)
+            .GroupBy(w => new { w.UserId, w.CourseId })
+            .Select(g => new
+            {
+                g.Key.UserId,
+                g.Key.CourseId,
+                Seconds = g.Sum(x => x.WatchedSeconds)
+            })
+            .ToListAsync();
+
+        if (userCourseWatchRows.Count == 0)
+        {
+            return result;
+        }
+
+        var courseIds = userCourseWatchRows.Select(r => r.CourseId).Distinct().ToList();
+        var courseTitles = await _context.Courses
+            .AsNoTracking()
+            .Where(c => courseIds.Contains(c.Id))
+            .ToDictionaryAsync(c => c.Id, c => c.Title);
+
+        var rowsByUser = userCourseWatchRows
+            .GroupBy(r => r.UserId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        foreach (var org in orgList)
+        {
+            var memberUserIds = org.Members
+                .Where(m => !m.IsDeleted && m.UserId.HasValue && m.Status != OrganizationMemberStatus.Revoked)
+                .Select(m => m.UserId!.Value)
+                .Distinct()
+                .ToList();
+
+            var courseTotals = new Dictionary<Guid, int>();
+            var totalSeconds = 0;
+
+            foreach (var uid in memberUserIds)
+            {
+                if (!rowsByUser.TryGetValue(uid, out var userRows)) continue;
+                foreach (var row in userRows)
+                {
+                    totalSeconds += row.Seconds;
+                    courseTotals[row.CourseId] = courseTotals.GetValueOrDefault(row.CourseId, 0) + row.Seconds;
+                }
+            }
+
+            var topCourses = courseTotals
+                .OrderByDescending(kv => kv.Value)
+                .Take(3)
+                .Select(kv => new OrganizationCourseWatchStatDto
+                {
+                    CourseId = kv.Key,
+                    CourseTitle = courseTitles.GetValueOrDefault(kv.Key, "კურსი"),
+                    WatchedSeconds = kv.Value
+                })
+                .ToList();
+
+            result[org.Id] = (totalSeconds, topCourses);
+        }
+
+        return result;
+    }
+
+    private static OrganizationSummaryDto MapToOrganizationSummary(
+        Organization org,
+        DateTime now,
+        int totalWatchedSeconds = 0,
+        List<OrganizationCourseWatchStatDto>? topWatchedCourses = null)
     {
         var members = org.Members.Where(m => !m.IsDeleted).ToList();
         var (activeSeats, pendingInvites, usedSeats) = ComputeSeatCounts(members, now);
@@ -988,6 +1154,9 @@ public class OrganizationService : IOrganizationService
             IsActive = org.IsActive,
             AllowedDomain = org.AllowedDomain,
             CourseIds = org.OrganizationCourses.Select(oc => oc.CourseId).ToList(),
+            CategoryIds = org.OrganizationCategories.Select(oc => oc.CategoryId).ToList(),
+            TotalWatchedSeconds = totalWatchedSeconds,
+            TopWatchedCourses = topWatchedCourses ?? new List<OrganizationCourseWatchStatDto>(),
             Admins = members
                 .Where(m => m.OrgRole == OrganizationRole.OrgAdmin)
                 .OrderBy(m => m.Status == OrganizationMemberStatus.Revoked ? 1 : 0)
@@ -1071,7 +1240,7 @@ public class OrganizationService : IOrganizationService
             || !Enum.TryParse<OrganizationAccessType>(rawAccessType.Trim(), ignoreCase: true, out var parsed)
             || !Enum.IsDefined(parsed))
         {
-            throw new ArgumentException("AccessType must be 'AllCourses' or 'SelectedCourses'.");
+            throw new ArgumentException("AccessType must be 'AllCourses', 'SelectedCourses', or 'SelectedCategories'.");
         }
 
         return parsed;

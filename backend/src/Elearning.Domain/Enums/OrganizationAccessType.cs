@@ -6,5 +6,6 @@ namespace Elearning.Domain.Enums;
 public enum OrganizationAccessType
 {
     AllCourses,
-    SelectedCourses
+    SelectedCourses,
+    SelectedCategories
 }

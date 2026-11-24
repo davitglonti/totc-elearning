@@ -13,10 +13,12 @@ namespace Elearning.Infrastructure.Services;
 public class AdminService : IAdminService
 {
     private readonly ElearningDbContext _context;
+    private readonly IRefundService _refundService;
 
-    public AdminService(ElearningDbContext context)
+    public AdminService(ElearningDbContext context, IRefundService? refundService = null)
     {
         _context = context;
+        _refundService = refundService ?? new RefundService(_context);
     }
 
     public async Task<AdminStatsDto> GetStatsAsync()
@@ -25,6 +27,19 @@ public class AdminService : IAdminService
         var totalInstructors = await _context.Users.CountAsync(u => u.Role == UserRole.Instructor);
         var totalStudents = await _context.Users.CountAsync(u => u.Role == UserRole.Student);
         var proSubscribers = await _context.Users.CountAsync(u => u.IsSubscribed);
+        var now = DateTime.UtcNow;
+        var totalOrganizations = await _context.Organizations.CountAsync(o => !o.IsDeleted);
+        var organizationStudentsCount = await _context.OrganizationMembers
+            .Where(m =>
+                !m.IsDeleted
+                && m.ConsumesSeat
+                && m.Status == OrganizationMemberStatus.Active
+                && m.Organization != null
+                && !m.Organization.IsDeleted
+                && m.Organization.IsActive
+                && m.Organization.SubscriptionStartAt <= now
+                && m.Organization.SubscriptionEndAt > now)
+            .CountAsync();
         var totalCourses = await _context.Courses.CountAsync();
         var publishedCourses = await _context.Courses.CountAsync(c => c.IsPublished && c.ApprovalStatus == "Approved");
         var pendingApprovals = await _context.Courses.CountAsync(c => c.ApprovalStatus == "PendingApproval");
@@ -40,6 +55,8 @@ public class AdminService : IAdminService
             TotalInstructors = totalInstructors,
             TotalStudents = totalStudents,
             ProSubscribers = proSubscribers,
+            TotalOrganizations = totalOrganizations,
+            OrganizationStudentsCount = organizationStudentsCount,
             TotalCourses = totalCourses,
             PublishedCourses = publishedCourses,
             PendingApprovals = pendingApprovals,
@@ -93,6 +110,32 @@ public class AdminService : IAdminService
             .Where(c => topCourseIds.Contains(c.Id))
             .ToDictionaryAsync(c => c.Id, c => c.Title);
 
+        var now = DateTime.UtcNow;
+        var orgMemberships = await _context.OrganizationMembers
+            .AsNoTracking()
+            .Include(m => m.Organization)
+            .Where(m =>
+                m.UserId != null
+                && m.Status == OrganizationMemberStatus.Active
+                && !m.IsDeleted
+                && m.Organization != null
+                && !m.Organization.IsDeleted)
+            .Select(m => new
+            {
+                UserId = m.UserId!.Value,
+                m.OrgRole,
+                m.ConsumesSeat,
+                OrgName = m.Organization!.Name,
+                IsOrgCurrentlyActive = m.Organization.IsActive
+                    && m.Organization.SubscriptionStartAt <= now
+                    && m.Organization.SubscriptionEndAt > now
+            })
+            .ToListAsync();
+
+        var orgMembershipsByUser = orgMemberships
+            .GroupBy(m => m.UserId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
         return users.Select(u =>
         {
             var userSeconds = userWatchStats.GetValueOrDefault(u.Id, 0);
@@ -102,6 +145,10 @@ public class AdminService : IAdminService
             {
                 mostWatchedTitle = title;
             }
+
+            var userOrgMemberships = orgMembershipsByUser.GetValueOrDefault(u.Id);
+            var activeSeatMembership = userOrgMemberships?.FirstOrDefault(m => m.ConsumesSeat && m.IsOrgCurrentlyActive);
+            var activeAdminMembership = userOrgMemberships?.FirstOrDefault(m => m.OrgRole == OrganizationRole.OrgAdmin);
 
             return new AdminUserListItemDto
             {
@@ -117,7 +164,11 @@ public class AdminService : IAdminService
                 AuthoredCoursesCount = u.AuthoredCourses.Count,
                 EnrollmentsCount = u.Enrollments.Count,
                 TotalWatchHours = watchHours,
-                MostWatchedCourseTitle = mostWatchedTitle
+                MostWatchedCourseTitle = mostWatchedTitle,
+                HasActiveOrganizationAccess = activeSeatMembership != null,
+                OrganizationName = activeSeatMembership?.OrgName,
+                IsOrgAdmin = activeAdminMembership != null,
+                OrgAdminOrganizationName = activeAdminMembership?.OrgName
             };
         }).ToList();
     }
@@ -374,24 +425,73 @@ public class AdminService : IAdminService
 
     public async Task<List<AdminOrderListItemDto>> GetOrdersAsync()
     {
-        return await _context.Orders
+        var orders = await _context.Orders
             .AsNoTracking()
             .Include(o => o.User)
             .Include(o => o.Course)
             .OrderByDescending(o => o.CreatedAt)
-            .Select(o => new AdminOrderListItemDto
+            .ToListAsync();
+
+        if (orders.Count == 0)
+        {
+            return new List<AdminOrderListItemDto>();
+        }
+
+        var missingCourseIds = orders
+            .Where(o => o.Course == null && o.CourseId.HasValue && o.CourseId.Value != Guid.Empty)
+            .Select(o => o.CourseId!.Value)
+            .Distinct()
+            .ToList();
+
+        var fallbackCourseTitles = missingCourseIds.Count > 0
+            ? await _context.Courses
+                .IgnoreQueryFilters()
+                .AsNoTracking()
+                .Where(c => missingCourseIds.Contains(c.Id))
+                .ToDictionaryAsync(c => c.Id, c => c.Title)
+            : new Dictionary<Guid, string>();
+
+        var eligibilities = await _refundService.EvaluateOrdersEligibilityBatchAsync(orders);
+
+        return orders.Select(o =>
+        {
+            var el = eligibilities.GetValueOrDefault(o.Id) ?? new RefundEligibilityDto();
+            var itemTitle = o.Course != null
+                ? o.Course.Title
+                : (o.CourseId.HasValue && fallbackCourseTitles.TryGetValue(o.CourseId.Value, out var title)
+                    ? title
+                    : (o.OrderType ?? "Subscription"));
+
+            return new AdminOrderListItemDto
             {
                 Id = o.Id,
+                CourseId = o.CourseId,
                 UserFullName = o.User != null ? o.User.FullName : "Unknown",
                 UserEmail = o.User != null ? o.User.Email : "Unknown",
-                ItemTitle = o.Course != null ? o.Course.Title : (o.OrderType ?? "Subscription"),
+                ItemTitle = itemTitle,
                 OrderType = o.OrderType ?? "Purchase",
                 Amount = o.Amount,
                 Currency = o.Currency,
                 PaymentStatus = o.PaymentStatus.ToString(),
                 TransactionId = o.TransactionId,
-                CreatedAt = o.CreatedAt
-            })
-            .ToListAsync();
+                CreatedAt = o.CreatedAt,
+                WatchedSeconds = el.WatchedSeconds,
+                ConsumptionPercent = el.ConsumptionPercent,
+                HasCertificate = el.HasCertificate,
+                HasPassedQuiz = el.HasPassedQuiz,
+                HasDownloadedResources = el.HasDownloadedResources,
+                RefundPolicyAccepted = o.RefundPolicyAccepted,
+                RefundPolicyAcceptedAt = o.RefundPolicyAcceptedAt,
+                RefundStatus = o.RefundStatus.ToString(),
+                RefundReason = o.RefundReason,
+                RefundRequestedAt = o.RefundRequestedAt,
+                RefundAdminNote = o.RefundAdminNote,
+                IsRefundEligible = el.IsEligible,
+                RefundBlockReasonCode = el.BlockReasonCode,
+                RefundBlockReason = el.BlockReason,
+                IsBufferCleared = el.IsBufferCleared,
+                BufferDaysRemaining = el.DaysRemaining
+            };
+        }).ToList();
     }
 }

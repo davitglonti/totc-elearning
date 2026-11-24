@@ -27,6 +27,13 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
   const instructorShare = totalRevenue * (referralShare / 100);
   const platformFee = totalRevenue * (referralPlatformShare / 100);
 
+  const clearedRevenue = Number(summary?.clearedRevenue || 0);
+  const bufferedRevenue = Number(summary?.bufferedRevenue || 0);
+  const clearedInstructorShare = clearedRevenue * (referralShare / 100);
+  const bufferedInstructorShare = bufferedRevenue * (referralShare / 100);
+  const earlyReleasedOrdersCount = Number(summary?.earlyReleasedOrdersCount || 0);
+  const refundedOrdersCount = Number(summary?.refundedOrdersCount || 0);
+
   // Local storage key for instructor payout details
   const storageKey = `totc_instructor_payout_${currentUser?.id || 'default'}`;
 
@@ -114,7 +121,7 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
     },
     {
       q: 'რა ხდება, თუ სტუდენტი მოითხოვს თანხის დაბრუნებას (Refund)?',
-      a: 'TOTC-ის პოლიტიკით, სტუდენტს აქვს უფლება მოითხოვოს თანხის დაბრუნება შეძენიდან 14 დღის განმავლობაში, თუ მას არ აქვს გავლილი კურსის 20%-ზე მეტი. ამიტომ ახალი გაყიდვების თანხა გადის 14-დღიან უსაფრთხოების ბუფერს, რის შემდეგაც გადადის განაღდებისთვის ხელმისაწვდომ ბალანსში.'
+      a: `TOTC-ის პოლიტიკით, სტუდენტს აქვს უფლება მოითხოვოს თანხის დაბრუნება შეძენიდან ${refundBufferDays} დღის განმავლობაში მხოლოდ მაშინ, თუ მას არ აქვს ნანახი კურსის 20% ან მეტი, არ ჩამოუტვირთავს მასალები, არ ჩაუბარებია ტესტი და არ გაცემულა სერტიფიკატი. ახალი გაყიდვების თანხა გადის ${refundBufferDays}-დღიან უსაფრთხოების ბუფერს და ვადაზე ადრეც იხსნება, როგორც კი სტუდენტი გადალახავს 20%-იან ზღვარს ან შეასრულებს რომელიმე აღნიშნულ აქტივობას.`
     },
     {
       q: 'როგორ იანგარიშება შემოსავალი, როცა სტუდენტი ჩემს კურსს საერთო გამოწერით (Membership) უყურებს?',
@@ -220,6 +227,84 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
           </p>
         </div>
 
+      </div>
+
+      {/* 14-Day Refund Protection Buffer & Early Release Panel */}
+      <div className="bg-white rounded-[28px] p-6 sm:p-7 border border-gray-100 shadow-sm space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-teal-50 text-totc-teal flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="font-poppins font-bold text-base sm:text-lg text-totc-navy">
+                {refundBufferDays}-დღიანი უსაფრთხოების ბუფერი და ვადაზე ადრე გახსნილი ბალანსი
+              </h4>
+              <p className="text-xs text-totc-gray">
+                სტუდენტის რეალური მოხმარების საფუძველზე განბლოკილი და ბუფერში მყოფი წილი ({referralShare}% ტარიფით)
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold border border-slate-200">
+              {refundBufferDays} დღე • 20% ზღვარი
+            </span>
+            {refundedOrdersCount > 0 && (
+              <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-[11px] font-bold border border-rose-200">
+                დაბრუნებული შეკვეთები: {refundedOrdersCount}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Cleared Balance */}
+          <div className="p-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-emerald-800">ხელმისაწვდომი (ბუფერი გახსნილია):</span>
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            </div>
+            <p className="font-poppins font-black text-2xl text-emerald-700">
+              ₾{clearedInstructorShare.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </p>
+            <p className="text-[11px] text-emerald-700/80">
+              დასრულებული ბუფერით ან ვადაზე ადრე გახსნილი შეკვეთებიდან
+            </p>
+          </div>
+
+          {/* Buffered Balance */}
+          <div className="p-5 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-amber-800">{refundBufferDays}-დღიან ბუფერში (მოლოდინში):</span>
+              <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+            </div>
+            <p className="font-poppins font-black text-2xl text-amber-700">
+              ₾{bufferedInstructorShare.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </p>
+            <p className="text-[11px] text-amber-700/80">
+              თანხა ავტომატურად გაიხსნება ვადის გასვლის ან 20%+ მოხმარების შემდეგ
+            </p>
+          </div>
+
+          {/* Early Released Count */}
+          <div className="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200/80 space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-indigo-900">ვადაზე ადრე გათავისუფლებული შეკვეთები:</span>
+              <Zap className="w-4 h-4 text-indigo-600 shrink-0" />
+            </div>
+            <div className="flex items-baseline gap-3">
+              <p className="font-poppins font-black text-2xl text-indigo-700">
+                {earlyReleasedOrdersCount}
+              </p>
+              <span className="text-[11px] font-semibold text-slate-500">
+                (დაბრუნებული: {refundedOrdersCount})
+              </span>
+            </div>
+            <p className="text-[11px] text-indigo-800/90 leading-snug">
+              სტუდენტმა უკვე გაიარა ≥20%, ჩამოტვირთა მასალა ან ჩააბარა ტესტი — {refundBufferDays} დღის ლოდინი მოიხსნა!
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Watch-Time Pro-Rata Subscription Pool Card */}
@@ -553,7 +638,7 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
                 <span>თანხის დაბრუნების (Refund) {refundBufferDays}-დღიანი უსაფრთხოების ბუფერი</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed pl-8">
-                მომხმარებელთა უფლებების დაცვის კანონმდებლობისა და პლატფორმის წესების თანახმად, სტუდენტს აქვს უფლება მოითხოვოს თანხის დაბრუნება შეძენიდან {refundBufferDays} დღის განმავლობაში, თუ მას გავლილი აქვს კურსის 20%-ზე ნაკლები. ამიტომ ახალი გაყიდვები გადის {refundBufferDays}-დღიან საგარანტიო პერიოდს.
+                მომხმარებელთა უფლებების დაცვის კანონმდებლობისა და პლატფორმის წესების თანახმად, სტუდენტს აქვს უფლება მოითხოვოს თანხის დაბრუნება შეძენიდან {refundBufferDays} დღის განმავლობაში, თუ მას გავლილი აქვს კურსის 20%-ზე ნაკლები, არ ჩამოუტვირთავს მასალები, არ ჩაუბარებია ტესტი და არ გაცემულა სერტიფიკატი. ამიტომ ახალი გაყიდვები გადის {refundBufferDays}-დღიან საგარანტიო პერიოდს (ან იხსნება ვადაზე ადრე, მოხმარების დადასტურებისთანავე).
               </p>
             </div>
 

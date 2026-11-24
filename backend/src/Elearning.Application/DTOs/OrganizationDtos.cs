@@ -16,8 +16,18 @@ public class OrganizationSummaryDto
     public bool IsActive { get; set; }
     public string? AllowedDomain { get; set; }
     public List<Guid> CourseIds { get; set; } = new();
+    public List<Guid> CategoryIds { get; set; } = new();
+    public int TotalWatchedSeconds { get; set; }
+    public List<OrganizationCourseWatchStatDto> TopWatchedCourses { get; set; } = new();
     public List<OrganizationAdminItemDto> Admins { get; set; } = new();
     public DateTime CreatedAt { get; set; }
+}
+
+public class OrganizationCourseWatchStatDto
+{
+    public Guid CourseId { get; set; }
+    public string CourseTitle { get; set; } = string.Empty;
+    public int WatchedSeconds { get; set; }
 }
 
 public class OrganizationAdminItemDto
@@ -50,6 +60,7 @@ public class CreateOrganizationDto
     public string? AllowedDomain { get; set; }
 
     public List<Guid> CourseIds { get; set; } = new();
+    public List<Guid> CategoryIds { get; set; } = new();
 
     [MaxLength(256)]
     public string? InitialAdminEmail { get; set; }
@@ -76,6 +87,7 @@ public class UpdateOrganizationDto
     public string? AllowedDomain { get; set; }
 
     public List<Guid> CourseIds { get; set; } = new();
+    public List<Guid> CategoryIds { get; set; } = new();
 }
 
 public class ManageOrganizationAdminDto

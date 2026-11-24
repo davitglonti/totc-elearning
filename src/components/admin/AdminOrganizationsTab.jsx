@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import {
   Building2, Users, Plus, Search, Edit3, Shield, UserPlus,
   Trash2, Globe, Calendar, BookOpen, Sparkles, CheckCircle,
-  AlertCircle, Clock, X, Check, Mail
+  AlertCircle, Clock, X, Check, Mail, Layers
 } from 'lucide-react';
 import { adminOrganizationsApi } from '../../services/api/organizationsApi';
 
@@ -55,6 +55,20 @@ function formatDateKa(isoString) {
     day: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+function formatWatchDuration(seconds) {
+  const sec = Number(seconds ?? 0);
+  if (sec <= 0) return '0 წთ';
+  if (sec >= 3600) {
+    const hrs = Math.floor(sec / 3600);
+    const mins = Math.floor((sec % 3600) / 60);
+    return mins > 0 ? `${hrs} სთ ${mins} წთ` : `${hrs} სთ`;
+  }
+  const mins = Math.floor(sec / 60);
+  const remSec = sec % 60;
+  if (mins > 0) return remSec > 0 ? `${mins} წთ ${remSec} წმ` : `${mins} წთ`;
+  return `${sec} წმ`;
 }
 
 function getOrganizationStatus(org) {
@@ -116,15 +130,22 @@ function getAdminStatusMeta(status) {
 
 function buildInitialFormState(org = null) {
   if (org) {
+    const normalizedAccessType =
+      org.accessType === 'SelectedCourses'
+        ? 'SelectedCourses'
+        : org.accessType === 'SelectedCategories'
+        ? 'SelectedCategories'
+        : 'AllCourses';
     return {
       name: org.name || '',
       seatLimit: String(org.seatLimit ?? 10),
-      accessType: org.accessType === 'SelectedCourses' ? 'SelectedCourses' : 'AllCourses',
+      accessType: normalizedAccessType,
       subscriptionStartAt: toDateInputValue(org.subscriptionStartAt),
       subscriptionEndAt: toDateInputValue(org.subscriptionEndAt),
       isActive: Boolean(org.isActive),
       allowedDomain: org.allowedDomain || '',
       courseIds: Array.isArray(org.courseIds) ? org.courseIds : [],
+      categoryIds: Array.isArray(org.categoryIds) ? org.categoryIds : [],
       initialAdminEmail: '',
       initialAdminConsumesSeat: false,
     };
@@ -140,6 +161,7 @@ function buildInitialFormState(org = null) {
     isActive: true,
     allowedDomain: '',
     courseIds: [],
+    categoryIds: [],
     initialAdminEmail: '',
     initialAdminConsumesSeat: false,
   };
@@ -149,6 +171,7 @@ function OrganizationFormModal({
   mode,
   organization,
   courses = [],
+  categories = [],
   onClose,
   onSaved,
   setActionMessage,
@@ -156,24 +179,72 @@ function OrganizationFormModal({
   const isEdit = mode === 'edit';
   const [form, setForm] = useState(() => buildInitialFormState(isEdit ? organization : null));
   const [courseSearch, setCourseSearch] = useState('');
+  const [courseCategoryFilter, setCourseCategoryFilter] = useState('ALL');
+  const [categorySearch, setCategorySearch] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     setForm(buildInitialFormState(isEdit ? organization : null));
     setCourseSearch('');
+    setCourseCategoryFilter('ALL');
+    setCategorySearch('');
     setError(null);
   }, [isEdit, organization]);
 
   const filteredCourses = useMemo(() => {
     const term = courseSearch.trim().toLowerCase();
-    if (!term) return courses;
-    return courses.filter(c =>
-      (c.title && c.title.toLowerCase().includes(term)) ||
-      (c.categoryName && c.categoryName.toLowerCase().includes(term)) ||
-      (c.instructorName && c.instructorName.toLowerCase().includes(term))
+    const selectedCat = courseCategoryFilter === 'ALL'
+      ? null
+      : categories.find(cat => String(cat.id) === String(courseCategoryFilter));
+    return courses.filter(c => {
+      const matchesCat =
+        courseCategoryFilter === 'ALL' ||
+        (c.categoryId && String(c.categoryId) === String(courseCategoryFilter)) ||
+        (selectedCat?.name && c.categoryName && c.categoryName.toLowerCase() === selectedCat.name.toLowerCase());
+      if (!matchesCat) return false;
+      if (!term) return true;
+      return (
+        (c.title && c.title.toLowerCase().includes(term)) ||
+        (c.categoryName && c.categoryName.toLowerCase().includes(term)) ||
+        (c.instructorName && c.instructorName.toLowerCase().includes(term))
+      );
+    });
+  }, [courses, categories, courseSearch, courseCategoryFilter]);
+
+  const filteredCategories = useMemo(() => {
+    const term = categorySearch.trim().toLowerCase();
+    if (!term) return categories;
+    return categories.filter(cat =>
+      (cat.name && cat.name.toLowerCase().includes(term)) ||
+      (cat.slug && cat.slug.toLowerCase().includes(term))
     );
-  }, [courses, courseSearch]);
+  }, [categories, categorySearch]);
+
+  const toggleCategorySelection = (categoryId) => {
+    setForm(prev => {
+      const exists = prev.categoryIds.includes(categoryId);
+      return {
+        ...prev,
+        categoryIds: exists
+          ? prev.categoryIds.filter(id => id !== categoryId)
+          : [...prev.categoryIds, categoryId],
+      };
+    });
+    if (error) setError(null);
+  };
+
+  const selectAllFilteredCategories = () => {
+    const ids = filteredCategories.map(c => c.id);
+    setForm(prev => ({
+      ...prev,
+      categoryIds: Array.from(new Set([...prev.categoryIds, ...ids])),
+    }));
+  };
+
+  const clearSelectedCategories = () => {
+    setForm(prev => ({ ...prev, categoryIds: [] }));
+  };
 
   const handleFieldChange = (field, value) => {
     setForm(prev => ({ ...prev, [field]: value }));
@@ -234,6 +305,11 @@ function OrganizationFormModal({
       return;
     }
 
+    if (form.accessType === 'SelectedCategories' && form.categoryIds.length === 0) {
+      setError('SelectedCategories რეჟიმში გთხოვთ აირჩიოთ მინიმუმ ერთი მიმართულება (კატეგორია).');
+      return;
+    }
+
     const trimmedDomain = form.allowedDomain.trim();
     if (trimmedDomain && (/\s/.test(trimmedDomain) || !trimmedDomain.includes('.'))) {
       setError('ნებადართული დომენი უნდა ჰქონდეს სწორი ფორმატი, მაგ: @company.ge');
@@ -255,6 +331,7 @@ function OrganizationFormModal({
       isActive: Boolean(form.isActive),
       allowedDomain: trimmedDomain || null,
       courseIds: form.accessType === 'SelectedCourses' ? form.courseIds : [],
+      categoryIds: form.accessType === 'SelectedCategories' ? form.categoryIds : [],
     };
 
     setSubmitting(true);
@@ -435,7 +512,7 @@ function OrganizationFormModal({
             <label className="block text-xs font-bold text-totc-navy">
               კურსებზე წვდომის ტიპი (Access Type) <span className="text-red-500">*</span>
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <button
                 type="button"
                 onClick={() => handleFieldChange('accessType', 'AllCourses')}
@@ -451,9 +528,31 @@ function OrganizationFormModal({
                   <Sparkles className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-xs font-black text-totc-navy">ყველა კურსი (AllCourses)</div>
+                  <div className="text-xs font-black text-totc-navy">ყველა კურსი</div>
                   <p className="text-[11px] text-totc-gray mt-0.5">
-                    სრული წვდომა პლატფორმის ყველა გამოქვეყნებულ კურსზე.
+                    სრული წვდომა ყველა გამოქვეყნებულ კურსზე.
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleFieldChange('accessType', 'SelectedCategories')}
+                className={`p-3.5 rounded-2xl border text-left transition-all flex items-start gap-3 ${
+                  form.accessType === 'SelectedCategories'
+                    ? 'border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-500/20'
+                    : 'border-gray-200 hover:border-gray-300 bg-white'
+                }`}
+              >
+                <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                  form.accessType === 'SelectedCategories' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'
+                }`}>
+                  <Layers className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-black text-totc-navy">მიმართულებები</div>
+                  <p className="text-[11px] text-totc-gray mt-0.5">
+                    არჩეული კატეგორიების ყველა კურსი (ახლების ჩათვლით).
                   </p>
                 </div>
               </button>
@@ -473,14 +572,95 @@ function OrganizationFormModal({
                   <BookOpen className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="text-xs font-black text-totc-navy">არჩეული კურსები (SelectedCourses)</div>
+                  <div className="text-xs font-black text-totc-navy">არჩეული კურსები</div>
                   <p className="text-[11px] text-totc-gray mt-0.5">
-                    წვდომა მხოლოდ ქვემოთ მონიშნულ კონკრეტულ კურსებზე.
+                    წვდომა მხოლოდ მონიშნულ კონკრეტულ კურსებზე.
                   </p>
                 </div>
               </button>
             </div>
           </div>
+
+          {/* Searchable Multi-Select Categories (Directions) List */}
+          {form.accessType === 'SelectedCategories' && (
+            <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200/80 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span className="text-xs font-bold text-totc-navy flex items-center gap-2">
+                  <span>აირჩიეთ მიმართულებები (კატეგორიები)</span>
+                  <span className="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black">
+                    არჩეულია: {form.categoryIds.length}
+                  </span>
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={selectAllFilteredCategories}
+                    className="text-[11px] font-bold text-indigo-600 hover:underline"
+                  >
+                    ყველას მონიშვნა
+                  </button>
+                  <span className="text-slate-300">|</span>
+                  <button
+                    type="button"
+                    onClick={clearSelectedCategories}
+                    className="text-[11px] font-bold text-slate-500 hover:text-rose-600"
+                  >
+                    გასუფთავება
+                  </button>
+                </div>
+              </div>
+
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="მოძებნეთ მიმართულება (მაგ: Development, Design, Photography)..."
+                  value={categorySearch}
+                  onChange={(e) => setCategorySearch(e.target.value)}
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs text-totc-navy focus:outline-none focus:border-indigo-500"
+                />
+              </div>
+
+              <div className="max-h-52 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2 pr-1">
+                {filteredCategories.length === 0 ? (
+                  <p className="col-span-2 text-center py-6 text-xs text-slate-400">
+                    {categories.length === 0 ? 'კატეგორიები ვერ მოიძებნა.' : 'ძიების შედეგად მიმართულება ვერ მოიძებნა.'}
+                  </p>
+                ) : (
+                  filteredCategories.map(cat => {
+                    const isChecked = form.categoryIds.includes(cat.id);
+                    const catCoursesCount = courses.filter(c =>
+                      (c.categoryId && String(c.categoryId) === String(cat.id)) ||
+                      (c.categoryName && cat.name && c.categoryName.toLowerCase() === cat.name.toLowerCase())
+                    ).length;
+                    return (
+                      <label
+                        key={cat.id}
+                        className={`flex items-center justify-between gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${
+                          isChecked
+                            ? 'bg-indigo-100/70 border-indigo-400'
+                            : 'bg-white border-gray-200 hover:bg-gray-50'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleCategorySelection(cat.id)}
+                            className="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-gray-300 shrink-0"
+                          />
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-totc-navy truncate">{cat.name}</p>
+                            <p className="text-[10px] text-totc-gray truncate">{catCoursesCount} კურსი</p>
+                          </div>
+                        </div>
+                      </label>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Searchable Multi-Select Courses List */}
           {form.accessType === 'SelectedCourses' && (
@@ -521,6 +701,36 @@ function OrganizationFormModal({
                   className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
                 />
               </div>
+
+              {categories.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setCourseCategoryFilter('ALL')}
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${
+                      courseCategoryFilter === 'ALL'
+                        ? 'bg-totc-navy text-white border-totc-navy'
+                        : 'bg-white text-totc-gray border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    ყველა მიმართულება
+                  </button>
+                  {categories.map(cat => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setCourseCategoryFilter(cat.id)}
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${
+                        String(courseCategoryFilter) === String(cat.id)
+                          ? 'bg-totc-teal text-white border-totc-teal'
+                          : 'bg-white text-totc-gray border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      {cat.name}
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <div className="max-h-52 overflow-y-auto space-y-1.5 pr-1">
                 {filteredCourses.length === 0 ? (
@@ -942,6 +1152,7 @@ function ManageOrgAdminsModal({ organization, onClose, onRefresh, setActionMessa
 export function AdminOrganizationsTab({
   organizations = [],
   courses = [],
+  categories = [],
   onRefresh,
   setActionMessage,
 }) {
@@ -957,6 +1168,14 @@ export function AdminOrganizationsTab({
     });
     return map;
   }, [courses]);
+
+  const categoryNameMap = useMemo(() => {
+    const map = new Map();
+    categories.forEach(cat => {
+      if (cat?.id) map.set(cat.id, cat.name || cat.id);
+    });
+    return map;
+  }, [categories]);
 
   const metrics = useMemo(() => {
     let activeCount = 0;
@@ -1179,6 +1398,7 @@ export function AdminOrganizationsTab({
             const pendingPct = seatLimit > 0 ? Math.min(100 - activePct, (pendingInvites / seatLimit) * 100) : 0;
             const admins = Array.isArray(org.admins) ? org.admins : [];
             const selectedCourseIds = Array.isArray(org.courseIds) ? org.courseIds : [];
+            const selectedCategoryIds = Array.isArray(org.categoryIds) ? org.categoryIds : [];
 
             return (
               <div
@@ -1202,10 +1422,36 @@ export function AdminOrganizationsTab({
                           {statusMeta.label}
                         </span>
 
-                        {org.accessType === 'SelectedCourses' ? (
+                        {org.accessType === 'SelectedCategories' ? (
+                      selectedCategoryIds.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {selectedCategoryIds.slice(0, 4).map(catId => (
+                            <span
+                              key={catId}
+                              className="px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[10px] font-bold text-indigo-800 truncate max-w-[170px]"
+                              title={categoryNameMap.get(catId) || catId}
+                            >
+                              {categoryNameMap.get(catId) || 'მიმართულება'}
+                            </span>
+                          ))}
+                          {selectedCategoryIds.length > 4 && (
+                            <span className="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-[10px] font-bold">
+                              +{selectedCategoryIds.length - 4} სხვა
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-slate-400">მიმართულებები არჩეული არ არის</p>
+                      )
+                    ) : org.accessType === 'SelectedCourses' ? (
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-totc-teal border border-teal-200 inline-flex items-center gap-1">
                             <BookOpen className="w-3 h-3" />
                             <span>არჩეული კურსები ({selectedCourseIds.length})</span>
+                          </span>
+                        ) : org.accessType === 'SelectedCategories' ? (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 inline-flex items-center gap-1">
+                            <Layers className="w-3 h-3" />
+                            <span>მიმართულებები ({selectedCategoryIds.length})</span>
                           </span>
                         ) : (
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200 inline-flex items-center gap-1">
@@ -1332,7 +1578,28 @@ export function AdminOrganizationsTab({
                     <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       კურსებზე წვდომა
                     </span>
-                    {org.accessType === 'SelectedCourses' ? (
+                    {org.accessType === 'SelectedCategories' ? (
+                      selectedCategoryIds.length > 0 ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {selectedCategoryIds.slice(0, 4).map(catId => (
+                            <span
+                              key={catId}
+                              className="px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[10px] font-bold text-indigo-800 truncate max-w-[170px]"
+                              title={categoryNameMap.get(catId) || catId}
+                            >
+                              {categoryNameMap.get(catId) || 'მიმართულება'}
+                            </span>
+                          ))}
+                          {selectedCategoryIds.length > 4 && (
+                            <span className="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-[10px] font-bold">
+                              +{selectedCategoryIds.length - 4} სხვა
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-slate-400">მიმართულებები არჩეული არ არის</p>
+                      )
+                    ) : org.accessType === 'SelectedCourses' ? (
                       selectedCourseIds.length > 0 ? (
                         <div className="flex flex-wrap gap-1.5">
                           {selectedCourseIds.slice(0, 3).map(courseId => (
@@ -1357,6 +1624,37 @@ export function AdminOrganizationsTab({
                       <p className="text-xs font-bold text-totc-navy">
                         კატალოგის ყველა გამოქვეყნებული კურსი ჩართულია
                       </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Organization Watch Time & Popular Courses Strip */}
+                <div className="px-4 py-3 rounded-2xl bg-gradient-to-r from-teal-50/70 via-white to-indigo-50/60 border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-100/80 text-totc-teal text-[11px] font-black border border-teal-200/80">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>ჯამური ყურება: {formatWatchDuration(org.totalWatchedSeconds)}</span>
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                    <span className="text-[11px] font-bold text-slate-500 mr-1">პოპულარული კურსები:</span>
+                    {Array.isArray(org.topWatchedCourses) && org.topWatchedCourses.length > 0 ? (
+                      org.topWatchedCourses.map((tc, idx) => (
+                        <span
+                          key={tc.courseId || idx}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-indigo-200/80 text-[11px] font-bold text-totc-navy shadow-2xs max-w-[240px]"
+                          title={`${tc.courseTitle} — ${formatWatchDuration(tc.watchedSeconds)}`}
+                        >
+                          <span className="text-indigo-600 font-black">#{idx + 1}</span>
+                          <span className="truncate">{tc.courseTitle}</span>
+                          <span className="text-[10px] font-extrabold text-totc-teal shrink-0">
+                            ({formatWatchDuration(tc.watchedSeconds)})
+                          </span>
+                        </span>
+                      ))
+                    ) : (
+                      <span className="text-[11px] text-slate-400">ჯერ ყურება არ დაფიქსირებულა</span>
                     )}
                   </div>
                 </div>
@@ -1406,6 +1704,7 @@ export function AdminOrganizationsTab({
           mode={formModal.mode}
           organization={formModal.org}
           courses={courses}
+          categories={categories}
           onClose={() => setFormModal({ isOpen: false, mode: 'create', org: null })}
           onSaved={onRefresh}
           setActionMessage={setActionMessage}

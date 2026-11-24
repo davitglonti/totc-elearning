@@ -16,11 +16,16 @@ public class PaymentsController : BaseApiController
 {
     private readonly IPaymentService _paymentService;
     private readonly IConfiguration _configuration;
+    private readonly IRefundService _refundService;
 
-    public PaymentsController(IPaymentService paymentService, IConfiguration configuration)
+    public PaymentsController(
+        IPaymentService paymentService,
+        IConfiguration configuration,
+        IRefundService refundService)
     {
         _paymentService = paymentService;
         _configuration = configuration;
+        _refundService = refundService;
     }
 
     /// <summary>
@@ -29,16 +34,79 @@ public class PaymentsController : BaseApiController
     [Authorize]
     [HttpPost("checkout")]
     [ProducesResponseType(typeof(CheckoutResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> CreateCheckout([FromBody] CheckoutRequestDto dto)
     {
         if (!CurrentUserId.HasValue) return Unauthorized();
 
         try
         {
-            var session = await _paymentService.CreateCheckoutSessionAsync(CurrentUserId.Value, dto);
+            var clientIp = HttpContext?.Connection.RemoteIpAddress?.ToString();
+            var session = await _paymentService.CreateCheckoutSessionAsync(CurrentUserId.Value, dto, clientIp);
             return Ok(session);
         }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
         catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Retrieve the authenticated student's paid and refunded orders with real-time 14-day refund eligibility.
+    /// </summary>
+    [Authorize]
+    [HttpGet("my-orders")]
+    [ProducesResponseType(typeof(List<StudentOrderRefundDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetMyOrders()
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        var orders = await _refundService.GetStudentOrdersAsync(CurrentUserId.Value);
+        return Ok(orders);
+    }
+
+    /// <summary>
+    /// Submit a student refund request for an eligible paid order within the 14-day / &lt;20% consumption window.
+    /// </summary>
+    [Authorize]
+    [HttpPost("orders/{orderId:guid}/refund-request")]
+    [ProducesResponseType(typeof(StudentOrderRefundDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RequestRefund(Guid orderId, [FromBody] RequestRefundDto dto)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        try
+        {
+            var updated = await _refundService.RequestRefundAsync(
+                CurrentUserId.Value,
+                orderId,
+                dto?.Reason ?? string.Empty);
+            return Ok(updated);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
         {
             return BadRequest(new { message = ex.Message });
         }

@@ -585,7 +585,13 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
     {
       group: 'ფინანსები',
       items: [
-        { id: 'orders', label: 'შეკვეთები & შემოსავალი', icon: CreditCard, count: ordersList.length, alert: false },
+        {
+          id: 'orders',
+          label: 'შეკვეთები & შემოსავალი',
+          icon: CreditCard,
+          count: ordersList.length,
+          alert: ordersList.some(o => String(o.refundStatus || '').toLowerCase() === 'pending')
+        },
       ]
     },
     {
@@ -1044,7 +1050,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                       {stats ? stats.totalUsers : <span className="animate-pulse">...</span>}
                     </h3>
                     <p className="text-[11px] text-indigo-600 font-medium">
-                      {stats ? `${stats.proSubscribers} Pro წევრი` : ''}
+                      {stats ? `${stats.proSubscribers} Pro წევრი • ${stats.totalOrganizations || 0} ორგანიზაცია (${stats.organizationStudentsCount || 0} სტუდენტი)` : ''}
                     </p>
                   </div>
                 </div>
@@ -1059,7 +1065,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                       {stats ? `₾${Number(stats.totalRevenue).toLocaleString()}` : <span className="animate-pulse">...</span>}
                     </h3>
                     <p className="text-[11px] text-totc-gray font-medium">
-                      {stats ? `${stats.totalOrders} ტრანზაქცია` : ''}
+                      {stats ? `${ordersList.filter(o => String(o.paymentStatus).toLowerCase() === 'paid').length} დადასტურებული ტრანზაქცია` : ''}
                     </p>
                   </div>
                 </div>
@@ -1136,6 +1142,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
           <AdminOrganizationsTab
             organizations={organizationsList}
             courses={coursesList}
+            categories={categoriesList}
             onRefresh={loadAdminData}
             setActionMessage={setActionMessage}
           />
@@ -1171,7 +1178,12 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
 
         {/* Tab 5: Orders */}
         {activeTab === 'orders' && (
-          <AdminOrdersTab stats={stats} ordersList={ordersList} />
+          <AdminOrdersTab
+            stats={stats}
+            ordersList={ordersList}
+            onRefresh={loadAdminData}
+            setActionMessage={setActionMessage}
+          />
         )}
 
         {/* Tab 6: Bunny Stream CDN */}

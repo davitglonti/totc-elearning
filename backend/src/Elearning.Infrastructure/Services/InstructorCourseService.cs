@@ -14,10 +14,12 @@ namespace Elearning.Infrastructure.Services;
 public class InstructorCourseService : IInstructorCourseService
 {
     private readonly ElearningDbContext _context;
+    private readonly IRefundService _refundService;
 
-    public InstructorCourseService(ElearningDbContext context)
+    public InstructorCourseService(ElearningDbContext context, IRefundService? refundService = null)
     {
         _context = context;
+        _refundService = refundService ?? new RefundService(_context);
     }
 
     public async Task<InstructorSummaryDto> GetMyInstructorCoursesAsync(Guid userId, string? userEmail)
@@ -83,12 +85,64 @@ public class InstructorCourseService : IInstructorCourseService
         var totalRevenueAmount = courseItems.Sum(c => c.Revenue);
         var overallRating = courseItems.Count > 0 ? courseItems.Average(c => c.Rating) : 5.0;
 
+        var instructorCourseIds = courses.Select(c => c.Id).ToList();
+        decimal clearedRevenue = 0m;
+        decimal bufferedRevenue = 0m;
+        int earlyReleasedOrdersCount = 0;
+        int refundedOrdersCount = 0;
+
+        if (instructorCourseIds.Count > 0)
+        {
+            var courseOrders = await _context.Orders
+                .AsNoTracking()
+                .Where(o => !o.IsDeleted
+                    && o.CourseId.HasValue
+                    && instructorCourseIds.Contains(o.CourseId.Value)
+                    && (o.PaymentStatus == PaymentStatus.Paid || o.PaymentStatus == PaymentStatus.Refunded))
+                .ToListAsync();
+
+            refundedOrdersCount = courseOrders.Count(o => o.PaymentStatus == PaymentStatus.Refunded);
+
+            var paidOrders = courseOrders
+                .Where(o => o.PaymentStatus == PaymentStatus.Paid)
+                .ToList();
+
+            if (paidOrders.Count > 0)
+            {
+                var eligibilities = await _refundService.EvaluateOrdersEligibilityBatchAsync(paidOrders);
+                foreach (var order in paidOrders)
+                {
+                    if (!eligibilities.TryGetValue(order.Id, out var el))
+                    {
+                        continue;
+                    }
+
+                    if (el.IsBufferCleared)
+                    {
+                        clearedRevenue += order.Amount;
+                        if (el.DaysRemaining > 0)
+                        {
+                            earlyReleasedOrdersCount++;
+                        }
+                    }
+                    else
+                    {
+                        bufferedRevenue += order.Amount;
+                    }
+                }
+            }
+        }
+
         return new InstructorSummaryDto
         {
             TotalCourses = totalCoursesCount,
             TotalLessons = totalLessonsCount,
             TotalStudents = totalStudentsCount,
             TotalRevenue = totalRevenueAmount,
+            ClearedRevenue = clearedRevenue,
+            BufferedRevenue = bufferedRevenue,
+            EarlyReleasedOrdersCount = earlyReleasedOrdersCount,
+            RefundedOrdersCount = refundedOrdersCount,
             AverageRating = Math.Round(overallRating, 1),
             Courses = courseItems
         };

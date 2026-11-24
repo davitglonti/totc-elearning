@@ -91,14 +91,17 @@ public class CourseAccessService : ICourseAccessService
                 && m.Organization.SubscriptionStartAt <= now
                 && m.Organization.SubscriptionEndAt > now
                 && (m.Organization.AccessType == OrganizationAccessType.AllCourses
-                    || m.Organization.OrganizationCourses.Any(oc => oc.CourseId == courseId)));
+                    || (m.Organization.AccessType == OrganizationAccessType.SelectedCourses
+                        && m.Organization.OrganizationCourses.Any(oc => oc.CourseId == courseId))
+                    || (m.Organization.AccessType == OrganizationAccessType.SelectedCategories
+                        && m.Organization.OrganizationCategories.Any(oc => oc.CategoryId == course.CategoryId))));
     }
 
-    public async Task<(bool HasAllCourses, HashSet<Guid> SelectedCourseIds)> GetOrganizationCourseAccessAsync(Guid userId)
+    public async Task<(bool HasAllCourses, HashSet<Guid> SelectedCourseIds, HashSet<Guid> SelectedCategoryIds)> GetOrganizationCourseAccessAsync(Guid userId)
     {
         if (userId == Guid.Empty)
         {
-            return (false, new HashSet<Guid>());
+            return (false, new HashSet<Guid>(), new HashSet<Guid>());
         }
 
         var now = DateTime.UtcNow;
@@ -118,13 +121,14 @@ public class CourseAccessService : ICourseAccessService
             .Select(m => new
             {
                 m.Organization!.AccessType,
-                CourseIds = m.Organization.OrganizationCourses.Select(oc => oc.CourseId).ToList()
+                CourseIds = m.Organization.OrganizationCourses.Select(oc => oc.CourseId).ToList(),
+                CategoryIds = m.Organization.OrganizationCategories.Select(oc => oc.CategoryId).ToList()
             })
             .ToListAsync();
 
         if (activeMemberships.Any(x => x.AccessType == OrganizationAccessType.AllCourses))
         {
-            return (true, new HashSet<Guid>());
+            return (true, new HashSet<Guid>(), new HashSet<Guid>());
         }
 
         var selectedCourseIds = activeMemberships
@@ -132,6 +136,11 @@ public class CourseAccessService : ICourseAccessService
             .SelectMany(x => x.CourseIds)
             .ToHashSet();
 
-        return (false, selectedCourseIds);
+        var selectedCategoryIds = activeMemberships
+            .Where(x => x.AccessType == OrganizationAccessType.SelectedCategories)
+            .SelectMany(x => x.CategoryIds)
+            .ToHashSet();
+
+        return (false, selectedCourseIds, selectedCategoryIds);
     }
 }

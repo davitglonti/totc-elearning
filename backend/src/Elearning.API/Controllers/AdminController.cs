@@ -16,15 +16,18 @@ public class AdminController : BaseApiController
     private readonly IAdminService _adminService;
     private readonly IBunnyStreamService _bunnyService;
     private readonly IWatchTimeService _watchTimeService;
+    private readonly IRefundService _refundService;
 
     public AdminController(
         IAdminService adminService,
         IBunnyStreamService bunnyService,
-        IWatchTimeService watchTimeService)
+        IWatchTimeService watchTimeService,
+        IRefundService refundService)
     {
         _adminService = adminService;
         _bunnyService = bunnyService;
         _watchTimeService = watchTimeService;
+        _refundService = refundService;
     }
 
     /// <summary>
@@ -296,6 +299,38 @@ public class AdminController : BaseApiController
     {
         var orders = await _adminService.GetOrdersAsync();
         return Ok(orders);
+    }
+
+    /// <summary>
+    /// Approve or reject a student refund request on an order.
+    /// </summary>
+    [HttpPost("orders/{orderId:guid}/refund")]
+    [ProducesResponseType(typeof(ProcessRefundResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ProcessOrderRefund(Guid orderId, [FromBody] ProcessRefundDto dto)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (dto == null) return BadRequest(new { message = "Request body is required." });
+
+        try
+        {
+            var result = await _refundService.ProcessRefundAsync(CurrentUserId.Value, orderId, dto);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     /// <summary>

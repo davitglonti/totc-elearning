@@ -469,8 +469,16 @@ namespace Elearning.Infrastructure.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTime?>("FirstResourceDownloadedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("FulfilledAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("HasDownloadedResources")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -480,6 +488,49 @@ namespace Elearning.Infrastructure.Migrations
 
                     b.Property<int>("PaymentStatus")
                         .HasColumnType("integer");
+
+                    b.Property<double?>("ProgressPercentAtRefundCheck")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("RefundAdminNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<bool>("RefundPolicyAccepted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<DateTime?>("RefundPolicyAcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RefundPolicyIpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("RefundPolicyVersion")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("RefundProcessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("RefundProcessedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RefundReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("RefundRequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RefundStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("None");
 
                     b.Property<string>("SubscriptionPlan")
                         .HasColumnType("text");
@@ -493,6 +544,9 @@ namespace Elearning.Infrastructure.Migrations
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
+
+                    b.Property<int?>("WatchedSecondsAtRefundCheck")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -598,6 +652,21 @@ namespace Elearning.Infrastructure.Migrations
                     b.HasIndex("OrganizationId", "CreatedAt");
 
                     b.ToTable("OrganizationAuditLogs");
+                });
+
+            modelBuilder.Entity("Elearning.Domain.Entities.OrganizationCategory", b =>
+                {
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("OrganizationId", "CategoryId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("OrganizationCategories");
                 });
 
             modelBuilder.Entity("Elearning.Domain.Entities.OrganizationCourse", b =>
@@ -1319,6 +1388,25 @@ namespace Elearning.Infrastructure.Migrations
                     b.Navigation("Organization");
                 });
 
+            modelBuilder.Entity("Elearning.Domain.Entities.OrganizationCategory", b =>
+                {
+                    b.HasOne("Elearning.Domain.Entities.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Elearning.Domain.Entities.Organization", "Organization")
+                        .WithMany("OrganizationCategories")
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Organization");
+                });
+
             modelBuilder.Entity("Elearning.Domain.Entities.OrganizationCourse", b =>
                 {
                     b.HasOne("Elearning.Domain.Entities.Course", "Course")
@@ -1517,6 +1605,8 @@ namespace Elearning.Infrastructure.Migrations
                     b.Navigation("AuditLogs");
 
                     b.Navigation("Members");
+
+                    b.Navigation("OrganizationCategories");
 
                     b.Navigation("OrganizationCourses");
                 });

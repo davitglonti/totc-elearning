@@ -26,8 +26,14 @@ public class PaymentService : IPaymentService
         _promoCodeService = promoCodeService;
     }
 
-    public async Task<CheckoutResponseDto> CreateCheckoutSessionAsync(Guid userId, CheckoutRequestDto dto)
+    public async Task<CheckoutResponseDto> CreateCheckoutSessionAsync(Guid userId, CheckoutRequestDto dto, string? clientIpAddress = null)
     {
+        if (dto == null)
+            throw new ArgumentNullException(nameof(dto));
+
+        if (!dto.AcceptRefundPolicy)
+            throw new InvalidOperationException("გადახდის დასასრულებლად აუცილებელია დაბრუნების პოლიტიკაზე (14 დღე / <20% მოხმარება) თანხმობა.");
+
         var course = await _context.Courses.FindAsync(dto.CourseId);
         if (course == null)
             throw new KeyNotFoundException("Course not found.");
@@ -78,16 +84,27 @@ public class PaymentService : IPaymentService
         }
 
         var transactionId = $"txn_{Guid.NewGuid():N}";
+        var now = DateTime.UtcNow;
+        var normalizedIp = string.IsNullOrWhiteSpace(clientIpAddress) ? null : clientIpAddress.Trim();
+        if (normalizedIp != null && normalizedIp.Length > 64)
+        {
+            normalizedIp = normalizedIp[..64];
+        }
 
         var order = new Order
         {
             UserId = userId,
             CourseId = dto.CourseId,
+            OrderType = "CoursePurchase",
             Amount = amount,
             Currency = "USD",
             PaymentStatus = PaymentStatus.Pending,
             TransactionId = transactionId,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = now,
+            RefundPolicyAccepted = true,
+            RefundPolicyAcceptedAt = now,
+            RefundPolicyVersion = "v1-14d-20pct",
+            RefundPolicyIpAddress = normalizedIp
         };
 
         _context.Orders.Add(order);
@@ -110,13 +127,31 @@ public class PaymentService : IPaymentService
         if (order == null)
             return false;
 
+        if (order.PaymentStatus == PaymentStatus.Refunded)
+            return false;
+
+        var isSubscriptionOrder = string.Equals(order.OrderType, "Subscription", StringComparison.OrdinalIgnoreCase);
+
         if (order.PaymentStatus == PaymentStatus.Paid)
+        {
+            // Subscription orders reserve FulfilledAt for SubscribeAsync replay protection.
+            if (!order.FulfilledAt.HasValue && !isSubscriptionOrder)
+            {
+                order.FulfilledAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+            }
             return true; // Already processed idempotent webhook
+        }
 
         if (dto.Status.Equals("Paid", StringComparison.OrdinalIgnoreCase) ||
             dto.EventType.Equals("payment.succeeded", StringComparison.OrdinalIgnoreCase))
         {
             order.PaymentStatus = PaymentStatus.Paid;
+
+            if (!isSubscriptionOrder)
+            {
+                order.FulfilledAt ??= DateTime.UtcNow;
+            }
 
             // Automatically grant enrollment to user if order is for a specific course
             if (order.CourseId.HasValue)

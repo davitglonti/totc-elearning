@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Elearning.Domain.Common;
 using Elearning.Domain.Entities;
+using Elearning.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Elearning.Infrastructure.Data;
@@ -34,6 +35,7 @@ public class ElearningDbContext : DbContext
     public DbSet<WatchTimeRecord> WatchTimeRecords => Set<WatchTimeRecord>();
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<OrganizationCourse> OrganizationCourses => Set<OrganizationCourse>();
+    public DbSet<OrganizationCategory> OrganizationCategories => Set<OrganizationCategory>();
     public DbSet<OrganizationMember> OrganizationMembers => Set<OrganizationMember>();
     public DbSet<OrganizationAuditLog> OrganizationAuditLogs => Set<OrganizationAuditLog>();
 
@@ -173,6 +175,16 @@ public class ElearningDbContext : DbContext
             entity.Property(o => o.Amount).HasPrecision(18, 2);
             entity.Property(o => o.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(64);
             entity.Property(o => o.TransactionId).HasMaxLength(128);
+            entity.Property(o => o.RefundPolicyAccepted).HasDefaultValue(false);
+            entity.Property(o => o.HasDownloadedResources).HasDefaultValue(false);
+            entity.Property(o => o.RefundStatus)
+                  .HasConversion<string>()
+                  .HasMaxLength(32)
+                  .HasDefaultValue(RefundRequestStatus.None);
+            entity.Property(o => o.RefundPolicyVersion).HasMaxLength(64);
+            entity.Property(o => o.RefundPolicyIpAddress).HasMaxLength(64);
+            entity.Property(o => o.RefundReason).HasMaxLength(1000);
+            entity.Property(o => o.RefundAdminNote).HasMaxLength(1000);
 
             entity.HasIndex(o => o.TransactionId).IsUnique();
 
@@ -328,6 +340,24 @@ public class ElearningDbContext : DbContext
                   .OnDelete(DeleteBehavior.Cascade);
 
             entity.HasQueryFilter(oc => oc.Organization != null && !oc.Organization.IsDeleted && oc.Course != null && !oc.Course.IsDeleted);
+        });
+
+        // OrganizationCategory join configuration
+        modelBuilder.Entity<OrganizationCategory>(entity =>
+        {
+            entity.HasKey(oc => new { oc.OrganizationId, oc.CategoryId });
+
+            entity.HasOne(oc => oc.Organization)
+                  .WithMany(o => o.OrganizationCategories)
+                  .HasForeignKey(oc => oc.OrganizationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(oc => oc.Category)
+                  .WithMany()
+                  .HasForeignKey(oc => oc.CategoryId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(oc => oc.Organization != null && !oc.Organization.IsDeleted && oc.Category != null && !oc.Category.IsDeleted);
         });
 
         // OrganizationMember configuration & active/pending seat uniqueness
