@@ -25,11 +25,12 @@ public class LearningController : BaseApiController
     /// </summary>
     [HttpGet("/api/courses/{courseId:guid}/learn")]
     [ProducesResponseType(typeof(CourseLearnDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetCourseContent(Guid courseId)
     {
-        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (!CurrentUserId.HasValue || CurrentUserId.Value == Guid.Empty) return Unauthorized();
 
         try
         {
@@ -51,9 +52,12 @@ public class LearningController : BaseApiController
     /// </summary>
     [HttpPost("/api/lessons/{lessonId:guid}/complete")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> CompleteLesson(Guid lessonId, [FromBody] CompleteLessonDto dto)
     {
-        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (!CurrentUserId.HasValue || CurrentUserId.Value == Guid.Empty) return Unauthorized();
 
         try
         {
@@ -75,16 +79,28 @@ public class LearningController : BaseApiController
     }
 
     /// <summary>
-    /// Processes video playback heartbeat telemetry for enrolled students.
+    /// Processes video playback heartbeat telemetry for authorized students and free previews.
     /// Anti-cheat validated: 1 to 30 seconds per heartbeat.
     /// </summary>
     [HttpPost("watch-time")]
     [ProducesResponseType(typeof(RecordWatchTimeResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RecordWatchTime([FromBody] RecordWatchTimeDto dto)
     {
-        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (!CurrentUserId.HasValue || CurrentUserId.Value == Guid.Empty) return Unauthorized();
+
+        if (dto.CourseId == Guid.Empty)
+        {
+            return BadRequest(new { message = "Valid CourseId is required." });
+        }
+
+        if (dto.LessonId == Guid.Empty)
+        {
+            return BadRequest(new { message = "Valid LessonId is required." });
+        }
 
         try
         {
@@ -96,6 +112,14 @@ public class LearningController : BaseApiController
                 dto.CurrentPositionSeconds);
 
             return Ok(result);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+        }
+        catch (ArgumentOutOfRangeException ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
         catch (ArgumentException ex)
         {
@@ -119,7 +143,7 @@ public class LearningController : BaseApiController
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> GetStudentStats()
     {
-        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (!CurrentUserId.HasValue || CurrentUserId.Value == Guid.Empty) return Unauthorized();
 
         var stats = await _watchTimeService.GetStudentWatchStatsAsync(CurrentUserId.Value);
         return Ok(stats);

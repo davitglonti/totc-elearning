@@ -4,6 +4,7 @@ namespace Elearning.Application.DTOs;
 
 /// <summary>
 /// Payload sent by the video player heartbeat telemetry.
+/// User identity is always resolved server-side from validated JWT claims and never accepted in the payload.
 /// </summary>
 public class RecordWatchTimeDto
 {
@@ -16,7 +17,7 @@ public class RecordWatchTimeDto
     [Range(1, 30, ErrorMessage = "Watched seconds must be between 1 and 30 seconds per heartbeat.")]
     public int WatchedSeconds { get; set; }
 
-    [Range(0, 86400)]
+    [Range(0, 86400, ErrorMessage = "Playback position must be between 0 and 86400 seconds.")]
     public int? CurrentPositionSeconds { get; set; }
 }
 

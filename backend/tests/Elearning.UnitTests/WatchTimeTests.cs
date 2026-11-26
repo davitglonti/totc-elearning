@@ -72,11 +72,19 @@ public class WatchTimeTests
         var course = new Course { Id = Guid.NewGuid(), Title = "Mastering C#", InstructorId = instructor.Id };
         var section = new Section { Id = Guid.NewGuid(), Title = "Basics", CourseId = course.Id };
         var lesson = new Lesson { Id = Guid.NewGuid(), Title = "Intro", SectionId = section.Id };
+        var existingEnrollment = new Enrollment
+        {
+            Id = Guid.NewGuid(),
+            UserId = student.Id,
+            CourseId = course.Id,
+            TotalWatchedSeconds = 10
+        };
 
         context.Users.AddRange(instructor, student);
         context.Courses.Add(course);
         context.Sections.Add(section);
         context.Lessons.Add(lesson);
+        context.Enrollments.Add(existingEnrollment);
         await context.SaveChangesAsync();
 
         // Act: Send valid 15-second heartbeat
@@ -101,10 +109,12 @@ public class WatchTimeTests
         progress.Should().NotBeNull();
         progress!.LastWatchedPositionSeconds.Should().Be(15);
 
-        // Verify Enrollment
-        var enrollment = await context.Enrollments.FirstOrDefaultAsync(e => e.UserId == student.Id && e.CourseId == course.Id);
-        enrollment.Should().NotBeNull();
-        enrollment!.TotalWatchedSeconds.Should().Be(15);
+        // Verify existing Enrollment increments cleanly without duplicating rows
+        var enrollments = await context.Enrollments
+            .Where(e => e.UserId == student.Id && e.CourseId == course.Id)
+            .ToListAsync();
+        enrollments.Should().HaveCount(1);
+        enrollments[0].TotalWatchedSeconds.Should().Be(25);
     }
 
     [Fact]
@@ -130,6 +140,9 @@ public class WatchTimeTests
         context.Courses.AddRange(course1, course2);
         context.Sections.AddRange(section1, section2);
         context.Lessons.AddRange(lesson1, lesson2, lesson3);
+        context.Enrollments.AddRange(
+            new Enrollment { UserId = student.Id, CourseId = course1.Id },
+            new Enrollment { UserId = student.Id, CourseId = course2.Id });
         await context.SaveChangesAsync();
 
         // Act: Student watches lesson 1 twice (15s + 15s = 30s)
@@ -186,6 +199,9 @@ public class WatchTimeTests
         context.Courses.AddRange(course1, course2);
         context.Sections.AddRange(section1, section2);
         context.Lessons.AddRange(lesson1, lesson2);
+        context.Enrollments.AddRange(
+            new Enrollment { UserId = student1.Id, CourseId = course1.Id },
+            new Enrollment { UserId = student1.Id, CourseId = course2.Id });
         await context.SaveChangesAsync();
 
         // 3 heartbeats for course 1 = 3 * 25 = 75 seconds (75%)
@@ -253,6 +269,7 @@ public class WatchTimeTests
         context.Courses.Add(course);
         context.Sections.Add(section);
         context.Lessons.Add(lesson);
+        context.Enrollments.Add(new Enrollment { UserId = student.Id, CourseId = course.Id });
         await context.SaveChangesAsync();
 
         // 3600 seconds = 1.0 hour (send 120 x 30s)

@@ -15,17 +15,23 @@ public class WatchTimeService : IWatchTimeService
 {
     private readonly ElearningDbContext _context;
     private readonly ISettingsService? _settingsService;
+    private readonly ICourseAccessService _courseAccessService;
 
-    public WatchTimeService(ElearningDbContext context, ISettingsService? settingsService = null)
+    public WatchTimeService(
+        ElearningDbContext context,
+        ISettingsService? settingsService = null,
+        ICourseAccessService? courseAccessService = null)
     {
         _context = context;
         _settingsService = settingsService;
+        _courseAccessService = courseAccessService ?? new CourseAccessService(_context);
     }
 
     /// <summary>
-    /// Processes video playback heartbeat telemetry.
-    /// Anti-cheat: enforces 0 < watchedSeconds <= 30.
-    /// Updates or inserts WatchTimeRecord, updates LessonProgress, and increments enrollment watch time.
+    /// Processes video playback heartbeat telemetry for an authenticated, authorized user.
+    /// Anti-cheat: enforces 0 &lt; watchedSeconds &lt;= 30, validates playback position and lesson-to-course ownership,
+    /// verifies course availability and legitimate access, and never auto-creates enrollments.
+    /// Updates or inserts WatchTimeRecord, updates LessonProgress, and increments existing enrollment watch time.
     /// </summary>
     public async Task<RecordWatchTimeResponseDto> RecordWatchTimeAsync(
         Guid userId,
@@ -34,27 +40,70 @@ public class WatchTimeService : IWatchTimeService
         int watchedSeconds,
         int? currentPositionSeconds = null)
     {
-        // 1. Anti-cheat enforcement
-        if (watchedSeconds <= 0)
+        // 1. Anti-cheat numeric bounds and required identifier validation
+        ValidateRecordWatchTimeInput(userId, courseId, lessonId, watchedSeconds, currentPositionSeconds);
+
+        // 2. Verify authenticated user exists
+        var user = await _context.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(u => u.Id == userId);
+
+        if (user == null)
         {
-            throw new ArgumentOutOfRangeException(nameof(watchedSeconds), "Watched seconds must be greater than 0.");
+            throw new UnauthorizedAccessException("Authenticated user not found.");
         }
 
-        if (watchedSeconds > 30)
+        // 3. Load and validate course, lesson, and strict lesson-to-course relationship
+        var course = await _context.Courses
+            .Include(c => c.Instructor)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == courseId);
+
+        if (course == null)
         {
-            throw new ArgumentOutOfRangeException(nameof(watchedSeconds), "Watched seconds cannot exceed 30 seconds per heartbeat.");
+            throw new KeyNotFoundException("Course not found.");
         }
 
-        // 2. Resolve course & instructor
         var lesson = await _context.Lessons
             .Include(l => l.Section)
+            .AsNoTracking()
             .FirstOrDefaultAsync(l => l.Id == lessonId);
 
-        var resolvedCourseId = courseId != Guid.Empty ? courseId : (lesson?.Section?.CourseId ?? Guid.Empty);
-        var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == resolvedCourseId);
-        var instructorId = course?.InstructorId ?? lesson?.Section?.Course?.InstructorId ?? Guid.Empty;
+        if (lesson == null || lesson.Section == null)
+        {
+            throw new KeyNotFoundException("Lesson not found.");
+        }
 
-        // 3-5. Update or insert WatchTimeRecord, LessonProgress, and Enrollment
+        if (lesson.Section.CourseId != courseId)
+        {
+            throw new ArgumentException("The specified lesson does not belong to the specified course.");
+        }
+
+        if (lesson.DurationMinutes > 0
+            && currentPositionSeconds.HasValue
+            && (long)currentPositionSeconds.Value > ((long)lesson.DurationMinutes * 60L) + 60L)
+        {
+            throw new ArgumentOutOfRangeException(nameof(currentPositionSeconds), "Playback position exceeds the lesson duration.");
+        }
+
+        // 4. Verify course visibility and legitimate access (preserving free previews safely without auto-enrollment)
+        var isInstructorOrAdmin = IsInstructorOrAdmin(user, course);
+        var isCoursePublished = IsCoursePublished(course);
+
+        if (!isCoursePublished && !isInstructorOrAdmin)
+        {
+            throw new UnauthorizedAccessException("This course is not currently available.");
+        }
+
+        var hasAccess = isInstructorOrAdmin || await _courseAccessService.HasCourseAccessAsync(userId, courseId);
+        if (!hasAccess && !lesson.IsFreePreview)
+        {
+            throw new UnauthorizedAccessException("You do not have access to this course.");
+        }
+
+        var instructorId = course.InstructorId;
+
+        // 5. Update or insert WatchTimeRecord, LessonProgress, and increment existing Enrollment only
         var now = DateTime.UtcNow;
         var today = now.Date;
         var tomorrow = today.AddDays(1);
@@ -64,7 +113,7 @@ public class WatchTimeService : IWatchTimeService
         if (_context.Database.IsRelational())
         {
             var recordQuery = _context.WatchTimeRecords
-                .Where(w => w.UserId == userId && w.LessonId == lessonId && w.CreatedAt >= today && w.CreatedAt < tomorrow);
+                .Where(w => w.UserId == userId && w.CourseId == courseId && w.LessonId == lessonId && w.CreatedAt >= today && w.CreatedAt < tomorrow);
 
             var updatedRecordRows = instructorId != Guid.Empty
                 ? await recordQuery.ExecuteUpdateAsync(s => s
@@ -80,7 +129,7 @@ public class WatchTimeService : IWatchTimeService
                 var record = new WatchTimeRecord
                 {
                     UserId = userId,
-                    CourseId = resolvedCourseId,
+                    CourseId = courseId,
                     LessonId = lessonId,
                     InstructorId = instructorId,
                     WatchedSeconds = watchedSeconds,
@@ -132,33 +181,18 @@ public class WatchTimeService : IWatchTimeService
                     .FirstOrDefaultAsync();
             }
 
-            if (resolvedCourseId != Guid.Empty)
-            {
-                var updatedEnrollmentRows = await _context.Enrollments
-                    .Where(e => e.UserId == userId && e.CourseId == resolvedCourseId)
-                    .ExecuteUpdateAsync(s => s
-                        .SetProperty(e => e.TotalWatchedSeconds, e => e.TotalWatchedSeconds + watchedSeconds)
-                        .SetProperty(e => e.UpdatedAt, (DateTime?)now));
-
-                if (updatedEnrollmentRows == 0)
-                {
-                    var enrollment = new Enrollment
-                    {
-                        UserId = userId,
-                        CourseId = resolvedCourseId,
-                        EnrolledAt = now,
-                        IsCompleted = false,
-                        TotalWatchedSeconds = watchedSeconds
-                    };
-                    _context.Enrollments.Add(enrollment);
-                }
-            }
+            // Increment watch time on an existing enrollment only; never auto-create enrollments.
+            await _context.Enrollments
+                .Where(e => e.UserId == userId && e.CourseId == courseId)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(e => e.TotalWatchedSeconds, e => e.TotalWatchedSeconds + watchedSeconds)
+                    .SetProperty(e => e.UpdatedAt, (DateTime?)now));
         }
         else
         {
             // InMemory fallback for non-relational unit tests
             var record = await _context.WatchTimeRecords
-                .FirstOrDefaultAsync(w => w.UserId == userId && w.LessonId == lessonId && w.CreatedAt >= today && w.CreatedAt < tomorrow);
+                .FirstOrDefaultAsync(w => w.UserId == userId && w.CourseId == courseId && w.LessonId == lessonId && w.CreatedAt >= today && w.CreatedAt < tomorrow);
 
             if (record != null)
             {
@@ -174,7 +208,7 @@ public class WatchTimeService : IWatchTimeService
                 record = new WatchTimeRecord
                 {
                     UserId = userId,
-                    CourseId = resolvedCourseId,
+                    CourseId = courseId,
                     LessonId = lessonId,
                     InstructorId = instructorId,
                     WatchedSeconds = watchedSeconds,
@@ -206,28 +240,14 @@ public class WatchTimeService : IWatchTimeService
                 _context.LessonProgresses.Add(progress);
             }
 
-            if (resolvedCourseId != Guid.Empty)
-            {
-                var enrollment = await _context.Enrollments
-                    .FirstOrDefaultAsync(e => e.UserId == userId && e.CourseId == resolvedCourseId);
+            // Increment watch time on an existing enrollment only; never auto-create enrollments.
+            var enrollment = await _context.Enrollments
+                .FirstOrDefaultAsync(e => e.UserId == userId && e.CourseId == courseId);
 
-                if (enrollment != null)
-                {
-                    enrollment.TotalWatchedSeconds += watchedSeconds;
-                    enrollment.UpdatedAt = now;
-                }
-                else
-                {
-                    enrollment = new Enrollment
-                    {
-                        UserId = userId,
-                        CourseId = resolvedCourseId,
-                        EnrolledAt = now,
-                        IsCompleted = false,
-                        TotalWatchedSeconds = watchedSeconds
-                    };
-                    _context.Enrollments.Add(enrollment);
-                }
+            if (enrollment != null)
+            {
+                enrollment.TotalWatchedSeconds += watchedSeconds;
+                enrollment.UpdatedAt = now;
             }
 
             totalWatchedSeconds = record.WatchedSeconds;
@@ -245,6 +265,61 @@ public class WatchTimeService : IWatchTimeService
             Message = "Watch time recorded successfully."
         };
     }
+
+    private static void ValidateRecordWatchTimeInput(
+        Guid userId,
+        Guid courseId,
+        Guid lessonId,
+        int watchedSeconds,
+        int? currentPositionSeconds)
+    {
+        if (watchedSeconds <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(watchedSeconds), "Watched seconds must be greater than 0.");
+        }
+
+        if (watchedSeconds > 30)
+        {
+            throw new ArgumentOutOfRangeException(nameof(watchedSeconds), "Watched seconds cannot exceed 30 seconds per heartbeat.");
+        }
+
+        if (currentPositionSeconds.HasValue && currentPositionSeconds.Value < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(currentPositionSeconds), "Playback position cannot be negative.");
+        }
+
+        if (currentPositionSeconds.HasValue && currentPositionSeconds.Value > 86400)
+        {
+            throw new ArgumentOutOfRangeException(nameof(currentPositionSeconds), "Playback position exceeds maximum allowed duration.");
+        }
+
+        if (userId == Guid.Empty)
+        {
+            throw new UnauthorizedAccessException("Authenticated user context is required.");
+        }
+
+        if (courseId == Guid.Empty)
+        {
+            throw new ArgumentException("Valid CourseId is required.", nameof(courseId));
+        }
+
+        if (lessonId == Guid.Empty)
+        {
+            throw new ArgumentException("Valid LessonId is required.", nameof(lessonId));
+        }
+    }
+
+    private static bool IsCoursePublished(Course course) =>
+        !course.IsDeleted
+        && course.IsPublished
+        && string.Equals(course.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsInstructorOrAdmin(User user, Course course) =>
+        user.Role == UserRole.Admin
+        || course.InstructorId == user.Id
+        || (!string.IsNullOrWhiteSpace(user.Email)
+            && course.Instructor != null
+            && string.Equals(course.Instructor.Email, user.Email, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Retrieves personal learning analytics, total watch hours, and most watched course for a student.
