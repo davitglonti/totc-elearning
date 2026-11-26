@@ -24,7 +24,10 @@ public class User : BaseEntity
     public string? SubscriptionPlan { get; set; } // "Pro", "Enterprise"
     public DateTime? SubscriptionExpiresAt { get; set; }
 
-    // Password Reset & Session Token Revocation
+    // Password Reset, Email Verification & Session Token Revocation
+    public bool IsEmailVerified { get; set; } = true;
+    public string? EmailVerificationTokenHash { get; set; }
+    public DateTime? EmailVerificationTokenExpiresAt { get; set; }
     public string? PasswordResetTokenHash { get; set; }
     public DateTime? PasswordResetTokenExpiresAt { get; set; }
     public int TokenVersion { get; set; } = 1;

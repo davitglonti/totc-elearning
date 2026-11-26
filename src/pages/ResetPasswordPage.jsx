@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Lock, Eye, EyeOff, CheckCircle, AlertCircle, ArrowRight, ShieldCheck, Key, RefreshCw 
+  Lock, Eye, EyeOff, CheckCircle, AlertCircle, ArrowRight, Key, RefreshCw 
 } from 'lucide-react';
 import { api } from '../services/api';
 
@@ -192,24 +192,6 @@ export default function ResetPasswordPage({
                 >
                   {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
-              </div>
-            </div>
-
-            {/* Token Input (Read-only if present, editable if user needs to paste manually) */}
-            <div>
-              <label className="block text-[11px] font-semibold text-totc-gray uppercase tracking-wider mb-1">
-                უსაფრთხოების ტოკენი
-              </label>
-              <div className="relative">
-                <ShieldCheck className="absolute left-3.5 top-2.5 w-4 h-4 text-gray-400" />
-                <input
-                  type="text"
-                  required
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                  placeholder="ჩასვით აღდგენის ტოკენი..."
-                  className="w-full pl-10 pr-3 py-2 rounded-xl border border-gray-200 bg-gray-50 text-[11px] font-mono text-totc-navy focus:outline-none focus:border-totc-teal"
-                />
               </div>
             </div>
 

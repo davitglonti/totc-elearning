@@ -15,4 +15,6 @@ public interface IAuthService
     Task<InstructorPublicProfileDto> GetInstructorPublicProfileAsync(string idOrName);
     Task ForgotPasswordAsync(ForgotPasswordDto dto);
     Task ResetPasswordAsync(ResetPasswordDto dto);
+    Task<AuthResponseDto> VerifyEmailAsync(VerifyEmailDto dto);
+    Task ResendVerificationEmailAsync(ResendVerificationEmailDto dto);
 }

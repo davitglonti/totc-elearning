@@ -948,6 +948,7 @@ public class OrganizationLicensingTests
             InviteToken = victimToken
         });
 
+        attackerAuth.RequiresEmailVerification.Should().BeTrue();
         attackerAuth.User.HasActiveOrganizationAccess.Should().BeFalse();
         attackerAuth.User.ActiveOrganizationName.Should().BeNull();
         attackerAuth.User.IsSubscribed.Should().BeFalse();
@@ -957,7 +958,7 @@ public class OrganizationLicensingTests
         victimAfterAttack.UserId.Should().BeNull();
         victimAfterAttack.InviteToken.Should().Be(victimToken);
 
-        // 2. Legitimate RegisterAsync with matching invite email activates membership cleanly
+        // 2. Legitimate RegisterAsync + email verification activates membership cleanly
         var regAuth = await authService.RegisterAsync(new RegisterDto
         {
             FullName = "Reg Employee",
@@ -966,14 +967,27 @@ public class OrganizationLicensingTests
             Role = UserRole.Student,
             InviteToken = regToken
         });
+        regAuth.RequiresEmailVerification.Should().BeTrue();
 
-        regAuth.User.HasActiveOrganizationAccess.Should().BeTrue();
-        regAuth.User.ActiveOrganizationName.Should().Be("AuthLink Corp");
-        regAuth.User.IsSubscribed.Should().BeFalse();
+        // Simulate user clicking verification link from email
+        var regUserDb = await context.Users.FirstAsync(u => u.Email == "reg.emp@authlink.ge");
+        var verifyTokenBytes = new byte[32];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(verifyTokenBytes);
+        var rawVerifyToken = Convert.ToHexString(verifyTokenBytes).ToLowerInvariant();
+        regUserDb.EmailVerificationTokenHash = Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(rawVerifyToken))).ToLowerInvariant();
+        regUserDb.EmailVerificationTokenExpiresAt = DateTime.UtcNow.AddHours(24);
+        await context.SaveChangesAsync();
+
+        var verifiedAuth = await authService.VerifyEmailAsync(new VerifyEmailDto { Token = rawVerifyToken });
+        verifiedAuth.Token.Should().NotBeNullOrWhiteSpace();
+        verifiedAuth.User.HasActiveOrganizationAccess.Should().BeTrue();
+        verifiedAuth.User.ActiveOrganizationName.Should().Be("AuthLink Corp");
+        verifiedAuth.User.IsSubscribed.Should().BeFalse();
 
         var regDb = await context.OrganizationMembers.AsNoTracking().FirstAsync(m => m.Id == regInvite.Id);
         regDb.Status.Should().Be(OrganizationMemberStatus.Active);
-        regDb.UserId.Should().Be(regAuth.User.Id);
+        regDb.UserId.Should().Be(verifiedAuth.User.Id);
         regDb.InviteToken.Should().BeNull();
         regDb.InviteExpiresAt.Should().BeNull();
 

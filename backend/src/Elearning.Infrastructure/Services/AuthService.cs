@@ -54,6 +54,7 @@ public class AuthService : IAuthService
     {
         public Task SendPasswordResetEmailAsync(string toEmail, string resetToken, string recipientName) => Task.CompletedTask;
         public Task SendOrganizationInviteEmailAsync(string toEmail, string organizationName, string inviteToken, string roleLabel) => Task.CompletedTask;
+        public Task SendEmailVerificationAsync(string toEmail, string verificationToken, string recipientName) => Task.CompletedTask;
     }
 
     public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto)
@@ -78,6 +79,11 @@ public class AuthService : IAuthService
 
         var defaultAvatar = "/assets/testimonial_avatar.png";
 
+        var tokenBytes = new byte[32];
+        RandomNumberGenerator.Fill(tokenBytes);
+        var rawVerificationToken = Convert.ToHexString(tokenBytes).ToLowerInvariant();
+        var verificationHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawVerificationToken))).ToLowerInvariant();
+
         var user = new User
         {
             FullName = dto.FullName.Trim(),
@@ -89,18 +95,29 @@ public class AuthService : IAuthService
             Bio = null,
             Education = null,
             Experience = null,
-            Website = dto.Website?.Trim()
+            Website = dto.Website?.Trim(),
+            IsEmailVerified = false,
+            EmailVerificationTokenHash = verificationHash,
+            EmailVerificationTokenExpiresAt = DateTime.UtcNow.AddHours(24)
         };
 
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
-        await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
+        try
+        {
+            await _emailService.SendEmailVerificationAsync(user.Email, rawVerificationToken, user.FullName);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[AuthService] Failed to dispatch verification email to {Email}", user.Email);
+        }
 
-        var token = _tokenService.GenerateToken(user);
         return new AuthResponseDto
         {
-            Token = token,
+            Token = string.Empty,
+            RequiresEmailVerification = true,
+            Message = "რეგისტრაცია თითქმის დასრულებულია! გთხოვთ შეამოწმოთ თქვენი ელ-ფოსტა და გაააქტიუროთ ანგარიში.",
             User = await MapToProfileAsync(user)
         };
     }
@@ -111,6 +128,11 @@ public class AuthService : IAuthService
         if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
         {
             throw new UnauthorizedAccessException("Invalid email address or password.");
+        }
+
+        if (!user.IsEmailVerified)
+        {
+            throw new UnauthorizedAccessException("გთხოვთ ჯერ დაადასტუროთ თქვენი ელ-ფოსტა. შეამოწმეთ შემოსული წერილები ან მოითხოვეთ ახალი ბმული.");
         }
 
         await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
@@ -238,7 +260,8 @@ public class AuthService : IAuthService
                 Headline = null,
                 Bio = null,
                 Education = null,
-                Experience = null
+                Experience = null,
+                IsEmailVerified = true
             };
 
             _context.Users.Add(user);
@@ -246,10 +269,23 @@ public class AuthService : IAuthService
         }
         else
         {
-            // Existing user (Student, Instructor, or Admin) signs in securely
+            // Existing user (Student, Instructor, or Admin) signs in securely; Google confirms email ownership
+            var needsUpdate = false;
+            if (!user.IsEmailVerified)
+            {
+                user.IsEmailVerified = true;
+                user.EmailVerificationTokenHash = null;
+                user.EmailVerificationTokenExpiresAt = null;
+                needsUpdate = true;
+            }
             if (!string.IsNullOrWhiteSpace(verifiedAvatar) && (string.IsNullOrWhiteSpace(user.AvatarUrl) || user.AvatarUrl == "/assets/testimonial_avatar.png"))
             {
                 user.AvatarUrl = verifiedAvatar;
+                needsUpdate = true;
+            }
+            if (needsUpdate)
+            {
+                user.UpdatedAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
             }
         }
@@ -514,6 +550,75 @@ public class AuthService : IAuthService
 
         await _context.SaveChangesAsync();
         _logger.LogInformation("[AuthService] Password reset successfully completed for user {UserId} ({Email})", user.Id, user.Email);
+    }
+
+    public async Task<AuthResponseDto> VerifyEmailAsync(VerifyEmailDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Token))
+        {
+            throw new InvalidOperationException("დადასტურების ტოკენი არასწორია ან ვადაგასულია.");
+        }
+
+        var tokenHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(dto.Token.Trim()))).ToLowerInvariant();
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.EmailVerificationTokenHash == tokenHash);
+
+        if (user == null || !user.EmailVerificationTokenExpiresAt.HasValue || user.EmailVerificationTokenExpiresAt.Value <= DateTime.UtcNow)
+        {
+            throw new InvalidOperationException("დადასტურების ბმული არასწორია ან ვადაგასულია. გთხოვთ მოითხოვოთ ახალი ბმული.");
+        }
+
+        user.IsEmailVerified = true;
+        user.EmailVerificationTokenHash = null;
+        user.EmailVerificationTokenExpiresAt = null;
+        user.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+        await LinkPendingOrganizationInvitesAsync(user, null);
+
+        _logger.LogInformation("[AuthService] Email verified and account activated for user {UserId} ({Email})", user.Id, user.Email);
+
+        var jwtToken = _tokenService.GenerateToken(user);
+        return new AuthResponseDto
+        {
+            Token = jwtToken,
+            RequiresEmailVerification = false,
+            Message = "თქვენი ანგარიში წარმატებით გააქტიურდა!",
+            User = await MapToProfileAsync(user)
+        };
+    }
+
+    public async Task ResendVerificationEmailAsync(ResendVerificationEmailDto dto)
+    {
+        if (string.IsNullOrWhiteSpace(dto.Email))
+        {
+            return;
+        }
+
+        var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail);
+        if (user == null || user.IsEmailVerified)
+        {
+            return;
+        }
+
+        var tokenBytes = new byte[32];
+        RandomNumberGenerator.Fill(tokenBytes);
+        var rawToken = Convert.ToHexString(tokenBytes).ToLowerInvariant();
+
+        user.EmailVerificationTokenHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawToken))).ToLowerInvariant();
+        user.EmailVerificationTokenExpiresAt = DateTime.UtcNow.AddHours(24);
+        user.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        try
+        {
+            await _emailService.SendEmailVerificationAsync(user.Email, rawToken, user.FullName);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "[AuthService] Failed to resend verification email to {Email}", user.Email);
+        }
     }
 
     /// <summary>

@@ -145,4 +145,34 @@ public class AuthController : BaseApiController
             return BadRequest(new { message = ex.Message });
         }
     }
+
+    /// <summary>
+    /// Verify a newly registered user's email address using the one-time token and return a JWT session.
+    /// </summary>
+    [HttpPost("verify-email")]
+    [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> VerifyEmail([FromBody] VerifyEmailDto dto)
+    {
+        try
+        {
+            var response = await _authService.VerifyEmailAsync(dto);
+            return Ok(response);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Resend an email verification link. Anti-enumeration: always returns 200 OK.
+    /// </summary>
+    [HttpPost("resend-verification")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ResendVerification([FromBody] ResendVerificationEmailDto dto)
+    {
+        await _authService.ResendVerificationEmailAsync(dto);
+        return Ok(new { message = "თუ ელ-ფოსტა რეგისტრირებულია და ჯერ არ არის დადასტურებული, ახალი ბმული გაგზავნილია." });
+    }
 }

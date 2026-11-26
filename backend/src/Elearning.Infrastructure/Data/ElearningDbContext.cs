@@ -66,6 +66,8 @@ public class ElearningDbContext : DbContext
             entity.Property(u => u.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(64);
             entity.Property(u => u.PasswordResetTokenHash).HasMaxLength(128);
             entity.HasIndex(u => u.PasswordResetTokenHash);
+            entity.Property(u => u.EmailVerificationTokenHash).HasMaxLength(128);
+            entity.HasIndex(u => u.EmailVerificationTokenHash);
         });
 
         // Category

@@ -65,6 +65,9 @@ export default function AuthPage({
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [forgotSuccess, setForgotSuccess] = useState(false);
+  const [verificationSentEmail, setVerificationSentEmail] = useState('');
+  const [needsVerificationLogin, setNeedsVerificationLogin] = useState(false);
+  const [resendingVerification, setResendingVerification] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   // Form inputs (strictly student public registration)
@@ -232,6 +235,7 @@ export default function AuthPage({
       }
 
       if (mode === 'login') {
+        setNeedsVerificationLogin(false);
         const res = await api.auth.login(
           email.trim(),
           password,
@@ -247,12 +251,38 @@ export default function AuthPage({
           'Student',
           activeInviteToken ? { inviteToken: activeInviteToken } : {}
         );
+        if (res?.requiresEmailVerification || !res?.token) {
+          setVerificationSentEmail(email.trim());
+          setSuccessMsg('');
+          return;
+        }
         if (onAuthSuccess) onAuthSuccess(res.user);
       }
     } catch (err) {
-      setError(err.message || 'ავტორიზაცია ვერ მოხერხდა. გთხოვთ გადაამოწმოთ მონაცემები.');
+      const msg = err.message || 'ავტორიზაცია ვერ მოხერხდა. გთხოვთ გადაამოწმოთ მონაცემები.';
+      setError(msg);
+      if (mode === 'login' && msg.includes('დაადასტუროთ')) {
+        setNeedsVerificationLogin(true);
+      }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResendVerification = async (targetEmail) => {
+    const cleanEmail = (targetEmail || email || '').trim();
+    if (!cleanEmail || resendingVerification) return;
+
+    setResendingVerification(true);
+    setError('');
+    try {
+      await api.auth.resendVerification(cleanEmail);
+      setSuccessMsg(`დადასტურების ბმული ხელახლა გაიგზავნა მისამართზე ${cleanEmail}.`);
+      setNeedsVerificationLogin(false);
+    } catch (err) {
+      setError(err?.message || 'ბმულის გაგზავნა ვერ მოხერხდა.');
+    } finally {
+      setResendingVerification(false);
     }
   };
 
@@ -346,9 +376,21 @@ export default function AuthPage({
 
         {/* Error / Success Alerts */}
         {error && (
-          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm flex items-center gap-2.5 animate-in fade-in">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
-            <span className="font-medium">{error}</span>
+          <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm space-y-2 animate-in fade-in">
+            <div className="flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+              <span className="font-medium">{error}</span>
+            </div>
+            {needsVerificationLogin && (
+              <button
+                type="button"
+                disabled={resendingVerification}
+                onClick={() => handleResendVerification(email)}
+                className="text-xs font-bold text-[#2F327D] hover:text-[#49BBBD] underline cursor-pointer disabled:opacity-50"
+              >
+                {resendingVerification ? 'იგზავნება...' : 'დადასტურების ბმულის ხელახლა გაგზავნა'}
+              </button>
+            )}
           </div>
         )}
 
@@ -359,8 +401,46 @@ export default function AuthPage({
           </div>
         )}
 
-        {/* Forgot Password Mode */}
-        {mode === 'forgot-password' ? (
+        {/* Email Verification Sent Screen after Registration */}
+        {verificationSentEmail ? (
+          <div className="p-6 rounded-2xl bg-teal-50/70 border border-teal-200 text-slate-800 space-y-4 text-center animate-in fade-in">
+            <div className="w-12 h-12 rounded-2xl bg-teal-100 text-[#49BBBD] mx-auto flex items-center justify-center">
+              <Mail className="w-6 h-6" />
+            </div>
+            <div className="space-y-1.5">
+              <h4 className="font-bold text-base text-[#2F327D]">
+                შეამოწმეთ თქვენი ელ-ფოსტა
+              </h4>
+              <p className="text-xs leading-relaxed text-slate-600">
+                გავგზავნეთ აქტივაციის ბმული მისამართზე{' '}
+                <strong className="text-[#2F327D]">{verificationSentEmail}</strong>.
+                ანგარიშის გასააქტიურებლად გადადით მეილში მოცემულ ბმულზე.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 pt-1">
+              <button
+                type="button"
+                disabled={resendingVerification}
+                onClick={() => handleResendVerification(verificationSentEmail)}
+                className="w-full py-2.5 rounded-xl bg-[#49BBBD] hover:bg-[#3DA5A7] text-white font-bold text-xs transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+              >
+                {resendingVerification ? 'იგზავნება...' : 'ბმულის ხელახლა გაგზავნა'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setVerificationSentEmail('');
+                  setMode('login');
+                  setError('');
+                  setSuccessMsg('');
+                }}
+                className="w-full py-2 rounded-xl text-xs font-bold text-[#2F327D] hover:bg-white transition-colors cursor-pointer"
+              >
+                ავტორიზაციაზე გადასვლა
+              </button>
+            </div>
+          </div>
+        ) : mode === 'forgot-password' ? (
           <div className="space-y-4 pt-1">
             {forgotSuccess ? (
               <div className="p-6 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-emerald-900 space-y-3 text-center">

@@ -37,7 +37,7 @@ public class AuthServiceTests
     }
 
     [Fact]
-    public async Task RegisterAsync_ValidStudentDto_CreatesUserAndReturnsToken()
+    public async Task RegisterAsync_ValidStudentDto_CreatesUnverifiedUserAndRequiresVerification()
     {
         // Arrange
         var dto = new RegisterDto
@@ -53,13 +53,64 @@ public class AuthServiceTests
 
         // Assert
         result.Should().NotBeNull();
-        result.Token.Should().Be("mock_jwt_token_xyz");
+        result.RequiresEmailVerification.Should().BeTrue();
+        result.Token.Should().BeEmpty();
         result.User.Email.Should().Be("alice@example.com");
         result.User.FullName.Should().Be("Alice Johnson");
 
         var dbUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == "alice@example.com");
         dbUser.Should().NotBeNull();
-        BCrypt.Net.BCrypt.Verify("SecurePassword123!", dbUser!.PasswordHash).Should().BeTrue();
+        dbUser!.IsEmailVerified.Should().BeFalse();
+        dbUser.EmailVerificationTokenHash.Should().NotBeNullOrWhiteSpace();
+        BCrypt.Net.BCrypt.Verify("SecurePassword123!", dbUser.PasswordHash).Should().BeTrue();
+
+        // Unverified login must be blocked until verification link is clicked
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            _authService.LoginAsync(new LoginDto { Email = "alice@example.com", Password = "SecurePassword123!" }));
+    }
+
+    [Fact]
+    public async Task VerifyEmailAsync_ValidToken_ActivatesUser_AndIssuesJwt()
+    {
+        var emailMock = new Mock<IEmailService>();
+        string? capturedToken = null;
+        emailMock
+            .Setup(e => e.SendEmailVerificationAsync("bob@example.com", It.IsAny<string>(), "Bob Smith"))
+            .Callback<string, string, string>((_, tok, _) => capturedToken = tok)
+            .Returns(Task.CompletedTask);
+
+        var authWithMail = new AuthService(
+            _context,
+            _tokenServiceMock.Object,
+            _config,
+            emailMock.Object,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<AuthService>.Instance);
+
+        await authWithMail.RegisterAsync(new RegisterDto
+        {
+            FullName = "Bob Smith",
+            Email = "bob@example.com",
+            Password = "SecurePassword123!",
+            Role = UserRole.Student
+        });
+
+        capturedToken.Should().NotBeNullOrWhiteSpace();
+
+        var verified = await authWithMail.VerifyEmailAsync(new VerifyEmailDto { Token = capturedToken! });
+        verified.RequiresEmailVerification.Should().BeFalse();
+        verified.Token.Should().Be("mock_jwt_token_xyz");
+
+        var dbUser = await _context.Users.FirstAsync(u => u.Email == "bob@example.com");
+        dbUser.IsEmailVerified.Should().BeTrue();
+        dbUser.EmailVerificationTokenHash.Should().BeNull();
+
+        // One-time token cannot be reused
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            authWithMail.VerifyEmailAsync(new VerifyEmailDto { Token = capturedToken! }));
+
+        // Login now succeeds
+        var login = await authWithMail.LoginAsync(new LoginDto { Email = "bob@example.com", Password = "SecurePassword123!" });
+        login.Token.Should().Be("mock_jwt_token_xyz");
     }
 
     [Fact]

@@ -21,6 +21,7 @@ const CreateCoursePage = lazy(() => import('./pages/CreateCoursePage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
 const InstructorProfilePage = lazy(() => import('./pages/InstructorProfilePage'));
 const CertificateDetailPage = lazy(() => import('./pages/CertificateDetailPage'));
 const CorporateInquiryPage = lazy(() => import('./pages/CorporateInquiryPage'));
@@ -71,6 +72,8 @@ const getPathForPage = (page, course, playCourse, instructor, extraToken) => {
       return '/forgot-password';
     case 'reset-password':
       return '/reset-password';
+    case 'verify-email':
+      return '/verify-email';
     case 'invite': {
       const tok = typeof extraToken === 'string' ? extraToken.trim() : '';
       return tok ? `/invite?token=${encodeURIComponent(tok)}` : '/invite';
@@ -211,6 +214,7 @@ export default function App() {
   const [certificateIdentifier, setCertificateIdentifier] = useState('');
   const [currentUser, setCurrentUser] = useState(null);
   const [resetPasswordToken, setResetPasswordToken] = useState('');
+  const [verifyEmailToken, setVerifyEmailToken] = useState('');
   const [inviteToken, setInviteToken] = useState('');
   const [enrolledCourseIds, setEnrolledCourseIds] = useState(new Set());
   const [securityNotice, setSecurityNotice] = useState('');
@@ -387,6 +391,11 @@ export default function App() {
         const tok = params.get('token') || params.get('resetToken') || '';
         setResetPasswordToken(tok);
         setActivePage('reset-password');
+      } else if (cleanPath === '/verify-email' || cleanPath.startsWith('/verify-email')) {
+        const params = new URLSearchParams(window.location.search);
+        const tok = params.get('token') || '';
+        setVerifyEmailToken(tok);
+        setActivePage('verify-email');
       } else if (cleanPath === '/forgot-password') {
         setActivePage('forgot-password');
       } else if (cleanPath === '/login') {
@@ -785,6 +794,14 @@ export default function App() {
               token={resetPasswordToken}
               setActivePage={handleSafePageTransition}
               openAuthModal={openAuthModal}
+            />
+          )}
+
+          {activePage === 'verify-email' && (
+            <VerifyEmailPage
+              token={verifyEmailToken}
+              setActivePage={handleSafePageTransition}
+              onAuthSuccess={handleAuthSuccess}
             />
           )}
 

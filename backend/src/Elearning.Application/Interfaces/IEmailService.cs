@@ -21,4 +21,12 @@ public interface IEmailService
     /// <param name="inviteToken">Raw 32-byte cryptographic invite token.</param>
     /// <param name="roleLabel">Assigned organization role label (e.g., OrgAdmin or Employee).</param>
     Task SendOrganizationInviteEmailAsync(string toEmail, string organizationName, string inviteToken, string roleLabel);
+
+    /// <summary>
+    /// Sends an email address verification link upon new user registration.
+    /// </summary>
+    /// <param name="toEmail">Recipient's email address.</param>
+    /// <param name="verificationToken">The raw, unhashed 32-byte cryptographic token.</param>
+    /// <param name="recipientName">The recipient's full name for personalization.</param>
+    Task SendEmailVerificationAsync(string toEmail, string verificationToken, string recipientName);
 }

@@ -56,6 +56,21 @@ public class AuthResponseDto
 {
     public string Token { get; set; } = string.Empty;
     public UserProfileDto User { get; set; } = null!;
+    public bool RequiresEmailVerification { get; set; } = false;
+    public string? Message { get; set; }
+}
+
+public class VerifyEmailDto
+{
+    [Required(ErrorMessage = "Verification token is required.")]
+    public string Token { get; set; } = string.Empty;
+}
+
+public class ResendVerificationEmailDto
+{
+    [Required(ErrorMessage = "Email is required.")]
+    [EmailAddress(ErrorMessage = "Invalid email address format.")]
+    public string Email { get; set; } = string.Empty;
 }
 
 public class UserProfileDto

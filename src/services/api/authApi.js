@@ -133,6 +133,26 @@ export const authApi = {
       body: JSON.stringify({ token, newPassword }),
     });
   },
+
+  async verifyEmail(token) {
+    const result = await request('/auth/verify-email', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    });
+    if (result?.token) {
+      localStorage.setItem('totc_token', result.token);
+      localStorage.setItem('totc_user', JSON.stringify(result.user));
+      notifyAuthChanged();
+    }
+    return result;
+  },
+
+  async resendVerification(email) {
+    return request('/auth/resend-verification', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  },
 };
 
 export const usersApi = {

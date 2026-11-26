@@ -97,6 +97,25 @@ public class EmailService : IEmailService
             expiryNote: "7 days from generation");
     }
 
+    public async Task SendEmailVerificationAsync(string toEmail, string verificationToken, string recipientName)
+    {
+        var frontendUrl = ResolveFrontendUrl();
+        var verifyUrl = $"{frontendUrl.TrimEnd('/')}/verify-email?token={Uri.EscapeDataString(verificationToken)}";
+        var safeRecipientName = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(recipientName) ? "მომხმარებელო" : recipientName);
+        var subject = "დაადასტურეთ თქვენი ელ-ფოსტა - TOTC E-Learning";
+        var htmlBody = GenerateEmailVerificationTemplate(safeRecipientName, verifyUrl);
+
+        await SendTransactionalEmailAsync(
+            emailKind: "email verification",
+            toEmail: toEmail,
+            recipientLabel: recipientName,
+            subject: subject,
+            htmlBody: htmlBody,
+            actionUrl: verifyUrl,
+            actionLabel: "Verify Email Link",
+            expiryNote: "24 hours from registration");
+    }
+
     private string? GetConfigValue(string colonKey, string doubleUnderscoreKey)
     {
         return (_configuration[colonKey]
@@ -372,6 +391,38 @@ public class EmailService : IEmailService
                 </p>";
 
         return WrapEmailTemplate($"კორპორატიული მოწვევა - {safeOrgName}", "B2B კორპორატიული სწავლება", body);
+    }
+
+    private static string GenerateEmailVerificationTemplate(string recipientName, string verifyUrl)
+    {
+        var body = $@"
+                <h2 style=""color: #1e293b; font-size: 20px; font-weight: 600; margin-top: 0; margin-bottom: 16px;"">გამარჯობა, {recipientName},</h2>
+                <p style=""color: #475569; font-size: 15px; line-height: 1.6; margin-bottom: 24px;"">
+                    მადლობა TOTC E-Learning-ზე რეგისტრაციისთვის. ანგარიშის გასააქტიურებლად გთხოვთ დაადასტუროთ თქვენი ელ-ფოსტის მისამართი ქვემოთ მოცემულ ღილაკზე დაჭერით:
+                </p>
+                <div style=""margin: 28px 0;"">
+                    <a href=""{verifyUrl}"" target=""_blank"" style=""background-color: #0d9488; color: #ffffff; padding: 13px 26px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block; box-shadow: 0 2px 4px rgba(13, 148, 136, 0.25);"">
+                        ელ-ფოსტის დადასტურება
+                    </a>
+                </div>
+                <p style=""color: #475569; font-size: 14px; line-height: 1.6; margin-bottom: 8px;"">
+                    მადლობა,
+                </p>
+                <p style=""color: #1e293b; font-size: 14px; font-weight: 600; margin-top: 0; margin-bottom: 24px;"">
+                    TOTC E-Learning გუნდი
+                </p>
+                <div style=""background-color: #f1f5f9; border-left: 4px solid #0d9488; padding: 12px 16px; border-radius: 4px; margin-bottom: 20px;"">
+                    <p style=""color: #334155; font-size: 13px; margin: 0; line-height: 1.5;"">
+                        ⏰ დადასტურების ბმული აქტიურია <strong>24 საათის</strong> განმავლობაში.
+                    </p>
+                </div>
+                <hr style=""border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;"">
+                <p style=""color: #94a3b8; font-size: 12px; line-height: 1.5; margin: 0; word-break: break-all;"">
+                    თუ ღილაკზე დაჭერა ვერ ხერხდება, დააკოპირეთ შემდეგი ბმული თქვენს ბრაუზერში:<br>
+                    <a href=""{verifyUrl}"" style=""color: #0d9488; text-decoration: underline;"">{verifyUrl}</a>
+                </p>";
+
+        return WrapEmailTemplate("დაადასტურეთ თქვენი ელ-ფოსტა", "Verify your email address", body);
     }
 
     private static string WrapEmailTemplate(string title, string subtitle, string bodyContentHtml)
