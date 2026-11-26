@@ -94,14 +94,21 @@ public class AdminController : BaseApiController
     /// </summary>
     [HttpPut("users/{id:guid}/role")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UpdateUserRole(Guid id, [FromBody] UpdateUserRoleDto dto)
     {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
         try
         {
-            await _adminService.UpdateUserRoleAsync(id, dto.Role);
+            await _adminService.UpdateUserRoleAsync(id, dto.Role, CurrentUserId.Value);
             return Ok(new { message = $"User role updated to {dto.Role} successfully.", userId = id, role = dto.Role });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
         catch (ArgumentException ex)
         {

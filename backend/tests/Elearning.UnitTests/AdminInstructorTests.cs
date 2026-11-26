@@ -138,4 +138,30 @@ public class AdminInstructorTests
         await act.Should().ThrowAsync<ArgumentException>()
             .WithMessage($"*{expectedMsg}*");
     }
+
+    [Fact]
+    public async Task UpdateUserRoleAsync_WhenTargetingSelf_ThrowsInvalidOperationExceptionAndPreservesRole()
+    {
+        using var context = CreateInMemoryDbContext();
+        var admin = new User
+        {
+            FullName = "Root Admin",
+            Email = "root.admin@totc.com",
+            PasswordHash = "hash",
+            Role = UserRole.Admin,
+            TokenVersion = 1
+        };
+        context.Users.Add(admin);
+        await context.SaveChangesAsync();
+
+        var adminService = new AdminService(context);
+
+        var act = async () => await adminService.UpdateUserRoleAsync(admin.Id, "Student", admin.Id);
+        await act.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("*cannot change your own*");
+
+        var unchanged = await context.Users.FindAsync(admin.Id);
+        unchanged!.Role.Should().Be(UserRole.Admin);
+        unchanged.TokenVersion.Should().Be(1);
+    }
 }

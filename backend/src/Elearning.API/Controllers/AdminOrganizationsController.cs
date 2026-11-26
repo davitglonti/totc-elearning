@@ -84,6 +84,65 @@ public class AdminOrganizationsController : BaseApiController
         });
     }
 
+    /// <summary>
+    /// List billing invoices generated for a B2B organization.
+    /// </summary>
+    [HttpGet("{id:guid}/invoices")]
+    [ProducesResponseType(typeof(List<OrganizationInvoiceDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetInvoices(Guid id)
+    {
+        return await ExecuteSafeAsync(async () =>
+        {
+            var invoices = await _organizationService.GetOrganizationInvoicesAsync(id);
+            return Ok(invoices);
+        });
+    }
+
+    /// <summary>
+    /// Generate a new billing invoice for the organization using active-seat metering (or prepaid seats).
+    /// </summary>
+    [HttpPost("{id:guid}/invoices")]
+    [ProducesResponseType(typeof(OrganizationInvoiceDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GenerateInvoice(Guid id, [FromBody] GenerateOrganizationInvoiceDto? dto = null)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        return await ExecuteSafeAsync(async () =>
+        {
+            var invoice = await _organizationService.GenerateInvoiceAsync(
+                CurrentUserId.Value,
+                id,
+                dto?.Notes,
+                isSuperAdmin: true);
+            return StatusCode(StatusCodes.Status201Created, invoice);
+        });
+    }
+
+    /// <summary>
+    /// Mark a pending B2B organization invoice as paid and extend the organization subscription period.
+    /// </summary>
+    [HttpPost("invoices/{invoiceId:guid}/pay")]
+    [ProducesResponseType(typeof(OrganizationInvoiceDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> PayInvoice(Guid invoiceId, [FromBody] PayOrganizationInvoiceDto? dto = null)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        return await ExecuteSafeAsync(async () =>
+        {
+            var paid = await _organizationService.PayInvoiceAsync(
+                CurrentUserId.Value,
+                invoiceId,
+                dto,
+                isSuperAdmin: true);
+            return Ok(paid);
+        });
+    }
+
     private async Task<IActionResult> ExecuteSafeAsync(Func<Task<IActionResult>> action)
     {
         try

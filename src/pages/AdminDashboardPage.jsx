@@ -260,6 +260,28 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
 
   // Handle user role change
   const handleRoleChange = async (userId, newRole) => {
+    const targetUser = usersList.find(u => u.id === userId);
+    if (targetUser && targetUser.role === newRole) return;
+
+    const isSelf = currentUser && (
+      currentUser.id === userId ||
+      (targetUser?.email && currentUser.email && targetUser.email.toLowerCase() === currentUser.email.toLowerCase())
+    );
+    if (isSelf) {
+      setActionMessage({ type: 'error', text: 'საკუთარი ადმინისტრატორის როლის შეცვლა დაუშვებელია.' });
+      return;
+    }
+
+    const userLabel = targetUser?.email || targetUser?.fullName || userId;
+    const confirmText =
+      newRole === 'Admin'
+        ? `⚠️ ყურადღება: დარწმუნებული ხართ, რომ გსურთ მომხმარებელს „${userLabel}“ მიანიჭოთ სრული ადმინისტრატორის (Admin) უფლებები?`
+        : newRole === 'Instructor'
+        ? `დარწმუნებული ხართ, რომ გსურთ მომხმარებლის „${userLabel}“ დაწინაურება ინსტრუქტორად (Instructor)?`
+        : `დარწმუნებული ხართ, რომ გსურთ მომხმარებლის „${userLabel}“ როლის შეცვლა სტუდენტზე (Student)?`;
+
+    if (!window.confirm(confirmText)) return;
+
     try {
       await api.admin.updateUserRole(userId, newRole);
       setActionMessage({ type: 'success', text: `მომხმარებლის როლი წარმატებით შეიცვალა (${newRole}).` });

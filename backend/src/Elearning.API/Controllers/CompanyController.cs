@@ -116,6 +116,68 @@ public class CompanyController : BaseApiController
     }
 
     /// <summary>
+    /// Retrieve billing invoices for the verified organization.
+    /// </summary>
+    [HttpGet("invoices")]
+    [ProducesResponseType(typeof(List<OrganizationInvoiceDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetInvoices([FromQuery] Guid? organizationId = null)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        return await ExecuteSafeAsync(async () =>
+        {
+            var invoices = await _organizationService.GetCompanyInvoicesAsync(CurrentUserId.Value, organizationId);
+            return Ok(invoices);
+        });
+    }
+
+    /// <summary>
+    /// Generate a billing cycle invoice calculated strictly from currently active billable seats.
+    /// </summary>
+    [HttpPost("invoices/generate")]
+    [ProducesResponseType(typeof(OrganizationInvoiceDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GenerateInvoice([FromBody] GenerateOrganizationInvoiceDto? dto = null)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        return await ExecuteSafeAsync(async () =>
+        {
+            var invoice = await _organizationService.GenerateInvoiceAsync(
+                CurrentUserId.Value,
+                dto?.OrganizationId,
+                dto?.Notes,
+                isSuperAdmin: false);
+            return StatusCode(StatusCodes.Status201Created, invoice);
+        });
+    }
+
+    /// <summary>
+    /// Settle a pending invoice for the verified organization and extend the subscription cycle.
+    /// </summary>
+    [HttpPost("invoices/{invoiceId:guid}/pay")]
+    [ProducesResponseType(typeof(OrganizationInvoiceDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> PayInvoice(Guid invoiceId, [FromBody] PayOrganizationInvoiceDto? dto = null)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        return await ExecuteSafeAsync(async () =>
+        {
+            var paid = await _organizationService.PayInvoiceAsync(
+                CurrentUserId.Value,
+                invoiceId,
+                dto,
+                isSuperAdmin: false);
+            return Ok(paid);
+        });
+    }
+
+    /// <summary>
     /// Publicly validate an organization invitation token before registration or login.
     /// </summary>
     [AllowAnonymous]

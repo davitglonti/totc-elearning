@@ -28,6 +28,24 @@ export const adminOrganizationsApi = {
       body: JSON.stringify(payload),
     });
   },
+
+  async getInvoices(id) {
+    return request(`/admin/organizations/${id}/invoices`);
+  },
+
+  async generateInvoice(id, payload = {}) {
+    return request(`/admin/organizations/${id}/invoices`, {
+      method: 'POST',
+      body: JSON.stringify({ organizationId: id, ...payload }),
+    });
+  },
+
+  async markInvoicePaid(invoiceId, payload = {}) {
+    return request(`/admin/organizations/invoices/${invoiceId}/pay`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
 };
 
 /**
@@ -84,5 +102,27 @@ export const companyApi = {
 
   async validateInvite(token) {
     return request(`/company/invites/validate?token=${encodeURIComponent(token)}`);
+  },
+
+  async getInvoices(organizationId) {
+    return request(
+      organizationId
+        ? `/company/invoices?organizationId=${encodeURIComponent(organizationId)}`
+        : '/company/invoices'
+    );
+  },
+
+  async generateInvoice(payload = {}) {
+    return request('/company/invoices/generate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async payInvoice(invoiceId, payload = {}) {
+    return request(`/company/invoices/${invoiceId}/pay`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
   },
 };

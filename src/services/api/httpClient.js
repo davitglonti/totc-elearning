@@ -44,6 +44,16 @@ export async function request(endpoint, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      token &&
+      !endpoint.startsWith('/auth/login') &&
+      !endpoint.startsWith('/auth/register')
+    ) {
+      localStorage.removeItem('totc_token');
+      localStorage.removeItem('totc_user');
+      window.dispatchEvent(new Event('totc-auth-changed'));
+    }
     const errorMsg = data.message || data.error || `HTTP ${response.status}: Request failed.`;
     throw new Error(errorMsg);
   }

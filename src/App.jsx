@@ -448,10 +448,17 @@ export default function App() {
     };
     window.addEventListener('scroll', handleScroll);
 
+    // 5. Sync session state when token is cleared/expired/refreshed globally
+    const handleAuthChanged = () => {
+      setCurrentUser(api.auth.getCurrentUser());
+    };
+    window.addEventListener('totc-auth-changed', handleAuthChanged);
+
     return () => {
       mounted = false;
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('totc-auth-changed', handleAuthChanged);
     };
   }, []);
 

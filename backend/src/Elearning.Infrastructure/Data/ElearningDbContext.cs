@@ -38,6 +38,7 @@ public class ElearningDbContext : DbContext
     public DbSet<OrganizationCategory> OrganizationCategories => Set<OrganizationCategory>();
     public DbSet<OrganizationMember> OrganizationMembers => Set<OrganizationMember>();
     public DbSet<OrganizationAuditLog> OrganizationAuditLogs => Set<OrganizationAuditLog>();
+    public DbSet<OrganizationInvoice> OrganizationInvoices => Set<OrganizationInvoice>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -321,7 +322,35 @@ public class ElearningDbContext : DbContext
             entity.Property(o => o.Name).IsRequired().HasMaxLength(200);
             entity.Property(o => o.AllowedDomain).HasMaxLength(120);
             entity.Property(o => o.AccessType).HasConversion<string>().HasMaxLength(32);
+            entity.Property(o => o.BillingModel).HasConversion<string>().HasMaxLength(32).HasDefaultValue(OrganizationBillingModel.PrepaidSeats);
+            entity.Property(o => o.PricePerSeatMonthly).HasPrecision(18, 2);
+            entity.Property(o => o.BillingCycle).IsRequired().HasMaxLength(16).HasDefaultValue("monthly");
             entity.Property(o => o.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(64);
+        });
+
+        // OrganizationInvoice (Active-Seat & Contract Billing) configuration
+        modelBuilder.Entity<OrganizationInvoice>(entity =>
+        {
+            entity.Property(i => i.InvoiceNumber).IsRequired().HasMaxLength(64);
+            entity.Property(i => i.BillingCycle).IsRequired().HasMaxLength(16);
+            entity.Property(i => i.BillingModel).HasConversion<string>().HasMaxLength(32);
+            entity.Property(i => i.UnitPricePerSeat).HasPrecision(18, 2);
+            entity.Property(i => i.TotalAmount).HasPrecision(18, 2);
+            entity.Property(i => i.Currency).IsRequired().HasMaxLength(16);
+            entity.Property(i => i.Status).HasConversion<string>().HasMaxLength(32);
+            entity.Property(i => i.PaymentReference).HasMaxLength(128);
+            entity.Property(i => i.Notes).HasMaxLength(500);
+            entity.Property(i => i.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(64);
+
+            entity.HasIndex(i => i.InvoiceNumber).IsUnique();
+            entity.HasIndex(i => new { i.OrganizationId, i.CreatedAt });
+
+            entity.HasOne(i => i.Organization)
+                  .WithMany(o => o.Invoices)
+                  .HasForeignKey(i => i.OrganizationId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasQueryFilter(i => !i.IsDeleted && i.Organization != null && !i.Organization.IsDeleted);
         });
 
         // OrganizationCourse join configuration

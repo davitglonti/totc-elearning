@@ -21,7 +21,10 @@ import {
   Check,
   AlertCircle,
   ChevronDown,
-  X
+  X,
+  Receipt,
+  CreditCard,
+  TrendingDown
 } from 'lucide-react';
 import { api } from '../services/api';
 
@@ -64,6 +67,14 @@ const AUDIT_ACTION_CONFIG = {
     label: 'წვდომის გაუქმება',
     badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
   },
+  GeneratedInvoice: {
+    label: 'ინვოისის გენერირება',
+    badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+  },
+  PaidInvoice: {
+    label: 'ინვოისის გადახდა',
+    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  },
 };
 
 function formatDate(dateValue, includeTime = false) {
@@ -95,10 +106,12 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
   const [auditError, setAuditError] = useState('');
 
   // Tab & filtering
-  const [activeTab, setActiveTab] = useState('members'); // 'members' | 'audit-logs'
+  const [activeTab, setActiveTab] = useState('members'); // 'members' | 'billing' | 'audit-logs'
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [auditSearch, setAuditSearch] = useState('');
+  const [generatingInvoice, setGeneratingInvoice] = useState(false);
+  const [payingInvoiceId, setPayingInvoiceId] = useState(null);
 
   // Invite form state
   const [inviteEmail, setInviteEmail] = useState('');
@@ -170,6 +183,20 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
 
   const activeOrgId = selectedOrgId || dashboard?.organizationId || undefined;
   const members = useMemo(() => dashboard?.members || [], [dashboard?.members]);
+  const invoices = useMemo(() => dashboard?.invoices || [], [dashboard?.invoices]);
+  const pendingInvoicesCount = useMemo(
+    () => invoices.filter((inv) => inv.status === 'Pending').length,
+    [invoices]
+  );
+
+  const billingModel = dashboard?.billingModel || 'PrepaidSeats';
+  const isMeteredBilling = billingModel === 'ActiveSeatMetered';
+  const pricePerSeatMonthly = dashboard?.pricePerSeatMonthly ?? 0;
+  const billingCycle = dashboard?.billingCycle === 'annual' ? 'annual' : 'monthly';
+  const revokedMembersCount = dashboard?.revokedMembersCount ?? 0;
+  const billableSeatsCount = dashboard?.billableSeatsCount ?? (isMeteredBilling ? (dashboard?.activeSeats ?? 0) : (dashboard?.seatLimit ?? 0));
+  const estimatedNextInvoiceAmount = dashboard?.estimatedNextInvoiceAmount ?? 0;
+  const billingCurrency = dashboard?.currency || 'GEL';
 
   const isExpired = useMemo(() => {
     if (!dashboard?.subscriptionEndAt) return false;
@@ -244,6 +271,53 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
       (log.details || '').toLowerCase().includes(q)
     );
   }, [auditLogs, auditSearch]);
+
+  const handleGenerateInvoice = async () => {
+    if (!dashboard || generatingInvoice) return;
+    setGeneratingInvoice(true);
+    setActionBanner(null);
+
+    try {
+      const created = await api.company.generateInvoice({ organizationId: activeOrgId });
+      setActionBanner({
+        type: 'success',
+        text: `ინვოისი ${created.invoiceNumber} დაგენერირდა (${created.billableSeatsCount} ადგილი • ${Number(created.totalAmount || 0).toLocaleString('ka-GE')} ${created.currency || 'GEL'}).`,
+      });
+      await loadCompanyData(activeOrgId, true);
+    } catch (err) {
+      setActionBanner({
+        type: 'error',
+        text: err?.message || 'ინვოისის გენერირება ვერ მოხერხდა.',
+      });
+    } finally {
+      setGeneratingInvoice(false);
+    }
+  };
+
+  const handlePayInvoice = async (invoice) => {
+    if (!invoice || payingInvoiceId) return;
+    setPayingInvoiceId(invoice.id);
+    setActionBanner(null);
+
+    try {
+      const paid = await api.company.payInvoice(invoice.id, {
+        organizationId: activeOrgId,
+        paymentReference: `CORP-${invoice.invoiceNumber}`,
+      });
+      setActionBanner({
+        type: 'success',
+        text: `ინვოისი ${paid.invoiceNumber} გადახდილია! ორგანიზაციის წვდომის ვადა განახლდა (${paid.billableSeatsCount} ადგილი).`,
+      });
+      await loadCompanyData(activeOrgId, true);
+    } catch (err) {
+      setActionBanner({
+        type: 'error',
+        text: err?.message || 'ინვოისის გადახდა ვერ მოხერხდა.',
+      });
+    } finally {
+      setPayingInvoiceId(null);
+    }
+  };
 
   const handleAddMember = async (e) => {
     e.preventDefault();
@@ -584,6 +658,35 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                 <p className="text-xl font-black text-totc-navy mt-0.5">{availableSeats}</p>
               </div>
             </div>
+
+            {/* Active-Seat Metered Billing Telemetry Strip */}
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold text-totc-navy">
+                    {isMeteredBilling ? 'ბილინგი: მხოლოდ აქტიური ადგილებით' : 'ბილინგი: ფიქსირებული ლიმიტით (Prepaid)'}
+                  </span>
+                  {revokedMembersCount > 0 && isMeteredBilling && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                      <TrendingDown className="w-3 h-3" />
+                      {revokedMembersCount} გაუქმებული გამოკლებულია
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-totc-gray">
+                  გადასახდელი ადგილები: <strong className="text-totc-navy">{billableSeatsCount}</strong> • ტარიფი:{' '}
+                  <strong className="text-totc-navy">{Number(pricePerSeatMonthly).toLocaleString('ka-GE')} {billingCurrency}</strong> / თვე ({billingCycle === 'annual' ? 'წლიური' : 'თვიური'})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('billing')}
+                className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 hover:border-totc-teal text-xs font-bold text-totc-navy transition-colors flex items-center gap-2 cursor-pointer"
+              >
+                <Receipt className="w-3.5 h-3.5 text-totc-teal" />
+                <span>შემდეგი ინვოისი: ~{Number(estimatedNextInvoiceAmount).toLocaleString('ka-GE')} {billingCurrency}</span>
+              </button>
+            </div>
           </div>
 
           {/* Add Employee Form Card (6 cols) */}
@@ -710,6 +813,28 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                   {auditLogs.length}
                 </span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('billing')}
+                className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                  activeTab === 'billing'
+                    ? 'bg-totc-navy text-white shadow-sm'
+                    : 'bg-slate-100 text-totc-gray hover:text-totc-navy'
+                }`}
+              >
+                <Receipt className="w-4 h-4" />
+                <span>ინვოისები და ბილინგი</span>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] ${
+                  activeTab === 'billing'
+                    ? 'bg-white/20 text-white'
+                    : pendingInvoicesCount > 0
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-white text-totc-navy'
+                }`}>
+                  {pendingInvoicesCount > 0 ? `${pendingInvoicesCount} გადასახდელი` : invoices.length}
+                </span>
+              </button>
             </div>
 
             {activeTab === 'members' ? (
@@ -737,6 +862,16 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                   <option value="Revoked">Revoked ({statusCounts.Revoked})</option>
                 </select>
               </div>
+            ) : activeTab === 'billing' ? (
+              <button
+                type="button"
+                disabled={generatingInvoice}
+                onClick={handleGenerateInvoice}
+                className="px-4 py-2.5 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold transition-colors flex items-center gap-2 disabled:opacity-60 cursor-pointer"
+              >
+                {generatingInvoice ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Receipt className="w-3.5 h-3.5" />}
+                <span>მიმდინარე ციკლის ინვოისის გენერირება ({billableSeatsCount} ადგილი)</span>
+              </button>
             ) : (
               <div className="relative">
                 <Search className="w-4 h-4 text-totc-gray absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -892,6 +1027,127 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                     })}
                   </tbody>
                 </table>
+              )}
+            </div>
+          ) : activeTab === 'billing' ? (
+            <div className="space-y-4">
+              <div className={`p-4 rounded-2xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                isMeteredBilling
+                  ? 'bg-teal-50/70 border-teal-200 text-totc-navy'
+                  : 'bg-slate-50 border-slate-200 text-totc-navy'
+              }`}>
+                <div className="space-y-1">
+                  <p className="font-bold">
+                    {isMeteredBilling
+                      ? 'აქტიური ადგილებით ბილინგი (Active-Seat Metered)'
+                      : 'ფიქსირებული ლიმიტით ბილინგი (Prepaid Seats)'}
+                  </p>
+                  <p className="text-totc-gray leading-relaxed">
+                    {isMeteredBilling
+                      ? `თუ თანამშრომელს წვდომას გაუუქმებთ, ის მყისიერად კარგავს კურსებზე წვდომას და მომდევნო ინვოისში აღარ ჩაითვლება. ამჟამად გადასახდელია ${billableSeatsCount} აქტიური ადგილი (გაუქმებული: ${revokedMembersCount}, მოლოდინში: ${pendingInvites}).`
+                      : `ორგანიზაცია იხდის სრული Seat Limit პაკეტის (${seatLimit} ადგილი) ღირებულებას ყოველ ${billingCycle === 'annual' ? 'წლიურ' : 'თვიურ'} ციკლში.`}
+                  </p>
+                </div>
+                <div className="text-left sm:text-right shrink-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-totc-gray block">
+                    მომდევნო ინვოისის შეფასება
+                  </span>
+                  <span className="font-poppins font-black text-lg text-totc-teal">
+                    {Number(estimatedNextInvoiceAmount).toLocaleString('ka-GE')} {billingCurrency}
+                  </span>
+                </div>
+              </div>
+
+              {invoices.length === 0 ? (
+                <div className="py-12 text-center space-y-2 border border-dashed border-gray-200 rounded-2xl">
+                  <Receipt className="w-10 h-10 text-slate-300 mx-auto" />
+                  <p className="text-sm font-bold text-totc-navy">ინვოისები ჯერ არ შექმნილა</p>
+                  <p className="text-xs text-totc-gray">
+                    დააჭირეთ „მიმდინარე ციკლის ინვოისის გენერირებას“, რათა დააფიქსიროთ {billableSeatsCount} ადგილის ინვოისი.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-gray-100 text-totc-gray font-bold uppercase tracking-wider text-[10px]">
+                        <th className="py-3 px-4">ინვოისი</th>
+                        <th className="py-3 px-4">პერიოდი</th>
+                        <th className="py-3 px-4">ადგილების ფიქსაცია</th>
+                        <th className="py-3 px-4">ტარიფი / ჯამი</th>
+                        <th className="py-3 px-4">სტატუსი</th>
+                        <th className="py-3 px-4 text-right">მოქმედება</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {invoices.map((inv) => {
+                        const isPaid = inv.status === 'Paid';
+                        const isVoided = inv.status === 'Voided';
+                        const badgeClass = isPaid
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : isVoided
+                            ? 'bg-slate-100 text-slate-500 border-slate-200'
+                            : 'bg-amber-50 text-amber-800 border-amber-200';
+                        const statusLabel = isPaid ? 'გადახდილია' : isVoided ? 'ჩანაცვლებულია' : 'გადასახდელი';
+
+                        return (
+                          <tr key={inv.id} className="hover:bg-slate-50/70 transition-colors">
+                            <td className="py-3.5 px-4">
+                              <div className="font-poppins font-bold text-totc-navy">{inv.invoiceNumber}</div>
+                              <div className="text-[10px] text-totc-gray">
+                                {inv.billingModel === 'ActiveSeatMetered' ? 'Active-Seat Metered' : 'Prepaid Seats'}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4 text-totc-gray whitespace-nowrap">
+                              {formatDate(inv.billingPeriodStart)} — {formatDate(inv.billingPeriodEnd)}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span className="font-bold text-totc-navy">{inv.billableSeatsCount} გადასახდელი</span>
+                              <div className="text-[10px] text-totc-gray">
+                                აქტიური: {inv.activeSeatsSnapshot} • მოწვეული: {inv.pendingSeatsSnapshot} • გაუქმებული: {inv.revokedSeatsSnapshot}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <div className="font-poppins font-black text-totc-navy">
+                                {Number(inv.totalAmount || 0).toLocaleString('ka-GE')} {inv.currency || 'GEL'}
+                              </div>
+                              <div className="text-[10px] text-totc-gray">
+                                {Number(inv.unitPricePerSeat || 0).toLocaleString('ka-GE')} × {inv.billableSeatsCount}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ${badgeClass}`}>
+                                {statusLabel}
+                              </span>
+                              {inv.paidAt && (
+                                <div className="text-[10px] text-emerald-700 mt-1">
+                                  {formatDate(inv.paidAt)}
+                                </div>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4 text-right">
+                              {inv.status === 'Pending' ? (
+                                <button
+                                  type="button"
+                                  disabled={payingInvoiceId === inv.id}
+                                  onClick={() => handlePayInvoice(inv)}
+                                  className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition-colors inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                                >
+                                  <CreditCard className="w-3.5 h-3.5" />
+                                  <span>{payingInvoiceId === inv.id ? 'იხდის...' : 'გადახდა'}</span>
+                                </button>
+                              ) : (
+                                <span className="text-[11px] text-totc-gray font-medium">
+                                  {inv.paymentReference || '—'}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </div>
           ) : (

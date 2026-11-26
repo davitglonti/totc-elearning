@@ -223,16 +223,71 @@ public class WatchTimeSecurityTests
         // B2B org member watches paid lesson
         await watchTimeService.RecordWatchTimeAsync(b2bStudent.Id, seeded.Course.Id, seeded.PaidLesson.Id, 25, 25);
 
-        // Non-enrolled student watches free preview lesson
-        await watchTimeService.RecordWatchTimeAsync(previewViewer.Id, seeded.Course.Id, seeded.PreviewLesson.Id, 10, 10);
+        // Non-enrolled student watches free preview lesson (position saved, excluded from WatchTimeRecords)
+        var previewResp = await watchTimeService.RecordWatchTimeAsync(previewViewer.Id, seeded.Course.Id, seeded.PreviewLesson.Id, 10, 10);
+        previewResp.RecordedSeconds.Should().Be(0);
 
-        // Instructor and Admin watch paid lesson
-        await watchTimeService.RecordWatchTimeAsync(instructor.Id, seeded.Course.Id, seeded.PaidLesson.Id, 10, 10);
-        await watchTimeService.RecordWatchTimeAsync(admin.Id, seeded.Course.Id, seeded.PaidLesson.Id, 10, 10);
+        // Instructor and Admin watch paid lesson (allowed to update playback position, excluded from WatchTimeRecords)
+        var instResp = await watchTimeService.RecordWatchTimeAsync(instructor.Id, seeded.Course.Id, seeded.PaidLesson.Id, 10, 10);
+        var adminResp = await watchTimeService.RecordWatchTimeAsync(admin.Id, seeded.Course.Id, seeded.PaidLesson.Id, 10, 10);
+        instResp.RecordedSeconds.Should().Be(0);
+        adminResp.RecordedSeconds.Should().Be(0);
 
-        // Assert zero Enrollment rows created across all non-enrolled access paths
+        // Assert zero Enrollment rows created across all non-enrolled access paths and only Pro + B2B WatchTimeRecords persisted
         (await context.Enrollments.IgnoreQueryFilters().ToListAsync()).Should().BeEmpty();
-        (await context.WatchTimeRecords.CountAsync()).Should().Be(5);
+        (await context.WatchTimeRecords.CountAsync()).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task RecordWatchTimeAsync_CourseAuthorAndAdmin_UpdatesPositionOnlyAndExcludedFromPayoutPools()
+    {
+        using var context = CreateDbContext();
+        var watchTimeService = new WatchTimeService(context);
+
+        var instructor = await SeedUserAsync(context, UserRole.Instructor, "author_watch");
+        var admin = await SeedUserAsync(context, UserRole.Admin, "admin_watch");
+        var student = await SeedUserAsync(context, UserRole.Student, "student_watch");
+        var seeded = await SeedCourseAsync(context, instructor.Id);
+
+        context.Enrollments.Add(new Enrollment { UserId = student.Id, CourseId = seeded.Course.Id });
+        await context.SaveChangesAsync();
+
+        // Student watches 20s (counted)
+        var studentResp = await watchTimeService.RecordWatchTimeAsync(student.Id, seeded.Course.Id, seeded.PaidLesson.Id, 20, 20);
+        studentResp.RecordedSeconds.Should().Be(20);
+
+        // Course author & Admin watch 30s each (position saved, watch-time/payout excluded)
+        var authorResp = await watchTimeService.RecordWatchTimeAsync(instructor.Id, seeded.Course.Id, seeded.PaidLesson.Id, 30, 45);
+        var adminResp = await watchTimeService.RecordWatchTimeAsync(admin.Id, seeded.Course.Id, seeded.PaidLesson.Id, 30, 60);
+
+        authorResp.Success.Should().BeTrue();
+        authorResp.RecordedSeconds.Should().Be(0);
+        authorResp.TotalWatchedSeconds.Should().Be(0);
+        authorResp.LastWatchedPositionSeconds.Should().Be(45);
+
+        adminResp.Success.Should().BeTrue();
+        adminResp.RecordedSeconds.Should().Be(0);
+        adminResp.TotalWatchedSeconds.Should().Be(0);
+        adminResp.LastWatchedPositionSeconds.Should().Be(60);
+
+        // Resume positions are persisted
+        var authorProgress = await context.LessonProgresses.FirstOrDefaultAsync(lp => lp.UserId == instructor.Id && lp.LessonId == seeded.PaidLesson.Id);
+        var adminProgress = await context.LessonProgresses.FirstOrDefaultAsync(lp => lp.UserId == admin.Id && lp.LessonId == seeded.PaidLesson.Id);
+        authorProgress!.LastWatchedPositionSeconds.Should().Be(45);
+        adminProgress!.LastWatchedPositionSeconds.Should().Be(60);
+
+        // Even if legacy WatchTimeRecords rows exist for instructor/admin, analytics & payouts exclude them
+        context.WatchTimeRecords.AddRange(
+            new WatchTimeRecord { UserId = instructor.Id, CourseId = seeded.Course.Id, LessonId = seeded.PaidLesson.Id, InstructorId = instructor.Id, WatchedSeconds = 500 },
+            new WatchTimeRecord { UserId = admin.Id, CourseId = seeded.Course.Id, LessonId = seeded.PaidLesson.Id, InstructorId = instructor.Id, WatchedSeconds = 500 });
+        await context.SaveChangesAsync();
+
+        var analytics = await watchTimeService.GetAdminWatchTimeAnalyticsAsync(customPoolAmount: 1000m);
+        analytics.TotalPlatformWatchSeconds.Should().Be(20);
+
+        var earnings = await watchTimeService.GetInstructorWatchTimeEarningsAsync(instructor.Id, customPoolAmount: 1000m);
+        earnings.TotalInstructorWatchSeconds.Should().Be(20);
+        earnings.PercentageOfPlatformPool.Should().Be(100.0);
     }
 
     // ==================== 2. Unauthorized Access Blocked ====================
@@ -609,13 +664,15 @@ public class WatchTimeSecurityTests
         var viewer = await SeedUserAsync(context, UserRole.Student, "viewer");
         var seeded = await SeedCourseAsync(context, instructor.Id);
 
-        // Free preview watch time succeeds
+        // Free preview playback saves resume position without counting billable watch time or creating enrollment
         var previewResponse = await watchTimeService.RecordWatchTimeAsync(
             viewer.Id, seeded.Course.Id, seeded.PreviewLesson.Id, 20, 75);
 
         previewResponse.Success.Should().BeTrue();
-        previewResponse.RecordedSeconds.Should().Be(20);
+        previewResponse.RecordedSeconds.Should().Be(0);
+        previewResponse.TotalWatchedSeconds.Should().Be(0);
         previewResponse.LastWatchedPositionSeconds.Should().Be(75);
+        (await context.WatchTimeRecords.CountAsync(w => w.UserId == viewer.Id)).Should().Be(0);
 
         // No enrollment created and full course access stays false
         (await context.Enrollments.IgnoreQueryFilters().CountAsync()).Should().Be(0);

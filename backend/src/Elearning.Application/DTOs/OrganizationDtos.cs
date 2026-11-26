@@ -15,6 +15,13 @@ public class OrganizationSummaryDto
     public DateTime SubscriptionEndAt { get; set; }
     public bool IsActive { get; set; }
     public string? AllowedDomain { get; set; }
+    public string BillingModel { get; set; } = "PrepaidSeats";
+    public decimal PricePerSeatMonthly { get; set; }
+    public string BillingCycle { get; set; } = "monthly";
+    public int RevokedMembersCount { get; set; }
+    public int BillableSeatsCount { get; set; }
+    public decimal EstimatedNextInvoiceAmount { get; set; }
+    public string Currency { get; set; } = "GEL";
     public List<Guid> CourseIds { get; set; } = new();
     public List<Guid> CategoryIds { get; set; } = new();
     public int TotalWatchedSeconds { get; set; }
@@ -66,6 +73,14 @@ public class CreateOrganizationDto
     public string? InitialAdminEmail { get; set; }
 
     public bool InitialAdminConsumesSeat { get; set; } = false;
+
+    public string BillingModel { get; set; } = "PrepaidSeats";
+
+    [Range(0, 1000000)]
+    public decimal PricePerSeatMonthly { get; set; } = 0m;
+
+    [MaxLength(16)]
+    public string BillingCycle { get; set; } = "monthly";
 }
 
 public class UpdateOrganizationDto
@@ -88,6 +103,14 @@ public class UpdateOrganizationDto
 
     public List<Guid> CourseIds { get; set; } = new();
     public List<Guid> CategoryIds { get; set; } = new();
+
+    public string BillingModel { get; set; } = "PrepaidSeats";
+
+    [Range(0, 1000000)]
+    public decimal PricePerSeatMonthly { get; set; } = 0m;
+
+    [MaxLength(16)]
+    public string BillingCycle { get; set; } = "monthly";
 }
 
 public class ManageOrganizationAdminDto
@@ -126,8 +149,16 @@ public class CompanyDashboardDto
     public int ActiveSeats { get; set; }
     public int PendingInvites { get; set; }
     public int AvailableSeats { get; set; }
+    public int RevokedMembersCount { get; set; }
+    public string BillingModel { get; set; } = "PrepaidSeats";
+    public decimal PricePerSeatMonthly { get; set; }
+    public string BillingCycle { get; set; } = "monthly";
+    public int BillableSeatsCount { get; set; }
+    public decimal EstimatedNextInvoiceAmount { get; set; }
+    public string Currency { get; set; } = "GEL";
     public List<ManagedOrganizationSummaryDto> ManagedOrganizations { get; set; } = new();
     public List<OrganizationMemberDto> Members { get; set; } = new();
+    public List<OrganizationInvoiceDto> Invoices { get; set; } = new();
 }
 
 public class OrganizationMemberDto
@@ -178,4 +209,43 @@ public class InviteValidationDto
     public DateTime? ExpiresAt { get; set; }
     public bool UserExists { get; set; }
     public string Message { get; set; } = string.Empty;
+}
+
+public class OrganizationInvoiceDto
+{
+    public Guid Id { get; set; }
+    public Guid OrganizationId { get; set; }
+    public string InvoiceNumber { get; set; } = string.Empty;
+    public DateTime BillingPeriodStart { get; set; }
+    public DateTime BillingPeriodEnd { get; set; }
+    public string BillingCycle { get; set; } = "monthly";
+    public string BillingModel { get; set; } = "ActiveSeatMetered";
+    public int BillableSeatsCount { get; set; }
+    public int ActiveSeatsSnapshot { get; set; }
+    public int PendingSeatsSnapshot { get; set; }
+    public int RevokedSeatsSnapshot { get; set; }
+    public decimal UnitPricePerSeat { get; set; }
+    public decimal TotalAmount { get; set; }
+    public string Currency { get; set; } = "GEL";
+    public string Status { get; set; } = "Pending";
+    public DateTime? PaidAt { get; set; }
+    public string? PaymentReference { get; set; }
+    public string? Notes { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public class GenerateOrganizationInvoiceDto
+{
+    public Guid? OrganizationId { get; set; }
+
+    [MaxLength(500)]
+    public string? Notes { get; set; }
+}
+
+public class PayOrganizationInvoiceDto
+{
+    public Guid? OrganizationId { get; set; }
+
+    [MaxLength(128)]
+    public string? PaymentReference { get; set; }
 }

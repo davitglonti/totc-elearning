@@ -9,5 +9,7 @@ public enum OrganizationAuditAction
     UpdatedSeatLimit,
     InvitedMember,
     ActivatedMember,
-    RevokedMember
+    RevokedMember,
+    GeneratedInvoice,
+    PaidInvoice
 }

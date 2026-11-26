@@ -225,8 +225,13 @@ public class AdminService : IAdminService
         };
     }
 
-    public async Task<bool> UpdateUserRoleAsync(Guid userId, string role)
+    public async Task<bool> UpdateUserRoleAsync(Guid userId, string role, Guid? currentAdminId = null)
     {
+        if (currentAdminId.HasValue && currentAdminId.Value == userId)
+        {
+            throw new InvalidOperationException("You cannot change your own administrator role.");
+        }
+
         var user = await _context.Users.FindAsync(userId);
         if (user == null) throw new KeyNotFoundException("User not found.");
 
