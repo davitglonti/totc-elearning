@@ -4,6 +4,7 @@ using System.Threading.RateLimiting;
 using Elearning.API.Health;
 using Elearning.Application.Interfaces;
 using Elearning.Infrastructure.Data;
+using Elearning.Infrastructure.Security;
 using Elearning.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -13,41 +14,51 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
-var builder = WebApplication.CreateBuilder(args);
+var isMigrateOnly = args.Any(a => string.Equals(a, "--migrate-only", StringComparison.OrdinalIgnoreCase));
+var hostArgs = args.Where(a => !string.Equals(a, "--migrate-only", StringComparison.OrdinalIgnoreCase)).ToArray();
 
-// Load .env file into environment variables if present (workspace root or parent dirs)
-var currentDirectory = Directory.GetCurrentDirectory();
-var envCandidates = new[] { currentDirectory, Path.Combine(currentDirectory, ".."), Path.Combine(currentDirectory, "..", "..") };
-foreach (var dir in envCandidates)
+var builder = WebApplication.CreateBuilder(hostArgs);
+
+// Load .env and appsettings.Local.json ONLY in Development (Production must rely strictly on env secrets)
+if (builder.Environment.IsDevelopment())
 {
-    var envFilePath = Path.Combine(dir, ".env");
-    if (File.Exists(envFilePath))
+    var currentDirectory = Directory.GetCurrentDirectory();
+    var envCandidates = new[] { currentDirectory, Path.Combine(currentDirectory, ".."), Path.Combine(currentDirectory, "..", "..") };
+    foreach (var dir in envCandidates)
     {
-        foreach (var rawLine in File.ReadAllLines(envFilePath))
+        var envFilePath = Path.Combine(dir, ".env");
+        if (File.Exists(envFilePath))
         {
-            var line = rawLine.Trim();
-            if (string.IsNullOrWhiteSpace(line) || line.StartsWith("#")) continue;
-            var splitIndex = line.IndexOf('=');
-            if (splitIndex > 0)
+            foreach (var rawLine in File.ReadAllLines(envFilePath))
             {
-                var envKey = line.Substring(0, splitIndex).Trim();
-                var envVal = line.Substring(splitIndex + 1).Trim().Trim('"').Trim('\'');
-                Environment.SetEnvironmentVariable(envKey, envVal);
-                builder.Configuration[envKey] = envVal;
-                if (envKey.Contains("__"))
+                var line = rawLine.Trim();
+                if (string.IsNullOrWhiteSpace(line) || line.StartsWith("#")) continue;
+                var splitIndex = line.IndexOf('=');
+                if (splitIndex > 0)
                 {
-                    builder.Configuration[envKey.Replace("__", ":")] = envVal;
+                    var envKey = line.Substring(0, splitIndex).Trim();
+                    var envVal = line.Substring(splitIndex + 1).Trim().Trim('"').Trim('\'');
+                    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(envKey)))
+                    {
+                        Environment.SetEnvironmentVariable(envKey, envVal);
+                        builder.Configuration[envKey] = envVal;
+                        if (envKey.Contains("__"))
+                        {
+                            builder.Configuration[envKey.Replace("__", ":")] = envVal;
+                        }
+                    }
                 }
             }
+            break;
         }
-        break;
     }
+
+    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 }
 
-// Load optional local configuration, environment variables, and command-line arguments
-builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+// Environment variables and command-line arguments always have highest precedence
 builder.Configuration.AddEnvironmentVariables();
-builder.Configuration.AddCommandLine(args);
+builder.Configuration.AddCommandLine(hostArgs);
 
 // Configure Kestrel to support large video file uploads (up to 2 GB)
 builder.WebHost.ConfigureKestrel(options =>
@@ -63,10 +74,16 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(optio
     options.MultipartHeadersLengthLimit = int.MaxValue;
 });
 
-// 1. Configure Database Connection
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
-    ?? "Host=localhost;Port=5432;Database=elearning;Username=postgres;Password=postgres";
-var useSqlServer = connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase);
+// 1. Configure & Validate Database Connection Security
+var isProduction = !builder.Environment.IsDevelopment();
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+DatabaseSecurityValidator.ValidateConnectionString(
+    connectionString,
+    isProduction: isProduction,
+    requireLeastPrivilegeUsername: !isMigrateOnly);
+
+var useSqlServer = connectionString!.Contains("Server=", StringComparison.OrdinalIgnoreCase)
+    && !connectionString.Contains("Host=", StringComparison.OrdinalIgnoreCase);
 
 builder.Services.AddDbContext<ElearningDbContext>(options =>
 {
@@ -80,6 +97,16 @@ builder.Services.AddDbContext<ElearningDbContext>(options =>
         options.UseNpgsql(connectionString);
     }
 });
+
+if (isMigrateOnly)
+{
+    var migrateHost = builder.Build();
+    using var migrateScope = migrateHost.Services.CreateScope();
+    var migrateDb = migrateScope.ServiceProvider.GetRequiredService<ElearningDbContext>();
+    await migrateDb.Database.MigrateAsync();
+    migrateHost.Logger.LogInformation("[TOTC LMS] Database migrations applied successfully (--migrate-only).");
+    return;
+}
 
 // 2. Register Application and Infrastructure Services
 builder.Services.AddMemoryCache();
@@ -490,7 +517,7 @@ app.MapHealthChecks("/health", new HealthCheckOptions
     ResponseWriter = HealthCheckResponseWriter.WriteResponse
 });
 
-// 9. Automatic Database Migration and Seeding
+// 9. Automatic Database Verification, Migration, and Seeding
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -500,17 +527,26 @@ using (var scope = app.Services.CreateScope())
 
     try
     {
-        await dbContext.Database.MigrateAsync();
+        if (!env.IsDevelopment() && dbContext.Database.IsNpgsql())
+        {
+            await DatabaseSecurityValidator.VerifyLeastPrivilegeAsync(dbContext);
+        }
+
+        var pendingMigrations = await dbContext.Database.GetPendingMigrationsAsync();
+        if (pendingMigrations.Any())
+        {
+            await dbContext.Database.MigrateAsync();
+        }
 
         await SeedData.InitializeAsync(dbContext, config, env);
         await SeedData.EnrichInstructorProfilesAsync(dbContext);
         await SeedData.EnrichModuleQuizzesAsync(dbContext);
         await SeedData.SeedPromoCodesAsync(dbContext);
-        app.Logger.LogInformation("[TOTC LMS] Database migrated and initialized successfully.");
+        app.Logger.LogInformation("[TOTC LMS] Database verified, migrated, and initialized successfully.");
     }
     catch (Exception ex)
     {
-        app.Logger.LogCritical(ex, "[TOTC LMS] Fatal error during database migration/initialization. Terminating host.");
+        app.Logger.LogCritical(ex, "[TOTC LMS] Fatal error during database verification/migration/initialization. Terminating host.");
         throw;
     }
 }
