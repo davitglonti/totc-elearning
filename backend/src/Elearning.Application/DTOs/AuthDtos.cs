@@ -78,6 +78,7 @@ public class UserProfileDto
     public bool HasActiveOrganizationAccess { get; set; }
     public string? ActiveOrganizationName { get; set; }
     public List<ManagedOrganizationSummaryDto> ManagedOrganizations { get; set; } = new();
+    public string? NewToken { get; set; }
 }
 
 public class UpdateProfileDto

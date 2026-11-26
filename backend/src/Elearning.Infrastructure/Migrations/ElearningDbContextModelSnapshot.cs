@@ -1198,6 +1198,9 @@ namespace Elearning.Infrastructure.Migrations
                     b.Property<string>("SubscriptionPlan")
                         .HasColumnType("text");
 
+                    b.Property<int>("TokenVersion")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 

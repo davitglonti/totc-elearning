@@ -293,8 +293,8 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
     setUploadingArtwork(true);
     try {
       const res = await api.instructor.uploadMedia(file, true);
-      const fullUrl = res.url?.startsWith('/') ? `http://localhost:5000${res.url}` : res.url;
-      setThumbnailUrl(fullUrl);
+      const savedUrl = res.url?.startsWith('/') ? res.url : `/${res.url}`;
+      setThumbnailUrl(res.url ? savedUrl : res.url);
       setSuccessMessage('✓ კურსის გარეკანის სურათი წარმატებით აიტვირთა!');
       setTimeout(() => setSuccessMessage(''), 3000);
     } catch (err) {
@@ -315,7 +315,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
 
     try {
       const res = await api.instructor.uploadMedia(file, false);
-      const fullUrl = res.url?.startsWith('/') ? `http://localhost:5000${res.url}` : res.url;
+      const fullUrl = res.url?.startsWith('/') ? res.url : (res.url || '');
 
       const sizeStr = file.size > 1024 * 1024
         ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`

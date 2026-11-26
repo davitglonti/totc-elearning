@@ -2,6 +2,8 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Elearning.Application.Interfaces;
+using Elearning.Infrastructure.Data;
+using Elearning.Infrastructure.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
@@ -39,7 +41,7 @@ public class MediaController : BaseApiController
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetSecureMedia(string fileName, [FromQuery] string? token = null)
     {
-        var principal = ResolvePrincipal(token);
+        var principal = await ResolvePrincipalAsync(token);
         var userId = GetUserIdFromPrincipal(principal);
         var isAdmin = principal?.IsInRole("Admin") == true || (principal?.FindFirst(ClaimTypes.Role)?.Value == "Admin");
 
@@ -77,7 +79,7 @@ public class MediaController : BaseApiController
         return PhysicalFile(filePath, contentType, downloadName, enableRangeProcessing: true);
     }
 
-    private ClaimsPrincipal? ResolvePrincipal(string? queryToken)
+    private async Task<ClaimsPrincipal?> ResolvePrincipalAsync(string? queryToken)
     {
         if (User.Identity?.IsAuthenticated == true)
         {
@@ -101,10 +103,23 @@ public class MediaController : BaseApiController
             {
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = new SymmetricSecurityKey(key),
-                ValidateIssuer = false,
-                ValidateAudience = false,
-                ClockSkew = TimeSpan.FromMinutes(5)
+                ValidateIssuer = true,
+                ValidIssuer = _configuration["Jwt:Issuer"] ?? "TOTC-LMS",
+                ValidateAudience = true,
+                ValidAudience = _configuration["Jwt:Audience"] ?? "TOTC-Students",
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero
             }, out _);
+
+            var dbContext = HttpContext?.RequestServices.GetService(typeof(ElearningDbContext)) as ElearningDbContext;
+            if (dbContext != null)
+            {
+                var (isValid, _) = await JwtTokenValidationHelper.ValidateTokenAsync(principal, dbContext);
+                if (!isValid)
+                {
+                    return null;
+                }
+            }
 
             return principal;
         }
@@ -117,7 +132,9 @@ public class MediaController : BaseApiController
     private static Guid? GetUserIdFromPrincipal(ClaimsPrincipal? principal)
     {
         if (principal == null) return null;
-        var claim = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? principal.FindFirst("sub")?.Value;
+        var claim = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? principal.FindFirst("nameid")?.Value
+            ?? principal.FindFirst("sub")?.Value;
         return Guid.TryParse(claim, out var id) ? id : null;
     }
 }

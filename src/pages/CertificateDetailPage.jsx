@@ -4,7 +4,7 @@ import {
   ShieldCheck, CheckCircle2, GraduationCap, Calendar, User, 
   BookOpen, ExternalLink, Sparkles, Download, Clock, Star
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, getCertificateDownloadUrl } from '../services/api';
 
 export default function CertificateDetailPage({ 
   certificateData, 
@@ -85,7 +85,7 @@ export default function CertificateDetailPage({
 
   const handlePrintOrDownload = () => {
     if (cert?.certificateNumber) {
-      window.open(`http://localhost:5000/api/certificates/${cert.certificateNumber}/download`, '_blank');
+      window.open(getCertificateDownloadUrl(cert.certificateNumber), '_blank');
     } else {
       window.print();
     }

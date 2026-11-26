@@ -5,7 +5,7 @@ import {
   Trophy, GraduationCap, Printer, Copy, CheckCheck, X,
   Receipt, ShieldCheck, FileDown, CheckSquare, XCircle
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, getCertificateDownloadUrl } from '../services/api';
 
 function formatWatchedTime(seconds) {
   const sec = Math.max(0, Math.round(Number(seconds || 0)));
@@ -843,7 +843,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           onClick={() => {
-                            window.open(`http://localhost:5000/api/certificates/${cert.certificateNumber}/download`, '_blank');
+                            window.open(getCertificateDownloadUrl(cert.certificateNumber), '_blank');
                           }}
                           className="py-2.5 px-3 rounded-full font-semibold text-xs bg-slate-100 text-totc-navy hover:bg-slate-200 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                           title="სერტიფიკატის ბეჭდვა ან PDF ფაილად ჩამოტვირთვა"

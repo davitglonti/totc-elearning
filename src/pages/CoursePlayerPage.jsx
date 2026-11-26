@@ -4,7 +4,7 @@ import {
   HelpCircle, Download, MessageSquare, FileText, Sparkles, 
   Trophy, ArrowRight, Timer, ShieldCheck
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, resolveBackendUrl, getCertificateDownloadUrl } from '../services/api';
 import BunnyPlayer from '../components/BunnyPlayer';
 import { 
   useExamProctoring,
@@ -118,12 +118,12 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const courseId = targetCourseId;
   const courseData = courseContent;
 
-  // Helper to ensure local uploaded videos resolve to the backend server
+  // Helper to ensure local uploaded videos resolve cleanly across environments
   const resolveVideoUrl = (url) => {
     if (!url) return '';
     const trimmed = String(url).trim();
-    if (trimmed.startsWith('/uploads/')) {
-      return `http://localhost:5000${trimmed}`;
+    if (trimmed.startsWith('/uploads/') || trimmed.startsWith('/api/')) {
+      return resolveBackendUrl(trimmed);
     }
     return trimmed;
   };
@@ -619,7 +619,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
 
   const handleDownloadPdf = () => {
     if (earnedCertificate?.certificateNumber) {
-      window.open(`http://localhost:5000/api/certificates/${earnedCertificate.certificateNumber}/download`, '_blank');
+      window.open(getCertificateDownloadUrl(earnedCertificate.certificateNumber), '_blank');
     } else {
       window.print();
     }

@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Elearning.Application.Interfaces;
 using Elearning.Domain.Entities;
+using Elearning.Infrastructure.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
@@ -39,7 +41,8 @@ public class TokenService : ITokenService
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Email, user.Email),
             new(ClaimTypes.Name, user.FullName),
-            new(ClaimTypes.Role, user.Role.ToString())
+            new(ClaimTypes.Role, user.Role.ToString()),
+            new(JwtTokenValidationHelper.TokenVersionClaimType, user.TokenVersion.ToString(CultureInfo.InvariantCulture))
         };
 
         var tokenDescriptor = new SecurityTokenDescriptor

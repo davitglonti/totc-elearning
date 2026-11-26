@@ -235,8 +235,13 @@ public class AdminService : IAdminService
             throw new ArgumentException($"Invalid role '{role}'. Valid roles: Student, Instructor, Admin.");
         }
 
-        user.Role = parsedRole;
-        await _context.SaveChangesAsync();
+        if (user.Role != parsedRole)
+        {
+            user.Role = parsedRole;
+            user.TokenVersion++;
+            user.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
         return true;
     }
 

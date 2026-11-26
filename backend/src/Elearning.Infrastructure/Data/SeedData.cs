@@ -63,6 +63,7 @@ public static class SeedData
                         legacyAdmin.IsDeleted = true;
                         legacyAdmin.DeletedAt = DateTime.UtcNow;
                         legacyAdmin.Role = UserRole.Student;
+                        legacyAdmin.TokenVersion++;
                         await context.SaveChangesAsync();
                     }
                 }
@@ -76,6 +77,10 @@ public static class SeedData
             {
                 if (existingTargetAdmin.Role != UserRole.Admin || existingTargetAdmin.IsDeleted)
                 {
+                    if (existingTargetAdmin.Role != UserRole.Admin)
+                    {
+                        existingTargetAdmin.TokenVersion++;
+                    }
                     existingTargetAdmin.Role = UserRole.Admin;
                     existingTargetAdmin.IsDeleted = false;
                     existingTargetAdmin.DeletedAt = null;

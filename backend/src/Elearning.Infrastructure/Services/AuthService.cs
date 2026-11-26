@@ -304,6 +304,7 @@ public class AuthService : IAuthService
         if (dto.Website != null)
             user.Website = dto.Website.Trim();
 
+        var passwordChanged = false;
         if (!string.IsNullOrWhiteSpace(dto.NewPassword))
         {
             if (string.IsNullOrWhiteSpace(dto.CurrentPassword) || !BCrypt.Net.BCrypt.Verify(dto.CurrentPassword, user.PasswordHash))
@@ -311,10 +312,18 @@ public class AuthService : IAuthService
                 throw new InvalidOperationException("Current password is incorrect.");
             }
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
+            user.TokenVersion++;
+            user.UpdatedAt = DateTime.UtcNow;
+            passwordChanged = true;
         }
 
         await _context.SaveChangesAsync();
-        return await MapToProfileAsync(user);
+        var profile = await MapToProfileAsync(user);
+        if (passwordChanged)
+        {
+            profile.NewToken = _tokenService?.GenerateToken(user);
+        }
+        return profile;
     }
 
     public async Task<InstructorPublicProfileDto> GetInstructorPublicProfileAsync(string idOrName)
@@ -375,7 +384,11 @@ public class AuthService : IAuthService
             throw new KeyNotFoundException($"Instructor '{idOrName}' was not found.");
         }
 
-        var authored = user.AuthoredCourses.ToList();
+        var authored = user.AuthoredCourses
+            .Where(c => !c.IsDeleted
+                && c.IsPublished
+                && string.Equals(c.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+            .ToList();
         var allReviews = authored.SelectMany(c => c.Reviews).ToList();
         var totalStudents = authored.Sum(c => c.Enrollments.Count);
         var avgRating = allReviews.Any() ? Math.Round(allReviews.Average(r => r.Rating), 1) : 4.9;
@@ -492,10 +505,11 @@ public class AuthService : IAuthService
             throw new InvalidOperationException("აღდგენის ტოკენი არასწორია ან ვადაგასულია.");
         }
 
-        // Apply new hashed password using BCrypt and invalidate one-time reset token
+        // Apply new hashed password using BCrypt, invalidate one-time reset token, and revoke all existing JWT sessions
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
         user.PasswordResetTokenHash = null;
         user.PasswordResetTokenExpiresAt = null;
+        user.TokenVersion++;
         user.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();

@@ -24,9 +24,10 @@ public class User : BaseEntity
     public string? SubscriptionPlan { get; set; } // "Pro", "Enterprise"
     public DateTime? SubscriptionExpiresAt { get; set; }
 
-    // Password Reset
+    // Password Reset & Session Token Revocation
     public string? PasswordResetTokenHash { get; set; }
     public DateTime? PasswordResetTokenExpiresAt { get; set; }
+    public int TokenVersion { get; set; } = 1;
 
     // Navigation properties
     public ICollection<Course> AuthoredCourses { get; set; } = new List<Course>();

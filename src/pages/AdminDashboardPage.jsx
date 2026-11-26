@@ -6,7 +6,7 @@ import {
   Video, Layers, Settings as SettingsIcon, Layout, Bell, Sparkles, UserPlus,
   Menu, ChevronRight, Database, Building2
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, getSwaggerUrl } from '../services/api';
 import { adminApi } from '../services/api/adminApi';
 import { useSettings, defaultHomeContent } from '../context/SettingsContext';
 
@@ -911,7 +911,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                 </div>
 
                 <a
-                  href="http://localhost:5000/swagger"
+                  href={getSwaggerUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-full py-2 px-3 rounded-xl text-[11px] font-bold text-slate-600 hover:text-totc-navy hover:bg-slate-100 flex items-center justify-between transition-all"
@@ -976,7 +976,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                 </button>
 
                 <a
-                  href="http://localhost:5000/swagger"
+                  href={getSwaggerUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-4 py-3 rounded-full font-bold text-xs bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-sm flex items-center gap-2 shrink-0"

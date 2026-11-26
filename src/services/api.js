@@ -3,7 +3,14 @@
  * Modular domain-driven architecture re-exporting client modules.
  */
 
-import { request, API_BASE } from './api/httpClient';
+import {
+  request,
+  API_BASE,
+  API_ORIGIN,
+  resolveBackendUrl,
+  getCertificateDownloadUrl,
+  getSwaggerUrl,
+} from './api/httpClient';
 import { authApi, usersApi } from './api/authApi';
 import { coursesApi, categoriesApi, reviewsApi } from './api/coursesApi';
 import { enrollmentsApi, learningApi, quizzesApi } from './api/learningApi';
@@ -17,6 +24,10 @@ import { adminOrganizationsApi, companyApi } from './api/organizationsApi';
 export {
   request,
   API_BASE,
+  API_ORIGIN,
+  resolveBackendUrl,
+  getCertificateDownloadUrl,
+  getSwaggerUrl,
   authApi,
   usersApi,
   coursesApi,

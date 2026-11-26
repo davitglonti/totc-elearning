@@ -33,6 +33,8 @@ COPY --from=build /app/dist /usr/share/nginx/html
 
 # Copy custom reverse proxy and security configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
+COPY docker/nginx/proxy-params.conf /etc/nginx/snippets/proxy-params.conf
 
 # Set permissions for nginx user
 RUN chown -R nginx:nginx /usr/share/nginx/html && \

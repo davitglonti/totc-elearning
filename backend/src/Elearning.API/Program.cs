@@ -180,6 +180,22 @@ builder.Services.AddAuthentication(options =>
         ValidateLifetime = true,
         ClockSkew = TimeSpan.Zero
     };
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var dbContext = context.HttpContext.RequestServices.GetRequiredService<ElearningDbContext>();
+            var (isValid, failureReason) = await JwtTokenValidationHelper.ValidateTokenAsync(
+                context.Principal,
+                dbContext,
+                context.HttpContext.RequestAborted);
+
+            if (!isValid)
+            {
+                context.Fail(failureReason ?? "Token is invalid or has been revoked.");
+            }
+        }
+    };
 });
 
 builder.Services.AddAuthorization();

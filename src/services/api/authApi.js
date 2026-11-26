@@ -140,10 +140,14 @@ export const usersApi = {
     return request('/users/profile');
   },
   async updateProfile(profileData) {
-    return request('/users/profile', {
+    const data = await request('/users/profile', {
       method: 'PUT',
       body: JSON.stringify(profileData),
     });
+    if (data?.newToken) {
+      localStorage.setItem('totc_token', data.newToken);
+    }
+    return data;
   },
   async getInstructorProfile(idOrName) {
     return request(`/users/instructors/${encodeURIComponent(idOrName)}`);

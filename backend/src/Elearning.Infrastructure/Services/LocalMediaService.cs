@@ -194,6 +194,7 @@ public class LocalMediaService : IMediaService
         // 1. Search lessons where ResourcesJson or VideoUrl references this file
         var matchedLessons = await _context.Lessons
             .Include(l => l.Section)
+                .ThenInclude(s => s!.Course)
             .Where(l => (l.ResourcesJson != null && l.ResourcesJson.Contains(cleanName)) ||
                         (l.VideoUrl != null && l.VideoUrl.Contains(cleanName)))
             .ToListAsync();
@@ -212,8 +213,13 @@ public class LocalMediaService : IMediaService
             return false;
         }
 
-        // 2. Allow if any containing lesson is marked Free Preview
-        if (matchedLessons.Any(l => l.IsFreePreview))
+        // 2. Allow free preview ONLY when parent course is published and approved
+        if (matchedLessons.Any(l =>
+            l.IsFreePreview
+            && l.Section?.Course != null
+            && !l.Section.Course.IsDeleted
+            && l.Section.Course.IsPublished
+            && string.Equals(l.Section.Course.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase)))
         {
             return true;
         }
@@ -235,11 +241,13 @@ public class LocalMediaService : IMediaService
             return true;
         }
 
-        // 3. Collect relevant course IDs
+        // 3. Collect accessible course IDs (unpublished/unapproved courses restricted to course author or admin)
         var courseIds = matchedLessons
-            .Select(l => l.Section?.CourseId)
-            .Where(id => id.HasValue)
-            .Select(id => id!.Value)
+            .Select(l => l.Section?.Course)
+            .Where(c => c != null && !c.IsDeleted && (
+                (c.IsPublished && string.Equals(c.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+                || c.InstructorId == currentUser.Id))
+            .Select(c => c!.Id)
             .Distinct()
             .ToList();
 

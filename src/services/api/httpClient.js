@@ -1,7 +1,31 @@
 /**
  * Generic HTTP client with automatic JWT Authorization header injection.
  */
-export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+export const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+
+export const API_ORIGIN = /^https?:\/\//i.test(API_BASE)
+  ? new URL(API_BASE).origin
+  : '';
+
+/**
+ * Resolves a backend path (/uploads/... or /api/...) against API_ORIGIN when configured,
+ * preserving relative paths when proxied through Vite or Nginx.
+ */
+export function resolveBackendUrl(path) {
+  if (!path) return '';
+  const trimmed = String(path).trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const normalized = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return `${API_ORIGIN}${normalized}`;
+}
+
+export function getCertificateDownloadUrl(certificateNumber) {
+  return `${API_BASE}/certificates/${encodeURIComponent(certificateNumber)}/download`;
+}
+
+export function getSwaggerUrl() {
+  return `${API_ORIGIN}/swagger`;
+}
 
 export async function request(endpoint, options = {}) {
   const token = localStorage.getItem('totc_token');
