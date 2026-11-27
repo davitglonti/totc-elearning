@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   Check, Star, ArrowRight, HelpCircle, Sparkles, ShieldCheck, 
   Zap, X, CreditCard, Calendar, Clock, AlertTriangle, Download, 
-  BookOpen, ExternalLink, RefreshCw, Lock, User, Shield, CheckCircle2
+  BookOpen, ExternalLink, RefreshCw, Lock, User, Shield, CheckCircle2, Bot
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useSettings, defaultMembershipContent } from '../context/SettingsContext';
@@ -13,6 +13,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
   const headerContent = membershipContent.header || defaultMembershipContent.header;
 
   const [annualBilling, setAnnualBilling] = useState(true);
+  const [proWithAi, setProWithAi] = useState(false);
   const [selectedPlanModal, setSelectedPlanModal] = useState(null);
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [subscriptionSuccess, setSubscriptionSuccess] = useState(null);
@@ -35,51 +36,59 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
     ? membershipContent.plans
     : defaultMembershipContent.plans;
 
+  const formatPlanCard = (plan) => {
+    const isFree = plan.planId === 'Free' || (Number(plan.monthlyPrice) === 0 && Number(plan.annualMonthlyPrice) === 0);
+    const isCorporate = plan.planId === 'Enterprise' || plan.id === 'enterprise' || plan.isCorporate || plan.planId?.toLowerCase?.() === 'enterprise';
+    const curr = plan.currency || '₾';
+
+    let displayPrice = `${curr}0`;
+    let displayPeriod = plan.periodText || 'უფასო სამუდამოდ';
+
+    if (isCorporate) {
+      displayPrice = 'მოთხოვნით';
+      displayPeriod = 'ინდივიდუალური გაანგარიშება';
+    } else if (!isFree) {
+      if (annualBilling) {
+        const mPrice = plan.annualMonthlyPrice !== undefined ? plan.annualMonthlyPrice : plan.monthlyPrice;
+        const fullAnnual = plan.annualFullPrice || (mPrice * 12);
+        displayPrice = `${curr}${mPrice}`;
+        displayPeriod = `/ თვეში (წლიური ${curr}${fullAnnual})`;
+      } else {
+        displayPrice = `${curr}${plan.monthlyPrice}`;
+        displayPeriod = plan.periodText || '/ თვეში';
+      }
+    }
+
+    let btnStyle = 'bg-gray-100 text-totc-navy hover:bg-gray-200';
+    if (plan.buttonStyle === 'primary' || plan.isPopular) {
+      btnStyle = 'bg-totc-teal text-white hover:bg-totc-teal-dark shadow-lg shadow-totc-teal/30';
+    } else if (plan.buttonStyle === 'dark' || isCorporate) {
+      btnStyle = 'bg-totc-navy text-white hover:bg-slate-800 shadow-lg';
+    } else if (plan.buttonStyle && plan.buttonStyle.includes(' ')) {
+      btnStyle = plan.buttonStyle;
+    }
+
+    return {
+      ...plan,
+      isCorporate,
+      price: displayPrice,
+      period: displayPeriod,
+      buttonStyle: btnStyle,
+      buttonText: isCorporate
+        ? 'კორპორატიული შეთავაზების მიღება'
+        : (plan.buttonText || (isFree ? 'მიმდინარე უფასო პაკეტი' : `${plan.name}-ის გააქტიურება`))
+    };
+  };
+
   const plans = rawPlans
     .filter(p => p.isEnabled !== false)
-    .map(plan => {
-      const isFree = plan.planId === 'Free' || (Number(plan.monthlyPrice) === 0 && Number(plan.annualMonthlyPrice) === 0);
-      const isCorporate = plan.planId === 'Enterprise' || plan.id === 'enterprise' || plan.isCorporate || plan.planId?.toLowerCase?.() === 'enterprise';
-      const curr = plan.currency || '₾';
+    .map(formatPlanCard);
 
-      let displayPrice = `${curr}0`;
-      let displayPeriod = plan.periodText || 'უფასო სამუდამოდ';
-
-      if (isCorporate) {
-        displayPrice = 'მოთხოვნით';
-        displayPeriod = 'ინდივიდუალური გაანგარიშება';
-      } else if (!isFree) {
-        if (annualBilling) {
-          const mPrice = plan.annualMonthlyPrice !== undefined ? plan.annualMonthlyPrice : plan.monthlyPrice;
-          const fullAnnual = plan.annualFullPrice || (mPrice * 12);
-          displayPrice = `${curr}${mPrice}`;
-          displayPeriod = `/ თვეში (წლიური ${curr}${fullAnnual})`;
-        } else {
-          displayPrice = `${curr}${plan.monthlyPrice}`;
-          displayPeriod = plan.periodText || '/ თვეში';
-        }
-      }
-
-      let btnStyle = 'bg-gray-100 text-totc-navy hover:bg-gray-200';
-      if (plan.buttonStyle === 'primary' || plan.isPopular) {
-        btnStyle = 'bg-totc-teal text-white hover:bg-totc-teal-dark shadow-lg shadow-totc-teal/30';
-      } else if (plan.buttonStyle === 'dark' || isCorporate) {
-        btnStyle = 'bg-totc-navy text-white hover:bg-slate-800 shadow-lg';
-      } else if (plan.buttonStyle && plan.buttonStyle.includes(' ')) {
-        btnStyle = plan.buttonStyle;
-      }
-
-      return {
-        ...plan,
-        isCorporate,
-        price: displayPrice,
-        period: displayPeriod,
-        buttonStyle: btnStyle,
-        buttonText: isCorporate
-          ? 'კორპორატიული შეთავაზების მიღება'
-          : (plan.buttonText || (isFree ? 'მიმდინარე უფასო პაკეტი' : `${plan.name}-ის გააქტიურება`))
-      };
-    });
+  const aiSection = membershipContent.aiSection || defaultMembershipContent.aiSection;
+  const aiPlans = (aiSection?.plans || defaultMembershipContent.aiSection.plans)
+    .filter(p => p.isEnabled !== false)
+    .map(formatPlanCard);
+  const proAiPlan = aiPlans.find(p => p.planId?.toLowerCase() === 'proai') || null;
 
   const handleSelectPlan = (plan) => {
     if (plan.isCorporate || plan.planId === 'Enterprise' || plan.id === 'enterprise' || plan.planId?.toLowerCase?.() === 'enterprise') {
@@ -292,11 +301,17 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                 
                 {/* Left side details */}
                 <div className="lg:col-span-8 space-y-5">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="px-3.5 py-1 rounded-full bg-amber-400 text-totc-navy font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow">
                       <Sparkles className="w-3.5 h-3.5 fill-totc-navy" />
                       აქტიური პაკეტი
                     </span>
+                    {currentUser?.hasAiSubscription && (
+                      <span className="px-3 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/40 text-emerald-100 font-bold text-xs inline-flex items-center gap-1.5">
+                        <Bot className="w-3.5 h-3.5" />
+                        AI ასისტენტი აქტიურია
+                      </span>
+                    )}
                     <span className="text-white/80 text-xs font-medium">
                       განახლდება: {formattedExpiryDate}
                     </span>
@@ -443,10 +458,10 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
           /* =====================================================================
              VIEW B: PUBLIC MEMBERSHIP PRICING TIERS (When not subscribed)
              ===================================================================== */
-          <div className="space-y-12 animate-in fade-in duration-300">
+          <div className="space-y-8 animate-in fade-in duration-300">
             
             {/* Header */}
-            <div className="text-center max-w-3xl mx-auto space-y-4">
+            <div className="text-center max-w-3xl mx-auto space-y-3">
               {viewOtherPlans && (
                 <button
                   onClick={() => setViewOtherPlans(false)}
@@ -467,7 +482,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
               </p>
 
               {/* Billing Switch */}
-              <div className="flex items-center justify-center gap-4 pt-6">
+              <div className="flex items-center justify-center gap-4 pt-3">
                 <span className={`text-sm font-semibold ${!annualBilling ? 'text-totc-navy' : 'text-totc-gray'}`}>
                   {headerContent.monthlyBillingText || 'ყოველთვიური გადახდა'}
                 </span>
@@ -498,29 +513,47 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
 
             {/* Pricing Cards */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch mb-20">
-              {plans.map((plan, index) => (
+              {plans.map((plan, index) => {
+                const isProCard = plan.planId?.toLowerCase() === 'pro';
+                const canToggleAi = isProCard && Boolean(proAiPlan) && aiSection?.isEnabled !== false;
+                const activeProAi = canToggleAi && proWithAi;
+                const effectivePlan = activeProAi ? proAiPlan : plan;
+                const proMonthlyDelta = canToggleAi
+                  ? Math.max(
+                      0,
+                      annualBilling
+                        ? Number(proAiPlan.annualMonthlyPrice ?? proAiPlan.monthlyPrice ?? 0) - Number(plan.annualMonthlyPrice ?? plan.monthlyPrice ?? 0)
+                        : Number(proAiPlan.monthlyPrice ?? 0) - Number(plan.monthlyPrice ?? 0)
+                    )
+                  : 0;
+
+                return (
                 <div
                   key={index}
                   className={`bg-white rounded-[28px] p-8 flex flex-col justify-between border transition-all duration-300 relative ${
-                    plan.isPopular
+                    effectivePlan.isPopular || plan.isPopular
                       ? 'border-totc-teal shadow-2xl scale-105 z-10'
                       : 'border-gray-100 shadow-sm hover:shadow-lg'
                   }`}
                 >
-                  {plan.isPopular && (
+                  {(effectivePlan.isPopular || plan.isPopular) && (
                     <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-totc-orange text-white text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1.5">
                       <Star className="w-3.5 h-3.5 fill-white" />
-                      ყველაზე პოპულარული
+                      {activeProAi ? 'Pro + AI კომბო' : 'ყველაზე პოპულარული'}
                     </div>
                   )}
 
                   <div className="space-y-6">
                     <div>
-                      <h3 className="font-poppins font-bold text-xl text-totc-navy mb-2">{plan.name}</h3>
-                      <p className="text-totc-gray text-xs leading-relaxed">{plan.desc}</p>
+                      <h3 className="font-poppins font-bold text-xl text-totc-navy mb-2">
+                        {activeProAi ? proAiPlan.name : plan.name}
+                      </h3>
+                      <p className="text-totc-gray text-xs leading-relaxed">
+                        {activeProAi ? proAiPlan.desc : plan.desc}
+                      </p>
                     </div>
 
-                    <div className="border-t border-b border-gray-100 py-6 space-y-1">
+                    <div className="border-t border-b border-gray-100 py-5 space-y-3">
                       {plan.isCorporate ? (
                         <div className="py-1">
                           <span className="font-poppins font-black text-3xl sm:text-4xl text-totc-navy tracking-tight block">
@@ -531,12 +564,44 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                           </span>
                         </div>
                       ) : (
-                        <div className="flex items-baseline gap-1">
-                          <span className="font-poppins font-black text-4xl sm:text-5xl text-totc-navy">
-                            {plan.price}
-                          </span>
-                          <span className="text-totc-gray text-xs font-medium">{plan.period}</span>
-                        </div>
+                        <>
+                          <div className="flex items-baseline gap-1">
+                            <span className="font-poppins font-black text-4xl sm:text-5xl text-totc-navy transition-all">
+                              {effectivePlan.price}
+                            </span>
+                            <span className="text-totc-gray text-xs font-medium">{effectivePlan.period}</span>
+                          </div>
+
+                          {canToggleAi && (
+                            <button
+                              type="button"
+                              onClick={() => setProWithAi(prev => !prev)}
+                              aria-pressed={proWithAi}
+                              className={`w-full px-3.5 py-2.5 rounded-2xl border text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                                proWithAi
+                                  ? 'bg-gradient-to-r from-totc-navy to-totc-teal text-white border-totc-teal shadow-md'
+                                  : 'bg-teal-50/70 hover:bg-teal-50 text-totc-navy border-teal-200'
+                              }`}
+                            >
+                              <span className="inline-flex items-center gap-2">
+                                <Bot className={`w-4 h-4 ${proWithAi ? 'text-amber-300' : 'text-totc-teal'}`} />
+                                <span>With AI</span>
+                                {proMonthlyDelta > 0 && (
+                                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                                    proWithAi ? 'bg-white/20 text-white' : 'bg-white text-totc-teal border border-teal-200'
+                                  }`}>
+                                    +{plan.currency || '₾'}{proMonthlyDelta}/თვე
+                                  </span>
+                                )}
+                              </span>
+                              <span className={`w-10 h-5 rounded-full p-0.5 transition-colors flex items-center ${
+                                proWithAi ? 'bg-amber-400 justify-end' : 'bg-gray-300 justify-start'
+                              }`}>
+                                <span className="w-4 h-4 rounded-full bg-white shadow-xs" />
+                              </span>
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
 
@@ -546,7 +611,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                         პაკეტში შედის:
                       </p>
                       <ul className="space-y-3">
-                        {plan.features.map((feature, fIdx) => (
+                        {effectivePlan.features.map((feature, fIdx) => (
                           <li key={fIdx} className="flex items-start gap-3 text-xs text-totc-gray">
                             <Check className="w-4 h-4 text-totc-mint shrink-0 mt-0.5" />
                             <span>{feature}</span>
@@ -558,15 +623,16 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
 
                   <div className="pt-8">
                     <button
-                      onClick={() => handleSelectPlan(plan)}
-                      className={`w-full py-4 rounded-full font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 group ${plan.buttonStyle}`}
+                      onClick={() => handleSelectPlan(effectivePlan)}
+                      className={`w-full py-4 rounded-full font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 group cursor-pointer ${effectivePlan.buttonStyle}`}
                     >
-                      <span>{plan.buttonText}</span>
+                      <span>{effectivePlan.buttonText}</span>
                       <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             {headerContent.guaranteeText && (

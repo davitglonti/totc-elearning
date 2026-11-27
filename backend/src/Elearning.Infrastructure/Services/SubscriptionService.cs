@@ -40,27 +40,51 @@ public class SubscriptionService : ISubscriptionService
                     using var doc = JsonDocument.Parse(settings.MembershipContentJson);
                     if (doc.RootElement.TryGetProperty("plans", out var plansEl) && plansEl.ValueKind == JsonValueKind.Array)
                     {
-                        foreach (var item in plansEl.EnumerateArray())
-                        {
-                            var planId = item.TryGetProperty("planId", out var pid) ? pid.GetString() : null;
-                            if (string.Equals(planId, plan, StringComparison.OrdinalIgnoreCase))
-                            {
-                                if (isAnnual && item.TryGetProperty("annualFullPrice", out var ann) && ann.TryGetDecimal(out var annVal) && annVal > 0)
-                                    return (annVal, "GEL");
-                                if (!isAnnual && item.TryGetProperty("monthlyPrice", out var mon) && mon.TryGetDecimal(out var monVal) && monVal > 0)
-                                    return (monVal, "GEL");
-                            }
-                        }
+                        var found = TryMatchPlanPrice(plansEl, plan, isAnnual);
+                        if (found.HasValue) return found.Value;
+                    }
+                    if (doc.RootElement.TryGetProperty("aiSection", out var aiSecEl) &&
+                        aiSecEl.TryGetProperty("plans", out var aiPlansEl) &&
+                        aiPlansEl.ValueKind == JsonValueKind.Array)
+                    {
+                        var foundAi = TryMatchPlanPrice(aiPlansEl, plan, isAnnual);
+                        if (foundAi.HasValue) return foundAi.Value;
                     }
                 }
             }
             catch
             {
-                // Fall back to default Pro GEL pricing if CMS JSON is unavailable or malformed
+                // Fall back to default GEL pricing if CMS JSON is unavailable or malformed
             }
         }
 
+        if (string.Equals(plan, "AiAddon", StringComparison.OrdinalIgnoreCase))
+        {
+            return (isAnnual ? 276.00m : 29.00m, "GEL");
+        }
+        if (string.Equals(plan, "ProAI", StringComparison.OrdinalIgnoreCase))
+        {
+            return (isAnnual ? 792.00m : 85.00m, "GEL");
+        }
+
         return (isAnnual ? 588.00m : 65.00m, "GEL");
+    }
+
+    private static (decimal Amount, string Currency)? TryMatchPlanPrice(JsonElement plansArray, string plan, bool isAnnual)
+    {
+        foreach (var item in plansArray.EnumerateArray())
+        {
+            var planId = item.TryGetProperty("planId", out var pid) ? pid.GetString() : null;
+            if (string.Equals(planId, plan, StringComparison.OrdinalIgnoreCase))
+            {
+                if (isAnnual && item.TryGetProperty("annualFullPrice", out var ann) && ann.TryGetDecimal(out var annVal) && annVal > 0)
+                    return (annVal, "GEL");
+                if (!isAnnual && item.TryGetProperty("monthlyPrice", out var mon) && mon.TryGetDecimal(out var monVal) && monVal > 0)
+                    return (monVal, "GEL");
+            }
+        }
+
+        return null;
     }
 
     public async Task<SubscribeResponseDto> SubscribeAsync(Guid userId, SubscribeRequestDto dto)
@@ -134,19 +158,35 @@ public class SubscriptionService : ISubscriptionService
             throw new UnauthorizedAccessException("Paid amount is insufficient for the requested subscription plan and billing cycle.");
         }
 
-        var expiresAt = DateTime.UtcNow.AddMonths(isAnnual ? 12 : 1);
+        var now = DateTime.UtcNow;
+        var expiresAt = now.AddMonths(isAnnual ? 12 : 1);
+        var isAiAddonOnly = string.Equals(plan, "AiAddon", StringComparison.OrdinalIgnoreCase);
+        var includesAi = isAiAddonOnly || string.Equals(plan, "ProAI", StringComparison.OrdinalIgnoreCase);
 
         // 1. Mark order fulfilled atomically and update user subscription state
-        paidOrder.FulfilledAt = DateTime.UtcNow;
-        user.IsSubscribed = true;
-        user.SubscriptionPlan = plan;
-        user.SubscriptionExpiresAt = expiresAt;
+        // AiAddon activates AI assistant access without bypassing full-catalog course paywalls.
+        paidOrder.FulfilledAt = now;
+        if (!isAiAddonOnly)
+        {
+            user.IsSubscribed = true;
+            user.SubscriptionPlan = plan;
+            user.SubscriptionExpiresAt = expiresAt;
+        }
+        if (includesAi)
+        {
+            user.HasAiSubscription = true;
+            user.AiSubscriptionPlan = plan;
+            user.AiSubscriptionExpiresAt = expiresAt;
+        }
 
         // 2. Count published courses for feedback
         var publishedCoursesCount = await _context.Courses
             .CountAsync(c => c.IsPublished);
 
         await _context.SaveChangesAsync();
+
+        var hasActiveCourseSub = user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > now);
+        var hasActiveAiSub = user.HasAiSubscription && (user.AiSubscriptionExpiresAt == null || user.AiSubscriptionExpiresAt > now);
 
         var userProfile = new UserProfileDto
         {
@@ -156,20 +196,25 @@ public class SubscriptionService : ISubscriptionService
             Role = user.Role.ToString(),
             AvatarUrl = user.AvatarUrl,
             Bio = user.Bio,
-            IsSubscribed = true,
-            SubscriptionPlan = plan,
-            SubscriptionExpiresAt = expiresAt,
+            IsSubscribed = hasActiveCourseSub,
+            SubscriptionPlan = user.SubscriptionPlan,
+            SubscriptionExpiresAt = user.SubscriptionExpiresAt,
+            HasAiSubscription = hasActiveAiSub,
+            AiSubscriptionPlan = user.AiSubscriptionPlan,
+            AiSubscriptionExpiresAt = user.AiSubscriptionExpiresAt,
             CreatedAt = user.CreatedAt
         };
 
         return new SubscribeResponseDto
         {
             Success = true,
-            Message = $"🎉 Congratulations! Your {plan} subscription is active. All {publishedCoursesCount} courses are now fully unlocked!",
+            Message = isAiAddonOnly
+                ? "🤖 გილოცავთ! AI ასისტენტის გამოწერა გააქტიურდა."
+                : $"🎉 Congratulations! Your {plan} subscription is active. All {publishedCoursesCount} courses are now fully unlocked!",
             Plan = plan,
             ExpiresAt = expiresAt,
             User = userProfile,
-            UnlockedCoursesCount = publishedCoursesCount
+            UnlockedCoursesCount = isAiAddonOnly ? 0 : publishedCoursesCount
         };
     }
 
@@ -181,6 +226,9 @@ public class SubscriptionService : ISubscriptionService
         user.IsSubscribed = false;
         user.SubscriptionPlan = "None";
         user.SubscriptionExpiresAt = null;
+        user.HasAiSubscription = false;
+        user.AiSubscriptionPlan = "None";
+        user.AiSubscriptionExpiresAt = null;
 
         await _context.SaveChangesAsync();
         return true;
@@ -194,13 +242,18 @@ public class SubscriptionService : ISubscriptionService
 
         if (user == null) throw new KeyNotFoundException("User not found.");
 
-        var isActive = user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > DateTime.UtcNow);
+        var now = DateTime.UtcNow;
+        var isActive = user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > now);
+        var isAiActive = user.HasAiSubscription && (user.AiSubscriptionExpiresAt == null || user.AiSubscriptionExpiresAt > now);
 
         return new SubscriptionStatusDto
         {
             IsSubscribed = isActive,
             Plan = user.SubscriptionPlan ?? "None",
-            ExpiresAt = user.SubscriptionExpiresAt
+            ExpiresAt = user.SubscriptionExpiresAt,
+            HasAiSubscription = isAiActive,
+            AiPlan = user.AiSubscriptionPlan ?? "None",
+            AiExpiresAt = user.AiSubscriptionExpiresAt
         };
     }
 }

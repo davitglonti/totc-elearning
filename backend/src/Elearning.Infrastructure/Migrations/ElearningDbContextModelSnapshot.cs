@@ -1258,6 +1258,12 @@ namespace Elearning.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("AiSubscriptionExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("AiSubscriptionPlan")
+                        .HasColumnType("text");
+
                     b.Property<string>("AvatarUrl")
                         .HasColumnType("text");
 
@@ -1298,6 +1304,9 @@ namespace Elearning.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("character varying(150)");
+
+                    b.Property<bool>("HasAiSubscription")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Headline")
                         .HasColumnType("text");

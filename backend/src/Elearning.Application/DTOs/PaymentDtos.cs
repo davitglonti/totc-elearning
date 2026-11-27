@@ -53,4 +53,7 @@ public class SubscriptionStatusDto
     public bool IsSubscribed { get; set; }
     public string Plan { get; set; } = "None";
     public DateTime? ExpiresAt { get; set; }
+    public bool HasAiSubscription { get; set; }
+    public string AiPlan { get; set; } = "None";
+    public DateTime? AiExpiresAt { get; set; }
 }

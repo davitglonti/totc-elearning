@@ -21,8 +21,13 @@ public class User : BaseEntity
 
     // Subscription & Pro Membership
     public bool IsSubscribed { get; set; } = false;
-    public string? SubscriptionPlan { get; set; } // "Pro", "Enterprise"
+    public string? SubscriptionPlan { get; set; } // "Pro", "ProAI", "Enterprise"
     public DateTime? SubscriptionExpiresAt { get; set; }
+
+    // AI Assistant Subscription
+    public bool HasAiSubscription { get; set; } = false;
+    public string? AiSubscriptionPlan { get; set; } // "AiAddon", "ProAI"
+    public DateTime? AiSubscriptionExpiresAt { get; set; }
 
     // Password Reset, Email Verification & Session Token Revocation
     public bool IsEmailVerified { get; set; } = true;

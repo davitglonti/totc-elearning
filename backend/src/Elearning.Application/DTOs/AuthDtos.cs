@@ -88,6 +88,9 @@ public class UserProfileDto
     public bool IsSubscribed { get; set; }
     public string? SubscriptionPlan { get; set; }
     public DateTime? SubscriptionExpiresAt { get; set; }
+    public bool HasAiSubscription { get; set; }
+    public string? AiSubscriptionPlan { get; set; }
+    public DateTime? AiSubscriptionExpiresAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public bool IsOrgAdmin { get; set; }
     public bool HasActiveOrganizationAccess { get; set; }
