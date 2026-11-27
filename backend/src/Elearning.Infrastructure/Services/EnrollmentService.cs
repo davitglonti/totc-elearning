@@ -504,6 +504,99 @@ public class EnrollmentService : IEnrollmentService
         };
     }
 
+    public async Task<List<LessonNoteDto>> GetLessonNotesAsync(Guid lessonId, Guid userId)
+    {
+        await EnsureLessonNotesAccessAsync(lessonId, userId);
+
+        return await _context.LessonNotes
+            .AsNoTracking()
+            .Where(n => n.LessonId == lessonId && n.UserId == userId)
+            .OrderByDescending(n => n.CreatedAt)
+            .Select(n => new LessonNoteDto
+            {
+                Id = n.Id,
+                LessonId = n.LessonId,
+                VideoTimestampSeconds = n.VideoTimestampSeconds,
+                Content = n.Content,
+                CreatedAt = n.CreatedAt
+            })
+            .ToListAsync();
+    }
+
+    public async Task<LessonNoteDto> AddLessonNoteAsync(Guid lessonId, Guid userId, CreateLessonNoteDto dto)
+    {
+        var content = dto.Content?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(content))
+            throw new ArgumentException("Note content cannot be empty.");
+        if (content.Length > 2000)
+            throw new ArgumentException("Note content cannot exceed 2000 characters.");
+
+        await EnsureLessonNotesAccessAsync(lessonId, userId);
+
+        var note = new LessonNote
+        {
+            LessonId = lessonId,
+            UserId = userId,
+            VideoTimestampSeconds = Math.Max(0, dto.VideoTimestampSeconds),
+            Content = content,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        _context.LessonNotes.Add(note);
+        await _context.SaveChangesAsync();
+
+        return new LessonNoteDto
+        {
+            Id = note.Id,
+            LessonId = note.LessonId,
+            VideoTimestampSeconds = note.VideoTimestampSeconds,
+            Content = note.Content,
+            CreatedAt = note.CreatedAt
+        };
+    }
+
+    public async Task<bool> DeleteLessonNoteAsync(Guid lessonId, Guid noteId, Guid userId)
+    {
+        var note = await _context.LessonNotes
+            .FirstOrDefaultAsync(n => n.Id == noteId && n.LessonId == lessonId && n.UserId == userId);
+
+        if (note == null)
+            throw new KeyNotFoundException("Lesson note not found.");
+
+        note.IsDeleted = true;
+        note.DeletedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+
+    private async Task EnsureLessonNotesAccessAsync(Guid lessonId, Guid userId)
+    {
+        var lesson = await _context.Lessons
+            .AsNoTracking()
+            .Include(l => l.Section)
+                .ThenInclude(s => s!.Course)
+                    .ThenInclude(c => c!.Instructor)
+            .FirstOrDefaultAsync(l => l.Id == lessonId);
+
+        if (lesson == null)
+            throw new KeyNotFoundException("Lesson not found.");
+
+        var lessonCourse = lesson.Section?.Course;
+        var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+        var isInstructorOrAdmin = lessonCourse != null && IsInstructorOrAdmin(user, lessonCourse);
+
+        if (lessonCourse == null || (!IsCoursePublished(lessonCourse) && !isInstructorOrAdmin))
+            throw new UnauthorizedAccessException("This course is not currently published.");
+
+        if (isInstructorOrAdmin || lesson.IsFreePreview)
+            return;
+
+        var hasAccess = await _courseAccessService.HasCourseAccessAsync(userId, lessonCourse.Id);
+        if (!hasAccess)
+            throw new UnauthorizedAccessException("You must be enrolled in the course to manage lesson notes.");
+    }
+
     private static bool IsCoursePublished(Course course) =>
         !course.IsDeleted
         && course.IsPublished

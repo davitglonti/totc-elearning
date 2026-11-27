@@ -38,10 +38,14 @@ export function AdminMembershipCmsTab({ setActivePage }) {
   const handlePlanChange = (planIndex, field, val) => {
     setForm(prev => {
       const updatedPlans = [...(prev.plans || [])];
-      updatedPlans[planIndex] = {
+      const nextPlan = {
         ...updatedPlans[planIndex],
         [field]: val
       };
+      if (field === 'annualMonthlyPrice') {
+        nextPlan.annualFullPrice = Math.round((Number(val) || 0) * 12 * 100) / 100;
+      }
+      updatedPlans[planIndex] = nextPlan;
       return { ...prev, plans: updatedPlans };
     });
   };
@@ -411,7 +415,13 @@ export function AdminMembershipCmsTab({ setActivePage }) {
 
         {/* Plans Grid / List */}
         <div className="space-y-6">
-          {(form.plans || []).map((plan, pIdx) => (
+          {(form.plans || []).map((plan, pIdx) => {
+            const isEnterprisePlan =
+              (plan.planId || '').toLowerCase() === 'enterprise' ||
+              plan.id === 'enterprise' ||
+              Boolean(plan.isCorporate);
+
+            return (
             <div 
               key={plan.id || pIdx} 
               className={`p-6 rounded-2xl border transition-all ${
@@ -506,58 +516,71 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                   />
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
-                    თვიური ფასი (₾)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={plan.monthlyPrice !== undefined ? plan.monthlyPrice : 0}
-                    onChange={(e) => handlePlanChange(pIdx, 'monthlyPrice', parseFloat(e.target.value) || 0)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-totc-navy focus:outline-none focus:border-totc-teal"
-                  />
-                </div>
+                {!isEnterprisePlan ? (
+                  <>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
+                        თვიური ფასი (₾)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={plan.monthlyPrice !== undefined ? plan.monthlyPrice : 0}
+                        onChange={(e) => handlePlanChange(pIdx, 'monthlyPrice', parseFloat(e.target.value) || 0)}
+                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-totc-navy focus:outline-none focus:border-totc-teal"
+                      />
+                    </div>
 
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
-                    წლიურში თვის ფასი (₾)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={plan.annualMonthlyPrice !== undefined ? plan.annualMonthlyPrice : 0}
-                    onChange={(e) => handlePlanChange(pIdx, 'annualMonthlyPrice', parseFloat(e.target.value) || 0)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-emerald-600 focus:outline-none focus:border-totc-teal"
-                  />
-                </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
+                        წლიურში თვის ფასი (₾)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={plan.annualMonthlyPrice !== undefined ? plan.annualMonthlyPrice : 0}
+                        onChange={(e) => handlePlanChange(pIdx, 'annualMonthlyPrice', parseFloat(e.target.value) || 0)}
+                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-emerald-600 focus:outline-none focus:border-totc-teal"
+                      />
+                    </div>
 
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
-                    წლიური სრული თანხა (₾)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={plan.annualFullPrice !== undefined ? plan.annualFullPrice : 0}
-                    onChange={(e) => handlePlanChange(pIdx, 'annualFullPrice', parseFloat(e.target.value) || 0)}
-                    placeholder="მაგ: 588"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-totc-teal"
-                  />
-                </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
+                        წლიური სრული თანხა (₾) <span className="text-[10px] font-normal text-totc-teal">(×12)</span>
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        value={plan.annualFullPrice !== undefined ? plan.annualFullPrice : 0}
+                        onChange={(e) => handlePlanChange(pIdx, 'annualFullPrice', parseFloat(e.target.value) || 0)}
+                        placeholder="მაგ: 588"
+                        className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-gray-50/70 text-xs font-semibold text-totc-navy focus:outline-none focus:border-totc-teal"
+                      />
+                    </div>
 
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
-                    პერიოდის წარწერა
-                  </label>
-                  <input
-                    type="text"
-                    value={plan.periodText || ''}
-                    onChange={(e) => handlePlanChange(pIdx, 'periodText', e.target.value)}
-                    placeholder="/ თვეში ან უფასო სამუდამოდ"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-totc-teal"
-                  />
-                </div>
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
+                        პერიოდის წარწერა
+                      </label>
+                      <input
+                        type="text"
+                        value={plan.periodText || ''}
+                        onChange={(e) => handlePlanChange(pIdx, 'periodText', e.target.value)}
+                        placeholder="/ თვეში ან უფასო სამუდამოდ"
+                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-totc-teal"
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <div className="sm:col-span-2 flex items-center px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-totc-navy">
+                    <div>
+                      <span className="font-bold block">ინდივიდუალური ტარიფი (მოთხოვნით)</span>
+                      <span className="text-[11px] text-totc-gray">
+                        ორგანიზაციის ფასები არ ფიქსირდება — მომხმარებელი ივსებს კორპორატიული შეთავაზების ფორმას.
+                      </span>
+                    </div>
+                  </div>
+                )}
 
                 <div className="space-y-1">
                   <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
@@ -644,7 +667,8 @@ export function AdminMembershipCmsTab({ setActivePage }) {
               </div>
 
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
@@ -796,6 +820,48 @@ export function AdminMembershipCmsTab({ setActivePage }) {
           </div>
         );
       })()}
+
+      {/* Bottom Sticky/Action Bar for Saving */}
+      <div className="bg-white rounded-[24px] p-5 border border-gray-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-totc-gray">
+          ცვლილებების ასახვისთვის დააჭირეთ შენახვის ღილაკს.
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={saving}
+            className="px-4 py-2.5 rounded-full border border-gray-200 text-gray-700 hover:bg-gray-100 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>ნაგულისხმევზე დაბრუნება</span>
+          </button>
+
+          {setActivePage && (
+            <button
+              type="button"
+              onClick={() => {
+                setActivePage('membership');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="px-4 py-2.5 rounded-full border border-totc-teal text-totc-teal hover:bg-totc-teal/10 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              <span>გვერდის ნახვა</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving || settingsLoading}
+            className="px-6 py-2.5 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold transition-all shadow-md hover:shadow-lg flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+          >
+            <Save className="w-4 h-4" />
+            <span>{saving ? 'ინახება...' : 'ცვლილებების შენახვა'}</span>
+          </button>
+        </div>
+      </div>
 
     </div>
   );

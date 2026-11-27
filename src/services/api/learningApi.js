@@ -46,6 +46,26 @@ export const learningApi = {
   async getStudentWatchStats() {
     return request('/learning/student-stats');
   },
+
+  async getLessonNotes(lessonId) {
+    return request(`/lessons/${lessonId}/notes`);
+  },
+
+  async addLessonNote(lessonId, videoTimestampSeconds, content) {
+    return request(`/lessons/${lessonId}/notes`, {
+      method: 'POST',
+      body: JSON.stringify({
+        videoTimestampSeconds: Math.max(0, Math.floor(videoTimestampSeconds || 0)),
+        content,
+      }),
+    });
+  },
+
+  async deleteLessonNote(lessonId, noteId) {
+    return request(`/lessons/${lessonId}/notes/${noteId}`, {
+      method: 'DELETE',
+    });
+  },
 };
 
 export const quizzesApi = {

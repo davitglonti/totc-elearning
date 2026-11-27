@@ -40,3 +40,18 @@ public class CompleteLessonDto
     public int LastWatchedPositionSeconds { get; set; }
     public bool MarkAsComplete { get; set; } = true;
 }
+
+public class LessonNoteDto
+{
+    public Guid Id { get; set; }
+    public Guid LessonId { get; set; }
+    public int VideoTimestampSeconds { get; set; }
+    public string Content { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
+}
+
+public class CreateLessonNoteDto
+{
+    public int VideoTimestampSeconds { get; set; }
+    public string Content { get; set; } = string.Empty;
+}

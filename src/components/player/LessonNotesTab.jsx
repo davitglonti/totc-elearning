@@ -3,11 +3,13 @@ import { Plus, Play, Trash2 } from 'lucide-react';
 
 export function LessonNotesTab({
   notesList,
-  setNotesList,
   newNoteText,
   setNewNoteText,
   currentVideoTime,
   handleAddNote,
+  handleDeleteNote,
+  isSavingNote,
+  noteError,
   handleSeekToTime,
   formatSeconds,
 }) {
@@ -38,41 +40,52 @@ export function LessonNotesTab({
           className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-totc-teal"
         />
 
+        {noteError && (
+          <p className="text-xs text-red-400 font-medium">{noteError}</p>
+        )}
+
         <div className="flex justify-end">
           <button
             type="submit"
-            className="px-5 py-2 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-totc-teal-dark shadow-sm flex items-center gap-1.5"
+            disabled={isSavingNote}
+            className="px-5 py-2 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-totc-teal-dark disabled:opacity-50 shadow-sm flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>ჩანაწერის შენახვა</span>
+            <span>{isSavingNote ? 'ინახება...' : 'ჩანაწერის შენახვა'}</span>
           </button>
         </div>
       </form>
 
       {/* Notes List */}
       <div className="space-y-3">
-        {notesList.map((note) => (
+        {notesList.length === 0 ? (
+          <div className="p-6 text-center rounded-2xl bg-slate-800/40 border border-slate-700/50 text-xs text-slate-400">
+            ამ გაკვეთილზე ჯერ ჩანაწერები არ გაქვთ.
+          </div>
+        ) : notesList.map((note) => (
           <div
             key={note.id}
             className="p-4 bg-slate-800/60 rounded-2xl border border-slate-700/60 flex items-start justify-between gap-4 group"
           >
             <div className="space-y-1.5">
               <button
+                type="button"
                 onClick={() => handleSeekToTime(note.seconds)}
-                className="px-2.5 py-0.5 rounded-full bg-totc-cyan/20 hover:bg-totc-cyan hover:text-slate-950 text-totc-cyan font-mono text-[11px] font-bold transition-colors inline-flex items-center gap-1"
+                className="px-2.5 py-0.5 rounded-full bg-totc-cyan/20 hover:bg-totc-cyan hover:text-slate-950 text-totc-cyan font-mono text-[11px] font-bold transition-colors inline-flex items-center gap-1 cursor-pointer"
               >
                 <Play className="w-2.5 h-2.5 fill-current" />
                 <span>{note.timestamp}</span>
               </button>
-              <p className="text-xs text-slate-200 leading-relaxed">
+              <p className="text-xs text-slate-200 leading-relaxed whitespace-pre-wrap">
                 {note.text}
               </p>
             </div>
 
             <button
-              onClick={() => setNotesList(notesList.filter(n => n.id !== note.id))}
-              className="text-slate-500 hover:text-red-400 p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-              title="Delete note"
+              type="button"
+              onClick={() => handleDeleteNote(note.id)}
+              className="text-slate-500 hover:text-red-400 p-1 opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+              title="ჩანაწერის წაშლა"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>

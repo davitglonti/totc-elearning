@@ -15,4 +15,9 @@ public interface IEnrollmentService
     // Reviews
     Task<List<ReviewDto>> GetCourseReviewsAsync(Guid courseId);
     Task<ReviewDto> AddCourseReviewAsync(Guid courseId, Guid userId, CreateReviewDto dto);
+
+    // Personal Lesson Notes
+    Task<List<LessonNoteDto>> GetLessonNotesAsync(Guid lessonId, Guid userId);
+    Task<LessonNoteDto> AddLessonNoteAsync(Guid lessonId, Guid userId, CreateLessonNoteDto dto);
+    Task<bool> DeleteLessonNoteAsync(Guid lessonId, Guid noteId, Guid userId);
 }

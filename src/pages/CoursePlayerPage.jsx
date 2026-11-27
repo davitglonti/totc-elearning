@@ -90,21 +90,10 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const [includeTimestampInQuestion, setIncludeTimestampInQuestion] = useState(true);
 
   // Personal Notes State
-  const [notesList, setNotesList] = useState([
-    {
-      id: 1,
-      timestamp: '03:10',
-      seconds: 190,
-      text: 'CIDR block /16 provides 65,536 private IP addresses for scalable microservices.'
-    },
-    {
-      id: 2,
-      timestamp: '07:45',
-      seconds: 465,
-      text: 'Always pair an Application Load Balancer with Web Application Firewall (WAF) for DDoS mitigations.'
-    }
-  ]);
+  const [notesList, setNotesList] = useState([]);
   const [newNoteText, setNewNoteText] = useState('');
+  const [isSavingNote, setIsSavingNote] = useState(false);
+  const [noteError, setNoteError] = useState('');
 
   // Resolve current user & progression gating permissions
   const resolvedUser = currentUser || api.auth.getCurrentUser();
@@ -813,23 +802,117 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     setNewQuestionText('');
   };
 
-  const handleAddNote = (e) => {
-    e.preventDefault();
-    if (!newNoteText.trim()) return;
+  const isGuid = (val) =>
+    typeof val === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
 
-    const mins = Math.floor(currentVideoTime / 60);
-    const secs = currentVideoTime % 60;
-    const timeFormatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  const mapNoteDto = (n) => {
+    const secs = Math.max(0, Math.floor(n.videoTimestampSeconds ?? n.seconds ?? 0));
+    return {
+      id: n.id,
+      timestamp: formatSeconds(secs),
+      seconds: secs,
+      text: n.content ?? n.text ?? '',
+    };
+  };
 
-    const note = {
-      id: Date.now(),
-      timestamp: timeFormatted,
-      seconds: currentVideoTime,
-      text: newNoteText.trim()
+  // Load persisted notes whenever the active lesson changes
+  useEffect(() => {
+    let cancelled = false;
+    const lessonId = activeLesson?.id;
+    setNoteError('');
+
+    if (!lessonId) {
+      setNotesList([]);
+      return;
+    }
+
+    const loadNotes = async () => {
+      if (isGuid(lessonId) && api.auth.getToken()) {
+        try {
+          const data = await api.learning.getLessonNotes(lessonId);
+          if (!cancelled) {
+            setNotesList(Array.isArray(data) ? data.map(mapNoteDto) : []);
+          }
+          return;
+        } catch (err) {
+          console.warn('Failed to fetch lesson notes from API:', err.message);
+        }
+      }
+
+      try {
+        const cached = localStorage.getItem(`totc_lesson_notes_${lessonId}`);
+        if (!cancelled) {
+          setNotesList(cached ? JSON.parse(cached) : []);
+        }
+      } catch {
+        if (!cancelled) setNotesList([]);
+      }
     };
 
-    setNotesList([note, ...notesList]);
-    setNewNoteText('');
+    loadNotes();
+    return () => { cancelled = true; };
+  }, [activeLesson?.id]);
+
+  const handleAddNote = async (e) => {
+    e.preventDefault();
+    const trimmed = newNoteText.trim();
+    if (!trimmed || isSavingNote) return;
+
+    const lessonId = activeLesson?.id;
+    const secs = Math.max(0, Math.floor(currentVideoTime || 0));
+    setNoteError('');
+    setIsSavingNote(true);
+
+    try {
+      if (isGuid(lessonId) && api.auth.getToken()) {
+        const saved = await api.learning.addLessonNote(lessonId, secs, trimmed);
+        setNotesList(prev => [mapNoteDto(saved), ...prev]);
+        setNewNoteText('');
+      } else {
+        const localNote = {
+          id: Date.now(),
+          timestamp: formatSeconds(secs),
+          seconds: secs,
+          text: trimmed,
+        };
+        setNotesList(prev => {
+          const next = [localNote, ...prev];
+          if (lessonId) {
+            try { localStorage.setItem(`totc_lesson_notes_${lessonId}`, JSON.stringify(next)); } catch {}
+          }
+          return next;
+        });
+        setNewNoteText('');
+      }
+    } catch (err) {
+      setNoteError(err.message || 'ჩანაწერის შენახვა ვერ მოხერხდა.');
+    } finally {
+      setIsSavingNote(false);
+    }
+  };
+
+  const handleDeleteNote = async (noteId) => {
+    const lessonId = activeLesson?.id;
+    setNoteError('');
+
+    if (isGuid(lessonId) && isGuid(String(noteId)) && api.auth.getToken()) {
+      try {
+        await api.learning.deleteLessonNote(lessonId, noteId);
+        setNotesList(prev => prev.filter(n => n.id !== noteId));
+      } catch (err) {
+        setNoteError(err.message || 'ჩანაწერის წაშლა ვერ მოხერხდა.');
+      }
+      return;
+    }
+
+    setNotesList(prev => {
+      const next = prev.filter(n => n.id !== noteId);
+      if (lessonId) {
+        try { localStorage.setItem(`totc_lesson_notes_${lessonId}`, JSON.stringify(next)); } catch {}
+      }
+      return next;
+    });
   };
 
   const handleSeekToTime = (seconds) => {
@@ -1397,11 +1480,13 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                     {activeTab === 'notes' && (
                       <LessonNotesTab
                         notesList={notesList}
-                        setNotesList={setNotesList}
                         newNoteText={newNoteText}
                         setNewNoteText={setNewNoteText}
                         currentVideoTime={currentVideoTime}
                         handleAddNote={handleAddNote}
+                        handleDeleteNote={handleDeleteNote}
+                        isSavingNote={isSavingNote}
+                        noteError={noteError}
                         handleSeekToTime={handleSeekToTime}
                         formatSeconds={formatSeconds}
                       />

@@ -22,6 +22,7 @@ public class ElearningDbContext : DbContext
     public DbSet<Lesson> Lessons => Set<Lesson>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
     public DbSet<LessonProgress> LessonProgresses => Set<LessonProgress>();
+    public DbSet<LessonNote> LessonNotes => Set<LessonNote>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<Quiz> Quizzes => Set<Quiz>();
@@ -153,6 +154,23 @@ public class ElearningDbContext : DbContext
             entity.HasOne(lp => lp.Lesson)
                   .WithMany(l => l.Progresses)
                   .HasForeignKey(lp => lp.LessonId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // LessonNote relationships & indexes
+        modelBuilder.Entity<LessonNote>(entity =>
+        {
+            entity.Property(ln => ln.Content).IsRequired().HasMaxLength(2000);
+            entity.HasIndex(ln => new { ln.UserId, ln.LessonId, ln.CreatedAt });
+
+            entity.HasOne(ln => ln.User)
+                  .WithMany()
+                  .HasForeignKey(ln => ln.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(ln => ln.Lesson)
+                  .WithMany()
+                  .HasForeignKey(ln => ln.LessonId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
 

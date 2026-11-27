@@ -148,4 +148,85 @@ public class LearningController : BaseApiController
         var stats = await _watchTimeService.GetStudentWatchStatsAsync(CurrentUserId.Value);
         return Ok(stats);
     }
+
+    /// <summary>
+    /// Retrieve the authenticated user's personal timestamped notes for a specific lesson.
+    /// </summary>
+    [HttpGet("/api/lessons/{lessonId:guid}/notes")]
+    [ProducesResponseType(typeof(List<LessonNoteDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetLessonNotes(Guid lessonId)
+    {
+        if (!CurrentUserId.HasValue || CurrentUserId.Value == Guid.Empty) return Unauthorized();
+
+        try
+        {
+            var notes = await _enrollmentService.GetLessonNotesAsync(lessonId, CurrentUserId.Value);
+            return Ok(notes);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Create a new personal timestamped note for a specific lesson.
+    /// </summary>
+    [HttpPost("/api/lessons/{lessonId:guid}/notes")]
+    [ProducesResponseType(typeof(LessonNoteDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> AddLessonNote(Guid lessonId, [FromBody] CreateLessonNoteDto dto)
+    {
+        if (!CurrentUserId.HasValue || CurrentUserId.Value == Guid.Empty) return Unauthorized();
+
+        try
+        {
+            var created = await _enrollmentService.AddLessonNoteAsync(lessonId, CurrentUserId.Value, dto);
+            return StatusCode(StatusCodes.Status201Created, created);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = ex.Message });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Delete a personal timestamped note belonging to the authenticated user.
+    /// </summary>
+    [HttpDelete("/api/lessons/{lessonId:guid}/notes/{noteId:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteLessonNote(Guid lessonId, Guid noteId)
+    {
+        if (!CurrentUserId.HasValue || CurrentUserId.Value == Guid.Empty) return Unauthorized();
+
+        try
+        {
+            await _enrollmentService.DeleteLessonNoteAsync(lessonId, noteId, CurrentUserId.Value);
+            return Ok(new { success = true });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
 }
