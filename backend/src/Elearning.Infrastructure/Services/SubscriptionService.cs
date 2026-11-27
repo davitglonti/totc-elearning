@@ -38,17 +38,36 @@ public class SubscriptionService : ISubscriptionService
                 if (!string.IsNullOrWhiteSpace(settings.MembershipContentJson))
                 {
                     using var doc = JsonDocument.Parse(settings.MembershipContentJson);
-                    if (doc.RootElement.TryGetProperty("plans", out var plansEl) && plansEl.ValueKind == JsonValueKind.Array)
+                    var hasPlans = doc.RootElement.TryGetProperty("plans", out var plansEl) && plansEl.ValueKind == JsonValueKind.Array;
+
+                    if (string.Equals(plan, "ProAI", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var proBase = hasPlans ? TryMatchPlanPrice(plansEl, "Pro", isAnnual) : null;
+                        var baseAmount = proBase?.Amount ?? (isAnnual ? 588.00m : 65.00m);
+
+                        if (doc.RootElement.TryGetProperty("aiSection", out var aiSecEl) && aiSecEl.ValueKind == JsonValueKind.Object)
+                        {
+                            var addonKey = isAnnual ? "annualMonthlyAddonPrice" : "monthlyAddonPrice";
+                            if (aiSecEl.TryGetProperty(addonKey, out var addonEl) && addonEl.TryGetDecimal(out var addonVal) && addonVal >= 0)
+                            {
+                                var totalAddon = isAnnual ? addonVal * 12m : addonVal;
+                                return (baseAmount + totalAddon, "GEL");
+                            }
+                            if (aiSecEl.TryGetProperty("plans", out var aiPlansEl) && aiPlansEl.ValueKind == JsonValueKind.Array)
+                            {
+                                var foundAi = TryMatchPlanPrice(aiPlansEl, plan, isAnnual);
+                                if (foundAi.HasValue) return foundAi.Value;
+                            }
+                        }
+
+                        var defaultAddon = isAnnual ? 17.00m * 12m : 20.00m;
+                        return (baseAmount + defaultAddon, "GEL");
+                    }
+
+                    if (hasPlans)
                     {
                         var found = TryMatchPlanPrice(plansEl, plan, isAnnual);
                         if (found.HasValue) return found.Value;
-                    }
-                    if (doc.RootElement.TryGetProperty("aiSection", out var aiSecEl) &&
-                        aiSecEl.TryGetProperty("plans", out var aiPlansEl) &&
-                        aiPlansEl.ValueKind == JsonValueKind.Array)
-                    {
-                        var foundAi = TryMatchPlanPrice(aiPlansEl, plan, isAnnual);
-                        if (foundAi.HasValue) return foundAi.Value;
                     }
                 }
             }

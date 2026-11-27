@@ -167,52 +167,15 @@ export const defaultMembershipContent = {
   ],
   aiSection: {
     isEnabled: true,
-    badgeText: 'AI სწავლების ასისტენტი',
-    title: 'პერსონალური AI მენტორი თქვენს კურსებში',
-    subtitle: 'დაამატეთ AI ასისტენტი არსებულ კურსებზე ან აირჩიეთ სრული Pro + AI პაკეტი შეუზღუდავი სწავლებისთვის.',
-    plans: [
-      {
-        id: 'ai-addon',
-        planId: 'AiAddon',
-        name: 'AI ასისტენტი (Add-on)',
-        monthlyPrice: 29,
-        annualMonthlyPrice: 23,
-        annualFullPrice: 276,
-        currency: '₾',
-        periodText: '/ თვეში',
-        desc: 'დაამატეთ ჭკვიანი AI მენტორი თქვენს ნაყიდ ან კორპორატიულ კურსებზე.',
-        features: [
-          '🤖 24/7 AI მენტორი გაკვეთილის ფლეიერში',
-          '📝 გაკვეთილების მყისიერი შეჯამება და კონსპექტები',
-          '💡 რთული საკითხების მარტივი ახსნა ქართულ ენაზე',
-          '🎯 ტესტების შეცდომების ანალიზი და მინიშნებები',
-        ],
-        buttonText: 'AI ასისტენტის დამატება',
-        buttonStyle: 'secondary',
-        isPopular: false,
-        isEnabled: true,
-      },
-      {
-        id: 'pro-ai',
-        planId: 'ProAI',
-        name: 'Pro + AI სრული პაკეტი',
-        monthlyPrice: 85,
-        annualMonthlyPrice: 66,
-        annualFullPrice: 792,
-        currency: '₾',
-        periodText: '/ თვეში',
-        desc: 'ყველა კურსზე შეუზღუდავი წვდომა + პერსონალური AI ასისტენტი ერთ პაკეტში.',
-        features: [
-          '✨ ყველა კურსი, ვორქშოპი და სერტიფიკატი (სრული Pro)',
-          '🤖 შეუზღუდავი AI მენტორი ყველა გაკვეთილში',
-          '⚡ პრიორიტეტული AI პასუხები და პერსონალური გეგმა',
-          '📥 ყველა მასალის და კოდის ფაილის ჩამოტვირთვა',
-        ],
-        buttonText: 'Pro + AI-ს გააქტიურება',
-        buttonStyle: 'primary',
-        isPopular: true,
-        isEnabled: true,
-      },
+    monthlyAddonPrice: 20,
+    annualMonthlyAddonPrice: 17,
+    name: 'Pro + AI სრული პაკეტი',
+    desc: 'ყველა კურსზე შეუზღუდავი წვდომა + პერსონალური AI ასისტენტი ერთ პაკეტში.',
+    buttonText: 'Pro + AI-ს გააქტიურება',
+    extraFeatures: [
+      '🤖 24/7 AI მენტორი ყველა გაკვეთილში',
+      '📝 გაკვეთილების მყისიერი შეჯამება და კონსპექტები',
+      '🎯 ტესტების შეცდომების ანალიზი და მინიშნებები',
     ],
   },
 };
@@ -286,9 +249,9 @@ export function SettingsProvider({ children }) {
               aiSection: {
                 ...defaultMembershipContent.aiSection,
                 ...(parsedMem.aiSection || {}),
-                plans: Array.isArray(parsedMem.aiSection?.plans) && parsedMem.aiSection.plans.length > 0
-                  ? parsedMem.aiSection.plans
-                  : defaultMembershipContent.aiSection.plans,
+                extraFeatures: Array.isArray(parsedMem.aiSection?.extraFeatures) && parsedMem.aiSection.extraFeatures.length > 0
+                  ? parsedMem.aiSection.extraFeatures
+                  : defaultMembershipContent.aiSection.extraFeatures,
               },
             };
           } catch (e) {

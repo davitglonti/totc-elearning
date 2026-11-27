@@ -85,10 +85,28 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
     .map(formatPlanCard);
 
   const aiSection = membershipContent.aiSection || defaultMembershipContent.aiSection;
-  const aiPlans = (aiSection?.plans || defaultMembershipContent.aiSection.plans)
-    .filter(p => p.isEnabled !== false)
-    .map(formatPlanCard);
-  const proAiPlan = aiPlans.find(p => p.planId?.toLowerCase() === 'proai') || null;
+  const rawProPlan = rawPlans.find(p => p.planId?.toLowerCase() === 'pro') || defaultMembershipContent.plans[1];
+  const aiMonthlyAddon = Number(aiSection?.monthlyAddonPrice ?? 20);
+  const aiAnnualMonthlyAddon = Number(aiSection?.annualMonthlyAddonPrice ?? 17);
+  const proAiPlan = aiSection?.isEnabled !== false && rawProPlan
+    ? formatPlanCard({
+        ...rawProPlan,
+        id: 'pro-ai',
+        planId: 'ProAI',
+        name: aiSection?.name || 'Pro + AI სრული პაკეტი',
+        desc: aiSection?.desc || rawProPlan.desc,
+        monthlyPrice: Number(rawProPlan.monthlyPrice ?? 65) + aiMonthlyAddon,
+        annualMonthlyPrice: Number(rawProPlan.annualMonthlyPrice ?? rawProPlan.monthlyPrice ?? 49) + aiAnnualMonthlyAddon,
+        annualFullPrice: Number(rawProPlan.annualFullPrice ?? Number(rawProPlan.annualMonthlyPrice ?? 49) * 12) + aiAnnualMonthlyAddon * 12,
+        features: [
+          ...(rawProPlan.features || []),
+          ...(aiSection?.extraFeatures || []),
+        ],
+        buttonText: aiSection?.buttonText || 'Pro + AI-ს გააქტიურება',
+        buttonStyle: 'primary',
+        isPopular: true,
+      })
+    : null;
 
   const handleSelectPlan = (plan) => {
     if (plan.isCorporate || plan.planId === 'Enterprise' || plan.id === 'enterprise' || plan.planId?.toLowerCase?.() === 'enterprise') {

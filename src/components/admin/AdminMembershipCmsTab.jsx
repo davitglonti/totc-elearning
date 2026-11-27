@@ -130,7 +130,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
     }));
   };
 
-  // AI Section handlers
+  // AI Add-on Section handlers (single Pro + AI configuration)
   const handleAiSectionChange = (field, val) => {
     setForm(prev => ({
       ...prev,
@@ -141,52 +141,40 @@ export function AdminMembershipCmsTab({ setActivePage }) {
     }));
   };
 
-  const handleAiPlanChange = (planIndex, field, val) => {
+  const handleAddAiFeature = () => {
     setForm(prev => {
       const currentAi = prev.aiSection || defaultMembershipContent.aiSection;
-      const updatedPlans = [...(currentAi.plans || [])];
-      updatedPlans[planIndex] = {
-        ...updatedPlans[planIndex],
-        [field]: val,
-      };
+      const currentFeatures = currentAi.extraFeatures || [];
       return {
         ...prev,
-        aiSection: { ...currentAi, plans: updatedPlans },
+        aiSection: {
+          ...currentAi,
+          extraFeatures: [...currentFeatures, 'ახალი AI უპირატესობა'],
+        }
       };
     });
   };
 
-  const handleAddAiFeature = (planIndex) => {
+  const handleAiFeatureChange = (featureIndex, val) => {
     setForm(prev => {
       const currentAi = prev.aiSection || defaultMembershipContent.aiSection;
-      const updatedPlans = [...(currentAi.plans || [])];
-      const currentFeatures = updatedPlans[planIndex].features || [];
-      updatedPlans[planIndex] = {
-        ...updatedPlans[planIndex],
-        features: [...currentFeatures, 'ახალი AI შესაძლებლობა'],
-      };
-      return { ...prev, aiSection: { ...currentAi, plans: updatedPlans } };
-    });
-  };
-
-  const handleAiFeatureChange = (planIndex, featureIndex, val) => {
-    setForm(prev => {
-      const currentAi = prev.aiSection || defaultMembershipContent.aiSection;
-      const updatedPlans = [...(currentAi.plans || [])];
-      const currentFeatures = [...(updatedPlans[planIndex].features || [])];
+      const currentFeatures = [...(currentAi.extraFeatures || [])];
       currentFeatures[featureIndex] = val;
-      updatedPlans[planIndex] = { ...updatedPlans[planIndex], features: currentFeatures };
-      return { ...prev, aiSection: { ...currentAi, plans: updatedPlans } };
+      return {
+        ...prev,
+        aiSection: { ...currentAi, extraFeatures: currentFeatures },
+      };
     });
   };
 
-  const handleRemoveAiFeature = (planIndex, featureIndex) => {
+  const handleRemoveAiFeature = (featureIndex) => {
     setForm(prev => {
       const currentAi = prev.aiSection || defaultMembershipContent.aiSection;
-      const updatedPlans = [...(currentAi.plans || [])];
-      const currentFeatures = (updatedPlans[planIndex].features || []).filter((_, idx) => idx !== featureIndex);
-      updatedPlans[planIndex] = { ...updatedPlans[planIndex], features: currentFeatures };
-      return { ...prev, aiSection: { ...currentAi, plans: updatedPlans } };
+      const currentFeatures = (currentAi.extraFeatures || []).filter((_, idx) => idx !== featureIndex);
+      return {
+        ...prev,
+        aiSection: { ...currentAi, extraFeatures: currentFeatures },
+      };
     });
   };
 
@@ -660,10 +648,19 @@ export function AdminMembershipCmsTab({ setActivePage }) {
         </div>
       </div>
 
-      {/* Section 3: AI Subscription Section */}
+      {/* Section 3: Single Pro + AI Add-on Configuration */}
       {(() => {
         const aiSec = form.aiSection || defaultMembershipContent.aiSection;
-        const aiPlans = aiSec.plans || [];
+        const proPlan = (form.plans || []).find(p => p.planId?.toLowerCase() === 'pro') || defaultMembershipContent.plans[1];
+        const proMonthly = Number(proPlan?.monthlyPrice ?? 65);
+        const proAnnualMonthly = Number(proPlan?.annualMonthlyPrice ?? proMonthly);
+        const proAnnualFull = Number(proPlan?.annualFullPrice ?? proAnnualMonthly * 12);
+        const addonMonthly = Number(aiSec.monthlyAddonPrice ?? 20);
+        const addonAnnualMonthly = Number(aiSec.annualMonthlyAddonPrice ?? 17);
+        const totalMonthly = proMonthly + addonMonthly;
+        const totalAnnualMonthly = proAnnualMonthly + addonAnnualMonthly;
+        const totalAnnualFull = proAnnualFull + addonAnnualMonthly * 12;
+
         return (
           <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-teal-200/80 shadow-sm space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-4">
@@ -673,10 +670,10 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                 </div>
                 <div>
                   <h3 className="font-poppins font-bold text-lg text-totc-navy">
-                    AI გამოწერების სექცია (AI Section)
+                    Pro + AI („With AI“ დამატების ფასი)
                   </h3>
                   <p className="text-xs text-totc-gray">
-                    მართეთ გამოწერების გვერდზე გამოყოფილი AI პაკეტები (AI Add-on და Pro + AI).
+                    მიუთითეთ AI-ს დამატებითი ღირებულება Pro პაკეტზე — გამოწერისას ავტომატურად დაემატება Pro ფასს.
                   </p>
                 </div>
               </div>
@@ -688,163 +685,113 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                   onChange={(e) => handleAiSectionChange('isEnabled', e.target.checked)}
                   className="w-4 h-4 rounded text-totc-teal focus:ring-totc-teal"
                 />
-                <span>სექციის ჩვენება</span>
+                <span>With AI ღილაკის ჩვენება Pro ბარათში</span>
               </label>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2">
+                <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider block">
+                  AI დამატების თვიური ფასი (₾)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={addonMonthly}
+                  onChange={(e) => handleAiSectionChange('monthlyAddonPrice', Math.max(0, Number(e.target.value)))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-black text-totc-navy focus:outline-none focus:border-totc-teal"
+                />
+                <p className="text-[11px] font-semibold text-totc-teal">
+                  ჯამი გამოწერისას: {proMonthly}₾ + {addonMonthly}₾ = <strong>{totalMonthly} ₾ / თვეში</strong>
+                </p>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2">
+                <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider block">
+                  AI დამატების წლიური ფასი / თვეში (₾)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={addonAnnualMonthly}
+                  onChange={(e) => handleAiSectionChange('annualMonthlyAddonPrice', Math.max(0, Number(e.target.value)))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-black text-totc-navy focus:outline-none focus:border-totc-teal"
+                />
+                <p className="text-[11px] font-semibold text-totc-teal">
+                  ჯამი წლიურზე: {proAnnualMonthly}₾ + {addonAnnualMonthly}₾ = <strong>{totalAnnualMonthly} ₾ / თვეში</strong> (სულ {totalAnnualFull} ₾/წელი)
+                </p>
+              </div>
+
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
-                  ბეიჯის ტექსტი
+                  პაკეტის სათაური (With AI ჩართულზე)
                 </label>
                 <input
                   type="text"
-                  value={aiSec.badgeText || ''}
-                  onChange={(e) => handleAiSectionChange('badgeText', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
+                  value={aiSec.name || ''}
+                  onChange={(e) => handleAiSectionChange('name', e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm font-bold focus:outline-none focus:border-totc-teal"
                 />
               </div>
 
               <div className="space-y-1">
                 <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
-                  სექციის სათაური
+                  ღილაკის ტექსტი (With AI ჩართულზე)
                 </label>
                 <input
                   type="text"
-                  value={aiSec.title || ''}
-                  onChange={(e) => handleAiSectionChange('title', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm font-bold focus:outline-none focus:border-totc-teal"
+                  value={aiSec.buttonText || ''}
+                  onChange={(e) => handleAiSectionChange('buttonText', e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
                 />
               </div>
 
               <div className="md:col-span-2 space-y-1">
                 <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider">
-                  სექციის ქვესათაური
+                  მოკლე აღწერა (With AI ჩართულზე)
                 </label>
                 <input
                   type="text"
-                  value={aiSec.subtitle || ''}
-                  onChange={(e) => handleAiSectionChange('subtitle', e.target.value)}
+                  value={aiSec.desc || ''}
+                  onChange={(e) => handleAiSectionChange('desc', e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              {aiPlans.map((aiPlan, aIdx) => (
-                <div key={aiPlan.id || aIdx} className="p-5 rounded-2xl border border-gray-200 bg-slate-50/60 space-y-4">
-                  <div className="flex items-center justify-between gap-2 border-b border-gray-200 pb-3">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-totc-teal">
-                        Plan ID: {aiPlan.planId}
-                      </span>
-                      <h4 className="font-poppins font-bold text-sm text-totc-navy">
-                        {aiPlan.name}
-                      </h4>
-                    </div>
-                    <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-totc-navy cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={aiPlan.isEnabled !== false}
-                        onChange={(e) => handleAiPlanChange(aIdx, 'isEnabled', e.target.checked)}
-                        className="w-3.5 h-3.5 rounded text-totc-teal"
-                      />
-                      <span>აქტიური</span>
-                    </label>
+            <div className="space-y-2 pt-2 border-t border-gray-100">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-totc-navy uppercase tracking-wider">
+                  AI უპირატესობები (ემატება Pro პაკეტს)
+                </span>
+                <button
+                  type="button"
+                  onClick={handleAddAiFeature}
+                  className="text-xs font-bold text-totc-teal hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>დამატება</span>
+                </button>
+              </div>
+              <div className="space-y-2">
+                {(aiSec.extraFeatures || []).map((feat, fIdx) => (
+                  <div key={fIdx} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={feat}
+                      onChange={(e) => handleAiFeatureChange(fIdx, e.target.value)}
+                      className="flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveAiFeature(fIdx)}
+                      className="text-gray-400 hover:text-red-500 p-1 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="sm:col-span-2 space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">დასახელება</label>
-                      <input
-                        type="text"
-                        value={aiPlan.name || ''}
-                        onChange={(e) => handleAiPlanChange(aIdx, 'name', e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold focus:outline-none focus:border-totc-teal"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">თვიური ფასი (₾)</label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={aiPlan.monthlyPrice ?? 0}
-                        onChange={(e) => handleAiPlanChange(aIdx, 'monthlyPrice', Number(e.target.value))}
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold focus:outline-none focus:border-totc-teal"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">წლიური ფასი / თვეში (₾)</label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={aiPlan.annualMonthlyPrice ?? 0}
-                        onChange={(e) => handleAiPlanChange(aIdx, 'annualMonthlyPrice', Number(e.target.value))}
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold focus:outline-none focus:border-totc-teal"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">სრული წლიური ფასი (₾)</label>
-                      <input
-                        type="number"
-                        min={0}
-                        value={aiPlan.annualFullPrice ?? 0}
-                        onChange={(e) => handleAiPlanChange(aIdx, 'annualFullPrice', Number(e.target.value))}
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold focus:outline-none focus:border-totc-teal"
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">ღილაკის ტექსტი</label>
-                      <input
-                        type="text"
-                        value={aiPlan.buttonText || ''}
-                        onChange={(e) => handleAiPlanChange(aIdx, 'buttonText', e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs focus:outline-none focus:border-totc-teal"
-                      />
-                    </div>
-                    <div className="sm:col-span-2 space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">მოკლე აღწერა</label>
-                      <input
-                        type="text"
-                        value={aiPlan.desc || ''}
-                        onChange={(e) => handleAiPlanChange(aIdx, 'desc', e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs focus:outline-none focus:border-totc-teal"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2 pt-2 border-t border-gray-200">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-totc-navy">უპირატესობები</span>
-                      <button
-                        type="button"
-                        onClick={() => handleAddAiFeature(aIdx)}
-                        className="text-[11px] font-bold text-totc-teal hover:underline inline-flex items-center gap-1"
-                      >
-                        <Plus className="w-3 h-3" />
-                        <span>დამატება</span>
-                      </button>
-                    </div>
-                    {(aiPlan.features || []).map((feat, fIdx) => (
-                      <div key={fIdx} className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          value={feat}
-                          onChange={(e) => handleAiFeatureChange(aIdx, fIdx, e.target.value)}
-                          className="flex-1 px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white text-xs focus:outline-none focus:border-totc-teal"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveAiFeature(aIdx, fIdx)}
-                          className="text-gray-400 hover:text-red-500 p-1"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
         );
