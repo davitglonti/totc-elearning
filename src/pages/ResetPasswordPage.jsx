@@ -70,12 +70,12 @@ export default function ResetPasswordPage({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 sm:p-6 lg:p-8 font-poppins">
-      <div className="max-w-md w-full bg-white rounded-[28px] p-6 sm:p-8 shadow-xl border border-gray-100 space-y-6">
+    <div className="min-h-screen bg-[#F2F3FF] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-poppins">
+      <div className="max-w-md w-full bg-white rounded-[28px] p-6 sm:p-8 shadow-xl border border-[#E2E8F0] space-y-6">
         
         {/* Header Icon & Title */}
         <div className="text-center space-y-2">
-          <div className="w-14 h-14 rounded-2xl bg-teal-50 border border-totc-teal/20 text-totc-teal mx-auto flex items-center justify-center shadow-xs">
+          <div className="w-14 h-14 rounded-2xl bg-[#EEF2FF] border border-totc-teal/20 text-totc-teal mx-auto flex items-center justify-center shadow-xs">
             <Key className="w-7 h-7" />
           </div>
           <h2 className="text-2xl font-black text-totc-navy tracking-tight">
@@ -157,7 +157,7 @@ export default function ResetPasswordPage({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="•••••••• (მინიმუმ 6 სიმბოლო)"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20"
                 />
                 <button
                   type="button"
@@ -183,7 +183,7 @@ export default function ResetPasswordPage({
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="•••••••• (მინიმუმ 6 სიმბოლო)"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20"
                 />
                 <button
                   type="button"

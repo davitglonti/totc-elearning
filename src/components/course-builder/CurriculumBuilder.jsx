@@ -46,9 +46,9 @@ export function CurriculumBuilder({
   currentUser,
 }) {
   return (
-    <div className="bg-white p-6 sm:p-8 rounded-[28px] border border-gray-100 shadow-sm space-y-6">
+    <div className="bg-white p-6 sm:p-8 rounded-[28px] border border-[#E2E8F0] shadow-sm space-y-6">
       
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
         <div>
           <h3 className="font-poppins font-bold text-xl text-totc-navy flex items-center gap-2">
             <Layers className="w-5 h-5 text-indigo-600" />
@@ -74,7 +74,7 @@ export function CurriculumBuilder({
         {sections.map((section, sIdx) => (
           <div
             key={section.id || sIdx}
-            className="p-5 sm:p-6 rounded-2xl bg-gray-50/70 border border-gray-200/80 space-y-4 shadow-2xs"
+            className="p-5 sm:p-6 rounded-2xl bg-[#F2F3FF]/70 border border-[#E2E8F0]/80 space-y-4 shadow-2xs"
           >
             {/* Section Header */}
             <div className="flex items-center justify-between gap-3">
@@ -87,7 +87,7 @@ export function CurriculumBuilder({
                   value={section.title}
                   onChange={(e) => handleSectionTitleChange(sIdx, e.target.value)}
                   placeholder={`მოდული ${sIdx + 1}-ის სათაური`}
-                  className="flex-1 px-3 py-1.5 bg-white rounded-lg border border-gray-200 focus:border-indigo-600 outline-none text-sm font-bold text-totc-navy transition-all"
+                  className="flex-1 px-3 py-1.5 bg-white rounded-lg border border-[#E2E8F0] focus:border-indigo-600 outline-none text-sm font-bold text-totc-navy transition-all"
                 />
               </div>
 
@@ -106,7 +106,7 @@ export function CurriculumBuilder({
               {section.lessons.map((lesson, lIdx) => (
                 <div
                   key={lesson.id || lIdx}
-                  className="bg-white p-4 rounded-xl border border-gray-200 space-y-3 shadow-xs"
+                  className="bg-white p-4 rounded-xl border border-[#E2E8F0] space-y-3 shadow-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-1">
@@ -118,7 +118,7 @@ export function CurriculumBuilder({
                         value={lesson.title}
                         onChange={(e) => handleLessonChange(sIdx, lIdx, 'title', e.target.value)}
                         placeholder="ლექციის სათაური"
-                        className="flex-1 px-3 py-1.5 rounded-lg border border-gray-200 focus:border-totc-teal outline-none text-xs font-semibold text-totc-navy"
+                        className="flex-1 px-3 py-1.5 rounded-lg border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs font-semibold text-totc-navy"
                       />
                     </div>
 
@@ -165,7 +165,7 @@ export function CurriculumBuilder({
                           value={lesson.durationMinutes}
                           onChange={(e) => handleLessonChange(sIdx, lIdx, 'durationMinutes', e.target.value)}
                           placeholder="წთ"
-                          className="w-full px-2.5 py-1 rounded-lg border border-gray-200 focus:border-totc-teal outline-none text-xs font-bold text-totc-navy"
+                          className="w-full px-2.5 py-1 rounded-lg border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs font-bold text-totc-navy"
                         />
                         <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 font-semibold">წთ</span>
                       </div>
@@ -189,7 +189,7 @@ export function CurriculumBuilder({
                       value={lesson.contentText || ''}
                       onChange={(e) => handleLessonChange(sIdx, lIdx, 'contentText', e.target.value)}
                       placeholder="ლექციის მოკლე აღწერა ან ძირითადი თეზისები..."
-                      className="w-full px-3 py-1.5 rounded-lg border border-gray-100 bg-gray-50/70 focus:bg-white focus:border-totc-teal outline-none text-[11px] text-totc-gray transition-colors"
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#F2F3FF]/70 focus:bg-white focus:border-totc-teal outline-none text-[11px] text-totc-gray transition-colors"
                     />
                   </div>
 
@@ -240,7 +240,7 @@ export function CurriculumBuilder({
       </div>
 
       {/* Bottom Action Footer */}
-      <div className="pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <button
           type="button"
           onClick={handleAddSection}

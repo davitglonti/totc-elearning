@@ -6,6 +6,7 @@ import {
   Receipt, ShieldCheck, FileDown, CheckSquare, XCircle
 } from 'lucide-react';
 import { api, getCertificateDownloadUrl } from '../services/api';
+import TotcPortalShell from '../components/common/TotcPortalShell';
 
 function formatWatchedTime(seconds) {
   const sec = Math.max(0, Math.round(Number(seconds || 0)));
@@ -19,7 +20,7 @@ function formatWatchedTime(seconds) {
   return `${(sec / 3600).toFixed(1)} სთ`;
 }
 
-export default function StudentDashboardPage({ currentUser, setActivePage, onSelectCourseToPlay }) {
+export default function StudentDashboardPage({ currentUser, setActivePage, onSelectCourseToPlay, onLogout }) {
   const [courses, setCourses] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -179,12 +180,39 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const overallPercent = totalEnrolled > 0 ? Math.round((completedCount / totalEnrolled) * 100) : 0;
+
   return (
-    <div className="pt-28 pb-24 bg-[#F8FAFC] min-h-screen">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12">
+    <TotcPortalShell
+      variant="student"
+      activeNavId="dashboard"
+      currentUser={currentUser}
+      setActivePage={setActivePage}
+      onLogout={onLogout}
+      searchPlaceholder="სწრაფი ძებნა კურსებში..."
+      searchValue={searchTerm}
+      onSearchChange={setSearchTerm}
+      sidebarFooter={
+        <div className="flex flex-col gap-3 p-3.5 bg-white rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center justify-between text-[11px] font-semibold">
+            <span className="text-[#006C49] uppercase tracking-wider">
+              {currentUser?.isSubscribed ? 'პრო აქტიურია' : 'სტუდენტის პროფილი'}
+            </span>
+            <span className="text-[#464555]">{overallPercent}%</span>
+          </div>
+          <div className="w-full h-1.5 bg-[#E2E7FF] rounded-full overflow-hidden">
+            <div className="bg-[#006C49] h-full rounded-full transition-all duration-500" style={{ width: `${overallPercent}%` }} />
+          </div>
+          <span className="text-[11px] text-[#464555] font-medium">
+            {completedCount} / {totalEnrolled} კურსი დასრულებულია
+          </span>
+        </div>
+      }
+    >
+      <div className="max-w-[1440px] mx-auto">
         
         {/* Welcome Header */}
-        <div className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-[#E2E8F0] mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-totc-teal-light text-totc-teal text-xs font-bold tracking-wide uppercase">
@@ -205,7 +233,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               )}
 
               {(watchStats?.mostWatchedCourseTitle || watchStats?.MostWatchedCourseTitle || watchStats?.mostActiveCourseTitle || watchStats?.MostActiveCourseTitle) && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-totc-teal text-xs font-bold tracking-wide border border-teal-200 shadow-2xs">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-totc-teal text-xs font-bold tracking-wide border border-[#C7C4D8]/60 shadow-2xs">
                   <span className="text-totc-gray">ყველაზე აქტიური კურსი:</span>
                   <span className="font-extrabold">
                     {watchStats.mostWatchedCourseTitle || watchStats.MostWatchedCourseTitle || watchStats.mostActiveCourseTitle || watchStats.MostActiveCourseTitle}
@@ -233,7 +261,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             {!currentUser?.isSubscribed && !currentUser?.hasActiveOrganizationAccess && (
               <button
                 onClick={() => setActivePage('membership')}
-                className="px-6 py-3 rounded-full font-semibold text-sm bg-white border border-gray-200 text-totc-navy hover:bg-gray-50 transition-all shadow-sm"
+                className="px-6 py-3 rounded-full font-semibold text-sm bg-white border border-[#E2E8F0] text-totc-navy hover:bg-[#F2F3FF] transition-all shadow-sm"
               >
                 Pro პაკეტზე გადასვლა
               </button>
@@ -243,8 +271,8 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
 
         {/* 4 Learning Metrics Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10">
-          <div className="bg-white p-6 rounded-[22px] border border-gray-100 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-totc-teal shrink-0">
+          <div className="bg-white p-6 rounded-[22px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] flex items-center justify-center text-totc-teal shrink-0">
               <BookOpen className="w-6 h-6" />
             </div>
             <div>
@@ -253,7 +281,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-[22px] border border-gray-100 shadow-sm flex items-center gap-4">
+          <div className="bg-white p-6 rounded-[22px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500 shrink-0">
               <Clock className="w-6 h-6" />
             </div>
@@ -281,7 +309,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                   title={`ყველაზე აქტიური კურსი: ${watchStats.mostWatchedCourseTitle || watchStats.MostWatchedCourseTitle || watchStats.mostActiveCourseTitle || watchStats.MostActiveCourseTitle}`}
                 >
                   <span className="text-[10px] text-totc-gray font-medium shrink-0">აქტიური:</span>
-                  <span className="inline-block max-w-[140px] truncate text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-totc-teal border border-teal-200">
+                  <span className="inline-block max-w-[140px] truncate text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EEF2FF] text-totc-teal border border-[#C7C4D8]/60">
                     {watchStats.mostWatchedCourseTitle || watchStats.MostWatchedCourseTitle || watchStats.mostActiveCourseTitle || watchStats.MostActiveCourseTitle}
                   </span>
                 </div>
@@ -291,7 +319,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-[22px] border border-gray-100 shadow-sm flex items-center gap-4">
+          <div className="bg-white p-6 rounded-[22px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500 shrink-0">
               <CheckCircle className="w-6 h-6" />
             </div>
@@ -307,7 +335,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               const el = document.getElementById('dashboard-tabs-section');
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="bg-white p-6 rounded-[22px] border border-gray-100 shadow-sm flex items-center gap-4 cursor-pointer hover:border-amber-400/60 transition-all hover:shadow group"
+            className="bg-white p-6 rounded-[22px] border border-[#E2E8F0] shadow-sm flex items-center gap-4 cursor-pointer hover:border-amber-400/60 transition-all hover:shadow group"
             title="დააწკაპუნეთ სერტიფიკატების ჩამონათვალზე გადასასვლელად"
           >
             <div className="w-12 h-12 rounded-2xl bg-purple-50 group-hover:bg-purple-100 flex items-center justify-center text-purple-500 shrink-0 transition-colors">
@@ -321,6 +349,8 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
         </div>
 
         {/* Featured "Continue Learning" Banner */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-8 space-y-8">
         {continueCourse && (
           <div className="bg-gradient-to-r from-totc-navy to-[#1e2746] rounded-[28px] p-6 sm:p-8 text-white mb-12 shadow-xl relative overflow-hidden">
             <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
@@ -367,7 +397,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
         )}
 
         {/* Course Catalog Filter & Search Bar */}
-        <div id="dashboard-tabs-section" className="bg-white rounded-[24px] p-6 border border-gray-100 shadow-sm mb-8 space-y-6">
+        <div id="dashboard-tabs-section" className="bg-white rounded-[24px] p-6 border border-[#E2E8F0] shadow-sm mb-8 space-y-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             
             {/* Filter Tabs */}
@@ -440,7 +470,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                 }
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-11 pr-4 py-2.5 rounded-full bg-gray-50 border border-gray-200 text-sm text-totc-navy focus:outline-none focus:border-totc-teal focus:bg-white transition-colors"
+                className="w-full pl-11 pr-4 py-2.5 rounded-full bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-totc-navy focus:outline-none focus:border-totc-teal focus:bg-white transition-colors"
               />
             </div>
           </div>
@@ -490,10 +520,10 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                   return (
                     <div
                       key={order.orderId}
-                      className="bg-white rounded-[24px] p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all space-y-5"
+                      className="bg-white rounded-[24px] p-6 border border-[#E2E8F0] shadow-sm hover:shadow-md transition-all space-y-5"
                     >
                       {/* Top row: Title, Type, Price, Date, Policy consent */}
-                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+                      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
                         <div className="space-y-1.5 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
@@ -515,7 +545,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                               </span>
                             )}
                             {order.transactionId && (
-                              <span className="font-mono text-[11px] text-totc-gray bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                              <span className="font-mono text-[11px] text-totc-gray bg-[#F2F3FF] px-2 py-0.5 rounded border border-slate-200">
                                 {order.transactionId}
                               </span>
                             )}
@@ -556,7 +586,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
 
                       {/* Middle: Real-time consumption & evidence */}
                       {el && !isSub && (
-                        <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 space-y-3">
+                        <div className="p-4 rounded-2xl bg-[#F2F3FF]/80 border border-slate-100 space-y-3">
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                             <div className="flex items-center gap-2 font-bold text-totc-navy">
                               <span>კურსის მოხმარება:</span>
@@ -637,7 +667,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                             )}
                           </div>
                         ) : refundStatus === 'approved' || paymentStatus === 'refunded' ? (
-                          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                          <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-200 space-y-1.5">
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
                               <CheckCircle className="w-3.5 h-3.5" />
                               თანხა დაბრუნებულია
@@ -706,7 +736,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                                   value={refundReasonText}
                                   onChange={(e) => setRefundReasonText(e.target.value)}
                                   placeholder="მაგ: კურსის შინაარსი არ შეესაბამება ჩემს მიმდინარე დონეს..."
-                                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
+                                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
                                 />
                                 <div className="flex flex-wrap items-center gap-2 justify-end">
                                   <button
@@ -716,7 +746,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                                       setRefundOrderId(null);
                                       setRefundReasonText('');
                                     }}
-                                    className="px-4 py-2 rounded-full bg-white border border-gray-200 text-totc-gray hover:text-totc-navy text-xs font-semibold transition-colors cursor-pointer"
+                                    className="px-4 py-2 rounded-full bg-white border border-[#E2E8F0] text-totc-gray hover:text-totc-navy text-xs font-semibold transition-colors cursor-pointer"
                                   >
                                     გაუქმება
                                   </button>
@@ -732,7 +762,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                             )}
                           </div>
                         ) : (
-                          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div className="p-3.5 rounded-2xl bg-[#F2F3FF] border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 text-slate-700 text-xs font-bold self-start">
                               🔒 დაბრუნება დაბლოკილია
                             </span>
@@ -749,7 +779,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                 })}
               </div>
             ) : (
-              <div className="bg-white rounded-[28px] p-12 text-center border border-gray-100 shadow-sm space-y-5 max-w-2xl mx-auto my-8">
+              <div className="bg-white rounded-[28px] p-12 text-center border border-[#E2E8F0] shadow-sm space-y-5 max-w-2xl mx-auto my-8">
                 <div className="w-20 h-20 rounded-full bg-slate-100 text-totc-navy mx-auto flex items-center justify-center">
                   <Receipt className="w-10 h-10 stroke-[1.5]" />
                 </div>
@@ -821,7 +851,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                           {new Date(cert.issuedAt).toLocaleDateString('ka-GE', { year: 'numeric', month: 'short', day: 'numeric' })}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between pt-1 border-t border-gray-100">
+                      <div className="flex items-center justify-between pt-1 border-t border-[#E2E8F0]">
                         <span>სტატუსი:</span>
                         <span className="text-emerald-600 font-bold flex items-center gap-1">
                           <CheckCircle className="w-3.5 h-3.5" />
@@ -873,7 +903,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </div>
           ) : (
             /* Certificates Empty State */
-            <div className="bg-white rounded-[28px] p-12 text-center border border-gray-100 shadow-sm space-y-6 max-w-2xl mx-auto my-8 animate-in fade-in">
+            <div className="bg-white rounded-[28px] p-12 text-center border border-[#E2E8F0] shadow-sm space-y-6 max-w-2xl mx-auto my-8 animate-in fade-in">
               <div className="w-20 h-20 rounded-full bg-amber-50 text-amber-500 mx-auto flex items-center justify-center">
                 <Award className="w-10 h-10 stroke-[1.5]" />
               </div>
@@ -901,7 +931,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             {filteredCourses.map((course) => (
               <div
                 key={course.courseId}
-                className="bg-white rounded-[24px] overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
+                className="bg-white rounded-[24px] overflow-hidden border border-[#E2E8F0] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
               >
                 {/* Thumbnail */}
                 <div className="relative h-48 overflow-hidden bg-slate-100">
@@ -997,7 +1027,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
           </div>
         ) : (
           /* Empty State (როცა სტუდენტს ჯერ არ აქვს კურსები) */
-          <div className="bg-white rounded-[28px] p-12 text-center border border-gray-100 shadow-sm space-y-6 max-w-2xl mx-auto my-8">
+          <div className="bg-white rounded-[28px] p-12 text-center border border-[#E2E8F0] shadow-sm space-y-6 max-w-2xl mx-auto my-8">
             <div className="w-20 h-20 rounded-full bg-totc-teal-light text-totc-teal mx-auto flex items-center justify-center">
               <Compass className="w-10 h-10 stroke-[1.5]" />
             </div>
@@ -1031,7 +1061,119 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
           </div>
         )}
 
+          </div>
+
+          {/* Right Column: Stitch Student Sidebar Widgets */}
+          <div className="lg:col-span-4 space-y-6">
+            {/* Weekly Study Goal Chart */}
+            <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-bold text-[#131B2E]">კვირის მიზანი</span>
+                <span className="text-xs font-semibold text-[#006C49]">3.5 / 5.0 სთ</span>
+              </div>
+              <div className="grid grid-cols-7 gap-2 items-end h-24 pt-2">
+                {[
+                  { day: 'ორშ', h: 35, active: false },
+                  { day: 'სამ', h: 65, active: true },
+                  { day: 'ოთხ', h: 45, active: false },
+                  { day: 'ხუთ', h: 90, active: true },
+                  { day: 'პარ', h: 55, active: false },
+                  { day: 'შაბ', h: 20, active: false },
+                  { day: 'კვი', h: 15, active: false },
+                ].map((bar) => (
+                  <div key={bar.day} className="flex flex-col items-center gap-1.5 h-full justify-end">
+                    <div
+                      className={`w-full rounded-t-lg transition-all ${
+                        bar.active ? 'bg-[#006C49]' : 'bg-[#4F46E5]/80'
+                      }`}
+                      style={{ height: `${bar.h}%` }}
+                    />
+                    <span className="text-[10px] text-[#464555] font-medium">{bar.day}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#E2E8F0]">
+                <span className="text-[#464555]">70% მიღწეულია</span>
+                <span className="font-semibold text-[#4F46E5]">დარჩენილია 1.5 სთ</span>
+              </div>
+            </div>
+
+            {/* Live Q&A Card */}
+            <div className="bg-gradient-to-br from-[#3525CD] to-[#4F46E5] rounded-2xl p-5 text-white shadow-sm space-y-3">
+              <div className="flex items-center justify-between text-[11px] font-semibold">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/15">• Live Q&amp;A</span>
+                <span className="text-white/80">ხუთშაბათი 20:00</span>
+              </div>
+              <h4 className="font-bold text-base leading-snug">
+                პირდაპირი ეთერი და პორტფოლიოს განხილვა მენტორთან
+              </h4>
+              <p className="text-xs text-white/80 leading-relaxed">
+                დასვით შეკითხვები რეალურ დროში და მიიღეთ პრაქტიკული რჩევები ლექტორებისგან.
+              </p>
+              <button
+                type="button"
+                onClick={() => continueCourse && handleStartLearning(continueCourse)}
+                className="w-full py-2.5 rounded-xl bg-white text-[#3525CD] hover:bg-[#F2F3FF] text-xs font-bold transition-colors cursor-pointer"
+              >
+                შეხვედრაზე გადასვლა
+              </button>
+            </div>
+
+            {/* Corporate License or Pro Card */}
+            <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-[#131B2E]">
+                <ShieldCheck className="w-4 h-4 text-[#006C49]" />
+                <span>
+                  {currentUser?.hasActiveOrganizationAccess
+                    ? 'კორპორაციული ლიცენზია'
+                    : 'B2B გუნდური პორტალი'}
+                </span>
+              </div>
+              <p className="text-xs text-[#464555] leading-relaxed">
+                {currentUser?.hasActiveOrganizationAccess
+                  ? `თქვენ სარგებლობთ ${currentUser.activeOrganizationName || 'კორპორატიული'} პაკეტით — შეუზღუდავი წვდომა ყველა პრემიუმ კურსზე.`
+                  : 'მიიღეთ კორპორატიული ლიცენზიები თქვენი გუნდისთვის, მართეთ პროგრესი და სერტიფიკატები ერთ სივრცეში.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setActivePage(currentUser?.isOrgAdmin ? 'company-dashboard' : 'corporate-inquiry')}
+                className="text-xs font-bold text-[#3525CD] hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                <span>{currentUser?.isOrgAdmin ? 'B2B გუნდის პროგრესის დაფა →' : 'B2B პორტალის ნახვა →'}</span>
+              </button>
+            </div>
+
+            {/* Referral Invite Widget */}
+            <div className="bg-[#F2F3FF] rounded-2xl p-5 border border-[#E2E8F0] space-y-3">
+              <h4 className="font-bold text-sm text-[#131B2E]">მოიწვიე კოლეგა ან მეგობარი</h4>
+              <p className="text-xs text-[#464555] leading-relaxed">
+                გაუზიარე რეფერალური ბმული და ორივე მიიღებთ ბონუს წვდომას TOTC Pro-ზე.
+              </p>
+              <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-[#E2E8F0]">
+                <input
+                  type="text"
+                  readOnly
+                  value={`https://totc.ge/ref/${(currentUser?.id || 'pro').toString().slice(0, 8)}`}
+                  className="flex-1 bg-transparent px-2 text-xs text-[#464555] font-mono outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(`https://totc.ge/ref/${(currentUser?.id || 'pro').toString().slice(0, 8)}`);
+                    setCopiedCertLink(true);
+                    setTimeout(() => setCopiedCertLink(false), 2000);
+                  }}
+                  className="p-2 rounded-lg bg-[#4F46E5] text-white hover:bg-[#3525CD] cursor-pointer"
+                  title="კოპირება"
+                >
+                  {copiedCertLink ? <CheckCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
-    </div>
+    </TotcPortalShell>
   );
 }

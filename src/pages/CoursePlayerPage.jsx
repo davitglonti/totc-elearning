@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   ArrowLeft, CheckCircle, Award, Lock, Check, BookOpen, 
   HelpCircle, Download, MessageSquare, FileText, Sparkles, 
-  Trophy, ArrowRight, Timer, ShieldCheck
+  Trophy, ArrowRight, Timer, ShieldCheck, Bot, Search, X, Play,
+  LayoutDashboard, GraduationCap, Building2, Tag, Bell, SkipBack, BadgeCheck, Star
 } from 'lucide-react';
-import { api, resolveBackendUrl, getCertificateDownloadUrl } from '../services/api';
+import { api, resolveAuthorizedMediaUrl, getCertificateDownloadUrl } from '../services/api';
 import BunnyPlayer from '../components/BunnyPlayer';
 import { 
   useExamProctoring,
@@ -12,10 +13,13 @@ import {
   LessonResourcesTab,
   LessonQaTab,
   LessonNotesTab,
+  LessonAiMentorTab,
   ExamEnvironmentView,
   PlayerCurriculumSidebar,
-  CourseCompletionModal
+  CourseCompletionModal,
+  LessonRatingWidget
 } from '../components/player';
+import { useLessonRatingsLive, getLiveLessonRating, isGuidValue } from '../hooks/useLessonRatingsLive';
 
 export default function CoursePlayerPage({ activeCourse, setActivePage, currentUser }) {
   const [courseContent, setCourseContent] = useState(null);
@@ -23,9 +27,16 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentVideoTime, setCurrentVideoTime] = useState(255); // 04:15 in seconds
   const [seekRequest, setSeekRequest] = useState(null);
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview', 'quiz', 'resources', 'qa', 'notes'
+  const [activeTab, setActiveTab] = useState('overview'); // 'ai', 'overview', 'quiz', 'resources', 'qa', 'notes'
+  const [hasAiAccess, setHasAiAccess] = useState(false);
+  const hasAppliedDefaultAiTabRef = useRef(false);
+  const [courseSearchQuery, setCourseSearchQuery] = useState('');
+  const [courseSearchResults, setCourseSearchResults] = useState([]);
+  const [isSearchingCourse, setIsSearchingCourse] = useState(false);
+  const [hasSearchedCourse, setHasSearchedCourse] = useState(false);
   const [loading, setLoading] = useState(true);
   const [completedLessonIds, setCompletedLessonIds] = useState(new Set());
+  const [justFinishedLesson, setJustFinishedLesson] = useState(null);
   const [successNotice, setSuccessNotice] = useState('');
 
   // Course Completion & Certificate State
@@ -106,15 +117,18 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const targetCourseId = activeCourse?.courseId || activeCourse?.id;
   const courseId = targetCourseId;
   const courseData = courseContent;
+  const liveStreamCourseId = courseContent?.id || targetCourseId || null;
+  const { ratingsByLesson: liveRatingsByLesson, sseStatus: ratingSseStatus } = useLessonRatingsLive({
+    courseId: liveStreamCourseId,
+    enabled: Boolean(liveStreamCourseId && isGuidValue(String(liveStreamCourseId))),
+  });
+  const activeLessonLiveRating = getLiveLessonRating(activeLesson, liveRatingsByLesson);
+  const hasRatedActiveLesson = Boolean(activeLessonLiveRating?.myRating || activeLesson?.myRating);
 
-  // Helper to ensure local uploaded videos resolve cleanly across environments
+  // Helper to ensure local uploaded videos resolve cleanly across environments with JWT token if protected
   const resolveVideoUrl = (url) => {
     if (!url) return '';
-    const trimmed = String(url).trim();
-    if (trimmed.startsWith('/uploads/') || trimmed.startsWith('/api/')) {
-      return resolveBackendUrl(trimmed);
-    }
-    return trimmed;
+    return resolveAuthorizedMediaUrl(url);
   };
 
   const shuffleArray = (arr) => {
@@ -495,6 +509,39 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     fetchCourseDetails();
   }, [activeCourse]);
 
+  // Check AI Mentor access and make AI Mentor the primary/default tab when available
+  useEffect(() => {
+    let cancelled = false;
+    api.ai.getStatus()
+      .then((res) => {
+        if (cancelled) return;
+        const allowed = Boolean(res?.hasAccess);
+        setHasAiAccess(allowed);
+        if (allowed && !hasAppliedDefaultAiTabRef.current) {
+          hasAppliedDefaultAiTabRef.current = true;
+          const isPureQuizLesson = activeLesson && (
+            activeLesson.lessonType === 'Quiz' ||
+            !activeLesson.videoUrl ||
+            activeLesson.title?.toLowerCase().includes('exam') ||
+            activeLesson.title?.toLowerCase().includes('quiz') ||
+            activeLesson.title?.toLowerCase().includes('გამოცდა')
+          );
+          if (!isPureQuizLesson) {
+            setActiveTab('ai');
+          }
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [activeLesson?.id]);
+
+  // Refresh quiz data when user switches to the Exam/Quiz tab if not yet loaded
+  useEffect(() => {
+    if (activeTab === 'quiz' && activeLesson?.id && !quizData) {
+      loadQuizForLesson(activeLesson.id, activeLesson);
+    }
+  }, [activeTab, activeLesson?.id]);
+
   // All lessons in sequential order for progress & locking
   const allLessons = courseContent?.sections?.flatMap(s => s.lessons) || [];
   const completedCount = allLessons.filter(l => completedLessonIds.has(l.id)).length;
@@ -686,6 +733,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     }
 
     setActiveLesson(lesson);
+    setJustFinishedLesson(null);
     setIsPlaying(false);
     setCurrentVideoTime(0);
 
@@ -697,6 +745,10 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
 
     if (lesson.lessonType === 'Quiz' || !lesson.videoUrl || lesson.title?.toLowerCase().includes('exam') || lesson.title?.toLowerCase().includes('quiz') || lesson.title?.toLowerCase().includes('გამოცდა')) {
       setActiveTab('quiz');
+    } else if (hasAiAccess) {
+      setActiveTab('ai');
+    } else {
+      setActiveTab('overview');
     }
 
     loadQuizForLesson(lesson.id, lesson);
@@ -716,39 +768,67 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     }
   };
 
-  const handleCompleteCurrentLesson = async () => {
+  const handleCompleteCurrentLesson = async ({ autoAdvance = true, showRatingPrompt = false } = {}) => {
     if (!activeLesson) return;
 
-    if (activeLesson.lessonType === 'Quiz' || activeLesson.quiz) {
-      if (!passedQuizIds.has(activeLesson.id)) {
-        alert('ამ ლექციის დასასრულებლად აუცილებელია თანდართული ტესტის წარმატებით ჩაბარება.');
-        return;
+    const alreadyCompleted = completedLessonIds.has(activeLesson.id);
+
+    if (!alreadyCompleted) {
+      if (activeLesson.lessonType === 'Quiz' || activeLesson.quiz) {
+        if (!passedQuizIds.has(activeLesson.id)) {
+          alert('ამ ლექციის დასასრულებლად აუცილებელია თანდართული ტესტის წარმატებით ჩაბარება.');
+          return;
+        }
       }
-    }
 
-    try {
-      await api.learning.completeLesson(activeLesson.id, currentVideoTime, true);
-    } catch (e) {
-      console.warn('Could not complete lesson on server:', e.message);
-      alert(e.message || 'ლექციის დასრულება ვერ მოხერხდა.');
-      return;
-    }
+      if (isGuidValue(String(activeLesson.id))) {
+        try {
+          await api.learning.completeLesson(activeLesson.id, currentVideoTime, true);
+        } catch (e) {
+          console.warn('Could not complete lesson on server:', e.message);
+          alert(e.message || 'ლექციის დასრულება ვერ მოხერხდა.');
+          return;
+        }
+      }
 
-    setCompletedLessonIds(prev => new Set(prev).add(activeLesson.id));
-    window.dispatchEvent(new CustomEvent('totc-lesson-completed', { detail: { lessonId: activeLesson.id } }));
-    setSuccessNotice('ლექცია მონიშნულია როგორც დასრულებული! 🎉');
-    setTimeout(() => setSuccessNotice(''), 3500);
+      setCompletedLessonIds(prev => new Set(prev).add(activeLesson.id));
+      window.dispatchEvent(new CustomEvent('totc-lesson-completed', { detail: { lessonId: activeLesson.id } }));
+    }
 
     const allLessonsList = courseContent?.sections?.flatMap(s => s.lessons) || [];
     const currentIndex = allLessonsList.findIndex(l => l.id === activeLesson.id);
-    const newCompletedCount = completedLessonIds.has(activeLesson.id) ? completedLessonIds.size : completedLessonIds.size + 1;
+    const nextLesson = currentIndex >= 0 && currentIndex < allLessonsList.length - 1
+      ? allLessonsList[currentIndex + 1]
+      : null;
+    const newCompletedCount = alreadyCompleted ? completedLessonIds.size : completedLessonIds.size + 1;
     const isAllComplete = (allLessonsList.length > 0 && newCompletedCount >= allLessonsList.length) || (currentIndex === allLessonsList.length - 1);
+
+    if (showRatingPrompt) {
+      setJustFinishedLesson({
+        lesson: activeLesson,
+        nextLesson,
+        isLastLesson: isAllComplete,
+      });
+      if (isAllComplete) {
+        loadEarnedCertificate();
+      }
+      if (!alreadyCompleted) {
+        setSuccessNotice('ლექცია მონიშნულია როგორც დასრულებული! შეაფასეთ ეს ლექცია ★ 1–5 🎉');
+        setTimeout(() => setSuccessNotice(''), 4000);
+      }
+      return;
+    }
+
+    if (!alreadyCompleted) {
+      setSuccessNotice('ლექცია მონიშნულია როგორც დასრულებული! 🎉');
+      setTimeout(() => setSuccessNotice(''), 3500);
+    }
 
     if (isAllComplete) {
       loadEarnedCertificate();
       setShowCompletionCelebration(true);
-    } else if (currentIndex >= 0 && currentIndex < allLessonsList.length - 1) {
-      handleLessonSwitch(allLessonsList[currentIndex + 1]);
+    } else if (autoAdvance && nextLesson) {
+      handleLessonSwitch(nextLesson);
     }
   };
 
@@ -941,61 +1021,153 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   );
 
   return (
-    <div className="pt-20 bg-[#0F172A] text-white min-h-screen flex flex-col font-poppins">
-      
-      {/* Top Header Bar */}
-      <div className="bg-[#1E293B] border-b border-slate-700/80 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sticky top-16 z-30">
-        <div className="flex items-center gap-4">
+    <div className="bg-[#FAF8FF] text-[#131B2E] min-h-screen font-sans antialiased">
+      {/* Main Content Shell (full width without left sidebar) */}
+      <div>
+        {/* Top Header Bar */}
+        <header className="fixed top-0 left-0 right-0 h-16 bg-[#FAF8FF]/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-4 sm:px-8 gap-4">
           <button
-            onClick={() => {
-              setActivePage('courses');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="flex items-center gap-2 text-sm text-slate-300 hover:text-totc-teal font-medium transition-colors"
+            type="button"
+            onClick={() => setActivePage('home')}
+            className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>უკან</span>
+            <img src="/assets/header_logo.png" alt="TOTC Logo" className="h-7 w-auto object-contain" />
+            <span className="text-xl text-[#3525CD] font-bold tracking-tight">TOTC Pro</span>
           </button>
-          <span className="text-slate-600 hidden sm:inline">|</span>
-          <h1 className="font-semibold text-base sm:text-lg text-white truncate max-w-md sm:max-w-xl">
-            {courseContent?.title || activeCourse?.title}
-          </h1>
-        </div>
 
-        {/* Course Progress */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          {isCourseFullyCompleted && (
+          <div className="flex items-center gap-3 sm:gap-4 shrink-0">
             <button
-              onClick={() => {
-                loadEarnedCertificate();
-                setShowCompletionCelebration(true);
-              }}
-              className="px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20 flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all animate-pulse shrink-0"
-              title="სერტიფიკატის ნახვა და ჩამოტვირთვა"
+              type="button"
+              onClick={() => setActivePage(resolvedUser?.isOrgAdmin ? 'company-dashboard' : 'corporate-inquiry')}
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAEDFF] text-[11px] font-semibold text-[#464555] hover:bg-[#E2E7FF] transition-colors cursor-pointer"
             >
-              <Award className="w-3.5 h-3.5" />
-              <span>სერტიფიკატის ნახვა</span>
+              <BadgeCheck className="w-4 h-4 text-[#006C49]" />
+              <span>B2B პორტალი</span>
             </button>
-          )}
-          <div className="flex items-center gap-2 text-xs text-slate-300">
-            <CheckCircle className="w-4 h-4 text-emerald-400" />
-            <span>{completedCount} / {allLessons.length} დასრულებულია</span>
-          </div>
-          <div className="w-24 sm:w-32 h-2.5 bg-slate-700 rounded-full overflow-hidden">
-            <div
-              className={`h-full transition-all duration-300 rounded-full ${isCourseFullyCompleted ? 'bg-amber-400' : 'bg-totc-teal'}`}
-              style={{ width: `${currentProgressPercent}%` }}
-            />
-          </div>
-          <span className={`text-xs font-bold ${isCourseFullyCompleted ? 'text-amber-400' : 'text-totc-teal'}`}>{currentProgressPercent}%</span>
-        </div>
-      </div>
 
-      {/* Main Grid */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 max-w-[1700px] mx-auto w-full">
-        
-        {/* Left Column: Player & Interactive Tabs OR Dedicated Exam Environment (8 Cols) */}
-        <div className="lg:col-span-8 p-6 lg:p-8 flex flex-col space-y-6">
+            <button
+              type="button"
+              aria-label="Notifications"
+              onClick={() => setActiveTab('qa')}
+              className="p-2 rounded-lg text-[#464555] hover:bg-[#EAEDFF] hover:text-[#131B2E] transition-colors relative cursor-pointer"
+            >
+              <Bell className="w-5 h-5" />
+              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#006C49]" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActivePage('dashboard')}
+              className="flex items-center gap-2.5 pl-1 cursor-pointer"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#4F46E5] text-white flex items-center justify-center font-bold text-xs uppercase shrink-0">
+                {(resolvedUser?.fullName || 'ს').charAt(0)}
+              </div>
+              <div className="hidden md:flex flex-col text-left">
+                <span className="text-[13px] text-[#131B2E] font-semibold leading-tight">
+                  {resolvedUser?.fullName || 'სტუდენტი'}
+                </span>
+                <span className="text-[11px] text-[#464555] leading-none">
+                  {resolvedUser?.role === 'Admin' ? 'ადმინისტრატორი' : resolvedUser?.role === 'Instructor' ? 'ინსტრუქტორი' : resolvedUser?.isOrgAdmin ? 'კომპანიის წარმომადგენელი' : 'სტუდენტი'}
+                </span>
+              </div>
+            </button>
+          </div>
+        </header>
+
+        {/* Main Classroom Area */}
+        <main className="relative pt-20 w-full px-3 sm:px-8 bg-[#FAF8FF] min-h-screen">
+          <div className="flex flex-col w-full pb-16">
+            {/* Top Classroom Status & Navigation Bar */}
+            <section className="w-full bg-white rounded-2xl shadow-sm p-4 lg:p-5 mb-6 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4">
+              <div className="flex flex-col gap-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActivePage('dashboard');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="inline-flex items-center gap-1.5 text-[#3525CD] hover:text-[#4F46E5] text-[13px] font-semibold transition-colors cursor-pointer"
+                  >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span>პირად კაბინეტში დაბრუნება</span>
+                  </button>
+                  <span className="text-[#C7C4D8] text-xs">•</span>
+                  <span className="bg-[#E2E7FF] text-[#3525CD] text-[11px] px-2.5 py-0.5 rounded-full font-semibold">
+                    სექცია {activeSecIdx + 1} • ლექცია {(courseContent?.sections?.[activeSecIdx]?.lessons?.findIndex(l => l.id === activeLesson?.id) ?? 0) + 1}
+                  </span>
+                </div>
+                <h1 className="text-lg sm:text-xl text-[#131B2E] line-clamp-2 sm:truncate font-bold">
+                  {activeLesson?.title || courseContent?.title || activeCourse?.title}
+                </h1>
+                <p className="text-sm text-[#464555] truncate">
+                  {courseContent?.title || activeCourse?.title}
+                  {authorName ? ` • ლექტორი: ${authorName}` : ''}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 w-full xl:w-auto justify-between xl:justify-end">
+                {/* Course Overall Progress Meter */}
+                <div className="flex flex-col gap-1.5 w-full sm:w-60 bg-[#F2F3FF] p-2.5 rounded-xl">
+                  <div className="flex items-center justify-between text-[11px] font-semibold">
+                    <span className="text-[#131B2E]">პროგრესი: {currentProgressPercent}%</span>
+                    <span className="text-[#006C49]">{completedCount} / {allLessons.length} ლექცია</span>
+                  </div>
+                  <div className="w-full h-2 bg-[#DAE2FD] rounded-full overflow-hidden">
+                    <div
+                      className="bg-[#006C49] h-full rounded-full transition-all duration-500"
+                      style={{ width: `${currentProgressPercent}%` }}
+                    />
+                  </div>
+                </div>
+
+                {/* Action Stepper Controls */}
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  {allLessons.findIndex(l => l.id === activeLesson?.id) > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const idx = allLessons.findIndex(l => l.id === activeLesson?.id);
+                        if (idx > 0) handleLessonSwitch(allLessons[idx - 1]);
+                      }}
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-[#E2E7FF] text-[#131B2E] hover:bg-[#DAE2FD] text-[13px] font-semibold transition-all cursor-pointer"
+                    >
+                      <SkipBack className="w-4 h-4" />
+                      <span>წინა</span>
+                    </button>
+                  )}
+
+                  {isCourseFullyCompleted ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        loadEarnedCertificate();
+                        setShowCompletionCelebration(true);
+                      }}
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#006C49] text-white hover:bg-[#005236] text-[13px] font-semibold shadow-sm transition-all cursor-pointer"
+                    >
+                      <Award className="w-4 h-4" />
+                      <span>სერტიფიკატის ნახვა</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleCompleteCurrentLesson({ autoAdvance: true, showRatingPrompt: false })}
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#4F46E5] text-white hover:bg-[#3525CD] text-[13px] font-semibold shadow-sm transition-all cursor-pointer"
+                    >
+                      <span>{completedLessonIds.has(activeLesson?.id) ? 'შემდეგი ლექცია' : 'მონიშნე დასრულებულად და შემდეგი'}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </section>
+
+            {/* Main Split Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Player & Interactive Tabs OR Dedicated Exam Environment (8 Cols) */}
+              <div className="lg:col-span-8 flex flex-col gap-6">
 
           {/* Section Lock Barrier */}
           {isCurrentSectionLocked ? (
@@ -1137,35 +1309,8 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 </div>
               </div>
 
-              {/* Course Completed Celebration Banner or Module Unlocked Banner */}
-              {isCourseFullyCompleted ? (
-                <div className="p-5 bg-gradient-to-r from-amber-950/50 via-emerald-950/40 to-slate-900 border-2 border-amber-400/60 rounded-2xl shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-in zoom-in-95">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/20">
-                      <Trophy className="w-6 h-6 animate-bounce" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm sm:text-base text-white flex items-center gap-2">
-                        <span>🏆 გილოცავთ! თქვენ წარმატებით დაასრულეთ კურსი!</span>
-                      </h4>
-                      <p className="text-xs text-amber-200/90 mt-0.5">
-                        ყველა მოდული და გამოცდა წარმატებითაა ჩაბარებული (100%). თქვენი ოფიციალური აკრედიტებული სერტიფიკატი მზადაა.
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => {
-                      loadEarnedCertificate();
-                      setShowCompletionCelebration(true);
-                    }}
-                    className="px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-amber-500/20 transition-all shrink-0 flex items-center gap-2.5 cursor-pointer active:scale-95"
-                  >
-                    <Award className="w-4 h-4 text-slate-950" />
-                    <span>სერტიფიკატის ნახვა</span>
-                    <Sparkles className="w-4 h-4 text-slate-950" />
-                  </button>
-                </div>
-              ) : moduleUnlockNotice ? (
+              {/* Module Unlocked Banner */}
+              {moduleUnlockNotice && (
                 <div className="p-5 bg-gradient-to-r from-emerald-950/60 via-teal-950/40 to-slate-900 border border-emerald-500/50 rounded-2xl shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-in zoom-in-95">
                   <div className="flex items-center gap-3.5">
                     <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 shadow">
@@ -1193,7 +1338,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                     </button>
                   )}
                 </div>
-              ) : null}
+              )}
 
               {successNotice && (
                 <div className="p-3.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold rounded-xl flex items-center gap-2 animate-in fade-in">
@@ -1231,65 +1376,99 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 loadEarnedCertificate={loadEarnedCertificate}
                 setShowCompletionCelebration={setShowCompletionCelebration}
               />
+
+              {activeLesson && completedLessonIds.has(activeLesson.id) && !hasRatedActiveLesson && (
+                <LessonRatingWidget
+                  lesson={activeLesson}
+                  liveRating={activeLessonLiveRating}
+                  isCompleted={true}
+                  variant="card"
+                  sseStatus={ratingSseStatus}
+                />
+              )}
             </div>
           ) : (
             /* Standard Video Lecture / Lab Environment */
             <>
               {/* Video Container with Bunny Stream Player */}
-              <div 
-                onContextMenu={(e) => e.preventDefault()}
-                className="relative rounded-[24px] overflow-hidden bg-black shadow-2xl aspect-video flex items-center justify-center border border-slate-800"
-              >
-                <BunnyPlayer
-                  key={activeLesson?.id || activeLesson?.videoUrl || 'no-lesson'}
-                  src={activeLesson?.videoUrl}
-                  title={activeLesson?.title}
-                  moduleTitle={courseContent?.sections?.find(s => s.lessons?.some(l => l.id === activeLesson?.id))?.title}
-                  currentUser={currentUser}
-                  courseId={courseData?.id || targetCourseId || courseId}
-                  lessonId={activeLesson?.id}
-                  initialTime={activeLesson?.lastWatchedPositionSeconds || 0}
-                  seekTo={seekRequest}
-                  onTimeUpdate={(seconds) => {
-                    setCurrentVideoTime(seconds);
-                    if (activeLesson?.id) {
-                      activeLesson.lastWatchedPositionSeconds = seconds;
-                    }
-                  }}
-                  onEnded={() => {
-                    if (activeLesson?.id && !completedLessonIds.has(activeLesson.id)) {
-                      handleCompleteCurrentLesson();
-                    }
-                  }}
-                />
+              <div className="relative group">
+                <div className="absolute -inset-1 rounded-[28px] bg-gradient-to-r from-totc-teal/20 via-cyan-500/10 to-indigo-500/20 blur-xl opacity-60 pointer-events-none" />
+                <div
+                  onContextMenu={(e) => e.preventDefault()}
+                  className="relative rounded-[24px] overflow-hidden bg-black shadow-[0_24px_70px_-15px_rgba(0,0,0,0.85)] aspect-video flex items-center justify-center border border-white/10 ring-1 ring-white/5"
+                >
+                  <BunnyPlayer
+                    key={activeLesson?.id || activeLesson?.videoUrl || 'no-lesson'}
+                    src={resolveVideoUrl(activeLesson?.videoUrl)}
+                    title={activeLesson?.title}
+                    moduleTitle={courseContent?.sections?.find(s => s.lessons?.some(l => l.id === activeLesson?.id))?.title}
+                    currentUser={currentUser}
+                    courseId={courseData?.id || targetCourseId || courseId}
+                    lessonId={activeLesson?.id}
+                    initialTime={activeLesson?.lastWatchedPositionSeconds || 0}
+                    seekTo={seekRequest}
+                    onTimeUpdate={(seconds) => {
+                      setCurrentVideoTime(seconds);
+                      if (activeLesson?.id) {
+                        activeLesson.lastWatchedPositionSeconds = seconds;
+                      }
+                    }}
+                    onEnded={() => {
+                      if (activeLesson?.id) {
+                        handleCompleteCurrentLesson({ autoAdvance: false, showRatingPrompt: true });
+                      }
+                    }}
+                  />
+                </div>
               </div>
 
-              {/* Active Lecture Header Bar */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800/60 p-5 rounded-2xl border border-slate-700/60">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[11px] font-bold text-totc-teal uppercase tracking-wider">
-                      აქტიური ლექცია
+              {/* Active Lecture Command Bar */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-totc-card">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#4F46E5] uppercase tracking-wider bg-[#EEF2FF] px-2.5 py-0.5 rounded-full border border-[#4F46E5]/25">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5]" />
+                      აქტიური გაკვეთილი
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 text-[10px] font-medium">
-                      {activeLesson?.lessonType === 'Assignment' ? 'დავალება' : 'ვიდეო'}
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F2F3FF] border border-[#E2E8F0] text-[#464555] text-[10px] font-semibold">
+                      {activeLesson?.lessonType === 'Assignment' ? 'დავალება' : 'ვიდეო ლექცია'}
                     </span>
+                    {activeLessonLiveRating.ratingsCount > 0 && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFFBEB] border border-[#F59E0B]/30 text-[#B45309] text-[10px] font-bold">
+                        <Star className="w-3 h-3 text-[#F59E0B] fill-[#F59E0B]" />
+                        <span>{activeLessonLiveRating.averageRating.toFixed(1)}</span>
+                        <span>({activeLessonLiveRating.ratingsCount})</span>
+                      </span>
+                    )}
                   </div>
-                  <h2 className="font-bold text-xl text-white">
+                  <h2 className="font-bold text-lg sm:text-xl text-[#131B2E] tracking-tight">
                     {activeLesson?.title || 'ლექცია'}
                   </h2>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('ai')}
+                    className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
+                      activeTab === 'ai'
+                        ? 'bg-[#4F46E5] text-white border-[#3525CD] shadow-totc-float'
+                        : 'bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#4F46E5] border-[#C7C4D8]/60'
+                    }`}
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>სასწავლო სტუდია</span>
+                  </button>
+
                   {completedLessonIds.has(activeLesson?.id) ? (
-                    <div className="px-4 py-2.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold flex items-center gap-2">
-                      <Check className="w-4 h-4" />
+                    <div className="px-4 py-2.5 rounded-xl bg-[#ECFDF5] text-[#006C49] border border-[#10B981]/30 text-xs font-bold flex items-center gap-2">
+                      <Check className="w-4 h-4 text-[#10B981]" />
                       <span>დასრულებულია</span>
                     </div>
                   ) : (
                     <button
-                      onClick={handleCompleteCurrentLesson}
-                      className="px-5 py-2.5 rounded-full bg-totc-teal text-white hover:bg-totc-teal-dark text-xs font-bold transition-all shadow-md flex items-center gap-2"
+                      onClick={() => handleCompleteCurrentLesson({ autoAdvance: false, showRatingPrompt: true })}
+                      className="px-5 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold transition-all shadow-totc-float flex items-center gap-2 cursor-pointer"
                     >
                       <CheckCircle className="w-4 h-4" />
                       <span>დასრულებულად მონიშვნა</span>
@@ -1298,35 +1477,161 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 </div>
               </div>
 
-              {/* Course Completed Celebration Banner or Module Unlocked Banner */}
-              {isCourseFullyCompleted ? (
-                <div className="p-5 bg-gradient-to-r from-amber-950/50 via-emerald-950/40 to-slate-900 border-2 border-amber-400/60 rounded-2xl shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-in zoom-in-95">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/20">
-                      <Trophy className="w-6 h-6 animate-bounce" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm sm:text-base text-white flex items-center gap-2">
-                        <span>🏆 გილოცავთ! თქვენ წარმატებით დაასრულეთ კურსი!</span>
-                      </h4>
-                      <p className="text-xs text-amber-200/90 mt-0.5">
-                        ყველა მოდული და გამოცდა წარმატებითაა ჩაბარებული (100%). თქვენი ოფიციალური აკრედიტებული სერტიფიკატი მზადაა.
-                      </p>
-                    </div>
+              {/* Completion-Gated Celebratory Prompt OR Persistent Interactive 5-Star Lesson Rating Card */}
+              {justFinishedLesson && justFinishedLesson.lesson?.id === activeLesson?.id ? (
+                <LessonRatingWidget
+                  lesson={justFinishedLesson.lesson}
+                  liveRating={activeLessonLiveRating}
+                  isCompleted={true}
+                  variant="celebration"
+                  sseStatus={ratingSseStatus}
+                  nextLesson={justFinishedLesson.nextLesson}
+                  isLastLesson={justFinishedLesson.isLastLesson}
+                  onNextLesson={() => {
+                    const next = justFinishedLesson.nextLesson;
+                    setJustFinishedLesson(null);
+                    if (next) handleLessonSwitch(next);
+                  }}
+                  onOpenCertificate={() => {
+                    setJustFinishedLesson(null);
+                    loadEarnedCertificate();
+                    setShowCompletionCelebration(true);
+                  }}
+                  onDismiss={() => setJustFinishedLesson(null)}
+                />
+              ) : activeLesson && completedLessonIds.has(activeLesson.id) && !hasRatedActiveLesson ? (
+                <LessonRatingWidget
+                  lesson={activeLesson}
+                  liveRating={activeLessonLiveRating}
+                  isCompleted={true}
+                  variant="card"
+                  sseStatus={ratingSseStatus}
+                />
+              ) : null}
+
+              {/* Course-wide Word & Moment Search Bar */}
+              <div className="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-totc-card space-y-3">
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const q = courseSearchQuery.trim();
+                    const cId = courseContent?.id || activeCourse?.courseId || activeCourse?.id;
+                    if (!q || !cId) return;
+                    setIsSearchingCourse(true);
+                    setHasSearchedCourse(true);
+                    try {
+                      const res = await api.ai.searchCourse(cId, q);
+                      setCourseSearchResults(Array.isArray(res) ? res : []);
+                    } catch {
+                      setCourseSearchResults([]);
+                    } finally {
+                      setIsSearchingCourse(false);
+                    }
+                  }}
+                  className="flex flex-wrap sm:flex-nowrap items-center gap-2"
+                >
+                  <div className="relative flex-1 min-w-[200px]">
+                    <Search className="w-4 h-4 text-totc-cyan absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={courseSearchQuery}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setCourseSearchQuery(val);
+                        if (!val.trim()) {
+                          setCourseSearchResults([]);
+                          setHasSearchedCourse(false);
+                        }
+                      }}
+                      placeholder="ძებნა კურსში სიტყვით ან მომენტით (მაგ: სიტყვა, ტერმინი, 01:49)..."
+                      className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 focus:border-cyan-400/50 text-xs sm:text-sm text-white placeholder-slate-400 outline-none transition-colors"
+                    />
+                    {courseSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCourseSearchQuery('');
+                          setCourseSearchResults([]);
+                          setHasSearchedCourse(false);
+                        }}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                        title="გასუფთავება"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
                   <button
-                    onClick={() => {
-                      loadEarnedCertificate();
-                      setShowCompletionCelebration(true);
-                    }}
-                    className="px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-xl shadow-amber-500/20 transition-all shrink-0 flex items-center gap-2.5 cursor-pointer active:scale-95"
+                    type="submit"
+                    disabled={isSearchingCourse || !courseSearchQuery.trim()}
+                    className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-totc-teal to-cyan-500 hover:brightness-110 text-slate-950 text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer shrink-0"
                   >
-                    <Award className="w-4 h-4 text-slate-950" />
-                    <span>სერტიფიკატის ნახვა</span>
-                    <Sparkles className="w-4 h-4 text-slate-950" />
+                    <Search className="w-3.5 h-3.5" />
+                    <span>{isSearchingCourse ? 'იძებნება...' : 'ძებნა კურსში'}</span>
                   </button>
-                </div>
-              ) : moduleUnlockNotice ? (
+                </form>
+
+                {hasSearchedCourse && (
+                  <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
+                    {courseSearchResults.length === 0 ? (
+                      <p className="text-xs text-slate-400 py-2 text-center">
+                        „{courseSearchQuery}“ — შესაბამისი მომენტი ან სიტყვა კურსში ვერ მოიძებნა.
+                      </p>
+                    ) : (
+                      courseSearchResults.map((item, idx) => {
+                        const typeLabel = item.matchType === 'moment'
+                          ? 'მომენტი'
+                          : item.matchType === 'transcript'
+                          ? 'ტრანსკრიპტი'
+                          : item.matchType === 'summary'
+                          ? 'შეჯამება'
+                          : 'გაკვეთილი';
+                        return (
+                          <button
+                            key={`${item.lessonId}-${idx}`}
+                            type="button"
+                            onClick={() => {
+                              const target = allLessons.find(l => l.id === item.lessonId);
+                              if (!target) return;
+                              if (target.id !== activeLesson?.id) {
+                                handleLessonSwitch(target);
+                              }
+                              if (item.seconds !== null && item.seconds !== undefined) {
+                                setTimeout(() => {
+                                  handleSeekToTime(item.seconds);
+                                }, target.id !== activeLesson?.id ? 250 : 0);
+                              }
+                            }}
+                            className="w-full text-left p-3 rounded-xl bg-slate-900/75 hover:bg-slate-800/90 border border-white/10 hover:border-cyan-400/35 transition-all flex items-start justify-between gap-3 cursor-pointer"
+                          >
+                            <div className="min-w-0 space-y-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-[10px] font-bold text-totc-cyan">
+                                  {typeLabel}
+                                </span>
+                                <span className="text-xs font-bold text-white truncate">{item.lessonTitle}</span>
+                                {item.sectionTitle && (
+                                  <span className="text-[11px] text-slate-400 truncate">• {item.sectionTitle}</span>
+                                )}
+                              </div>
+                              <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">{item.snippet}</p>
+                            </div>
+                            {item.timestampLabel && (
+                              <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-mono font-bold inline-flex items-center gap-1 shrink-0">
+                                <Play className="w-3 h-3" />
+                                <span>{item.timestampLabel}</span>
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Module Unlocked Banner */}
+              {moduleUnlockNotice && (
                 <div className="p-5 bg-gradient-to-r from-emerald-950/60 via-teal-950/40 to-slate-900 border border-emerald-500/50 rounded-2xl shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-in zoom-in-95">
                   <div className="flex items-center gap-3.5">
                     <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 shadow">
@@ -1354,7 +1659,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                     </button>
                   )}
                 </div>
-              ) : null}
+              )}
 
               {successNotice && (
                 <div className="p-3.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold rounded-xl flex items-center gap-2 animate-in fade-in">
@@ -1363,45 +1668,85 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 </div>
               )}
 
-              {/* Horizontal Tabs Bar */}
-              <div className="bg-slate-800/40 rounded-2xl p-6 border border-slate-700/60 space-y-6">
-                <div className="flex border-b border-slate-700 gap-4 sm:gap-8 overflow-x-auto pb-1 text-sm font-semibold">
-                  {[
-                    { id: 'overview', label: 'მიმოხილვა', icon: BookOpen, badge: null },
-                    { 
-                      id: 'quiz', 
-                      label: 'გამოცდა / ქვიზი', 
-                      icon: HelpCircle, 
-                      badge: (quizData?.questions?.length || activeLesson?.quiz?.questions?.length || (activeLesson?.hasQuiz ? 1 : 0)) || null 
-                    },
-                    { 
-                      id: 'resources', 
-                      label: 'რესურსები', 
-                      icon: Download, 
-                      badge: activeLesson?.resources?.length > 0 
-                        ? `${activeLesson.resources.length} ფაილი` 
-                        : (activeLesson?.id === 'les-1' ? '2 ფაილი' : null) 
-                    },
-                    { id: 'qa', label: 'კითხვა-პასუხი', icon: MessageSquare, badge: questionsList.length },
-                    { id: 'notes', label: 'ჩანაწერები', icon: FileText, badge: notesList.length },
-                  ].map(tab => {
+              {/* Interactive Learning Studio & AI Workspace Tabs */}
+              <div className="rounded-2xl p-3.5 sm:p-6 bg-white border border-[#E2E8F0] shadow-totc-card transition-all duration-300 space-y-5 sm:space-y-6">
+                <div className="flex items-center border-b border-[#E2E8F0] gap-2 sm:gap-2.5 overflow-x-auto pb-3.5 text-xs sm:text-sm font-semibold">
+                  {(hasAiAccess
+                    ? [
+                        { id: 'ai', label: 'სასწავლო სტუდია', icon: Bot, badge: null, isAiTab: true },
+                        { id: 'overview', label: 'მიმოხილვა', icon: BookOpen, badge: null },
+                        { 
+                          id: 'quiz', 
+                          label: 'გამოცდა / ქვიზი', 
+                          icon: HelpCircle, 
+                          badge: (quizData?.questions?.length || activeLesson?.quiz?.questions?.length || (activeLesson?.hasQuiz ? 1 : 0)) || null 
+                        },
+                        { 
+                          id: 'resources', 
+                          label: 'რესურსები', 
+                          icon: Download, 
+                          badge: activeLesson?.resources?.length > 0 
+                            ? `${activeLesson.resources.length} ფაილი` 
+                            : (activeLesson?.id === 'les-1' ? '2 ფაილი' : null) 
+                        },
+                        { id: 'qa', label: 'კითხვა-პასუხი', icon: MessageSquare, badge: questionsList.length },
+                        { id: 'notes', label: 'ჩანაწერები', icon: FileText, badge: notesList.length },
+                      ]
+                    : [
+                        { id: 'overview', label: 'მიმოხილვა', icon: BookOpen, badge: null },
+                        { 
+                          id: 'quiz', 
+                          label: 'გამოცდა / ქვიზი', 
+                          icon: HelpCircle, 
+                          badge: (quizData?.questions?.length || activeLesson?.quiz?.questions?.length || (activeLesson?.hasQuiz ? 1 : 0)) || null 
+                        },
+                        { 
+                          id: 'resources', 
+                          label: 'რესურსები', 
+                          icon: Download, 
+                          badge: activeLesson?.resources?.length > 0 
+                            ? `${activeLesson.resources.length} ფაილი` 
+                            : (activeLesson?.id === 'les-1' ? '2 ფაილი' : null) 
+                        },
+                        { id: 'qa', label: 'კითხვა-პასუხი', icon: MessageSquare, badge: questionsList.length },
+                        { id: 'notes', label: 'ჩანაწერები', icon: FileText, badge: notesList.length },
+                        { id: 'ai', label: 'სასწავლო სტუდია', icon: Bot, badge: null, isAiTab: true },
+                      ]
+                  ).map(tab => {
                     const Icon = tab.icon;
                     const isActive = activeTab === tab.id;
+                    if (tab.isAiTab) {
+                      return (
+                        <button
+                          key={tab.id}
+                          onClick={() => setActiveTab(tab.id)}
+                          className={`${hasAiAccess ? '' : 'ml-auto '}px-4 py-2 rounded-xl flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer border ${
+                            isActive
+                              ? 'bg-[#4F46E5] text-white font-bold border-[#3525CD] shadow-totc-float'
+                              : 'bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#4F46E5] border-[#C7C4D8]/60'
+                          }`}
+                        >
+                          <Sparkles className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#4F46E5]'}`} />
+                          <span>{tab.label}</span>
+                        </button>
+                      );
+                    }
+
                     return (
                       <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`pb-3 flex items-center gap-2 border-b-2 whitespace-nowrap transition-colors ${
+                        className={`px-3.5 py-2 rounded-xl flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
                           isActive
-                            ? 'border-totc-teal text-totc-teal'
-                            : 'border-transparent text-slate-400 hover:text-slate-200'
+                            ? 'bg-[#4F46E5] text-white font-bold shadow-sm'
+                            : 'text-[#464555] hover:text-[#131B2E] hover:bg-[#F2F3FF] border border-transparent'
                         }`}
                       >
-                        <Icon className="w-4 h-4" />
+                        <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#464555]'}`} />
                         <span>{tab.label}</span>
                         {tab.badge !== null && (
                           <span className={`text-[10px] px-2 py-0.5 rounded-full ${
-                            isActive ? 'bg-totc-teal/20 text-totc-teal font-bold' : 'bg-slate-700 text-slate-300'
+                            isActive ? 'bg-white/20 text-white font-bold' : 'bg-[#EAEDFF] text-[#3525CD] font-semibold'
                           }`}>
                             {tab.badge}
                           </span>
@@ -1425,7 +1770,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 ) : (
                   <>
                     {activeTab === 'overview' && (
-                      <LessonOverviewTab activeLesson={activeLesson} />
+                      <LessonOverviewTab activeLesson={activeLesson} liveRating={activeLessonLiveRating} />
                     )}
 
                     {activeTab === 'quiz' && (
@@ -1491,6 +1836,44 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                         formatSeconds={formatSeconds}
                       />
                     )}
+
+                    {activeTab === 'ai' && (
+                      <LessonAiMentorTab
+                        courseId={activeCourse?.id}
+                        lessonId={activeLesson?.id}
+                        lessonTitle={activeLesson?.title}
+                        hasVideo={Boolean(activeLesson?.videoUrl)}
+                        currentVideoTime={currentVideoTime}
+                        handleSeekToTime={handleSeekToTime}
+                        formatSeconds={formatSeconds}
+                        setActivePage={setActivePage}
+                        onSaveSummaryToNotes={async (summaryContent, targetSeconds = null) => {
+                          if (!activeLesson?.id) return false;
+                          const secs = Math.max(0, Math.floor(targetSeconds !== null ? targetSeconds : (currentVideoTime || 0)));
+                          try {
+                            if (isGuid(activeLesson.id) && api.auth.getToken()) {
+                              const saved = await api.learning.addLessonNote(activeLesson.id, secs, summaryContent);
+                              setNotesList(prev => [mapNoteDto(saved), ...prev]);
+                            } else {
+                              const localNote = {
+                                id: Date.now(),
+                                timestamp: formatSeconds(secs),
+                                seconds: secs,
+                                text: summaryContent,
+                              };
+                              setNotesList(prev => {
+                                const next = [localNote, ...prev];
+                                try { localStorage.setItem(`totc_lesson_notes_${activeLesson.id}`, JSON.stringify(next)); } catch {}
+                                return next;
+                              });
+                            }
+                            return true;
+                          } catch {
+                            return false;
+                          }
+                        }}
+                      />
+                    )}
                   </>
                 )}
               </div>
@@ -1510,9 +1893,14 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
           isLessonUnlocked={isLessonUnlocked}
           activeLesson={activeLesson}
           completedLessonIds={completedLessonIds}
+          liveRatingsByLesson={liveRatingsByLesson}
           handleLessonSwitch={handleLessonSwitch}
+          onOpenSupportChat={() => setActiveTab('qa')}
         />
 
+      </div>
+          </div>
+        </main>
       </div>
 
       {/* Completion & Certificate Celebration Modal + Proctor Strike Modal */}

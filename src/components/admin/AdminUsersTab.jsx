@@ -14,7 +14,7 @@ export function AdminUsersTab({
   onOpenCreateInstructor,
 }) {
   return (
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="font-poppins font-bold text-xl text-totc-navy flex items-center gap-2">
@@ -34,7 +34,7 @@ export function AdminUsersTab({
             <button
               type="button"
               onClick={onOpenCreateInstructor}
-              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#3da8aa] transition-all shadow-sm hover:shadow flex items-center gap-2 shrink-0 cursor-pointer"
+              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-sm hover:shadow flex items-center gap-2 shrink-0 cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>+ ახალი ინსტრუქტორის დამატება</span>
@@ -48,17 +48,18 @@ export function AdminUsersTab({
               placeholder="ძებნა სახელით ან ელფოსტით..."
               value={userSearch}
               onChange={(e) => setUserSearch(e.target.value)}
-              className="pl-9 pr-4 py-2.5 rounded-full border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal w-56 sm:w-64"
+              className="pl-9 pr-4 py-2.5 rounded-full border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal w-56 sm:w-64"
             />
           </div>
 
           <select
             value={userRoleFilter}
             onChange={(e) => setUserRoleFilter(e.target.value)}
-            className="px-4 py-2.5 rounded-full border border-gray-200 text-xs font-bold text-totc-navy bg-white focus:outline-none focus:border-totc-teal cursor-pointer"
+            className="px-4 py-2.5 rounded-full border border-[#E2E8F0] text-xs font-bold text-totc-navy bg-white focus:outline-none focus:border-totc-teal cursor-pointer"
           >
             <option value="ALL">ყველა როლი ({usersList.length})</option>
             <option value="STUDENT">სტუდენტები</option>
+            <option value="ORG_ADMIN">კომპანიის წარმომადგენლები</option>
             <option value="INSTRUCTOR">ინსტრუქტორები</option>
             <option value="ADMIN">ადმინისტრატორები</option>
           </select>
@@ -69,7 +70,7 @@ export function AdminUsersTab({
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-gray-100 text-totc-gray font-bold uppercase tracking-wider text-[10px]">
+            <tr className="border-b border-[#E2E8F0] text-totc-gray font-bold uppercase tracking-wider text-[10px]">
               <th className="py-3 px-4">მომხმარებელი</th>
               <th className="py-3 px-4">როლი</th>
               <th className="py-3 px-4">წევრობა</th>
@@ -82,7 +83,7 @@ export function AdminUsersTab({
             {filteredUsers.map(user => {
               const isSelf = currentUser && currentUser.email === user.email;
               return (
-                <tr key={user.id} className="hover:bg-slate-50/60 transition-colors">
+                <tr key={user.id} className="hover:bg-[#F2F3FF]/60 transition-colors">
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
                       <img
@@ -111,15 +112,19 @@ export function AdminUsersTab({
                             ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
                             : user.role === 'Instructor'
                             ? 'bg-purple-50 text-purple-700 border-purple-200'
-                            : 'bg-teal-50 text-totc-teal border-teal-200'
+                            : user.isOrgAdmin
+                            ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
+                            : 'bg-[#EEF2FF] text-totc-teal border-[#C7C4D8]/60'
                         } ${isSelf ? 'opacity-80 cursor-not-allowed' : ''}`}
                       >
-                        <option value="Student">სტუდენტი</option>
+                        <option value="Student">
+                          {user.isOrgAdmin ? 'კომპანიის წარმომადგენელი' : 'სტუდენტი'}
+                        </option>
                         <option value="Instructor">ინსტრუქტორი</option>
                         <option value="Admin">ადმინისტრატორი</option>
                       </select>
 
-                      {user.role === 'Student' && !isSelf && (
+                      {user.role === 'Student' && !user.isOrgAdmin && !isSelf && (
                         <button
                           type="button"
                           onClick={() => handleRoleChange(user.id, 'Instructor')}
@@ -164,7 +169,7 @@ export function AdminUsersTab({
                         <div className="flex items-center gap-2">
                           <span>{user.enrollmentsCount || 0} ჩარიცხვა</span>
                           <span 
-                            className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-totc-teal border border-teal-200 shadow-2xs"
+                            className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF2FF] text-totc-teal border border-[#C7C4D8]/60 shadow-2xs"
                             title="ნანახი ვიდეოების საერთო დრო"
                           >
                             ⏱️ {Number(user.totalWatchHours ?? user.TotalWatchHours ?? user.watchHours ?? 0).toFixed(1)} სთ

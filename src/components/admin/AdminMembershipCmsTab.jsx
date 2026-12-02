@@ -225,7 +225,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
       )}
 
       {/* Action Header Card */}
-      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-totc-teal/10 text-totc-teal text-xs font-bold uppercase tracking-wider mb-2">
             <Sparkles className="w-3.5 h-3.5" />
@@ -244,7 +244,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
             type="button"
             onClick={handleReset}
             disabled={saving}
-            className="px-4 py-2.5 rounded-full border border-gray-200 text-gray-700 hover:bg-gray-100 text-xs font-bold transition-all flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-full border border-[#E2E8F0] text-gray-700 hover:bg-gray-100 text-xs font-bold transition-all flex items-center gap-1.5"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>ნაგულისხმევზე დაბრუნება</span>
@@ -277,8 +277,8 @@ export function AdminMembershipCmsTab({ setActivePage }) {
       </div>
 
       {/* SECTION 1: Page Header & Switcher Settings */}
-      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
-        <div className="flex items-center gap-2.5 pb-4 border-b border-gray-100">
+      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
+        <div className="flex items-center gap-2.5 pb-4 border-b border-[#E2E8F0]">
           <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
             <Tag className="w-5 h-5" />
           </div>
@@ -302,7 +302,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
               value={form.header?.badgeText || ''}
               onChange={(e) => handleHeaderChange('badgeText', e.target.value)}
               placeholder="მაგ: შეუზღუდავი სწავლების პაკეტი"
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
             />
           </div>
 
@@ -315,7 +315,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
               value={form.header?.discountBadge || ''}
               onChange={(e) => handleHeaderChange('discountBadge', e.target.value)}
               placeholder="მაგ: დაზოგე 25%"
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
             />
           </div>
 
@@ -328,7 +328,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
               value={form.header?.title || ''}
               onChange={(e) => handleHeaderChange('title', e.target.value)}
               placeholder="მაგ: მარტივი, სრული წვდომის წევრობა"
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm font-bold focus:outline-none focus:border-totc-teal"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm font-bold focus:outline-none focus:border-totc-teal"
             />
           </div>
 
@@ -341,7 +341,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
               value={form.header?.subtitle || ''}
               onChange={(e) => handleHeaderChange('subtitle', e.target.value)}
               placeholder="გამოიწერეთ ერთხელ და გახსენით ყველა კურსი..."
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
             />
           </div>
 
@@ -354,7 +354,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
               value={form.header?.monthlyBillingText || ''}
               onChange={(e) => handleHeaderChange('monthlyBillingText', e.target.value)}
               placeholder="ყოველთვიური გადახდა"
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
             />
           </div>
 
@@ -367,7 +367,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
               value={form.header?.annualBillingText || ''}
               onChange={(e) => handleHeaderChange('annualBillingText', e.target.value)}
               placeholder="წლიური გადახდა"
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
             />
           </div>
 
@@ -380,17 +380,17 @@ export function AdminMembershipCmsTab({ setActivePage }) {
               value={form.header?.guaranteeText || ''}
               onChange={(e) => handleHeaderChange('guaranteeText', e.target.value)}
               placeholder="მაგ: 14-დღიანი თანხის დაბრუნების გარანტია. გაუქმება ნებისმიერ დროს."
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
+              className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
             />
           </div>
         </div>
       </div>
 
       {/* SECTION 2: Membership Plans Management */}
-      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-teal-50 text-totc-teal flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-totc-teal flex items-center justify-center font-bold">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
@@ -406,7 +406,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
           <button
             type="button"
             onClick={handleAddPlan}
-            className="px-4 py-2 rounded-full bg-teal-50 hover:bg-teal-100 text-totc-teal text-xs font-bold transition-colors flex items-center gap-1.5 self-start sm:self-auto"
+            className="px-4 py-2 rounded-full bg-[#EEF2FF] hover:bg-teal-100 text-totc-teal text-xs font-bold transition-colors flex items-center gap-1.5 self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             <span>+ პაკეტის დამატება</span>
@@ -426,11 +426,11 @@ export function AdminMembershipCmsTab({ setActivePage }) {
               key={plan.id || pIdx} 
               className={`p-6 rounded-2xl border transition-all ${
                 plan.isPopular 
-                  ? 'border-totc-teal bg-teal-50/20 shadow-sm' 
-                  : 'border-gray-200 bg-white hover:border-gray-300'
+                  ? 'border-totc-teal bg-[#EEF2FF]/20 shadow-sm' 
+                  : 'border-[#E2E8F0] bg-white hover:border-gray-300'
               }`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
                 <div className="flex items-center gap-3">
                   <span className="w-7 h-7 rounded-lg bg-gray-100 font-bold text-xs flex items-center justify-center text-totc-navy">
                     #{pIdx + 1}
@@ -457,7 +457,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-totc-navy px-3 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-50">
+                  <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-totc-navy px-3 py-1.5 rounded-lg border border-[#E2E8F0] hover:bg-[#F2F3FF]">
                     <input
                       type="checkbox"
                       checked={plan.isEnabled !== false}
@@ -499,7 +499,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                     value={plan.name || ''}
                     onChange={(e) => handlePlanChange(pIdx, 'name', e.target.value)}
                     placeholder="მაგ: სტუდენტური Pro"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-semibold focus:outline-none focus:border-totc-teal"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs font-semibold focus:outline-none focus:border-totc-teal"
                   />
                 </div>
 
@@ -512,7 +512,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                     value={plan.planId || ''}
                     onChange={(e) => handlePlanChange(pIdx, 'planId', e.target.value)}
                     placeholder="Free / Pro / Enterprise"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-mono focus:outline-none focus:border-totc-teal"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs font-mono focus:outline-none focus:border-totc-teal"
                   />
                 </div>
 
@@ -527,7 +527,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                         min="0"
                         value={plan.monthlyPrice !== undefined ? plan.monthlyPrice : 0}
                         onChange={(e) => handlePlanChange(pIdx, 'monthlyPrice', parseFloat(e.target.value) || 0)}
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-totc-navy focus:outline-none focus:border-totc-teal"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs font-bold text-totc-navy focus:outline-none focus:border-totc-teal"
                       />
                     </div>
 
@@ -540,7 +540,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                         min="0"
                         value={plan.annualMonthlyPrice !== undefined ? plan.annualMonthlyPrice : 0}
                         onChange={(e) => handlePlanChange(pIdx, 'annualMonthlyPrice', parseFloat(e.target.value) || 0)}
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-emerald-600 focus:outline-none focus:border-totc-teal"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs font-bold text-emerald-600 focus:outline-none focus:border-totc-teal"
                       />
                     </div>
 
@@ -554,7 +554,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                         value={plan.annualFullPrice !== undefined ? plan.annualFullPrice : 0}
                         onChange={(e) => handlePlanChange(pIdx, 'annualFullPrice', parseFloat(e.target.value) || 0)}
                         placeholder="მაგ: 588"
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-gray-50/70 text-xs font-semibold text-totc-navy focus:outline-none focus:border-totc-teal"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-[#F2F3FF]/70 text-xs font-semibold text-totc-navy focus:outline-none focus:border-totc-teal"
                       />
                     </div>
 
@@ -567,12 +567,12 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                         value={plan.periodText || ''}
                         onChange={(e) => handlePlanChange(pIdx, 'periodText', e.target.value)}
                         placeholder="/ თვეში ან უფასო სამუდამოდ"
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-totc-teal"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs focus:outline-none focus:border-totc-teal"
                       />
                     </div>
                   </>
                 ) : (
-                  <div className="sm:col-span-2 flex items-center px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-totc-navy">
+                  <div className="sm:col-span-2 flex items-center px-4 py-2.5 rounded-xl bg-[#F2F3FF] border border-slate-200 text-xs text-totc-navy">
                     <div>
                       <span className="font-bold block">ინდივიდუალური ტარიფი (მოთხოვნით)</span>
                       <span className="text-[11px] text-totc-gray">
@@ -591,7 +591,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                     value={plan.buttonText || ''}
                     onChange={(e) => handlePlanChange(pIdx, 'buttonText', e.target.value)}
                     placeholder="პაკეტის გააქტიურება"
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-totc-teal"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs focus:outline-none focus:border-totc-teal"
                   />
                 </div>
 
@@ -602,7 +602,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                   <select
                     value={plan.buttonStyle || 'secondary'}
                     onChange={(e) => handlePlanChange(pIdx, 'buttonStyle', e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:border-totc-teal"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs bg-white focus:outline-none focus:border-totc-teal"
                   >
                     <option value="primary">მწვანე/ფირუზისფერი (Primary)</option>
                     <option value="dark">მუქი ლურჯი (Dark Navy)</option>
@@ -619,13 +619,13 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                     value={plan.desc || ''}
                     onChange={(e) => handlePlanChange(pIdx, 'desc', e.target.value)}
                     placeholder="გახსენით შეუზღუდავი წვდომა ყველა კურსზე..."
-                    className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-totc-teal"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs focus:outline-none focus:border-totc-teal"
                   />
                 </div>
               </div>
 
               {/* Features List for Plan */}
-              <div className="mt-5 pt-4 border-t border-gray-100 space-y-3">
+              <div className="mt-5 pt-4 border-t border-[#E2E8F0] space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-totc-navy uppercase tracking-wider">
                     პაკეტის უპირატესობები და შესაძლებლობები ({plan.features?.length || 0})
@@ -643,7 +643,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                 <div className="space-y-2">
                   {(plan.features || []).map((feat, fIdx) => (
                     <div key={fIdx} className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-teal-50 text-totc-teal flex items-center justify-center text-[10px] font-bold shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#EEF2FF] text-totc-teal flex items-center justify-center text-[10px] font-bold shrink-0">
                         ✓
                       </span>
                       <input
@@ -651,7 +651,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                         value={feat}
                         onChange={(e) => handleFeatureChange(pIdx, fIdx, e.target.value)}
                         placeholder="უპირატესობის აღწერა..."
-                        className="flex-1 px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
+                        className="flex-1 px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
                       />
                       <button
                         type="button"
@@ -686,10 +686,10 @@ export function AdminMembershipCmsTab({ setActivePage }) {
         const totalAnnualFull = proAnnualFull + addonAnnualMonthly * 12;
 
         return (
-          <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-teal-200/80 shadow-sm space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 pb-4">
+          <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#C7C4D8]/60/80 shadow-sm space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-teal-50 text-totc-teal flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-totc-teal flex items-center justify-center">
                   <Bot className="w-5 h-5" />
                 </div>
                 <div>
@@ -714,7 +714,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2">
+              <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] space-y-2">
                 <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider block">
                   AI დამატების თვიური ფასი (₾)
                 </label>
@@ -723,14 +723,14 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                   min={0}
                   value={addonMonthly}
                   onChange={(e) => handleAiSectionChange('monthlyAddonPrice', Math.max(0, Number(e.target.value)))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-black text-totc-navy focus:outline-none focus:border-totc-teal"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-sm font-black text-totc-navy focus:outline-none focus:border-totc-teal"
                 />
                 <p className="text-[11px] font-semibold text-totc-teal">
                   ჯამი გამოწერისას: {proMonthly}₾ + {addonMonthly}₾ = <strong>{totalMonthly} ₾ / თვეში</strong>
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-gray-200 space-y-2">
+              <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] space-y-2">
                 <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider block">
                   AI დამატების წლიური ფასი / თვეში (₾)
                 </label>
@@ -739,7 +739,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                   min={0}
                   value={addonAnnualMonthly}
                   onChange={(e) => handleAiSectionChange('annualMonthlyAddonPrice', Math.max(0, Number(e.target.value)))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-black text-totc-navy focus:outline-none focus:border-totc-teal"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-sm font-black text-totc-navy focus:outline-none focus:border-totc-teal"
                 />
                 <p className="text-[11px] font-semibold text-totc-teal">
                   ჯამი წლიურზე: {proAnnualMonthly}₾ + {addonAnnualMonthly}₾ = <strong>{totalAnnualMonthly} ₾ / თვეში</strong> (სულ {totalAnnualFull} ₾/წელი)
@@ -754,7 +754,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                   type="text"
                   value={aiSec.name || ''}
                   onChange={(e) => handleAiSectionChange('name', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm font-bold focus:outline-none focus:border-totc-teal"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm font-bold focus:outline-none focus:border-totc-teal"
                 />
               </div>
 
@@ -766,7 +766,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                   type="text"
                   value={aiSec.buttonText || ''}
                   onChange={(e) => handleAiSectionChange('buttonText', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
                 />
               </div>
 
@@ -778,12 +778,12 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                   type="text"
                   value={aiSec.desc || ''}
                   onChange={(e) => handleAiSectionChange('desc', e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal"
                 />
               </div>
             </div>
 
-            <div className="space-y-2 pt-2 border-t border-gray-100">
+            <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-totc-navy uppercase tracking-wider">
                   AI უპირატესობები (ემატება Pro პაკეტს)
@@ -804,7 +804,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                       type="text"
                       value={feat}
                       onChange={(e) => handleAiFeatureChange(fIdx, e.target.value)}
-                      className="flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
+                      className="flex-1 px-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
                     />
                     <button
                       type="button"
@@ -822,7 +822,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
       })()}
 
       {/* Bottom Sticky/Action Bar for Saving */}
-      <div className="bg-white rounded-[24px] p-5 border border-gray-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white rounded-[24px] p-5 border border-[#E2E8F0] shadow-sm flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-totc-gray">
           ცვლილებების ასახვისთვის დააჭირეთ შენახვის ღილაკს.
         </p>
@@ -831,7 +831,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
             type="button"
             onClick={handleReset}
             disabled={saving}
-            className="px-4 py-2.5 rounded-full border border-gray-200 text-gray-700 hover:bg-gray-100 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2.5 rounded-full border border-[#E2E8F0] text-gray-700 hover:bg-gray-100 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>ნაგულისხმევზე დაბრუნება</span>

@@ -12,6 +12,8 @@ namespace Elearning.Infrastructure.Services;
 /// </summary>
 public class CourseService : ICourseService
 {
+    public const string CatalogCacheVersionKey = "catalog_version";
+
     private readonly ElearningDbContext _context;
     private readonly IMemoryCache? _cache;
     private readonly ICourseAccessService _courseAccessService;
@@ -28,7 +30,8 @@ public class CourseService : ICourseService
 
     public async Task<PagedResult<CourseDto>> GetCoursesAsync(CourseFilterParams filter)
     {
-        var cacheKey = $"catalog_{filter.Category}_{filter.Level}_{filter.SortBy}_{filter.Page}_{filter.PageSize}_{filter.Search}";
+        var cacheVersion = _cache?.GetOrCreate(CatalogCacheVersionKey, _ => Guid.NewGuid().ToString("N")) ?? "0";
+        var cacheKey = $"catalog_{cacheVersion}_{filter.Category}_{filter.Level}_{filter.SortBy}_{filter.Page}_{filter.PageSize}_{filter.Search}";
         if (_cache != null && _cache.TryGetValue(cacheKey, out PagedResult<CourseDto>? cached) && cached != null)
         {
             return cached;
@@ -110,6 +113,31 @@ public class CourseService : ICourseService
             })
             .ToListAsync();
 
+        if (items.Count > 0)
+        {
+            var courseIds = items.Select(i => i.Id).ToList();
+            var ratingAggregates = await _context.LessonRatings
+                .AsNoTracking()
+                .Where(lr => courseIds.Contains(lr.CourseId))
+                .GroupBy(lr => lr.CourseId)
+                .Select(g => new
+                {
+                    CourseId = g.Key,
+                    AverageRating = g.Average(x => (double)x.Rating),
+                    RatingsCount = g.Count()
+                })
+                .ToDictionaryAsync(x => x.CourseId);
+
+            foreach (var item in items)
+            {
+                if (ratingAggregates.TryGetValue(item.Id, out var agg))
+                {
+                    item.LessonAverageRating = Math.Round(agg.AverageRating, 1);
+                    item.LessonRatingsCount = agg.RatingsCount;
+                }
+            }
+        }
+
         var result = new PagedResult<CourseDto>
         {
             Items = items,
@@ -159,6 +187,23 @@ public class CourseService : ICourseService
 
         var isEnrolled = isInstructorOrAdmin || (user != null && await _courseAccessService.HasCourseAccessAsync(user.Id, courseId));
 
+        var courseLessonRatings = await _context.LessonRatings
+            .AsNoTracking()
+            .Where(lr => lr.CourseId == courseId)
+            .Select(lr => new { lr.LessonId, lr.Rating })
+            .ToListAsync();
+
+        var lessonRatingMap = courseLessonRatings
+            .GroupBy(lr => lr.LessonId)
+            .ToDictionary(
+                g => g.Key,
+                g => (AverageRating: Math.Round(g.Average(x => (double)x.Rating), 1), RatingsCount: g.Count()));
+
+        var courseLessonRatingsCount = courseLessonRatings.Count;
+        var courseLessonAverageRating = courseLessonRatingsCount > 0
+            ? Math.Round(courseLessonRatings.Average(x => (double)x.Rating), 1)
+            : 0.0;
+
         var dto = new CourseDetailDto
         {
             Id = course.Id,
@@ -175,6 +220,8 @@ public class CourseService : ICourseService
             InstructorEmail = course.Instructor?.Email ?? string.Empty,
             AverageRating = course.Reviews.Any() ? Math.Round(course.Reviews.Average(r => r.Rating), 1) : 5.0,
             ReviewsCount = course.Reviews.Count,
+            LessonAverageRating = courseLessonAverageRating,
+            LessonRatingsCount = courseLessonRatingsCount,
             TotalDurationMinutes = course.Sections.SelectMany(s => s.Lessons).Sum(l => l.DurationMinutes),
             StudentsCount = course.Enrollments.Count,
             IsPopular = course.IsPopular,
@@ -186,15 +233,21 @@ public class CourseService : ICourseService
                 Id = s.Id,
                 Title = s.Title,
                 OrderIndex = s.OrderIndex,
-                Lessons = s.Lessons.Select(l => new LessonDto
+                Lessons = s.Lessons.Select(l =>
                 {
-                    Id = l.Id,
-                    Title = l.Title,
-                    VideoUrl = (isEnrolled || l.IsFreePreview) ? l.VideoUrl : null,
-                    DurationMinutes = l.DurationMinutes,
-                    ContentText = (isEnrolled || l.IsFreePreview) ? l.ContentText : null,
-                    IsFreePreview = l.IsFreePreview,
-                    OrderIndex = l.OrderIndex
+                    lessonRatingMap.TryGetValue(l.Id, out var lessonRating);
+                    return new LessonDto
+                    {
+                        Id = l.Id,
+                        Title = l.Title,
+                        VideoUrl = (isEnrolled || l.IsFreePreview) ? l.VideoUrl : null,
+                        DurationMinutes = l.DurationMinutes,
+                        ContentText = (isEnrolled || l.IsFreePreview) ? l.ContentText : null,
+                        IsFreePreview = l.IsFreePreview,
+                        OrderIndex = l.OrderIndex,
+                        AverageRating = lessonRating.AverageRating,
+                        RatingsCount = lessonRating.RatingsCount
+                    };
                 }).ToList()
             }).ToList(),
             RecentReviews = course.Reviews.Take(5).Select(r => new ReviewDto
@@ -384,7 +437,17 @@ public class CourseService : ICourseService
         if (dto.IsOpenAccess.HasValue) course.IsOpenAccess = dto.IsOpenAccess.Value;
 
         await _context.SaveChangesAsync();
-        return MapToDto(course);
+
+        var lessonRatings = await _context.LessonRatings
+            .AsNoTracking()
+            .Where(lr => lr.CourseId == course.Id)
+            .Select(lr => lr.Rating)
+            .ToListAsync();
+
+        return MapToDto(
+            course,
+            lessonRatings.Count > 0 ? Math.Round(lessonRatings.Average(r => (double)r), 1) : 0.0,
+            lessonRatings.Count);
     }
 
     public async Task<SectionDto> AddSectionAsync(Guid courseId, Guid instructorId, bool isAdmin, CreateSectionDto dto)
@@ -450,7 +513,7 @@ public class CourseService : ICourseService
         };
     }
 
-    private static CourseDto MapToDto(Course c)
+    private static CourseDto MapToDto(Course c, double lessonAverageRating = 0.0, int lessonRatingsCount = 0)
     {
         return new CourseDto
         {
@@ -468,6 +531,8 @@ public class CourseService : ICourseService
             InstructorEmail = c.Instructor?.Email ?? string.Empty,
             AverageRating = c.Reviews != null && c.Reviews.Any() ? Math.Round(c.Reviews.Average(r => r.Rating), 1) : 5.0,
             ReviewsCount = c.Reviews?.Count ?? 0,
+            LessonAverageRating = lessonAverageRating,
+            LessonRatingsCount = lessonRatingsCount,
             TotalDurationMinutes = c.Sections != null ? c.Sections.SelectMany(s => s.Lessons).Sum(l => l.DurationMinutes) : 0,
             StudentsCount = c.Enrollments?.Count ?? 0,
             IsPopular = c.IsPopular,

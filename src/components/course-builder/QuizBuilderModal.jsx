@@ -1,5 +1,6 @@
-import React from 'react';
-import { HelpCircle, ChevronUp, ChevronDown, Trash2, Plus, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { HelpCircle, ChevronUp, ChevronDown, Trash2, Plus, X, Sparkles } from 'lucide-react';
+import { api } from '../../services/api';
 
 export function QuizBuilderModal({
   sIdx,
@@ -20,9 +21,61 @@ export function QuizBuilderModal({
 }) {
   const itemKey = `${sIdx}-${lIdx}`;
   const isExpanded = expandedQuizKey === itemKey;
+  const [generatingAiQuiz, setGeneratingAiQuiz] = useState(false);
+  const [aiQuizError, setAiQuizError] = useState('');
+
+  const isGuid = (val) =>
+    typeof val === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
+
+  const handleGenerateAiQuizForLesson = async () => {
+    if (generatingAiQuiz) return;
+    setAiQuizError('');
+    setGeneratingAiQuiz(true);
+    try {
+      const res = isGuid(lesson?.id)
+        ? await api.ai.generateLessonQuiz(lesson.id, 4)
+        : await api.ai.generateDraftQuiz({
+            questionCount: 4,
+            fallbackTitle: lesson?.title || 'გაკვეთილი',
+            fallbackVideoUrl: lesson?.videoUrl || '',
+            fallbackContentText: lesson?.aiTranscript || lesson?.contentText || '',
+          });
+
+      if (res?.questions?.length > 0) {
+        const mapped = res.questions.map(q => ({
+          questionText: q.questionText,
+          explanation: q.explanation || '',
+          options: (q.options || []).map((optText, oIdx) => ({
+            optionText: optText,
+            isCorrect: oIdx === q.correctIndex,
+          })),
+        }));
+
+        const updated = [...sections];
+        const targetLesson = updated[sIdx].lessons[lIdx];
+        if (!targetLesson.quiz) {
+          targetLesson.quiz = {
+            title: res.title || `ცოდნის შემოწმება: ${targetLesson.title}`,
+            description: 'შეამოწმეთ ამ ლექციის მასალის ათვისების დონე.',
+            passingScorePercentage: 70,
+            questions: mapped,
+          };
+        } else {
+          targetLesson.quiz.questions = mapped;
+          if (!targetLesson.quiz.title && res.title) targetLesson.quiz.title = res.title;
+        }
+        setSections(updated);
+      }
+    } catch (err) {
+      setAiQuizError(err.message || 'AI ტესტის გენერაცია ვერ მოხერხდა.');
+    } finally {
+      setGeneratingAiQuiz(false);
+    }
+  };
 
   return (
-    <div className="pt-2 border-t border-gray-100">
+    <div className="pt-2 border-t border-[#E2E8F0]">
       <div className="flex items-center justify-between">
         <button
           type="button"
@@ -106,7 +159,7 @@ export function QuizBuilderModal({
                       value={q.questionText}
                       onChange={(e) => handleQuizQuestionChange(sIdx, lIdx, qIdx, 'questionText', e.target.value)}
                       placeholder="ჩაწერეთ კითხვის ტექსტი აქ..."
-                      className="flex-1 px-2.5 py-1 rounded-lg border border-gray-200 focus:border-purple-600 outline-none text-xs font-semibold text-totc-navy"
+                      className="flex-1 px-2.5 py-1 rounded-lg border border-[#E2E8F0] focus:border-purple-600 outline-none text-xs font-semibold text-totc-navy"
                     />
                   </div>
                   <button
@@ -142,7 +195,7 @@ export function QuizBuilderModal({
                         className={`flex-1 px-2.5 py-1 rounded-lg border text-xs ${
                           opt.isCorrect 
                             ? 'border-emerald-400 bg-emerald-50/50 text-emerald-950 font-bold'
-                            : 'border-gray-200 text-totc-navy'
+                            : 'border-[#E2E8F0] text-totc-navy'
                         }`}
                       />
                       {opt.isCorrect && (
@@ -182,14 +235,30 @@ export function QuizBuilderModal({
               </div>
             ))}
 
-            <button
-              type="button"
-              onClick={() => handleAddQuizQuestion(sIdx, lIdx)}
-              className="w-full py-2 rounded-xl bg-purple-100/70 hover:bg-purple-100 text-purple-800 font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>კითხვის დამატება ტესტში</span>
-            </button>
+            {aiQuizError && (
+              <p className="text-[11px] text-red-600 font-semibold">{aiQuizError}</p>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => handleAddQuizQuestion(sIdx, lIdx)}
+                className="w-full py-2 rounded-xl bg-purple-100/70 hover:bg-purple-100 text-purple-800 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>კითხვის დამატება ტესტში</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleGenerateAiQuizForLesson}
+                disabled={generatingAiQuiz}
+                className="w-full py-2 rounded-xl bg-gradient-to-r from-totc-teal to-cyan-600 hover:brightness-110 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{generatingAiQuiz ? 'AI აწყობს კითხვებს...' : 'AI-ით ვიდეოდან ტესტის აწყობა'}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

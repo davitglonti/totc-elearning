@@ -90,7 +90,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
   };
 
   return (
-    <div className="pt-28 pb-24 bg-[#F8FAFC] min-h-screen">
+    <div className="pt-28 pb-24 bg-[#FAF8FF] min-h-screen">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Back Link */}
@@ -106,7 +106,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
 
         {/* Success View */}
         {success ? (
-          <div className="max-w-2xl mx-auto bg-white rounded-[32px] p-8 sm:p-12 border border-gray-100 shadow-xl text-center space-y-6 animate-in fade-in duration-300">
+          <div className="max-w-2xl mx-auto bg-white rounded-[32px] p-8 sm:p-12 border border-[#E2E8F0] shadow-xl text-center space-y-6 animate-in fade-in duration-300">
             <div className="w-20 h-20 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-md">
               <CheckCircle2 className="w-10 h-10" />
             </div>
@@ -123,7 +123,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-600 max-w-md mx-auto space-y-1">
+            <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-100 text-xs text-slate-600 max-w-md mx-auto space-y-1">
               <p>საკონტაქტო ელ-ფოსტა: <strong>{formData.email}</strong></p>
               <p>ტელეფონი: <strong>{formData.phone}</strong></p>
               <p>გუნდის ზომა: <strong>{formData.teamSize} მომხმარებელი</strong></p>
@@ -138,7 +138,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
               </button>
               <button
                 onClick={() => setActivePage('courses')}
-                className="px-8 py-3.5 rounded-full bg-totc-teal text-white hover:bg-[#3da8aa] font-bold text-xs transition-all shadow-md"
+                className="px-8 py-3.5 rounded-full bg-totc-teal text-white hover:bg-[#3525CD] font-bold text-xs transition-all shadow-md"
               >
                 კურსების კატალოგი
               </button>
@@ -168,8 +168,8 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
 
               {/* Benefit Cards */}
               <div className="space-y-3.5">
-                <div className="p-4 rounded-2xl bg-white border border-gray-100 shadow-sm flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-teal-50 text-totc-teal flex items-center justify-center shrink-0">
+                <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-totc-teal flex items-center justify-center shrink-0">
                     <Laptop className="w-5 h-5" />
                   </div>
                   <div>
@@ -180,7 +180,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-white border border-gray-100 shadow-sm flex items-start gap-3.5">
+                <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm flex items-start gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
                     <Cpu className="w-5 h-5" />
                   </div>
@@ -192,7 +192,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-white border border-gray-100 shadow-sm flex items-start gap-3.5">
+                <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm flex items-start gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                     <Award className="w-5 h-5" />
                   </div>
@@ -204,7 +204,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                   </div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-white border border-gray-100 shadow-sm flex items-start gap-3.5">
+                <div className="p-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-sm flex items-start gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
@@ -223,7 +223,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
             <div className="lg:col-span-7">
               <div className="bg-white rounded-[32px] p-6 sm:p-9 border border-gray-150 shadow-md space-y-6">
                 
-                <div className="border-b border-gray-100 pb-4">
+                <div className="border-b border-[#E2E8F0] pb-4">
                   <h2 className="font-poppins font-black text-2xl text-totc-navy">
                     მოითხოვეთ კორპორატიული შეთავაზება
                   </h2>
@@ -254,7 +254,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                           placeholder="მაგ: TBC, საქართველოს ბანკი, BTU..."
                           value={formData.companyName}
                           onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-totc-teal focus:ring-1 focus:ring-totc-teal"
+                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E2E8F0] text-xs font-medium focus:outline-none focus:border-totc-teal focus:ring-1 focus:ring-totc-teal"
                         />
                       </div>
                     </div>
@@ -271,7 +271,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                           placeholder="მაგ: ნინო კალანდაძე"
                           value={formData.contactPerson}
                           onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
-                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-totc-teal focus:ring-1 focus:ring-totc-teal"
+                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E2E8F0] text-xs font-medium focus:outline-none focus:border-totc-teal focus:ring-1 focus:ring-totc-teal"
                         />
                       </div>
                     </div>
@@ -291,7 +291,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                           placeholder="name@company.com"
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-totc-teal focus:ring-1 focus:ring-totc-teal"
+                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E2E8F0] text-xs font-medium focus:outline-none focus:border-totc-teal focus:ring-1 focus:ring-totc-teal"
                         />
                       </div>
                     </div>
@@ -308,7 +308,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                           placeholder="+995 599 00 00 00"
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-totc-teal focus:ring-1 focus:ring-totc-teal"
+                          className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E2E8F0] text-xs font-medium focus:outline-none focus:border-totc-teal focus:ring-1 focus:ring-totc-teal"
                         />
                       </div>
                     </div>
@@ -330,7 +330,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                             className={`p-2.5 rounded-xl text-center text-xs font-bold transition-all border ${
                               isSelected
                                 ? 'bg-totc-navy text-white border-totc-navy shadow-sm'
-                                : 'bg-slate-50 text-slate-700 border-gray-200 hover:bg-slate-100'
+                                : 'bg-[#F2F3FF] text-slate-700 border-[#E2E8F0] hover:bg-slate-100'
                             }`}
                           >
                             {size.label}
@@ -356,7 +356,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                             className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 border ${
                               selected
                                 ? 'bg-totc-teal text-white border-totc-teal shadow-xs'
-                                : 'bg-white text-slate-600 border-gray-200 hover:bg-slate-50'
+                                : 'bg-white text-slate-600 border-[#E2E8F0] hover:bg-[#F2F3FF]'
                             }`}
                           >
                             {selected && <Check className="w-3.5 h-3.5" />}
@@ -377,7 +377,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                       placeholder="მაგ: გვსურს თანამშრომლებისთვის Python-ის და React-ის ინტენსიური კურსი პრაქტიკული გამოცდით..."
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className="w-full p-3 rounded-xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-totc-teal focus:ring-1 focus:ring-totc-teal"
+                      className="w-full p-3 rounded-xl border border-[#E2E8F0] text-xs font-medium focus:outline-none focus:border-totc-teal focus:ring-1 focus:ring-totc-teal"
                     />
                   </div>
 
@@ -386,7 +386,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full py-4 rounded-full bg-totc-teal hover:bg-[#3da8aa] text-white font-bold text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      className="w-full py-4 rounded-full bg-totc-teal hover:bg-[#3525CD] text-white font-bold text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       {loading ? (
                         <span className="flex items-center gap-2">

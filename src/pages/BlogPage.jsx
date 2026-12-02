@@ -71,7 +71,7 @@ export default function BlogPage({ setActivePage }) {
   };
 
   return (
-    <div className="pt-32 pb-24 bg-[#F8FAFC]">
+    <div className="pt-32 pb-24 bg-[#FAF8FF]">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12">
         
         {/* Banner */}
@@ -90,7 +90,7 @@ export default function BlogPage({ setActivePage }) {
         {/* Featured Top Post */}
         <div
           onClick={handlePostClick}
-          className="bg-white rounded-[28px] overflow-hidden border border-gray-100 shadow-xl hover:shadow-2xl transition-all duration-300 group cursor-pointer mb-16 grid grid-cols-1 lg:grid-cols-12 items-center"
+          className="bg-white rounded-[28px] overflow-hidden border border-[#E2E8F0] shadow-xl hover:shadow-2xl transition-all duration-300 group cursor-pointer mb-16 grid grid-cols-1 lg:grid-cols-12 items-center"
         >
           <div className="lg:col-span-7 h-[340px] sm:h-[440px] overflow-hidden">
             <img
@@ -132,7 +132,7 @@ export default function BlogPage({ setActivePage }) {
             <div
               key={p.id}
               onClick={handlePostClick}
-              className="bg-white rounded-[24px] overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between group"
+              className="bg-white rounded-[24px] overflow-hidden border border-[#E2E8F0] shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between group"
             >
               <div>
                 <div className="h-56 overflow-hidden bg-gray-100">
@@ -155,7 +155,7 @@ export default function BlogPage({ setActivePage }) {
                 </div>
               </div>
 
-              <div className="p-6 pt-0 border-t border-gray-100 mt-4 flex items-center justify-between text-xs text-totc-gray">
+              <div className="p-6 pt-0 border-t border-[#E2E8F0] mt-4 flex items-center justify-between text-xs text-totc-gray">
                 <span>{p.date}</span>
                 <span className="font-semibold text-totc-teal flex items-center gap-1">
                   ვრცლად <ArrowRight className="w-3 h-3" />

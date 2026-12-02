@@ -3,7 +3,7 @@ import { Calendar, Clock, ArrowLeft, Share2, Bookmark, Heart, ThumbsUp } from 'l
 
 export default function BlogDetailPage({ setActivePage }) {
   return (
-    <div className="pt-32 pb-24 bg-[#F8FAFC]">
+    <div className="pt-32 pb-24 bg-[#FAF8FF]">
       <div className="max-w-[960px] mx-auto px-6 md:px-12">
         
         {/* Back Button */}
@@ -28,7 +28,7 @@ export default function BlogDetailPage({ setActivePage }) {
             Class-მა Zoom-ზე დაფუძნებული EdTech პლატფორმის განსავითარებლად $30 მილიონი მოიზიდა
           </h1>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-b border-gray-200 pb-6 text-sm text-totc-gray">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-b border-[#E2E8F0] pb-6 text-sm text-totc-gray">
             <div className="flex items-center gap-3">
               <img
                 src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"
@@ -94,7 +94,7 @@ export default function BlogDetailPage({ setActivePage }) {
         </div>
 
         {/* Share & Clap Footer */}
-        <div className="mt-12 pt-8 border-t border-gray-200 flex items-center justify-between">
+        <div className="mt-12 pt-8 border-t border-[#E2E8F0] flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button className="flex items-center gap-2 px-4 py-2 rounded-full bg-totc-teal/10 text-totc-teal hover:bg-totc-teal/20 transition-colors text-sm font-semibold">
               <ThumbsUp className="w-4 h-4" /> <span>342 მოწონება</span>

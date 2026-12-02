@@ -22,4 +22,5 @@ public class Lesson : BaseEntity
     // Navigation properties
     public Quiz? Quiz { get; set; }
     public ICollection<LessonProgress> Progresses { get; set; } = new List<LessonProgress>();
+    public ICollection<LessonRating> Ratings { get; set; } = new List<LessonRating>();
 }

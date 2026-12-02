@@ -4,8 +4,9 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { CourseMetadataForm, CurriculumBuilder } from '../components/course-builder';
+import TotcPortalShell from '../components/common/TotcPortalShell';
 
-export default function CreateCoursePage({ currentUser, courseToEdit, setActivePage, setSelectedCourse }) {
+export default function CreateCoursePage({ currentUser, courseToEdit, setActivePage, setSelectedCourse, onLogout }) {
   const isEditing = Boolean(courseToEdit);
   const targetCourseId = courseToEdit?.id || courseToEdit?.courseId;
 
@@ -659,15 +660,56 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
         handleLessonChange(sIdx, lIdx, 'videoUrl', finalUrl);
       }
 
-      const noticeObj = {
+      const uploadedNotice = {
         key: itemKey,
         isSuccess: true,
-        message: res.isBunnyStream 
-          ? `✓ ვიდეო დამუშავდა და აიტვირთა Bunny Stream CDN-ზე (ბიბლიოთეკა: ${res.libraryId || '805955'})`
-          : `✓ ვიდეო შენახულია სერვერის CDN საცავში: ${res.fileName}`
+        message: res.isBunnyStream
+          ? `✓ ვიდეო აიტვირთა Bunny CDN-ზე — 🤖 მიმდინარეობს სრული ტექსტის ამოღება და AI ანალიზი...`
+          : `✓ ვიდეო შენახულია (${res.fileName}) — 🤖 მიმდინარეობს ტექსტის ამოღება და AI ანალიზი...`
       };
-      setUploadNotices(prev => ({ ...prev, [itemKey]: noticeObj }));
-      setUploadNotice(noticeObj);
+      setUploadNotices(prev => ({ ...prev, [itemKey]: uploadedNotice }));
+      setUploadNotice(uploadedNotice);
+
+      // Immediately after upload: extract full transcript & run AI analysis
+      if (finalUrl) {
+        const targetLes = sections?.[sIdx]?.lessons?.[lIdx];
+        const lessonGuid = targetLes?.id && !String(targetLes.id).startsWith('les-') ? targetLes.id : null;
+        const durationMins = parseInt(targetLes?.durationMinutes, 10) || 10;
+
+        try {
+          const aiRes = lessonGuid
+            ? await api.ai.analyzeLessonVideo(lessonGuid, true)
+            : await api.ai.analyzeVideoUrl(finalUrl, lessonTitle || targetLes?.title || '', durationMins);
+
+          if (aiRes?.transcriptText) {
+            handleLessonChange(sIdx, lIdx, 'aiTranscript', aiRes.transcriptText);
+            if (aiRes.transcriptFileName) {
+              handleLessonChange(sIdx, lIdx, 'aiTranscriptFile', aiRes.transcriptFileName);
+            }
+          }
+
+          const doneNotice = {
+            key: itemKey,
+            isSuccess: true,
+            message: aiRes?.transcriptFileName
+              ? `✓ ვიდეო აიტვირთა, ტექსტი ამოიღო (${aiRes.transcriptFileName}) და AI ანალიზი მზადაა!`
+              : `✓ ვიდეო აიტვირთა, სრული ტექსტი ამოიღო და AI ანალიზი მზადაა!`
+          };
+          setUploadNotices(prev => ({ ...prev, [itemKey]: doneNotice }));
+          setUploadNotice(doneNotice);
+        } catch (aiErr) {
+          console.warn('Auto post-upload AI extraction note:', aiErr?.message || aiErr);
+          const fallbackNotice = {
+            key: itemKey,
+            isSuccess: true,
+            message: res.isBunnyStream
+              ? `✓ ვიდეო აიტვირთა Bunny CDN-ზე (შენახვისას AI ხელახლა შეეცდება ტრანსკრიპტის ამოღებას)`
+              : `✓ ვიდეო შენახულია: ${res.fileName}`
+          };
+          setUploadNotices(prev => ({ ...prev, [itemKey]: fallbackNotice }));
+          setUploadNotice(fallbackNotice);
+        }
+      }
     } catch (err) {
       console.error('Video upload error:', err);
       const errNotice = {
@@ -791,8 +833,18 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
   );
 
   return (
-    <div className="pt-28 pb-24 bg-[#F8FAFC] min-h-screen">
-      <div className="max-w-[1280px] mx-auto px-6 md:px-12">
+    <TotcPortalShell
+      variant="instructor"
+      activeNavId="builder"
+      onSelectNav={(id) => {
+        if (id !== 'builder') setActivePage('instructor-dashboard');
+      }}
+      currentUser={currentUser}
+      setActivePage={setActivePage}
+      onLogout={onLogout}
+      searchPlaceholder="სწრაფი ძებნა კურსის სილაბუსში..."
+    >
+      <div className="max-w-[1280px] mx-auto">
         
         {/* Top Navigation Bar */}
         <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -833,7 +885,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
 
         {/* Loading Spinner in Edit Mode */}
         {loadingCourse && (
-          <div className="mb-8 p-6 bg-white rounded-2xl border border-gray-100 shadow-sm flex items-center justify-center gap-3 text-totc-teal font-bold text-sm">
+          <div className="mb-8 p-6 bg-white rounded-2xl border border-[#E2E8F0] shadow-sm flex items-center justify-center gap-3 text-totc-teal font-bold text-sm">
             <RefreshCw className="w-5 h-5 animate-spin" />
             <span>იტვირთება კურსის სრული პროგრამა და ვიდეო ლექციები...</span>
           </div>
@@ -856,7 +908,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
         )}
 
         {/* Page Banner Title */}
-        <div className="mb-8 bg-white p-6 sm:p-8 rounded-[28px] border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="mb-8 bg-white p-6 sm:p-8 rounded-[28px] border border-[#E2E8F0] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold uppercase tracking-wider">
               <BookOpen className="w-3.5 h-3.5" />
@@ -873,7 +925,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
           </div>
 
           {/* Quick Metrics Badge */}
-          <div className="flex items-center gap-4 bg-gray-50 p-4 rounded-2xl border border-gray-100 text-xs">
+          <div className="flex items-center gap-4 bg-[#F2F3FF] p-4 rounded-2xl border border-[#E2E8F0] text-xs">
             <div>
               <p className="text-totc-gray font-semibold">მოდულები</p>
               <p className="font-black text-lg text-totc-navy">{sections.length}</p>
@@ -975,6 +1027,6 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
         </div>
 
       </div>
-    </div>
+    </TotcPortalShell>
   );
 }

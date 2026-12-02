@@ -119,8 +119,8 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
 
   if (successOrder) {
     return (
-      <div className="pt-36 pb-28 bg-[#F8FAFC] min-h-[80vh] flex items-center justify-center font-poppins">
-        <div className="max-w-md w-full bg-white rounded-[28px] p-8 sm:p-10 text-center shadow-2xl border border-gray-100 space-y-6 animate-in fade-in zoom-in-95">
+      <div className="pt-36 pb-28 bg-[#FAF8FF] min-h-[80vh] flex items-center justify-center font-poppins">
+        <div className="max-w-md w-full bg-white rounded-[28px] p-8 sm:p-10 text-center shadow-2xl border border-[#E2E8F0] space-y-6 animate-in fade-in zoom-in-95">
           <div className="w-20 h-20 rounded-full bg-emerald-50 text-emerald-500 border border-emerald-100 flex items-center justify-center mx-auto shadow-sm">
             <CheckCircle2 className="w-12 h-12" />
           </div>
@@ -137,7 +137,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-gray-50 border border-gray-100 text-left text-xs space-y-2 text-totc-gray">
+          <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] text-left text-xs space-y-2 text-totc-gray">
             <div className="flex justify-between">
               <span>ტრანზაქციის კოდი:</span>
               <span className="font-mono font-bold text-totc-navy truncate max-w-[180px]">
@@ -184,7 +184,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
   }
 
   return (
-    <div className="pt-32 pb-24 bg-[#F8FAFC] font-poppins">
+    <div className="pt-32 pb-24 bg-[#FAF8FF] font-poppins">
       <div className="max-w-[1200px] mx-auto px-6 md:px-12">
         {/* Back Button */}
         <button
@@ -244,7 +244,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
           {/* Payment & Billing Left (7 cols) */}
           <div className="lg:col-span-7 space-y-8">
             {/* Payment Method Selector */}
-            <div className="bg-white p-6 sm:p-8 rounded-[24px] border border-gray-100 shadow-sm space-y-6">
+            <div className="bg-white p-6 sm:p-8 rounded-[24px] border border-[#E2E8F0] shadow-sm space-y-6">
               <h3 className="font-poppins font-bold text-xl text-totc-navy">
                 აირჩიეთ გადახდის მეთოდი
               </h3>
@@ -256,7 +256,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                   className={`p-4 rounded-2xl border flex flex-col items-center gap-2 transition-all ${
                     paymentMethod === 'card'
                       ? 'border-totc-teal bg-totc-teal/5 text-totc-teal font-semibold shadow-sm'
-                      : 'border-gray-200 text-totc-gray hover:bg-gray-50'
+                      : 'border-[#E2E8F0] text-totc-gray hover:bg-[#F2F3FF]'
                   }`}
                 >
                   <CreditCard className="w-6 h-6" />
@@ -269,7 +269,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                   className={`p-4 rounded-2xl border flex flex-col items-center gap-2 transition-all ${
                     paymentMethod === 'paypal'
                       ? 'border-totc-teal bg-totc-teal/5 text-totc-teal font-semibold shadow-sm'
-                      : 'border-gray-200 text-totc-gray hover:bg-gray-50'
+                      : 'border-[#E2E8F0] text-totc-gray hover:bg-[#F2F3FF]'
                   }`}
                 >
                   <span className="font-black text-xl italic tracking-tighter text-blue-800">PayPal</span>
@@ -289,7 +289,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                     value={cardholderName}
                     onChange={(e) => setCardholderName(e.target.value)}
                     placeholder="გიორგი ბერიძე"
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-totc-teal"
+                    className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal"
                   />
                 </div>
 
@@ -304,7 +304,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                       value={cardNumber}
                       onChange={(e) => setCardNumber(e.target.value)}
                       placeholder="4000 1234 5678 9010"
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-totc-teal font-mono"
+                      className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal font-mono"
                     />
                     <CreditCard className="absolute right-4 top-3.5 w-5 h-5 text-gray-400" />
                   </div>
@@ -322,7 +322,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                       onChange={(e) => setExpiryDate(e.target.value)}
                       placeholder="MM/YY"
                       maxLength={5}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-totc-teal font-mono"
+                      className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal font-mono"
                     />
                   </div>
                   <div>
@@ -336,7 +336,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                       onChange={(e) => setCvc(e.target.value)}
                       maxLength={4}
                       placeholder="123"
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-totc-teal font-mono"
+                      className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal font-mono"
                     />
                   </div>
                 </div>
@@ -344,7 +344,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
             </div>
 
             {/* Security Guarantee */}
-            <div className="flex items-center gap-3 p-4 rounded-xl bg-white border border-gray-100 text-xs text-totc-gray shadow-sm">
+            <div className="flex items-center gap-3 p-4 rounded-xl bg-white border border-[#E2E8F0] text-xs text-totc-gray shadow-sm">
               <Lock className="w-5 h-5 text-totc-mint shrink-0" />
               <span>გადახდები დაცულია 256-ბიტიანი SSL დაშიფვრით. ბარათის მონაცემები არ ინახება ჩვენს სერვერებზე.</span>
             </div>
@@ -352,13 +352,13 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
 
           {/* Order Summary Right (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white p-6 sm:p-8 rounded-[24px] border border-gray-100 shadow-xl space-y-6">
+            <div className="bg-white p-6 sm:p-8 rounded-[24px] border border-[#E2E8F0] shadow-xl space-y-6">
               <h3 className="font-poppins font-bold text-xl text-totc-navy">
                 შეკვეთის შეჯამება
               </h3>
 
               {/* Item preview */}
-              <div className="flex gap-4 items-center pb-6 border-b border-gray-100">
+              <div className="flex gap-4 items-center pb-6 border-b border-[#E2E8F0]">
                 <img
                   src={course.thumbnailUrl || '/assets/explore_row_1.png'}
                   alt={course.title}
@@ -381,7 +381,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                   value={coupon}
                   onChange={(e) => setCoupon(e.target.value)}
                   placeholder="პრომოკოდი (მაგ. TOTC)"
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm focus:outline-none focus:border-totc-teal uppercase font-mono"
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal uppercase font-mono"
                 />
                 <button
                   type="submit"
@@ -410,7 +410,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                     <span>-₾{discountAmount}.00</span>
                   </div>
                 )}
-                <div className="flex justify-between pt-3 border-t border-gray-100 text-lg font-black text-totc-purple">
+                <div className="flex justify-between pt-3 border-t border-[#E2E8F0] text-lg font-black text-totc-purple">
                   <span>სულ გადასახდელი:</span>
                   <span>₾{totalDue}.00</span>
                 </div>
@@ -423,7 +423,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                     ? 'bg-rose-50/90 border-rose-300'
                     : acceptRefundPolicy
                       ? 'bg-emerald-50/60 border-emerald-200'
-                      : 'bg-slate-50 border-gray-200'
+                      : 'bg-[#F2F3FF] border-[#E2E8F0]'
                 }`}
               >
                 <label className="flex items-start gap-3 cursor-pointer select-none">

@@ -154,7 +154,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
       
       {/* Top Telemetry KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-totc-teal/10 flex items-center justify-center text-totc-teal shrink-0">
             <Building2 className="w-6 h-6" />
           </div>
@@ -181,7 +181,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 shrink-0">
             <Phone className="w-6 h-6" />
           </div>
@@ -192,7 +192,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
             <Users className="w-6 h-6" />
           </div>
@@ -207,7 +207,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
       </div>
 
       {/* Control Toolbar: Search & Status Filters */}
-      <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3">
+      <div className="bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           
           {/* Search Bar */}
@@ -218,7 +218,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
               placeholder="მოძებნეთ კომპანიის, საკონტაქტო პირის, ელ-ფოსტის ან ტელეფონის მიხედვით..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-totc-teal transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs font-medium focus:outline-none focus:border-totc-teal transition-colors"
             />
           </div>
 
@@ -282,7 +282,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
 
       {/* Inquiries Cards List */}
       {filteredInquiries.length === 0 ? (
-        <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-4 shadow-sm">
+        <div className="bg-white rounded-3xl p-12 text-center border border-[#E2E8F0] space-y-4 shadow-sm">
           <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
             <Building2 className="w-8 h-8" />
           </div>
@@ -335,11 +335,11 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
                 className={`bg-white rounded-2xl p-6 border transition-all duration-200 shadow-sm hover:shadow-md ${
                   currentStatus === 'New' 
                     ? 'border-amber-300 ring-2 ring-amber-100' 
-                    : 'border-gray-200'
+                    : 'border-[#E2E8F0]'
                 }`}
               >
                 {/* Header Row: Company Name, Team Size & Status */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
                   <div className="space-y-1">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-xl bg-totc-navy text-white flex items-center justify-center shrink-0">
@@ -385,7 +385,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
 
                     <button
                       onClick={() => handleDelete(inquiry.id, inquiry.companyName)}
-                      className="w-8 h-8 rounded-lg bg-gray-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors"
+                      className="w-8 h-8 rounded-lg bg-[#F2F3FF] hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors"
                       title="მოთხოვნის წაშლა"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -394,7 +394,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
                 </div>
 
                 {/* Details Grid: Contact info & Topics */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-4 border-b border-gray-100 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 py-4 border-b border-[#E2E8F0] text-xs">
                   
                   {/* Contact Person */}
                   <div className="space-y-1">
@@ -451,7 +451,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
                       {interestTags.map((tag, tIdx) => (
                         <span 
                           key={tIdx}
-                          className="px-2.5 py-0.5 rounded-lg bg-teal-50 text-totc-teal text-[11px] font-bold border border-teal-100"
+                          className="px-2.5 py-0.5 rounded-lg bg-[#EEF2FF] text-totc-teal text-[11px] font-bold border border-[#E2E8F0]"
                         >
                           {tag}
                         </span>
@@ -461,7 +461,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
 
                   {/* Inquirer Message / Comments */}
                   {inquiry.message && (
-                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
+                    <div className="p-3.5 rounded-xl bg-[#F2F3FF] border border-slate-100 text-xs space-y-1">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                         <MessageSquare className="w-3 h-3 text-slate-400" />
                         კომპანიის შეტყობინება / მოთხოვნა:
@@ -473,7 +473,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
                   )}
 
                   {/* Admin Internal Notes Section */}
-                  <div className="mt-3 pt-3 border-t border-dashed border-gray-200">
+                  <div className="mt-3 pt-3 border-t border-dashed border-[#E2E8F0]">
                     {isEditingNotes ? (
                       <div className="space-y-2">
                         <label className="text-[11px] font-bold text-slate-600 flex items-center gap-1.5">
@@ -485,7 +485,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
                           value={notesDraft}
                           onChange={(e) => setNotesDraft(e.target.value)}
                           placeholder="მაგ: დავუკავშირდით HR მენეჯერს, გაეგზავნა პრეზენტაცია და ინდივიდუალური კომერციული წინადადება 30 თანამშრომელზე..."
-                          className="w-full p-2.5 rounded-xl border border-gray-200 text-xs font-medium focus:outline-none focus:border-totc-teal"
+                          className="w-full p-2.5 rounded-xl border border-[#E2E8F0] text-xs font-medium focus:outline-none focus:border-totc-teal"
                         />
                         <div className="flex items-center gap-2 justify-end">
                           <button
@@ -521,7 +521,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
                         </div>
                         <button
                           onClick={() => handleStartEditNotes(inquiry)}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-totc-teal hover:bg-teal-50 transition-colors shrink-0 flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-totc-teal hover:bg-[#EEF2FF] transition-colors shrink-0 flex items-center gap-1"
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>{inquiry.adminNotes ? 'რედაქტირება' : '+ ჩანაწერის დამატება'}</span>

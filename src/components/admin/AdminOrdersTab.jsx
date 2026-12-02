@@ -110,7 +110,7 @@ export function AdminOrdersTab({ stats, ordersList = [], onRefresh, setActionMes
   ];
 
   return (
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="font-poppins font-bold text-xl text-totc-navy">ფინანსური რეესტრი და შეკვეთები</h3>
@@ -129,7 +129,7 @@ export function AdminOrdersTab({ stats, ordersList = [], onRefresh, setActionMes
       <div className="flex flex-wrap items-center gap-2">
         {filterTabs.map(tab => {
           const isActive = statusFilter === tab.id;
-          let cls = 'bg-white text-totc-gray border-gray-200 hover:border-gray-300';
+          let cls = 'bg-white text-totc-gray border-[#E2E8F0] hover:border-gray-300';
           if (isActive) {
             cls = tab.isAlert
               ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
@@ -157,7 +157,7 @@ export function AdminOrdersTab({ stats, ordersList = [], onRefresh, setActionMes
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-gray-100 text-totc-gray font-bold uppercase tracking-wider text-[10px]">
+            <tr className="border-b border-[#E2E8F0] text-totc-gray font-bold uppercase tracking-wider text-[10px]">
               <th className="py-3 px-4">ტრანზაქცია / თარიღი</th>
               <th className="py-3 px-4">მომხმარებელი</th>
               <th className="py-3 px-4">პროდუქტი / თანხა</th>
@@ -178,7 +178,7 @@ export function AdminOrdersTab({ stats, ordersList = [], onRefresh, setActionMes
               const isProcessing = processingOrderId === order.id;
 
               return (
-                <tr key={order.id} className="hover:bg-slate-50/60 transition-colors">
+                <tr key={order.id} className="hover:bg-[#F2F3FF]/60 transition-colors">
                   <td className="py-3.5 px-4">
                     <div className="font-mono text-[11px] text-totc-navy font-semibold">
                       {order.transactionId ? order.transactionId.substring(0, 14) + '...' : order.id.substring(0, 8)}

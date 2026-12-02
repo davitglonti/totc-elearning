@@ -43,6 +43,21 @@ public class InstructorCourseService : IInstructorCourseService
         }
 
         var courses = await query.OrderByDescending(c => c.CreatedAt).ToListAsync();
+        var instructorCourseIds = courses.Select(c => c.Id).ToList();
+
+        var lessonRatingByCourse = instructorCourseIds.Count > 0
+            ? await _context.LessonRatings
+                .AsNoTracking()
+                .Where(lr => instructorCourseIds.Contains(lr.CourseId))
+                .GroupBy(lr => lr.CourseId)
+                .Select(g => new
+                {
+                    CourseId = g.Key,
+                    AverageRating = g.Average(x => (double)x.Rating),
+                    RatingsCount = g.Count()
+                })
+                .ToDictionaryAsync(x => x.CourseId)
+            : new();
 
         var courseItems = courses.Select(c =>
         {
@@ -50,6 +65,7 @@ public class InstructorCourseService : IInstructorCourseService
             var studentsCount = c.Enrollments.Count;
             var revenue = studentsCount * c.Price;
             var avgRating = c.Reviews.Count > 0 ? c.Reviews.Average(r => r.Rating) : 5.0;
+            lessonRatingByCourse.TryGetValue(c.Id, out var lessonRatingAgg);
 
             return new InstructorCourseItemDto
             {
@@ -75,6 +91,8 @@ public class InstructorCourseService : IInstructorCourseService
                 StudentsCount = studentsCount,
                 Revenue = revenue,
                 Rating = Math.Round(avgRating, 1),
+                LessonAverageRating = lessonRatingAgg != null ? Math.Round(lessonRatingAgg.AverageRating, 1) : 0.0,
+                LessonRatingsCount = lessonRatingAgg?.RatingsCount ?? 0,
                 CreatedAt = c.CreatedAt
             };
         }).ToList();
@@ -85,7 +103,6 @@ public class InstructorCourseService : IInstructorCourseService
         var totalRevenueAmount = courseItems.Sum(c => c.Revenue);
         var overallRating = courseItems.Count > 0 ? courseItems.Average(c => c.Rating) : 5.0;
 
-        var instructorCourseIds = courses.Select(c => c.Id).ToList();
         decimal clearedRevenue = 0m;
         decimal bufferedRevenue = 0m;
         int earlyReleasedOrdersCount = 0;
@@ -677,6 +694,11 @@ public class InstructorCourseService : IInstructorCourseService
 
         var totalLessonsCount = await _context.Lessons.CountAsync(l => l.Section != null && l.Section.CourseId == course.Id);
         var totalSectionsCount = await _context.Sections.CountAsync(s => s.CourseId == course.Id);
+        var lessonRatingValues = await _context.LessonRatings
+            .AsNoTracking()
+            .Where(lr => lr.CourseId == course.Id)
+            .Select(lr => lr.Rating)
+            .ToListAsync();
 
         return new InstructorCourseItemDto
         {
@@ -699,6 +721,8 @@ public class InstructorCourseService : IInstructorCourseService
             StudentsCount = course.Enrollments.Count,
             Revenue = course.Enrollments.Count * course.Price,
             Rating = 5.0,
+            LessonAverageRating = lessonRatingValues.Count > 0 ? Math.Round(lessonRatingValues.Average(r => (double)r), 1) : 0.0,
+            LessonRatingsCount = lessonRatingValues.Count,
             CreatedAt = course.CreatedAt
         };
     }

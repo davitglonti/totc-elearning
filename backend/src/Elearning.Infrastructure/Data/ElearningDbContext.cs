@@ -22,7 +22,12 @@ public class ElearningDbContext : DbContext
     public DbSet<Lesson> Lessons => Set<Lesson>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
     public DbSet<LessonProgress> LessonProgresses => Set<LessonProgress>();
+    public DbSet<LessonRating> LessonRatings => Set<LessonRating>();
     public DbSet<LessonNote> LessonNotes => Set<LessonNote>();
+    public DbSet<LessonAiAnalysis> LessonAiAnalyses => Set<LessonAiAnalysis>();
+    public DbSet<StudentCourseProject> StudentCourseProjects => Set<StudentCourseProject>();
+    public DbSet<StudentLessonTask> StudentLessonTasks => Set<StudentLessonTask>();
+    public DbSet<AiUsageLog> AiUsageLogs => Set<AiUsageLog>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<Quiz> Quizzes => Set<Quiz>();
@@ -157,6 +162,24 @@ public class ElearningDbContext : DbContext
                   .OnDelete(DeleteBehavior.Cascade);
         });
 
+        // LessonRating relationships & indexes
+        modelBuilder.Entity<LessonRating>(entity =>
+        {
+            entity.Property(lr => lr.Comment).HasMaxLength(500);
+            entity.HasIndex(lr => new { lr.UserId, lr.LessonId }).IsUnique();
+            entity.HasIndex(lr => new { lr.CourseId, lr.LessonId });
+
+            entity.HasOne(lr => lr.User)
+                  .WithMany()
+                  .HasForeignKey(lr => lr.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(lr => lr.Lesson)
+                  .WithMany(l => l.Ratings)
+                  .HasForeignKey(lr => lr.LessonId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
         // LessonNote relationships & indexes
         modelBuilder.Entity<LessonNote>(entity =>
         {
@@ -171,6 +194,67 @@ public class ElearningDbContext : DbContext
             entity.HasOne(ln => ln.Lesson)
                   .WithMany()
                   .HasForeignKey(ln => ln.LessonId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // AiUsageLog relationships & indexes
+        modelBuilder.Entity<AiUsageLog>(entity =>
+        {
+            entity.Property(a => a.ActionType).IsRequired().HasMaxLength(50);
+            entity.Property(a => a.Model).IsRequired().HasMaxLength(100);
+            entity.HasIndex(a => new { a.UserId, a.CreatedAt });
+
+            entity.HasOne(a => a.User)
+                  .WithMany()
+                  .HasForeignKey(a => a.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // LessonAiAnalysis (1-to-1 cached video analysis per lesson)
+        modelBuilder.Entity<LessonAiAnalysis>(entity =>
+        {
+            entity.HasIndex(la => la.LessonId).IsUnique();
+            entity.Property(la => la.SourceType).IsRequired().HasMaxLength(50);
+
+            entity.HasOne(la => la.Lesson)
+                  .WithMany()
+                  .HasForeignKey(la => la.LessonId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // StudentCourseProject (1 personal project per student per course)
+        modelBuilder.Entity<StudentCourseProject>(entity =>
+        {
+            entity.HasIndex(sp => new { sp.UserId, sp.CourseId }).IsUnique();
+            entity.Property(sp => sp.ProjectTitle).IsRequired().HasMaxLength(200);
+            entity.Property(sp => sp.ProjectDescription).HasMaxLength(2000);
+
+            entity.HasOne(sp => sp.User)
+                  .WithMany()
+                  .HasForeignKey(sp => sp.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(sp => sp.Course)
+                  .WithMany()
+                  .HasForeignKey(sp => sp.CourseId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // StudentLessonTask (1 personalized task per student per lesson)
+        modelBuilder.Entity<StudentLessonTask>(entity =>
+        {
+            entity.HasIndex(st => new { st.UserId, st.LessonId }).IsUnique();
+            entity.Property(st => st.ProjectTitleSnapshot).HasMaxLength(200);
+            entity.Property(st => st.TaskTitle).IsRequired().HasMaxLength(300);
+
+            entity.HasOne(st => st.User)
+                  .WithMany()
+                  .HasForeignKey(st => st.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(st => st.Lesson)
+                  .WithMany()
+                  .HasForeignKey(st => st.LessonId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
 

@@ -36,7 +36,7 @@ RUN apk add --no-cache curl
 COPY --from=build /app/publish .
 
 # Create non-root directories for media and database
-RUN mkdir -p /app/wwwroot/uploads /app/data && \
+RUN mkdir -p /app/wwwroot/uploads /app/protected_uploads /app/data && \
     chown -R app:app /app
 
 # Switch to non-root user (UID 1654 default in .NET 9 Alpine images)

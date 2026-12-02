@@ -27,6 +27,7 @@ import {
   TrendingDown
 } from 'lucide-react';
 import { api } from '../services/api';
+import TotcPortalShell from '../components/common/TotcPortalShell';
 
 const MEMBER_STATUS_CONFIG = {
   Active: {
@@ -95,7 +96,7 @@ function normalizeDomainDisplay(domain) {
   return trimmed.startsWith('@') ? trimmed : `@${trimmed}`;
 }
 
-export default function CompanyDashboardPage({ currentUser, setActivePage }) {
+export default function CompanyDashboardPage({ currentUser, setActivePage, onLogout }) {
   const initialOrgId = currentUser?.managedOrganizations?.[0]?.organizationId || '';
   const [selectedOrgId, setSelectedOrgId] = useState(initialOrgId);
   const [dashboard, setDashboard] = useState(null);
@@ -417,7 +418,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
 
   if (loading && !dashboard) {
     return (
-      <div className="pt-28 pb-24 bg-[#F8FAFC] min-h-screen">
+      <div className="pt-28 pb-24 bg-[#FAF8FF] min-h-screen">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 flex flex-col items-center justify-center min-h-[55vh] space-y-4">
           <div className="w-12 h-12 border-4 border-totc-teal border-t-transparent rounded-full animate-spin" />
           <p className="text-sm font-semibold text-totc-gray">
@@ -430,7 +431,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
 
   if (error && !dashboard) {
     return (
-      <div className="pt-28 pb-24 bg-[#F8FAFC] min-h-screen">
+      <div className="pt-28 pb-24 bg-[#FAF8FF] min-h-screen">
         <div className="max-w-xl mx-auto px-6">
           <div className="bg-white rounded-[28px] p-8 border border-rose-200 shadow-sm text-center space-y-5">
             <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
@@ -465,12 +466,37 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
     );
   }
 
+  const seatPercent = org?.seatLimit > 0 ? Math.min(100, Math.round(((org.activeSeatsCount || 0) / org.seatLimit) * 100)) : 0;
+
   return (
-    <div className="pt-28 pb-24 bg-[#F8FAFC] min-h-screen">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12 space-y-8">
+    <TotcPortalShell
+      variant="b2b"
+      activeNavId="overview"
+      currentUser={currentUser}
+      setActivePage={setActivePage}
+      onLogout={onLogout}
+      searchPlaceholder="თანამშრომლის, გუნდის ან კურსის ძებნა..."
+      searchValue={searchTerm}
+      onSearchChange={setSearchTerm}
+      sidebarFooter={
+        <div className="flex flex-col gap-3 p-3.5 bg-white rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center justify-between text-[11px] font-semibold">
+            <span className="text-[#464555]">ლიცენზიები</span>
+            <span className="text-[#006C49]">{seatPercent}%</span>
+          </div>
+          <div className="text-xs font-bold text-[#131B2E]">
+            {org?.activeSeatsCount || 0}/{org?.seatLimit || 0} გამოყენებული
+          </div>
+          <div className="w-full h-1.5 bg-[#E2E7FF] rounded-full overflow-hidden">
+            <div className="bg-[#006C49] h-full rounded-full transition-all duration-500" style={{ width: `${seatPercent}%` }} />
+          </div>
+        </div>
+      }
+    >
+      <div className="max-w-[1440px] mx-auto space-y-8">
 
         {/* Organization Header */}
-        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm">
+        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -484,7 +510,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                   <span>{orgStatusBadge.label}</span>
                 </span>
 
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-totc-teal border border-teal-200 text-xs font-bold">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-totc-teal border border-[#C7C4D8]/60 text-xs font-bold">
                   <BookOpen className="w-3.5 h-3.5" />
                   <span>
                     {dashboard?.accessType === 'SelectedCourses'
@@ -527,7 +553,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                     aria-label="ორგანიზაციის არჩევა"
                     value={activeOrgId || ''}
                     onChange={(e) => setSelectedOrgId(e.target.value)}
-                    className="appearance-none pl-4 pr-10 py-2.5 rounded-full border border-gray-200 bg-slate-50 hover:bg-white text-xs font-bold text-totc-navy focus:outline-none focus:border-totc-teal cursor-pointer transition-colors"
+                    className="appearance-none pl-4 pr-10 py-2.5 rounded-full border border-[#E2E8F0] bg-[#F2F3FF] hover:bg-white text-xs font-bold text-totc-navy focus:outline-none focus:border-totc-teal cursor-pointer transition-colors"
                   >
                     {managedOrganizations.map((org) => (
                       <option key={org.organizationId} value={org.organizationId}>
@@ -543,7 +569,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                 type="button"
                 onClick={() => loadCompanyData(activeOrgId, true)}
                 disabled={refreshing}
-                className="px-4 py-2.5 rounded-full border border-gray-200 bg-white hover:bg-slate-50 text-xs font-bold text-totc-navy transition-colors inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                className="px-4 py-2.5 rounded-full border border-[#E2E8F0] bg-white hover:bg-[#F2F3FF] text-xs font-bold text-totc-navy transition-colors inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-totc-teal' : ''}`} />
                 <span>განახლება</span>
@@ -597,7 +623,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
           {/* Seat Utilization Card (6 cols) */}
-          <div className="lg:col-span-6 bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm flex flex-col justify-between space-y-6">
+          <div className="lg:col-span-6 bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm flex flex-col justify-between space-y-6">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-totc-gray">
@@ -613,7 +639,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                 </div>
               </div>
 
-              <div className="w-12 h-12 rounded-2xl bg-teal-50 text-totc-teal flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] text-totc-teal flex items-center justify-center shrink-0">
                 <Users className="w-6 h-6" />
               </div>
             </div>
@@ -651,7 +677,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                 </p>
                 <p className="text-xl font-black text-amber-900 mt-0.5">{pendingInvites}</p>
               </div>
-              <div className="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-100">
+              <div className="p-3.5 rounded-2xl bg-[#EEF2FF]/70 border border-[#E2E8F0]">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-totc-teal">
                   Available Seats
                 </p>
@@ -660,7 +686,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
             </div>
 
             {/* Active-Seat Metered Billing Telemetry Strip */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-3.5 rounded-2xl bg-[#F2F3FF] border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] font-bold text-totc-navy">
@@ -681,7 +707,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
               <button
                 type="button"
                 onClick={() => setActiveTab('billing')}
-                className="px-3.5 py-2 rounded-xl bg-white border border-gray-200 hover:border-totc-teal text-xs font-bold text-totc-navy transition-colors flex items-center gap-2 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:border-totc-teal text-xs font-bold text-totc-navy transition-colors flex items-center gap-2 cursor-pointer"
               >
                 <Receipt className="w-3.5 h-3.5 text-totc-teal" />
                 <span>შემდეგი ინვოისი: ~{Number(estimatedNextInvoiceAmount).toLocaleString('ka-GE')} {billingCurrency}</span>
@@ -690,7 +716,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
           </div>
 
           {/* Add Employee Form Card (6 cols) */}
-          <div className="lg:col-span-6 bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm flex flex-col justify-between space-y-5">
+          <div className="lg:col-span-6 bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm flex flex-col justify-between space-y-5">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-totc-gray">
@@ -710,7 +736,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
 
             {/* Domain Hint */}
             {dashboard?.allowedDomain && (
-              <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 flex items-center gap-2">
+              <div className="px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-slate-200 text-xs text-slate-700 flex items-center gap-2">
                 <Globe className="w-4 h-4 text-totc-teal shrink-0" />
                 <span>
                   დასაშვებია მხოლოდ კორპორატიული დომენი:{' '}
@@ -748,7 +774,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                         ? `employee${normalizeDomainDisplay(dashboard.allowedDomain)}`
                         : 'employee@company.ge'
                     }
-                    className="w-full h-11 pl-10 pr-4 rounded-xl border border-gray-200 bg-slate-50/70 focus:bg-white text-xs sm:text-sm text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
+                    className="w-full h-11 pl-10 pr-4 rounded-xl border border-[#E2E8F0] bg-[#F2F3FF]/70 focus:bg-white text-xs sm:text-sm text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20 disabled:opacity-60 disabled:cursor-not-allowed transition-all"
                   />
                 </div>
 
@@ -775,8 +801,8 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
         </div>
 
         {/* Section Tabs: Members & Audit Logs */}
-        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gray-100 pb-4">
+        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -846,7 +872,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                     placeholder="ძებნა სახელით ან ელ-ფოსტით..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-9 pr-4 py-2 rounded-full border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal w-56 sm:w-64"
+                    className="pl-9 pr-4 py-2 rounded-full border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal w-56 sm:w-64"
                   />
                 </div>
 
@@ -854,7 +880,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                   aria-label="სტატუსის ფილტრი"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-4 py-2 rounded-full border border-gray-200 text-xs font-bold text-totc-navy bg-white focus:outline-none focus:border-totc-teal cursor-pointer"
+                  className="px-4 py-2 rounded-full border border-[#E2E8F0] text-xs font-bold text-totc-navy bg-white focus:outline-none focus:border-totc-teal cursor-pointer"
                 >
                   <option value="ALL">ყველა სტატუსი ({statusCounts.ALL})</option>
                   <option value="Active">Active ({statusCounts.Active})</option>
@@ -880,7 +906,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                   placeholder="ძებნა აუდიტის ჟურნალში..."
                   value={auditSearch}
                   onChange={(e) => setAuditSearch(e.target.value)}
-                  className="pl-9 pr-4 py-2 rounded-full border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal w-56 sm:w-64"
+                  className="pl-9 pr-4 py-2 rounded-full border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal w-56 sm:w-64"
                 />
               </div>
             )}
@@ -897,9 +923,10 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                   </p>
                 </div>
               ) : (
+                <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-gray-100 text-totc-gray font-bold uppercase tracking-wider text-[10px]">
+                    <tr className="border-b border-[#E2E8F0] text-totc-gray font-bold uppercase tracking-wider text-[10px]">
                       <th className="py-3 px-4">თანამშრომელი</th>
                       <th className="py-3 px-4">როლი</th>
                       <th className="py-3 px-4">სტატუსი</th>
@@ -914,7 +941,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                       const isBusy = rowActionId === member.id;
 
                       return (
-                        <tr key={member.id} className="hover:bg-slate-50/70 transition-colors">
+                        <tr key={member.id} className="hover:bg-[#F2F3FF]/70 transition-colors">
                           <td className="py-3.5 px-4">
                             <div className="min-w-0">
                               <p className="font-bold text-totc-navy truncate">
@@ -930,7 +957,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                                 className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ${
                                   member.orgRole === 'OrgAdmin'
                                     ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                                    : 'bg-teal-50 text-totc-teal border-teal-200'
+                                    : 'bg-[#EEF2FF] text-totc-teal border-[#C7C4D8]/60'
                                 }`}
                               >
                                 {member.orgRole}
@@ -1027,14 +1054,15 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                     })}
                   </tbody>
                 </table>
+                </div>
               )}
             </div>
           ) : activeTab === 'billing' ? (
             <div className="space-y-4">
               <div className={`p-4 rounded-2xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                 isMeteredBilling
-                  ? 'bg-teal-50/70 border-teal-200 text-totc-navy'
-                  : 'bg-slate-50 border-slate-200 text-totc-navy'
+                  ? 'bg-[#EEF2FF]/70 border-[#C7C4D8]/60 text-totc-navy'
+                  : 'bg-[#F2F3FF] border-slate-200 text-totc-navy'
               }`}>
                 <div className="space-y-1">
                   <p className="font-bold">
@@ -1059,7 +1087,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
               </div>
 
               {invoices.length === 0 ? (
-                <div className="py-12 text-center space-y-2 border border-dashed border-gray-200 rounded-2xl">
+                <div className="py-12 text-center space-y-2 border border-dashed border-[#E2E8F0] rounded-2xl">
                   <Receipt className="w-10 h-10 text-slate-300 mx-auto" />
                   <p className="text-sm font-bold text-totc-navy">ინვოისები ჯერ არ შექმნილა</p>
                   <p className="text-xs text-totc-gray">
@@ -1070,7 +1098,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-gray-100 text-totc-gray font-bold uppercase tracking-wider text-[10px]">
+                      <tr className="border-b border-[#E2E8F0] text-totc-gray font-bold uppercase tracking-wider text-[10px]">
                         <th className="py-3 px-4">ინვოისი</th>
                         <th className="py-3 px-4">პერიოდი</th>
                         <th className="py-3 px-4">ადგილების ფიქსაცია</th>
@@ -1091,7 +1119,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                         const statusLabel = isPaid ? 'გადახდილია' : isVoided ? 'ჩანაცვლებულია' : 'გადასახდელი';
 
                         return (
-                          <tr key={inv.id} className="hover:bg-slate-50/70 transition-colors">
+                          <tr key={inv.id} className="hover:bg-[#F2F3FF]/70 transition-colors">
                             <td className="py-3.5 px-4">
                               <div className="font-poppins font-bold text-totc-navy">{inv.invoiceNumber}</div>
                               <div className="text-[10px] text-totc-gray">
@@ -1169,9 +1197,10 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                     </p>
                   </div>
                 ) : (
+                  <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-gray-100 text-totc-gray font-bold uppercase tracking-wider text-[10px]">
+                      <tr className="border-b border-[#E2E8F0] text-totc-gray font-bold uppercase tracking-wider text-[10px]">
                         <th className="py-3 px-4">ქმედება</th>
                         <th className="py-3 px-4">სამიზნე ელ-ფოსტა</th>
                         <th className="py-3 px-4">შემსრულებელი</th>
@@ -1186,7 +1215,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                           badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
                         };
                         return (
-                          <tr key={log.id} className="hover:bg-slate-50/70 transition-colors">
+                          <tr key={log.id} className="hover:bg-[#F2F3FF]/70 transition-colors">
                             <td className="py-3.5 px-4">
                               <span
                                 className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ${actionMeta.badgeClass}`}
@@ -1216,6 +1245,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
                       })}
                     </tbody>
                   </table>
+                  </div>
                 )}
               </div>
             </div>
@@ -1226,7 +1256,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
       {/* Revoke Confirmation Modal */}
       {revokeTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border border-gray-100 shadow-2xl space-y-5">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 border border-[#E2E8F0] shadow-2xl space-y-5">
             <div className="flex items-start gap-3">
               <div className="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
                 <XCircle className="w-6 h-6" />
@@ -1276,6 +1306,6 @@ export default function CompanyDashboardPage({ currentUser, setActivePage }) {
           </div>
         </div>
       )}
-    </div>
+    </TotcPortalShell>
   );
 }

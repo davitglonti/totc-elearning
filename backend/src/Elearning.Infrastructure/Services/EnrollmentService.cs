@@ -149,6 +149,27 @@ public class EnrollmentService : IEnrollmentService
             .Where(lp => lp.UserId == progressUserId)
             .ToDictionaryAsync(lp => lp.LessonId, lp => lp);
 
+        var courseLessonRatings = await _context.LessonRatings
+            .AsNoTracking()
+            .Where(lr => lr.CourseId == courseId)
+            .Select(lr => new { lr.LessonId, lr.UserId, lr.Rating, lr.Comment })
+            .ToListAsync();
+
+        var lessonRatingsByLesson = courseLessonRatings
+            .GroupBy(lr => lr.LessonId)
+            .ToDictionary(
+                g => g.Key,
+                g =>
+                {
+                    var mine = g.FirstOrDefault(x => x.UserId == progressUserId);
+                    return (
+                        AverageRating: Math.Round(g.Average(x => (double)x.Rating), 1),
+                        RatingsCount: g.Count(),
+                        MyRating: mine?.Rating,
+                        MyComment: mine?.Comment
+                    );
+                });
+
         var allLessons = course.Sections.SelectMany(s => s.Lessons).ToList();
         var completedLessons = allLessons.Count(l => userProgressMap.TryGetValue(l.Id, out var p) && p.IsCompleted);
         var progressPercent = allLessons.Count > 0 ? (int)Math.Round((double)completedLessons / allLessons.Count * 100) : 0;
@@ -169,6 +190,7 @@ public class EnrollmentService : IEnrollmentService
                 {
                     var hasProgress = userProgressMap.TryGetValue(l.Id, out var lp);
                     var canAccess = isEnrolled || l.IsFreePreview;
+                    lessonRatingsByLesson.TryGetValue(l.Id, out var ratingInfo);
 
                     List<LessonResourceDto> resourcesList = new();
                     if (!string.IsNullOrWhiteSpace(l.ResourcesJson))
@@ -195,6 +217,10 @@ public class EnrollmentService : IEnrollmentService
                         HasQuiz = l.Quiz != null,
                         IsCompleted = hasProgress && lp!.IsCompleted,
                         LastWatchedPositionSeconds = hasProgress ? lp!.LastWatchedPositionSeconds : 0,
+                        AverageRating = ratingInfo.AverageRating,
+                        RatingsCount = ratingInfo.RatingsCount,
+                        MyRating = ratingInfo.MyRating,
+                        MyComment = ratingInfo.MyComment,
                         Resources = canAccess ? resourcesList : new List<LessonResourceDto>()
                     };
                 }).ToList()

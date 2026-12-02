@@ -16,15 +16,18 @@ public class QuizService : IQuizService
     private readonly ElearningDbContext _context;
     private readonly IEnrollmentService _enrollmentService;
     private readonly ICourseAccessService _courseAccessService;
+    private readonly IAiAssistantService? _aiAssistantService;
 
     public QuizService(
         ElearningDbContext context,
         IEnrollmentService enrollmentService,
-        ICourseAccessService? courseAccessService = null)
+        ICourseAccessService? courseAccessService = null,
+        IAiAssistantService? aiAssistantService = null)
     {
         _context = context;
         _enrollmentService = enrollmentService;
         _courseAccessService = courseAccessService ?? new CourseAccessService(_context);
+        _aiAssistantService = aiAssistantService;
     }
 
     public async Task<QuizDto?> GetQuizByLessonIdAsync(Guid lessonId, Guid userId)
@@ -68,7 +71,31 @@ public class QuizService : IQuizService
                 .ThenInclude(qu => qu.Options)
             .FirstOrDefaultAsync(q => q.LessonId == lessonId);
 
+        if ((quiz == null || quiz.Questions.Count == 0) &&
+            _aiAssistantService != null &&
+            !string.Equals(lesson.LessonType, "Quiz", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                await _aiAssistantService.EnsureLessonQuizBankAsync(lessonId, userId);
+                quiz = await _context.Quizzes
+                    .AsNoTracking()
+                    .Include(q => q.Questions.OrderBy(qu => qu.OrderIndex))
+                        .ThenInclude(qu => qu.Options)
+                    .FirstOrDefaultAsync(q => q.LessonId == lessonId);
+            }
+            catch
+            {
+                // Keep quiz lookup resilient if AI service is unavailable or user has no AI access yet
+            }
+        }
+
         if (quiz == null) return null;
+
+        const int maxQuestionsPerAttempt = 15;
+        var selectedQuestions = quiz.Questions.Count > maxQuestionsPerAttempt
+            ? quiz.Questions.OrderBy(_ => Random.Shared.Next()).Take(maxQuestionsPerAttempt).ToList()
+            : quiz.Questions.ToList();
 
         return new QuizDto
         {
@@ -77,11 +104,11 @@ public class QuizService : IQuizService
             Title = quiz.Title,
             Description = quiz.Description,
             PassingScorePercentage = quiz.PassingScorePercentage,
-            Questions = quiz.Questions.Select(qu => new QuizQuestionDto
+            Questions = selectedQuestions.Select((qu, idx) => new QuizQuestionDto
             {
                 Id = qu.Id,
                 QuestionText = qu.QuestionText,
-                OrderIndex = qu.OrderIndex,
+                OrderIndex = idx + 1,
                 Options = qu.Options.Select(o => new QuizOptionDto
                 {
                     Id = o.Id,
@@ -148,11 +175,26 @@ public class QuizService : IQuizService
             }
         }
 
-        // 2. Score calculation
+        // 2. Score calculation (supports randomized 15-question draw from larger AI question banks)
+        const int maxQuestionsPerAttempt = 15;
+        List<QuizQuestion> questionsToScore;
+        if (quiz.Questions.Count > maxQuestionsPerAttempt)
+        {
+            questionsToScore = quiz.Questions.Where(q => dto.Answers.ContainsKey(q.Id)).ToList();
+            if (questionsToScore.Count < maxQuestionsPerAttempt)
+            {
+                throw new ArgumentException($"All {maxQuestionsPerAttempt} quiz questions must be answered.");
+            }
+        }
+        else
+        {
+            questionsToScore = quiz.Questions.ToList();
+        }
+
         var evaluatedQuestions = new List<(QuizQuestion Question, Guid? SelectedOptionId, Guid? CorrectOptionId, bool IsCorrect)>();
         int correctCount = 0;
 
-        foreach (var question in quiz.Questions)
+        foreach (var question in questionsToScore)
         {
             var correctOption = question.Options.FirstOrDefault(o => o.IsCorrect);
             dto.Answers.TryGetValue(question.Id, out var selectedOptionId);
@@ -168,7 +210,7 @@ public class QuizService : IQuizService
             ));
         }
 
-        int total = quiz.Questions.Count;
+        int total = questionsToScore.Count;
         int scorePercentage = total > 0 ? (int)Math.Round((double)correctCount / total * 100) : 0;
         bool passed = scorePercentage >= quiz.PassingScorePercentage;
 

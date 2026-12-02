@@ -16,7 +16,7 @@ export function AdminCoursesTab({
   handleDeleteCourse,
 }) {
   return (
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="font-poppins font-bold text-xl text-totc-navy">კურსების კატალოგი და გამოქვეყნება</h3>
@@ -31,14 +31,14 @@ export function AdminCoursesTab({
               placeholder="ძებნა კურსით ან ინსტრუქტორით..."
               value={courseSearch}
               onChange={(e) => setCourseSearch(e.target.value)}
-              className="pl-9 pr-4 py-2.5 rounded-full border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal w-56 sm:w-64"
+              className="pl-9 pr-4 py-2.5 rounded-full border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal w-56 sm:w-64"
             />
           </div>
 
           <select
             value={courseStatusFilter}
             onChange={(e) => setCourseStatusFilter(e.target.value)}
-            className="px-4 py-2.5 rounded-full border border-gray-200 text-xs font-bold text-totc-navy bg-white focus:outline-none focus:border-totc-teal cursor-pointer"
+            className="px-4 py-2.5 rounded-full border border-[#E2E8F0] text-xs font-bold text-totc-navy bg-white focus:outline-none focus:border-totc-teal cursor-pointer"
           >
             <option value="ALL">ყველა სტატუსი</option>
             <option value="PENDING">განხილვის მოლოდინში ({pendingCourses.length})</option>
@@ -51,7 +51,7 @@ export function AdminCoursesTab({
       <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-gray-100 text-totc-gray font-bold uppercase tracking-wider text-[10px]">
+            <tr className="border-b border-[#E2E8F0] text-totc-gray font-bold uppercase tracking-wider text-[10px]">
               <th className="py-3 px-4">კურსი</th>
               <th className="py-3 px-4">ინსტრუქტორი</th>
               <th className="py-3 px-4">მოდერაციის სტატუსი</th>
@@ -64,13 +64,13 @@ export function AdminCoursesTab({
           </thead>
           <tbody className="divide-y divide-gray-100">
             {filteredCourses.map(course => (
-              <tr key={course.id} className="hover:bg-slate-50/60 transition-colors">
+              <tr key={course.id} className="hover:bg-[#F2F3FF]/60 transition-colors">
                 <td className="py-3.5 px-4">
                   <div className="flex items-center gap-3">
                     <img
                       src={course.thumbnailUrl || '/assets/explore_row_1.png'}
                       alt={course.title}
-                      className="w-12 h-9 rounded-lg object-cover shrink-0 border border-gray-200"
+                      className="w-12 h-9 rounded-lg object-cover shrink-0 border border-[#E2E8F0]"
                     />
                     <div className="min-w-0">
                       <p className="font-bold text-totc-navy truncate max-w-xs">{course.title}</p>
@@ -122,7 +122,7 @@ export function AdminCoursesTab({
                 </td>
 
                 <td className="py-3.5 px-4">
-                  <span className="font-bold text-totc-teal bg-teal-50 px-2.5 py-1 rounded-full text-[11px]">
+                  <span className="font-bold text-totc-teal bg-[#EEF2FF] px-2.5 py-1 rounded-full text-[11px]">
                     {course.studentsCount} სტუდენტი
                   </span>
                 </td>
@@ -150,7 +150,7 @@ export function AdminCoursesTab({
                     className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-all shadow-sm ${
                       course.isPopular
                         ? 'bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300 ring-2 ring-amber-300/40'
-                        : 'bg-gray-100 text-gray-500 hover:bg-amber-50 hover:text-amber-800 border border-gray-200'
+                        : 'bg-gray-100 text-gray-500 hover:bg-amber-50 hover:text-amber-800 border border-[#E2E8F0]'
                     }`}
                     title={course.isPopular ? "კურსი მონიშნულია როგორც პოპულარული და ჩნდება კატალოგის სათავეში" : "დააჭირეთ კატალოგის სათავეში პოპულარულად გამოსატანად"}
                   >

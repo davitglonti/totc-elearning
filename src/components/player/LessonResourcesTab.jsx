@@ -67,9 +67,9 @@ export function LessonResourcesTab({ activeLesson, resolveVideoUrl }) {
 
   return (
     <div className="space-y-4 animate-in fade-in duration-200">
-      <div className="pb-2 border-b border-slate-700">
-        <h4 className="font-bold text-base text-white">ჩამოსატვირთი მასალები და კოდი</h4>
-        <p className="text-xs text-slate-400">
+      <div className="pb-2 border-b border-[#E2E8F0]">
+        <h4 className="font-bold text-base text-[#131B2E]">ჩამოსატვირთი მასალები და კოდი</h4>
+        <p className="text-xs text-[#464555]">
           ლექციაზე ატვირთული ყველა სასწავლო ფაილი, გზამკვლევი და პრეზენტაცია.
         </p>
       </div>
@@ -82,10 +82,10 @@ export function LessonResourcesTab({ activeLesson, resolveVideoUrl }) {
           return (
             <div
               key={res.id || i}
-              className="p-4 bg-slate-800/80 rounded-2xl border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-totc-teal/50 transition-colors"
+              className="p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#4F46E5]/40 transition-colors"
             >
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-totc-teal/15 text-totc-teal flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[#4F46E5]/10 text-[#4F46E5] flex items-center justify-center shrink-0 mt-0.5">
                   {isCode ? (
                     <Code className="w-5 h-5" />
                   ) : isZip ? (
@@ -95,9 +95,9 @@ export function LessonResourcesTab({ activeLesson, resolveVideoUrl }) {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="font-bold text-sm text-white truncate">{res.name}</p>
-                  <p className="text-xs text-slate-400 leading-relaxed mt-0.5">{res.desc || res.description || 'ლექციის დამატებითი მასალა'}</p>
-                  <span className="inline-block mt-1 text-[10px] font-semibold text-totc-cyan">
+                  <p className="font-bold text-sm text-[#131B2E] truncate">{res.name}</p>
+                  <p className="text-xs text-[#464555] leading-relaxed mt-0.5">{res.desc || res.description || 'ლექციის დამატებითი მასალა'}</p>
+                  <span className="inline-block mt-1 text-[10px] font-semibold text-[#4F46E5]">
                     {res.type || 'ფაილი'} • {res.size || res.fileSize || 'დანართი'}
                   </span>
                 </div>

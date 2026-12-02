@@ -95,7 +95,7 @@ export default function InstructorProfilePage({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[#F2F3FF] flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="w-12 h-12 border-4 border-totc-teal border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="font-poppins font-medium text-totc-gray text-sm">
@@ -109,9 +109,9 @@ export default function InstructorProfilePage({
   const p = profile || {};
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20">
+    <div className="min-h-screen bg-[#F2F3FF]/50 pb-20">
       {/* 1. Header Navigation Bar */}
-      <div className="bg-white border-b border-gray-100">
+      <div className="bg-white border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <button
             onClick={() => setActivePage('courses')}
@@ -145,7 +145,7 @@ export default function InstructorProfilePage({
 
         {/* Profile Card Overlay */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 sm:-mt-28 relative z-10">
-          <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-xl border border-gray-100/80">
+          <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-xl border border-[#E2E8F0]/80">
             <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
               
               {/* Left: Avatar & Identity */}
@@ -246,8 +246,8 @@ export default function InstructorProfilePage({
             </div>
 
             {/* Metric Badges Row */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-6 border-t border-gray-100">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-gray-100 text-center sm:text-left">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-6 border-t border-[#E2E8F0]">
+              <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2 text-totc-teal mb-1">
                   <BookOpen className="w-4 h-4" />
                   <span className="text-xs font-bold uppercase tracking-wider text-totc-gray">სულ კურსი</span>
@@ -257,7 +257,7 @@ export default function InstructorProfilePage({
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-gray-100 text-center sm:text-left">
+              <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2 text-cyan-600 mb-1">
                   <User className="w-4 h-4" />
                   <span className="text-xs font-bold uppercase tracking-wider text-totc-gray">ჩარიცხული სტუდენტი</span>
@@ -267,7 +267,7 @@ export default function InstructorProfilePage({
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-gray-100 text-center sm:text-left">
+              <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2 text-amber-500 mb-1">
                   <Star className="w-4 h-4 fill-amber-400" />
                   <span className="text-xs font-bold uppercase tracking-wider text-totc-gray">რეიტინგი</span>
@@ -277,7 +277,7 @@ export default function InstructorProfilePage({
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 border border-gray-100 text-center sm:text-left">
+              <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2 text-purple-600 mb-1">
                   <Award className="w-4 h-4" />
                   <span className="text-xs font-bold uppercase tracking-wider text-totc-gray">შეფასებები</span>
@@ -296,7 +296,7 @@ export default function InstructorProfilePage({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
         
         {/* Navigation Tabs */}
-        <div className="flex border-b border-gray-200 gap-8 mb-8">
+        <div className="flex border-b border-[#E2E8F0] gap-8 mb-8">
           <button
             onClick={() => setActiveTab('courses')}
             className={`pb-4 text-base font-bold transition-all relative ${
@@ -359,7 +359,7 @@ export default function InstructorProfilePage({
                 </div>
 
                 {(!p.authoredCourses || p.authoredCourses.length === 0) ? (
-                  <div className="p-10 rounded-2xl bg-white border border-gray-100 text-center space-y-3">
+                  <div className="p-10 rounded-2xl bg-white border border-[#E2E8F0] text-center space-y-3">
                     <BookOpen className="w-12 h-12 text-gray-300 mx-auto" />
                     <h4 className="font-bold text-totc-navy text-lg">გამოქვეყნებული კურსები ჯერ არ არის</h4>
                     <p className="text-sm text-totc-gray max-w-md mx-auto">
@@ -371,7 +371,7 @@ export default function InstructorProfilePage({
                     {p.authoredCourses.map((c) => (
                       <div
                         key={c.id}
-                        className="bg-white rounded-2xl overflow-hidden border border-gray-100 hover:border-totc-teal/40 hover:shadow-xl transition-all duration-300 group flex flex-col justify-between"
+                        className="bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] hover:border-totc-teal/40 hover:shadow-xl transition-all duration-300 group flex flex-col justify-between"
                       >
                         <div>
                           {/* Course Artwork Thumbnail */}
@@ -454,9 +454,9 @@ export default function InstructorProfilePage({
 
             {/* TAB: ABOUT / BIO */}
             {activeTab === 'bio' && (
-              <div className="bg-white rounded-[24px] p-8 border border-gray-100 shadow-sm space-y-6">
+              <div className="bg-white rounded-[24px] p-8 border border-[#E2E8F0] shadow-sm space-y-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-teal-50 text-totc-teal flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-totc-teal flex items-center justify-center font-bold">
                     <User className="w-5 h-5" />
                   </div>
                   <div>
@@ -472,7 +472,7 @@ export default function InstructorProfilePage({
                     {p.bio || 'გამოცდილი ლექტორი, რომელიც ორიენტირებულია შედეგიანი და საინტერესო სასწავლო გამოცდილების შექმნაზე.'}
                   </p>
 
-                  <div className="p-5 rounded-2xl bg-teal-50/60 border border-teal-100 text-teal-900 text-sm italic">
+                  <div className="p-5 rounded-2xl bg-[#EEF2FF]/60 border border-[#E2E8F0] text-teal-900 text-sm italic">
                     „ჩემი მისიაა TOTC-ზე რთული არქიტექტურული და შემოქმედებითი კონცეფციების დაშლა სტრუქტურირებულ, პრაქტიკულ მასტერკლასებად.“
                   </div>
 
@@ -491,7 +491,7 @@ export default function InstructorProfilePage({
               <div className="space-y-6">
                 
                 {/* Education Card */}
-                <div className="bg-white rounded-[24px] p-8 border border-gray-100 shadow-sm space-y-5">
+                <div className="bg-white rounded-[24px] p-8 border border-[#E2E8F0] shadow-sm space-y-5">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
                       <GraduationCap className="w-5 h-5" />
@@ -515,7 +515,7 @@ export default function InstructorProfilePage({
                 </div>
 
                 {/* Experience Card */}
-                <div className="bg-white rounded-[24px] p-8 border border-gray-100 shadow-sm space-y-5">
+                <div className="bg-white rounded-[24px] p-8 border border-[#E2E8F0] shadow-sm space-y-5">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
                       <Briefcase className="w-5 h-5" />
@@ -547,13 +547,13 @@ export default function InstructorProfilePage({
           <div className="lg:col-span-4 space-y-6">
             
             {/* Instructor Summary Card */}
-            <div className="bg-white rounded-[24px] p-6 border border-gray-100 shadow-sm space-y-5">
+            <div className="bg-white rounded-[24px] p-6 border border-[#E2E8F0] shadow-sm space-y-5">
               <h4 className="font-poppins font-bold text-base text-totc-navy">
                 ინსტრუქტორის კვალიფიკაცია
               </h4>
 
               <div className="space-y-3.5 text-xs">
-                <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                <div className="flex items-center justify-between py-2 border-b border-[#E2E8F0]">
                   <span className="text-totc-gray flex items-center gap-1.5">
                     <ShieldCheck className="w-4 h-4 text-emerald-500" />
                     <span>პირადობის ვერიფიკაცია</span>
@@ -561,7 +561,7 @@ export default function InstructorProfilePage({
                   <span className="font-bold text-emerald-600">დადასტურებულია</span>
                 </div>
 
-                <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                <div className="flex items-center justify-between py-2 border-b border-[#E2E8F0]">
                   <span className="text-totc-gray flex items-center gap-1.5">
                     <Video className="w-4 h-4 text-totc-teal" />
                     <span>Bunny CDN ვიდეო ხარისხი</span>
@@ -569,7 +569,7 @@ export default function InstructorProfilePage({
                   <span className="font-bold text-totc-navy">1080p Ultra HD</span>
                 </div>
 
-                <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                <div className="flex items-center justify-between py-2 border-b border-[#E2E8F0]">
                   <span className="text-totc-gray flex items-center gap-1.5">
                     <Award className="w-4 h-4 text-purple-500" />
                     <span>ტესტები და პრაქტიკა</span>
@@ -577,7 +577,7 @@ export default function InstructorProfilePage({
                   <span className="font-bold text-totc-navy">ჩართულია</span>
                 </div>
 
-                <div className="flex items-center justify-between py-2 border-b border-gray-100">
+                <div className="flex items-center justify-between py-2 border-b border-[#E2E8F0]">
                   <span className="text-totc-gray flex items-center gap-1.5">
                     <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
                     <span>საშუალო შეფასება</span>

@@ -3,6 +3,7 @@ import {
   UploadCloud, Loader2, Video, Sparkles, Trash2, 
   Paperclip, FileText 
 } from 'lucide-react';
+import { resolveAuthorizedMediaUrl } from '../../services/api';
 
 export function LessonMediaUploader({
   sIdx,
@@ -98,7 +99,7 @@ export function LessonMediaUploader({
             />
           </label>
         ) : (
-          <div className="p-3 bg-gradient-to-r from-teal-50/80 to-emerald-50/60 rounded-xl border border-teal-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-3 bg-gradient-to-r from-teal-50/80 to-emerald-50/60 rounded-xl border border-[#C7C4D8]/60/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
                 <Video className="w-4 h-4 text-teal-700" />
@@ -112,7 +113,7 @@ export function LessonMediaUploader({
                       : '📁 ვიდეო ფაილი მიმაგრებულია'}
                   </span>
                   <a
-                    href={lesson.videoUrl}
+                    href={resolveAuthorizedMediaUrl(lesson.videoUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[10px] text-teal-700 hover:text-teal-900 font-bold underline"
@@ -132,7 +133,7 @@ export function LessonMediaUploader({
                 className={`cursor-pointer px-3 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 transition-colors border shadow-xs ${
                   isVideoUploading
                     ? 'bg-amber-50 text-amber-700 border-amber-300 pointer-events-none'
-                    : 'bg-white hover:bg-gray-50 text-totc-navy border-gray-200'
+                    : 'bg-white hover:bg-[#F2F3FF] text-totc-navy border-[#E2E8F0]'
                 }`}
               >
                 {isVideoUploading ? (
@@ -210,10 +211,24 @@ export function LessonMediaUploader({
             </button>
           </div>
         )}
+
+        {lesson.aiTranscript && (
+          <details className="p-2.5 rounded-xl bg-[#EEF2FF]/60 border border-[#C7C4D8]/60/80 text-[11px]">
+            <summary className="font-bold text-totc-teal cursor-pointer select-none flex items-center justify-between">
+              <span>📄 ვიდეოდან ამოღებული ტრანსკრიპტი მზადაა AI-სთვის</span>
+              {lesson.aiTranscriptFile && (
+                <span className="font-mono text-[10px] text-teal-700">{lesson.aiTranscriptFile}</span>
+              )}
+            </summary>
+            <p className="mt-2 p-2.5 rounded-lg bg-white border border-[#E2E8F0] text-totc-navy whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed">
+              {lesson.aiTranscript}
+            </p>
+          </details>
+        )}
       </div>
 
       {/* 2. Downloadable Resources & Attachments */}
-      <div className="pt-2 border-t border-gray-100 space-y-2">
+      <div className="pt-2 border-t border-[#E2E8F0] space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="font-bold text-totc-navy flex items-center gap-1.5">
             <Paperclip className="w-3.5 h-3.5 text-totc-teal" />
@@ -260,7 +275,7 @@ export function LessonMediaUploader({
             {lesson.resources.map((res, rIdx) => (
               <div
                 key={res.id || rIdx}
-                className="px-3 py-2 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-between gap-3 text-xs"
+                className="px-3 py-2 rounded-lg bg-[#F2F3FF] border border-[#E2E8F0] flex items-center justify-between gap-3 text-xs"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <FileText className="w-3.5 h-3.5 text-totc-teal shrink-0" />

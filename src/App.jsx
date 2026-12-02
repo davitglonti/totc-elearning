@@ -617,15 +617,17 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col font-poppins text-totc-navy bg-white selection:bg-totc-teal selection:text-white">
-      {/* Sticky/Floating Responsive Navbar with User Dropdown */}
-      <Navbar
-        activePage={activePage}
-        setActivePage={handleSafePageTransition}
-        openAuthModal={openAuthModal}
-        isScrolled={isScrolled}
-        currentUser={currentUser}
-        onLogout={handleLogout}
-      />
+      {/* Sticky/Floating Responsive Navbar with User Dropdown (hidden on portal pages using TotcPortalShell) */}
+      {!['course-player', 'dashboard', 'instructor-dashboard', 'create-course', 'edit-course', 'company-dashboard'].includes(activePage) && (
+        <Navbar
+          activePage={activePage}
+          setActivePage={handleSafePageTransition}
+          openAuthModal={openAuthModal}
+          isScrolled={isScrolled}
+          currentUser={currentUser}
+          onLogout={handleLogout}
+        />
+      )}
 
       {/* Security notice banner if unauthorized page was accessed */}
       {securityNotice && (
@@ -651,6 +653,7 @@ export default function App() {
             <StudentDashboardPage
               currentUser={currentUser}
               setActivePage={handleSafePageTransition}
+              onLogout={handleLogout}
               onSelectCourseToPlay={(course) => {
                 setActiveCourseToPlay(course);
                 handleSafePageTransition('course-player', course);
@@ -672,6 +675,7 @@ export default function App() {
             <InstructorDashboardPage
               currentUser={currentUser}
               setActivePage={handleSafePageTransition}
+              onLogout={handleLogout}
               onEditCourse={(course) => {
                 setCourseToEdit(course);
                 handleSafePageTransition('edit-course', course);
@@ -689,6 +693,7 @@ export default function App() {
               currentUser={currentUser}
               courseToEdit={courseToEdit}
               setActivePage={handleSafePageTransition}
+              onLogout={handleLogout}
               setSelectedCourse={(course) => {
                 setSelectedCourse(course);
                 handleSafePageTransition('course-detail', course);
@@ -713,6 +718,7 @@ export default function App() {
             <CompanyDashboardPage
               currentUser={currentUser}
               setActivePage={handleSafePageTransition}
+              onLogout={handleLogout}
             />
           )}
 
@@ -886,8 +892,8 @@ export default function App() {
         </Suspense>
       </main>
 
-      {/* Global Footer (hidden on course-player, login & register for distraction-free view) */}
-      {activePage !== 'course-player' && activePage !== 'login' && activePage !== 'register' && (
+      {/* Global Footer (hidden on portal pages, login & register for distraction-free view) */}
+      {!['course-player', 'dashboard', 'instructor-dashboard', 'create-course', 'edit-course', 'company-dashboard', 'login', 'register'].includes(activePage) && (
         <Footer setActivePage={handleSafePageTransition} />
       )}
 

@@ -33,7 +33,7 @@ export function CourseMetadataForm({
   return (
     <div className="space-y-6">
       {/* Basic Info Card */}
-      <div className="bg-white p-6 rounded-[28px] border border-gray-100 shadow-sm space-y-4">
+      <div className="bg-white p-6 rounded-[28px] border border-[#E2E8F0] shadow-sm space-y-4">
         <h3 className="font-poppins font-bold text-lg text-totc-navy flex items-center gap-2">
           <FileText className="w-4 h-4 text-totc-teal" />
           <span>კურსის ძირითადი მონაცემები</span>
@@ -49,7 +49,7 @@ export function CourseMetadataForm({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="მაგ: AWS Cloud არქიტექტურა და DevOps"
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20 outline-none text-sm font-medium transition-all"
+            className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20 outline-none text-sm font-medium transition-all"
             required
           />
         </div>
@@ -64,7 +64,7 @@ export function CourseMetadataForm({
             onChange={(e) => setDescription(e.target.value)}
             placeholder="მოკლედ აღწერეთ რას ისწავლიან სტუდენტები ამ კურსში..."
             rows={3}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20 outline-none text-sm transition-all"
+            className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20 outline-none text-sm transition-all"
           />
         </div>
 
@@ -76,7 +76,7 @@ export function CourseMetadataForm({
           <select
             value={categoryId}
             onChange={(e) => setCategoryId(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20 outline-none text-sm font-medium transition-all bg-white"
+            className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/20 outline-none text-sm font-medium transition-all bg-white"
           >
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -98,7 +98,7 @@ export function CourseMetadataForm({
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value)}
-              className="w-full px-3 py-3 rounded-xl border border-gray-200 focus:border-totc-teal outline-none text-xs font-medium transition-all bg-white"
+              className="w-full px-3 py-3 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs font-medium transition-all bg-white"
             >
               <option value="Beginner">დამწყები</option>
               <option value="Intermediate">საშუალო</option>
@@ -119,14 +119,14 @@ export function CourseMetadataForm({
                 step="5"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full pl-8 pr-3 py-3 rounded-xl border border-gray-200 focus:border-totc-teal outline-none text-xs font-bold text-totc-navy transition-all"
+                className="w-full pl-8 pr-3 py-3 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs font-bold text-totc-navy transition-all"
               />
             </div>
           </div>
         </div>
 
         {/* Course Access Mode */}
-        <div className="pt-3 border-t border-gray-100 space-y-2.5">
+        <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-totc-navy uppercase tracking-wider flex items-center gap-1.5">
               {isOpenAccess ? (
@@ -138,7 +138,7 @@ export function CourseMetadataForm({
             </label>
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full transition-all ${
               isOpenAccess 
-                ? 'bg-teal-50 text-totc-teal border border-teal-200' 
+                ? 'bg-[#EEF2FF] text-totc-teal border border-[#C7C4D8]/60' 
                 : 'bg-amber-50 text-amber-700 border border-amber-200'
             }`}>
               {isOpenAccess ? 'სრულად ღია' : 'თანმიმდევრული'}
@@ -152,7 +152,7 @@ export function CourseMetadataForm({
               className={`cursor-pointer p-3 rounded-2xl border transition-all flex items-start gap-3 text-left ${
                 !isOpenAccess 
                   ? 'bg-amber-50/60 border-amber-300 ring-2 ring-amber-400/20 shadow-xs' 
-                  : 'bg-white border-gray-200 hover:border-gray-300'
+                  : 'bg-white border-[#E2E8F0] hover:border-gray-300'
               }`}
             >
               <input
@@ -178,8 +178,8 @@ export function CourseMetadataForm({
               onClick={() => setIsOpenAccess(true)}
               className={`cursor-pointer p-3 rounded-2xl border transition-all flex items-start gap-3 text-left ${
                 isOpenAccess 
-                  ? 'bg-teal-50/60 border-teal-400 ring-2 ring-teal-500/20 shadow-xs' 
-                  : 'bg-white border-gray-200 hover:border-gray-300'
+                  ? 'bg-[#EEF2FF]/60 border-teal-400 ring-2 ring-teal-500/20 shadow-xs' 
+                  : 'bg-white border-[#E2E8F0] hover:border-gray-300'
               }`}
             >
               <input
@@ -204,14 +204,14 @@ export function CourseMetadataForm({
       </div>
 
       {/* Thumbnail Selection */}
-      <div className="bg-white p-6 rounded-[28px] border border-gray-100 shadow-sm space-y-4">
+      <div className="bg-white p-6 rounded-[28px] border border-[#E2E8F0] shadow-sm space-y-4">
         <h3 className="font-poppins font-bold text-lg text-totc-navy flex items-center gap-2">
           <ImageIcon className="w-4 h-4 text-totc-teal" />
           <span>კურსის გარეკანი</span>
         </h3>
 
         {/* Current Preview */}
-        <div className="relative rounded-2xl overflow-hidden aspect-video bg-gray-100 border border-gray-200 shadow-inner">
+        <div className="relative rounded-2xl overflow-hidden aspect-video bg-gray-100 border border-[#E2E8F0] shadow-inner">
           <img
             src={thumbnailUrl || '/assets/explore_row_1.png'}
             alt="გარეკანის გადახედვა"
@@ -224,7 +224,7 @@ export function CourseMetadataForm({
           <label className={`cursor-pointer w-full p-4 rounded-xl border-2 border-dashed transition-all flex flex-col items-center justify-center gap-1.5 text-center ${
             uploadingArtwork
               ? 'bg-amber-50 border-amber-300 pointer-events-none'
-              : 'bg-teal-50/40 hover:bg-teal-50 border-teal-200 hover:border-totc-teal'
+              : 'bg-[#EEF2FF]/40 hover:bg-[#EEF2FF] border-[#C7C4D8]/60 hover:border-totc-teal'
           }`}>
             <div className="w-9 h-9 rounded-xl bg-teal-100 text-totc-teal flex items-center justify-center shrink-0">
               {uploadingArtwork ? (
@@ -269,7 +269,7 @@ export function CourseMetadataForm({
                 className={`px-2.5 py-1.5 rounded-lg text-xs font-medium text-left truncate border transition-all ${
                   thumbnailUrl === p.url
                     ? 'border-totc-teal bg-totc-teal-light text-totc-teal font-bold'
-                    : 'border-gray-200 hover:border-gray-300 text-totc-navy'
+                    : 'border-[#E2E8F0] hover:border-gray-300 text-totc-navy'
                 }`}
               >
                 {p.label}
@@ -288,7 +288,7 @@ export function CourseMetadataForm({
             value={thumbnailUrl}
             onChange={(e) => setThumbnailUrl(e.target.value)}
             placeholder="https://..."
-            className="w-full px-3 py-2 rounded-xl border border-gray-200 focus:border-totc-teal outline-none text-xs text-totc-navy transition-all"
+            className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy transition-all"
           />
         </div>
       </div>

@@ -41,6 +41,8 @@ public class InstructorCourseItemDto
     public int StudentsCount { get; set; }
     public decimal Revenue { get; set; }
     public double Rating { get; set; }
+    public double LessonAverageRating { get; set; }
+    public int LessonRatingsCount { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 

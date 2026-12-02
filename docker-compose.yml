@@ -81,6 +81,7 @@ services:
       - Admin__Password=${Admin__Password:-}
     volumes:
       - backend-uploads:/app/wwwroot/uploads
+      - backend-protected-uploads:/app/protected_uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -102,6 +103,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
     container_name: totc-lms-frontend
     restart: unless-stopped
     ports:
@@ -114,7 +117,7 @@ services:
     security_opt:
       - no-new-privileges:true
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
       interval: 15s
       timeout: 3s
       retries: 3
@@ -124,6 +127,8 @@ volumes:
   pgdata:
     driver: local
   backend-uploads:
+    driver: local
+  backend-protected-uploads:
     driver: local
 
 networks:

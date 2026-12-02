@@ -8,6 +8,7 @@ import {
   API_BASE,
   API_ORIGIN,
   resolveBackendUrl,
+  resolveAuthorizedMediaUrl,
   getCertificateDownloadUrl,
   getSwaggerUrl,
 } from './api/httpClient';
@@ -20,12 +21,14 @@ import { certificatesApi } from './api/certificatesApi';
 import { settingsApi, paymentsApi, promoCodesApi, subscriptionsApi } from './api/settingsApi';
 import { corporateInquiriesApi } from './api/corporateInquiriesApi';
 import { adminOrganizationsApi, companyApi } from './api/organizationsApi';
+import { aiApi } from './api/aiApi';
 
 export {
   request,
   API_BASE,
   API_ORIGIN,
   resolveBackendUrl,
+  resolveAuthorizedMediaUrl,
   getCertificateDownloadUrl,
   getSwaggerUrl,
   authApi,
@@ -46,6 +49,7 @@ export {
   corporateInquiriesApi,
   adminOrganizationsApi,
   companyApi,
+  aiApi,
 };
 
 export const api = {
@@ -67,6 +71,7 @@ export const api = {
   corporateInquiries: corporateInquiriesApi,
   adminOrganizations: adminOrganizationsApi,
   company: companyApi,
+  ai: aiApi,
 };
 
 export default api;

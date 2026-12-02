@@ -9,7 +9,7 @@ export function AdminSystemTab() {
     : swaggerUrl;
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-4">
+      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-4">
         <h3 className="font-poppins font-bold text-xl text-totc-navy">სისტემის არქიტექტურის ტელემეტრია</h3>
         <p className="text-xs text-totc-gray">აქტიური სერვისები, ORM ძრავა და ტოკენების უსაფრთხოების პოლიტიკა:</p>
 
@@ -40,7 +40,7 @@ export function AdminSystemTab() {
         </div>
       </div>
 
-      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-4">
+      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-4">
         <h3 className="font-poppins font-bold text-xl text-totc-navy">API ენდპოინტების დოკუმენტაცია</h3>
         <p className="text-xs text-totc-gray">ინტერაქტიული OpenAPI / Swagger დოკუმენტაცია:</p>
 

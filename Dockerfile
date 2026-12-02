@@ -16,8 +16,10 @@ RUN npm ci
 # Copy source code and build config
 COPY . .
 
-# Configure production API base URL for Nginx proxy routing
-ENV VITE_API_BASE_URL=/api
+# Configure production build environment variables for Nginx & Vite
+ARG VITE_GOOGLE_CLIENT_ID=""
+ENV VITE_API_BASE_URL=/api \
+    VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
 
 # Build production bundle with Vite
 RUN npm run build
@@ -43,6 +45,6 @@ RUN chown -R nginx:nginx /usr/share/nginx/html && \
 EXPOSE 80
 
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
-    CMD wget -qO- http://localhost/health || exit 1
+    CMD wget -qO- http://127.0.0.1/health || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

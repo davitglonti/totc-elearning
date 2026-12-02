@@ -23,6 +23,8 @@ public class LessonDto
     public string? ContentText { get; set; }
     public bool IsFreePreview { get; set; }
     public int OrderIndex { get; set; }
+    public double AverageRating { get; set; }
+    public int RatingsCount { get; set; }
 }
 
 public class CreateLessonDto

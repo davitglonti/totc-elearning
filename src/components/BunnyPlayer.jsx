@@ -1,10 +1,11 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { 
   Play, Pause, RotateCcw, RotateCw, Volume2, Volume1, VolumeX, 
-  Maximize, Minimize, Settings, Check, Loader2,
+  Maximize, Minimize, Settings, Check, Loader2, Hand,
   Tv, Film, SlidersHorizontal, Sparkles, Shield, ShieldAlert, Lock
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, resolveAuthorizedMediaUrl } from '../services/api';
+import { PlayerAiHandRaiseChat } from './player/PlayerAiHandRaiseChat';
 
 /**
  * Bunny Stream Video Player Component
@@ -60,6 +61,8 @@ export default function BunnyPlayer({
   const [qualityNotice, setQualityNotice] = useState('');
   const [drmNotice, setDrmNotice] = useState('');
   const drmNoticeTimeoutRef = useRef(null);
+  const [showAiChat, setShowAiChat] = useState(false);
+  const [aiChatTimestamp, setAiChatTimestamp] = useState(0);
 
   const triggerDrmNotice = useCallback((msg) => {
     setDrmNotice(msg);
@@ -94,10 +97,7 @@ export default function BunnyPlayer({
     src.includes('/embed/')
   );
 
-  const resolveSrc = (url) => {
-    if (!url) return '';
-    return String(url).trim();
-  };
+  const resolveSrc = (url) => resolveAuthorizedMediaUrl(url);
 
   const finalSrc = resolveSrc(src);
 
@@ -537,6 +537,32 @@ export default function BunnyPlayer({
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
 
+  useEffect(() => {
+    setShowAiChat(false);
+    setAiChatTimestamp(0);
+  }, [lessonId]);
+
+  const captureCurrentVideoSecond = useCallback(() => {
+    const sec = Math.max(0, Math.floor(videoRef.current?.currentTime ?? currentTime ?? 0));
+    setAiChatTimestamp(sec);
+    return sec;
+  }, [currentTime]);
+
+  const handleToggleAiHandRaise = useCallback(() => {
+    setShowQualityMenu(false);
+    setShowSpeedMenu(false);
+    setShowAiChat((prev) => {
+      if (prev) return false;
+      captureCurrentVideoSecond();
+      if (videoRef.current && !videoRef.current.paused) {
+        videoRef.current.pause();
+        setIsPlaying(false);
+        flushPendingWatchTime();
+      }
+      return true;
+    });
+  }, [captureCurrentVideoSecond, flushPendingWatchTime]);
+
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPercent = duration > 0 ? (bufferedTime / duration) * 100 : 0;
 
@@ -576,6 +602,32 @@ export default function BunnyPlayer({
             {activeUser.email || activeUser.fullName}
           </div>
         )}
+
+        {/* Hand-Raise AI Button & Overlay Chat for Bunny Iframe */}
+        <button
+          type="button"
+          onClick={handleToggleAiHandRaise}
+          className={`absolute bottom-14 right-4 z-30 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border shadow-lg cursor-pointer ${
+            showAiChat
+              ? 'bg-[#4F46E5] text-white border-[#4F46E5]'
+              : 'bg-slate-900/85 hover:bg-[#4F46E5] text-white border-white/20 backdrop-blur-md'
+          }`}
+          title="ხელის აწევა — ამ მონაკვეთის AI ახსნა"
+        >
+          <Hand className="w-3.5 h-3.5 text-[#00CBB8]" />
+          <span>AI ახსნა</span>
+        </button>
+
+        <PlayerAiHandRaiseChat
+          isOpen={showAiChat}
+          onClose={() => setShowAiChat(false)}
+          courseId={courseId}
+          lessonId={lessonId}
+          lessonTitle={title}
+          timestampSeconds={aiChatTimestamp}
+          onRefreshTimestamp={captureCurrentVideoSecond}
+          formatTime={formatTime}
+        />
       </div>
     );
   }
@@ -780,11 +832,23 @@ export default function BunnyPlayer({
         </div>
       )}
 
+      {/* Floating Hand-Raise AI Mini Chat Overlay */}
+      <PlayerAiHandRaiseChat
+        isOpen={showAiChat}
+        onClose={() => setShowAiChat(false)}
+        courseId={courseId}
+        lessonId={lessonId}
+        lessonTitle={title}
+        timestampSeconds={aiChatTimestamp}
+        onRefreshTimestamp={captureCurrentVideoSecond}
+        formatTime={formatTime}
+      />
+
       {/* =========================================================================
           Bottom Controls Overlay Bar (Bunny Stream Theme)
           ========================================================================= */}
       <div 
-        className={`absolute bottom-0 inset-x-0 z-20 px-4 sm:px-6 pb-4 pt-16 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-all duration-300 ${showControls || !isPlaying ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
+        className={`absolute bottom-0 inset-x-0 z-20 px-4 sm:px-6 pb-4 pt-16 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-all duration-300 ${showControls || !isPlaying || showAiChat ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
       >
         {/* Scrubber Progress Bar */}
         <div 
@@ -820,22 +884,22 @@ export default function BunnyPlayer({
         </div>
 
         {/* Control Buttons Row */}
-        <div className="flex items-center justify-between text-white text-sm">
+        <div className="flex items-center justify-between gap-1 text-white text-sm">
           {/* Left Controls: Play/Pause, Rewind, Forward, Volume, Time */}
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-0.5 sm:gap-3 min-w-0">
             {/* Play / Pause Toggle */}
             <button
               onClick={togglePlay}
-              className="p-2 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition-colors"
+              className="p-1.5 sm:p-2 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition-colors"
               title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
             >
-              {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current" />}
+              {isPlaying ? <Pause className="w-4 h-4 sm:w-5 sm:h-5 fill-current" /> : <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />}
             </button>
 
             {/* Rewind 10s */}
             <button
               onClick={() => seekRelative(-10)}
-              className="p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn"
+              className="p-1.5 sm:p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn"
               title="Rewind 10s (←)"
             >
               <RotateCcw className="w-4 h-4" />
@@ -845,7 +909,7 @@ export default function BunnyPlayer({
             {/* Fast-Forward 10s */}
             <button
               onClick={() => seekRelative(10)}
-              className="p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn"
+              className="p-1.5 sm:p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn"
               title="Forward 10s (→)"
             >
               <RotateCw className="w-4 h-4" />
@@ -853,18 +917,18 @@ export default function BunnyPlayer({
             </button>
 
             {/* Volume Control + Slider */}
-            <div className="flex items-center gap-2 group/vol">
+            <div className="flex items-center gap-1.5 sm:gap-2 group/vol">
               <button
                 onClick={toggleMute}
-                className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+                className="p-1.5 sm:p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
                 title={isMuted ? 'Unmute (M)' : 'Mute (M)'}
               >
                 {isMuted || volume === 0 ? (
-                  <VolumeX className="w-5 h-5 text-rose-400" />
+                  <VolumeX className="w-4 h-4 sm:w-5 sm:h-5 text-rose-400" />
                 ) : volume < 0.5 ? (
-                  <Volume1 className="w-5 h-5" />
+                  <Volume1 className="w-4 h-4 sm:w-5 sm:h-5" />
                 ) : (
-                  <Volume2 className="w-5 h-5" />
+                  <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" />
                 )}
               </button>
               
@@ -875,20 +939,38 @@ export default function BunnyPlayer({
                 step="0.05"
                 value={isMuted ? 0 : volume}
                 onChange={(e) => handleVolumeChange(e.target.value)}
-                className="w-16 sm:w-20 h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-[#00CBB8] transition-all"
+                className="hidden sm:block w-16 sm:w-20 h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-[#00CBB8] transition-all"
               />
             </div>
 
             {/* Time Display */}
-            <div className="text-xs text-slate-300 font-mono font-medium tracking-tight pl-1 sm:pl-2">
+            <div className="text-[10px] sm:text-xs text-slate-300 font-mono font-medium tracking-tight pl-0.5 sm:pl-2 whitespace-nowrap">
               <span className="text-white font-semibold">{formatTime(currentTime)}</span>
-              <span className="text-slate-500 mx-1.5">/</span>
+              <span className="text-slate-500 mx-1 sm:mx-1.5">/</span>
               <span>{formatTime(duration)}</span>
             </div>
           </div>
 
-          {/* Right Controls: Quality Selector, Speed Selector, PiP, Fullscreen */}
-          <div className="flex items-center gap-2 relative">
+          {/* Right Controls: Hand-Raise AI, Quality Selector, Speed Selector, PiP, Fullscreen */}
+          <div className="flex items-center gap-1 sm:gap-2 relative shrink-0">
+            {/* Hand-Raise AI Button */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleToggleAiHandRaise();
+              }}
+              className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1.5 border cursor-pointer ${
+                showAiChat
+                  ? 'bg-[#4F46E5] text-white border-[#4F46E5] shadow-[0_0_16px_rgba(79,70,229,0.55)]'
+                  : 'bg-white/10 hover:bg-[#4F46E5]/85 text-white border-white/15 hover:border-[#4F46E5]'
+              }`}
+              title="ხელის აწევა — ამ მონაკვეთის AI ახსნა"
+            >
+              <Hand className={`w-3.5 h-3.5 ${showAiChat ? 'text-white' : 'text-[#00CBB8]'}`} />
+              <span className="hidden sm:inline">AI ახსნა</span>
+            </button>
+
             {/* Video Quality / Resolution Selector */}
             <div className="relative">
               <button
@@ -896,14 +978,14 @@ export default function BunnyPlayer({
                   setShowQualityMenu(!showQualityMenu);
                   setShowSpeedMenu(false);
                 }}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border ${
+                className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1.5 border ${
                   showQualityMenu 
                     ? 'bg-[#00CBB8] text-white border-[#00CBB8]' 
                     : 'bg-white/10 hover:bg-white/20 text-white/90 hover:text-white border-white/10'
                 }`}
                 title="Video Quality / Resolution"
               >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#00CBB8]" />
+                <SlidersHorizontal className="hidden sm:inline w-3.5 h-3.5 text-[#00CBB8]" />
                 <span className="uppercase">{selectedQuality}</span>
               </button>
 

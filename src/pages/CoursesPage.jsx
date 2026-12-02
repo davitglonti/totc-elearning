@@ -96,21 +96,29 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
         });
 
         if (isMounted && res && res.items && res.items.length > 0) {
-          const mapped = res.items.map(c => ({
+          const modernThumbs = [
+            'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80',
+            'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+          ];
+          const mapped = res.items.map((c, idx) => ({
             id: c.id,
             title: c.title,
+            description: c.description || 'პრაქტიკული ვიდეო ლექციები, დავალებები და ვერიფიცირებული სერტიფიკატი.',
             category: c.categoryName || 'General',
-            instructor: c.instructorName || 'Instructor',
-            instructorAvatar: c.instructorAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+            instructor: c.instructorName || 'TOTC მენტორი',
+            instructorAvatar: c.instructorAvatar || '',
             rating: c.averageRating || 5.0,
             reviews: c.reviewsCount || 0,
-            hours: `${Math.round(c.totalDurationMinutes / 60) || 15} სთ`,
+            hours: `${Math.round(c.totalDurationMinutes / 60) || 15} საათი`,
             students: `${c.studentsCount || 0}`,
-            price: `₾${c.price}`,
-            oldPrice: `₾${Math.round(c.price * 1.3)}`,
-            image: c.thumbnailUrl || '/assets/explore_row_1.png',
+            price: `${c.price} ₾`,
+            oldPrice: `${Math.round(c.price * 1.3)} ₾`,
+            image: (!c.thumbnailUrl || c.thumbnailUrl.includes('explore_row_')) ? modernThumbs[idx % modernThumbs.length] : c.thumbnailUrl,
             isPopular: Boolean(c.isPopular),
-            badge: c.isPopular ? '⭐ პოპულარული' : (c.price > 400 ? 'ბესტსელერი' : 'რჩეული')
+            badge: c.isPopular ? 'ბესტსელერი' : (c.price > 400 ? 'ახალი კურსი' : 'რჩეული')
           }));
           cachedCatalogCourses = mapped;
           setCoursesList(mapped);
@@ -152,50 +160,57 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
   };
 
   return (
-    <div className="pt-32 pb-24 bg-[#F8FAFC]">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12">
-        
-        {/* Banner */}
-        <div className="bg-totc-teal rounded-[32px] p-8 sm:p-14 text-white relative overflow-hidden mb-16 shadow-xl">
-          <div className="max-w-2xl space-y-4 z-10 relative">
-            <span className="px-4 py-1.5 rounded-full bg-white/20 text-xs font-semibold uppercase tracking-wider">
-              კურსების კატალოგი
+    <div className="pt-28 pb-24 bg-[#FAF8FF] min-h-screen">
+      <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-10">
+        {/* Clean Stitch Header + Search */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-2">
+            <span className="text-[11px] text-[#3525CD] uppercase font-bold tracking-widest">
+              პრაქტიკული განათლება • კურსების კატალოგი
             </span>
-            <h1 className="font-poppins font-bold text-3xl sm:text-5xl leading-tight">
-              აღმოაჩინეთ ჩვენი ონლაინ კურსები
+            <h1 className="text-3xl sm:text-4xl font-bold text-[#131B2E] tracking-tight">
+              ყველა კურსი &amp; სერტიფიკაცია
             </h1>
-            <p className="text-white/80 text-base sm:text-lg">
-              ისწავლეთ ინტერაქტიულ გარემოში სერტიფიცირებულ ინსტრუქტორებთან ერთად, რეალური პროექტებითა და ტესტებით.
+            <p className="text-sm sm:text-base text-[#464555] max-w-2xl">
+              ისწავლე ინდუსტრიის ტოპ ექსპერტებთან ერთად — პრაქტიკული პროექტებით, ტესტებით და ვერიფიცირებული სერტიფიკატებით.
             </p>
           </div>
 
-          {/* Search Box inside banner */}
-          <div className="mt-8 relative max-w-xl z-10">
-            <Search className="absolute left-5 top-4 w-5 h-5 text-gray-400" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="მოძებნეთ სასურველი კურსი, თემა ან ინსტრუქტორი..."
-              className="w-full pl-14 pr-6 py-4 rounded-full bg-white text-totc-navy placeholder-gray-400 focus:outline-none shadow-lg text-base"
-            />
+          <div className="w-full lg:w-[420px] bg-white rounded-xl p-1.5 shadow-sm border border-[#E2E8F0] flex items-center gap-2">
+            <div className="flex items-center gap-2.5 pl-3 flex-1 min-w-0">
+              <Search className="w-4 h-4 text-[#3525CD] shrink-0" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="მოძებნეთ კურსი, თემა ან ლექტორი..."
+                className="w-full bg-transparent text-sm text-[#131B2E] placeholder-[#777587] outline-none py-2"
+              />
+            </div>
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="px-3 py-1.5 rounded-lg bg-[#F2F3FF] text-xs font-semibold text-[#464555] hover:text-[#131B2E] cursor-pointer"
+              >
+                გასუფთავება
+              </button>
+            )}
           </div>
-
-          <div className="absolute right-0 bottom-0 w-80 h-80 bg-white/10 rounded-full blur-3xl pointer-events-none" />
         </div>
 
-        {/* Filter & Sorting Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10 pb-4 border-b border-gray-200">
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2.5">
+        {/* Filter & Sorting Controls (Exact Stitch Pill Switcher) */}
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#EAEDFF] rounded-xl self-start">
             {categories.map((cat) => (
               <button
                 key={cat}
+                type="button"
                 onClick={() => setActiveCategory(cat)}
-                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
+                className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-all cursor-pointer ${
                   activeCategory === cat
-                    ? 'bg-totc-teal text-white shadow-md'
-                    : 'bg-white text-totc-gray hover:text-totc-navy hover:bg-gray-100 border border-gray-200'
+                    ? 'bg-white text-[#3525CD] shadow-sm'
+                    : 'text-[#464555] hover:text-[#131B2E]'
                 }`}
               >
                 {cat === 'All' ? 'ყველა' : cat}
@@ -203,16 +218,15 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
             ))}
           </div>
 
-          {/* Sort Selector Dropdown */}
-          <div className="flex items-center gap-2 self-start lg:self-auto shrink-0 bg-white px-4 py-2 rounded-full border border-gray-200 shadow-sm">
-            <TrendingUp className="w-4 h-4 text-totc-teal" />
-            <span className="text-totc-gray font-medium text-xs">დალაგება:</span>
+          <div className="flex items-center gap-2 self-start lg:self-auto shrink-0 bg-white px-4 py-2 rounded-xl border border-[#E2E8F0] shadow-sm">
+            <TrendingUp className="w-4 h-4 text-[#4F46E5]" />
+            <span className="text-[#464555] font-medium text-xs">დალაგება:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="bg-transparent font-semibold text-totc-navy focus:outline-none cursor-pointer text-xs sm:text-sm"
+              className="bg-transparent font-semibold text-[#131B2E] focus:outline-none cursor-pointer text-xs sm:text-sm"
             >
-              <option value="popular">⭐ პოპულარობით (სათავეში)</option>
+              <option value="popular">⭐ პოპულარობით</option>
               <option value="newest">🆕 უახლესი</option>
               <option value="rating">🏆 მაღალი რეიტინგით</option>
               <option value="price_asc">💲 ფასი: დაბლიდან</option>
@@ -221,156 +235,171 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
           </div>
         </div>
 
-        {/* Course Cards Grid or Skeleton Loader */}
+        {/* Course Cards Grid */}
         {loading && filteredCourses.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((sk) => (
               <div
                 key={sk}
-                className="bg-white rounded-[24px] overflow-hidden border border-gray-100 shadow-xs animate-pulse flex flex-col justify-between"
+                className="bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm animate-pulse flex flex-col justify-between"
               >
                 <div>
-                  <div className="h-56 bg-slate-200/80" />
+                  <div className="h-48 bg-[#EAEDFF]" />
                   <div className="p-6 space-y-4">
-                    <div className="h-4 bg-slate-200/80 rounded-md w-1/3" />
-                    <div className="h-6 bg-slate-200/80 rounded-md w-4/5" />
+                    <div className="h-4 bg-[#F2F3FF] rounded-md w-1/3" />
+                    <div className="h-6 bg-[#F2F3FF] rounded-md w-4/5" />
                     <div className="flex items-center gap-3 pt-2">
-                      <div className="w-9 h-9 rounded-full bg-slate-200/80 shrink-0" />
-                      <div className="h-4 bg-slate-200/80 rounded-md w-1/2" />
+                      <div className="w-9 h-9 rounded-full bg-[#F2F3FF] shrink-0" />
+                      <div className="h-4 bg-[#F2F3FF] rounded-md w-1/2" />
                     </div>
                   </div>
                 </div>
-                <div className="p-6 pt-0 border-t border-gray-100 mt-4 flex items-center justify-between">
-                  <div className="h-6 bg-slate-200/80 rounded-md w-20" />
-                  <div className="h-4 bg-slate-200/80 rounded-md w-24" />
+                <div className="p-6 pt-0 border-t border-[#E2E8F0] mt-4 flex items-center justify-between">
+                  <div className="h-6 bg-[#F2F3FF] rounded-md w-20" />
+                  <div className="h-9 bg-[#F2F3FF] rounded-lg w-24" />
                 </div>
               </div>
             ))}
           </div>
         ) : filteredCourses.length === 0 ? (
-          <div className="py-20 text-center space-y-3 bg-white rounded-3xl border border-gray-100 p-8">
-            <div className="w-12 h-12 rounded-full bg-gray-100 text-gray-400 mx-auto flex items-center justify-center font-bold">
+          <div className="py-20 text-center space-y-3 bg-white rounded-2xl border border-[#E2E8F0] p-8">
+            <div className="w-12 h-12 rounded-full bg-[#F2F3FF] text-[#4F46E5] mx-auto flex items-center justify-center font-bold">
               🔍
             </div>
-            <h4 className="font-bold text-lg text-totc-navy">კურსები ვერ მოიძებნა</h4>
-            <p className="text-xs text-gray-500 max-w-sm mx-auto">
+            <h4 className="font-bold text-lg text-[#131B2E]">კურსები ვერ მოიძებნა</h4>
+            <p className="text-xs text-[#464555] max-w-sm mx-auto">
               მითითებული ფილტრით ან საძიებო სიტყვით კურსები არ არსებობს. სცადეთ სხვა კატეგორია.
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredCourses.map((c) => (
-            <div
-              key={c.id}
-              onClick={() => handleCourseClick(c)}
-              className={`bg-white rounded-[24px] overflow-hidden border shadow-sm hover:shadow-2xl transition-all duration-300 hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between group ${
-                c.isPopular ? 'border-amber-300 ring-2 ring-amber-400/20' : 'border-gray-100'
-              }`}
-            >
-              <div>
-                {/* Thumbnail */}
-                <div className="relative h-56 overflow-hidden bg-gray-100">
-                  <img
-                    src={c.image}
-                    alt={c.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute top-4 left-4">
-                    <span className="px-3.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-xs font-semibold text-totc-purple shadow-sm">
-                      {c.category}
-                    </span>
-                  </div>
-                  <div className="absolute top-4 right-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-bold shadow-md flex items-center gap-1 ${
-                      c.isPopular 
-                        ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-amber-500/30' 
-                        : 'bg-totc-orange text-white'
-                    }`}>
-                      {c.isPopular && <Sparkles className="w-3 h-3 fill-current" />}
-                      {c.badge}
-                    </span>
-                  </div>
-                </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredCourses.map((c) => {
+              const isSubscribed = Boolean(currentUser?.isSubscribed);
+              const isEnrolled = Boolean(
+                c.isEnrolled ||
+                (enrolledCourseIds && enrolledCourseIds.has(String(c.id).toLowerCase()))
+              );
+              const hasAccess = isSubscribed || isEnrolled;
 
-                {/* Content */}
-                <div className="p-6 space-y-4">
-                  {/* Rating */}
-                  <div className="flex items-center gap-2 text-xs text-totc-gray">
-                    <div className="flex items-center text-[#F48C06]">
-                      <Star className="w-4 h-4 fill-[#F48C06]" />
-                    </div>
-                    <span className="font-bold text-totc-navy">{c.rating}</span>
-                    <span>({c.reviews} შეფასება)</span>
-                  </div>
-
-                  <h3 className="font-poppins font-semibold text-xl text-totc-navy group-hover:text-totc-teal transition-colors leading-snug line-clamp-2">
-                    {c.title}
-                  </h3>
-
-                  {/* Instructor */}
-                  <div className="flex items-center gap-3 pt-1">
+              return (
+                <div
+                  key={c.id}
+                  onClick={() => handleCourseClick(c)}
+                  className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group border border-[#E2E8F0] cursor-pointer"
+                >
+                  <div className="relative h-48 w-full overflow-hidden bg-[#EAEDFF]">
                     <img
-                      src={c.instructorAvatar}
-                      alt={c.instructor}
-                      className="w-9 h-9 rounded-full object-cover border border-totc-teal"
+                      src={c.image}
+                      alt={c.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <span className="text-sm font-medium text-totc-gray">
-                      {c.instructor}
-                    </span>
+                    <div className="absolute top-3 left-3 flex gap-2">
+                      <span className="px-2.5 py-1 rounded-full bg-[#006C49] text-white text-[11px] font-semibold shadow-sm">
+                        {c.badge || c.category}
+                      </span>
+                    </div>
+                    <div className="absolute bottom-3 right-3 bg-white/90 px-2 py-1 rounded text-[#131B2E] text-[11px] flex items-center gap-1 font-semibold">
+                      <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                      <span>{c.rating} ({c.reviews})</span>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              {/* Card Footer */}
-              {(() => {
-                const isSubscribed = Boolean(currentUser?.isSubscribed);
-                const isEnrolled = Boolean(
-                  c.isEnrolled ||
-                  (enrolledCourseIds && enrolledCourseIds.has(String(c.id).toLowerCase()))
-                );
-                const hasAccess = isSubscribed || isEnrolled;
-
-                return (
-                  <div className="p-6 pt-0 border-t border-gray-100 mt-4 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      {hasAccess ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                          <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>{isSubscribed ? 'Pro წვდომა' : 'შეძენილია'}</span>
+                  <div className="p-6 flex flex-col flex-1 justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-2 text-[11px]">
+                        <span className="px-2 py-0.5 rounded bg-[#EAEDFF] text-[#464555] font-semibold">
+                          {c.category}
                         </span>
-                      ) : (
-                        <>
-                          <span className="font-poppins font-bold text-2xl text-totc-purple">
-                            {c.price}
-                          </span>
-                          <span className="text-sm text-gray-400 line-through">
-                            {c.oldPrice}
-                          </span>
-                        </>
-                      )}
+                        <span className="text-[#777587]">• {c.hours}</span>
+                      </div>
+                      <h3 className="text-lg font-bold text-[#131B2E] group-hover:text-[#3525CD] transition-colors line-clamp-2">
+                        {c.title}
+                      </h3>
+                      <p className="text-sm text-[#464555] mt-2 line-clamp-2">
+                        {c.description || 'პრაქტიკული ვიდეო ლექციები, დავალებები და ვერიფიცირებული სერტიფიკატი.'}
+                      </p>
                     </div>
 
-                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-totc-teal group-hover:translate-x-1 transition-transform">
-                      {hasAccess ? (
-                        <>
-                          <Play className="w-3.5 h-3.5 fill-current" />
-                          <span>სასწავლო ოთახი</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>კურსის ნახვა</span>
-                          <ArrowRight className="w-4 h-4" />
-                        </>
-                      )}
-                    </span>
-                  </div>
-                );
-              })()}
-            </div>
-          ))}
-        </div>
-        )}
+                    <div>
+                      <div className="flex items-center gap-3 pt-2">
+                        <div className="w-9 h-9 rounded-full bg-[#E2DFFF] text-[#3525CD] flex items-center justify-center font-bold text-xs shrink-0">
+                          {(c.instructor || 'TC').slice(0, 2).toUpperCase()}
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <span className="text-[13px] text-[#131B2E] font-semibold truncate">
+                            {c.instructor}
+                          </span>
+                          <span className="text-[11px] text-[#777587]">
+                            {c.students} სტუდენტი
+                          </span>
+                        </div>
+                      </div>
 
+                      <div className="mt-4 pt-4 border-t border-[#E2E8F0] flex items-center justify-between">
+                        <div>
+                          {hasAccess ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#006C49] text-xs font-bold">
+                              <CheckCircle className="w-3.5 h-3.5" />
+                              <span>{isSubscribed ? 'Pro წვდომა' : 'შეძენილია'}</span>
+                            </span>
+                          ) : (
+                            <>
+                              <span className="text-[11px] text-[#006C49] font-semibold block">გამოწერით უფასო</span>
+                              <div className="flex items-baseline gap-2">
+                                <span className="text-lg font-bold text-[#131B2E]">{c.price}</span>
+                                <span className="text-xs text-[#777587] line-through">{c.oldPrice}</span>
+                              </div>
+                            </>
+                          )}
+                        </div>
+
+                        <span className="px-4 py-2 rounded-lg bg-[#F2F3FF] group-hover:bg-[#3525CD] group-hover:text-white text-[#3525CD] text-[13px] font-semibold transition-colors inline-flex items-center gap-1.5">
+                          {hasAccess ? (
+                            <>
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                              <span>გახსნა</span>
+                            </>
+                          ) : (
+                            <span>დეტალურად</span>
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* TOTC UNLIMITED PASS Promo Card */}
+            <div className="bg-gradient-to-br from-[#3525CD] via-[#4F46E5] to-[#3323CC] rounded-2xl p-6 text-white flex flex-col justify-between shadow-md relative overflow-hidden">
+              <div className="absolute -right-8 -bottom-8 w-40 h-40 bg-[#006C49]/20 rounded-full blur-2xl" />
+              <div className="relative z-10">
+                <span className="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-white font-semibold">
+                  TOTC UNLIMITED PASS
+                </span>
+                <h3 className="text-2xl font-bold mt-4 leading-tight">
+                  მიიღე წვდომა ყველა კურსზე ერთი გამოწერით
+                </h3>
+                <p className="text-sm text-white/80 mt-3 leading-relaxed">
+                  პრემიუმ მასალები, სერტიფიკატები და სასწავლო სტუდია შეუზღუდავად.
+                </p>
+              </div>
+              <div className="mt-8 flex flex-col gap-3 relative z-10">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-bold">49 ₾</span>
+                  <span className="text-sm text-white/75">/ თვეში</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActivePage('membership')}
+                  className="w-full py-3.5 rounded-lg bg-white text-[#3525CD] text-[13px] font-bold text-center hover:bg-[#6FFBBE] hover:text-[#002113] transition-colors shadow-md cursor-pointer"
+                >
+                  გამოიწერე TOTC PRO
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ export { AdminBunnyTab } from './AdminBunnyTab';
 export { AdminSystemTab } from './AdminSystemTab';
 export { AdminCmsSettingsTab, AdminCategoriesTab, AdminHomeCmsTab, AdminSettingsTab } from './AdminCmsSettingsTab';
 export { AdminMembershipCmsTab } from './AdminMembershipCmsTab';
+export { AdminAiSettingsTab } from './AdminAiSettingsTab';
 export { AdminCorporateInquiriesTab } from './AdminCorporateInquiriesTab';
 export { AdminOrganizationsTab } from './AdminOrganizationsTab';
 export { CourseReviewModal } from './CourseReviewModal';

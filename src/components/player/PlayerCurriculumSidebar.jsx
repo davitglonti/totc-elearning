@@ -1,13 +1,13 @@
-import React from 'react';
-import { 
-  Unlock, Lock, Trophy, Award, BookOpen, CheckCircle, 
-  HelpCircle, Code, Play, Clock, Download 
+import React, { useState } from 'react';
+import {
+  Lock, Award, CheckCircle, HelpCircle, Code, Play, Search,
+  ChevronDown, ChevronUp, BookOpen, Headphones, Check, Upload, Star
 } from 'lucide-react';
+import { getLiveLessonRating } from '../../hooks/useLessonRatingsLive';
 
 export function PlayerCurriculumSidebar({
   courseContent,
   allLessons,
-  isOpenAccessCourse,
   isCourseFullyCompleted,
   loadEarnedCertificate,
   setShowCompletionCelebration,
@@ -15,176 +15,276 @@ export function PlayerCurriculumSidebar({
   isLessonUnlocked,
   activeLesson,
   completedLessonIds,
+  liveRatingsByLesson = {},
   handleLessonSwitch,
+  onOpenSupportChat,
 }) {
+  const [syllabusQuery, setSyllabusQuery] = useState('');
+  const [filterMode, setFilterMode] = useState('all'); // 'all' | 'incomplete'
+  const [collapsedSections, setCollapsedSections] = useState({});
+
+  const completedCount = allLessons.filter(l => completedLessonIds.has(l.id)).length;
+  const incompleteCount = Math.max(0, allLessons.length - completedCount);
+  const remainingCount = incompleteCount;
+
+  const toggleSection = (key) => {
+    setCollapsedSections(prev => ({ ...prev, [key]: !prev[key] }));
+  };
+
   return (
-    <div className="lg:col-span-4 bg-[#1E293B] border-t lg:border-t-0 lg:border-l border-slate-700/80 p-6 flex flex-col">
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <div>
-          <h3 className="font-bold text-lg text-white">კურსის შინაარსი</h3>
-          <p className="text-xs text-slate-400">
-            {courseContent?.sections?.length || 2} მოდული • {allLessons.length} ლექცია
-          </p>
-        </div>
-        {isOpenAccessCourse ? (
-          <span className="px-2.5 py-1 rounded-full bg-teal-500/15 text-teal-400 border border-teal-500/30 text-[10px] font-bold flex items-center gap-1 shrink-0" title="ავტორის მიერ დაშვებულია ნებისმიერ ლექციაზე თავისუფალი გადასვლა">
-            <Unlock className="w-3 h-3" />
-            <span>ღია წვდომა</span>
-          </span>
-        ) : (
-          <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 text-[10px] font-bold flex items-center gap-1 shrink-0" title="მასალები იხსნება ეტაპობრივად, წინამორბედი ლექციის გავლის მიხედვით">
-            <Lock className="w-3 h-3" />
-            <span>ეტაპობრივი</span>
-          </span>
-        )}
-      </div>
-
-      {/* Course Fully Completed Sidebar Banner */}
-      {isCourseFullyCompleted && (
-        <div className="mb-4 p-3.5 bg-gradient-to-r from-amber-500/20 via-emerald-500/15 to-teal-500/10 border border-amber-400/50 rounded-2xl flex items-center justify-between gap-2 shadow-sm animate-in fade-in">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/30 text-amber-300 flex items-center justify-center shrink-0 shadow">
-              <Trophy className="w-4 h-4" />
-            </div>
-            <div className="truncate">
-              <p className="text-xs font-bold text-amber-300 leading-tight">კურსი დასრულებულია!</p>
-              <p className="text-[10px] text-slate-300 truncate">სერტიფიკატი გაცემულია</p>
-            </div>
+    <div className="lg:col-span-4 flex flex-col gap-4">
+      {/* 1-to-1 Syllabus Container */}
+      <div className="w-full bg-white rounded-2xl shadow-sm p-5 flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-6 h-6 text-[#3525CD]" />
+            <h2 className="text-xl text-[#131B2E] font-bold">კურსის სილაბუსი</h2>
           </div>
-          <button
-            onClick={() => {
-              if (loadEarnedCertificate) loadEarnedCertificate();
-              if (setShowCompletionCelebration) setShowCompletionCelebration(true);
-            }}
-            className="px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-bold text-[11px] shrink-0 cursor-pointer shadow transition-all active:scale-95 flex items-center gap-1"
-          >
-            <Award className="w-3 h-3" />
-            <span>სერტიფიკატი</span>
-          </button>
+          <span className="text-[11px] text-[#464555] font-semibold">
+            {completedCount} / {allLessons.length} ლექცია
+          </span>
         </div>
-      )}
 
-      {/* Modules Accordion */}
-      <div className="space-y-3 overflow-y-auto max-h-[750px] pr-1">
-        {courseContent?.sections?.map((section, sIdx) => {
-          const isSecUnlocked = isSectionUnlocked(sIdx);
-          const prevSec = sIdx > 0 ? courseContent?.sections?.[sIdx - 1] : null;
-
-          return (
-            <div
-              key={section.id || sIdx}
-              className={`rounded-2xl border overflow-hidden transition-all ${
-                !isSecUnlocked
-                  ? 'bg-slate-900/90 border-slate-700/40 opacity-75'
-                  : 'bg-slate-800/80 border-slate-700/60'
+        {/* Search & Filter Controls */}
+        <div className="flex flex-col gap-2">
+          <div className="relative w-full">
+            <Search className="w-4 h-4 text-[#777587] absolute left-3 top-2.5 pointer-events-none" />
+            <input
+              type="text"
+              value={syllabusQuery}
+              onChange={(e) => setSyllabusQuery(e.target.value)}
+              placeholder="მოძებნე თემა ან ლექცია..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F2F3FF] text-[#131B2E] text-sm placeholder:text-[#777587] outline-none focus:ring-2 focus:ring-[#4F46E5]/20"
+            />
+          </div>
+          <div className="flex items-center gap-1.5 pt-1">
+            <button
+              type="button"
+              onClick={() => setFilterMode('all')}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                filterMode === 'all'
+                  ? 'bg-[#4F46E5] text-white'
+                  : 'bg-[#E2E7FF] text-[#464555] hover:bg-[#DAE2FD]'
               }`}
             >
-              <div className={`p-3.5 border-b flex items-center justify-between ${
-                !isSecUnlocked
-                  ? 'bg-slate-950/60 border-slate-800'
-                  : 'bg-slate-800 border-slate-700/60'
-              }`}>
-                <div className="flex items-center gap-2 truncate pr-2">
-                  {!isSecUnlocked ? (
-                    <span className="p-1 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
-                      <Lock className="w-3.5 h-3.5" />
-                    </span>
-                  ) : (
-                    <span className="p-1 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
-                      <BookOpen className="w-3.5 h-3.5" />
-                    </span>
-                  )}
-                  <div className="truncate">
-                    <span className="font-bold text-xs text-slate-200 block truncate">{section.title}</span>
-                    {!isSecUnlocked && (
-                      <span className="text-[10px] text-amber-400 font-semibold block">
-                        🔒 ჩაკეტილია (ჩააბარეთ {prevSec?.title?.split(':')[0] || 'წინა მოდულის'} გამოცდა)
+              ყველა ({allLessons.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode('incomplete')}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                filterMode === 'incomplete'
+                  ? 'bg-[#4F46E5] text-white'
+                  : 'bg-[#E2E7FF] text-[#464555] hover:bg-[#DAE2FD]'
+              }`}
+            >
+              დაუსრულებელი ({incompleteCount})
+            </button>
+          </div>
+        </div>
+
+        {/* Modules Accordion List */}
+        <div className="flex flex-col gap-3 mt-1 overflow-y-auto max-h-[620px] pr-1">
+          {courseContent?.sections?.map((section, sIdx) => {
+            const isSecUnlocked = isSectionUnlocked(sIdx);
+            const lessonsInSec = section.lessons || [];
+            const secCompletedCount = lessonsInSec.filter(l => completedLessonIds.has(l.id)).length;
+            const isSecCompleted = lessonsInSec.length > 0 && secCompletedCount === lessonsInSec.length;
+            const hasActiveLesson = lessonsInSec.some(l => l.id === activeLesson?.id);
+
+            const filteredLessons = lessonsInSec.filter(l => {
+              if (filterMode === 'incomplete' && completedLessonIds.has(l.id)) return false;
+              if (syllabusQuery.trim()) {
+                const q = syllabusQuery.trim().toLowerCase();
+                return (l.title || '').toLowerCase().includes(q) || (section.title || '').toLowerCase().includes(q);
+              }
+              return true;
+            });
+
+            if (syllabusQuery.trim() && filteredLessons.length === 0) return null;
+
+            const secKey = section.id || sIdx;
+            const defaultExpanded = hasActiveLesson || Boolean(syllabusQuery.trim());
+            const isExpanded = collapsedSections[secKey] !== undefined ? !collapsedSections[secKey] : defaultExpanded;
+            const totalMinutes = lessonsInSec.reduce((sum, l) => sum + (l.durationMinutes || 15), 0);
+
+            return (
+              <div
+                key={secKey}
+                className={`flex flex-col rounded-xl overflow-hidden transition-all ${
+                  !isSecUnlocked
+                    ? 'bg-[#F2F3FF] opacity-80'
+                    : hasActiveLesson
+                    ? 'bg-[#E2E7FF]/60'
+                    : 'bg-[#F2F3FF]'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleSection(secKey)}
+                  className={`w-full p-3.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
+                    hasActiveLesson ? 'bg-[#E2E7FF]' : 'hover:bg-[#EAEDFF]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                    {!isSecUnlocked ? (
+                      <Lock className="w-4 h-4 text-[#777587] shrink-0" />
+                    ) : isSecCompleted ? (
+                      <span className="w-6 h-6 rounded-full bg-[#006C49]/15 text-[#006C49] flex items-center justify-center shrink-0">
+                        <Check className="w-3.5 h-3.5 font-bold" />
+                      </span>
+                    ) : (
+                      <span className="w-6 h-6 rounded-full bg-[#4F46E5] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                        {sIdx + 1}
                       </span>
                     )}
+                    <span className={`text-[13px] font-bold truncate ${
+                      hasActiveLesson ? 'text-[#3525CD]' : !isSecUnlocked ? 'text-[#464555]' : 'text-[#131B2E]'
+                    }`}>
+                      {section.title}
+                    </span>
                   </div>
-                </div>
-                <span className="text-[10px] text-slate-400 font-medium shrink-0">
-                  {section.lessons?.length || 0} ლექცია
-                </span>
-              </div>
 
-              <div className="divide-y divide-slate-700/40">
-                {section.lessons?.map((lesson, lIdx) => {
-                  const isCurrent = activeLesson?.id === lesson.id;
-                  const isDone = completedLessonIds.has(lesson.id);
-                  const isUnlocked = isLessonUnlocked(lesson.id);
-                  const type = lesson.lessonType || 'Video';
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {isSecCompleted ? (
+                      <span className="text-[11px] text-[#006C49] font-semibold">
+                        {secCompletedCount}/{lessonsInSec.length} • {totalMinutes} წთ
+                      </span>
+                    ) : !isSecUnlocked ? (
+                      <span className="text-[11px] text-[#777587]">
+                        {lessonsInSec.length} ლექცია • {totalMinutes} წთ
+                      </span>
+                    ) : isExpanded ? (
+                      <ChevronUp className="w-4 h-4 text-[#3525CD]" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-[#464555]" />
+                    )}
+                  </div>
+                </button>
 
-                  return (
-                    <button
-                      key={lesson.id || lIdx}
-                      onClick={() => handleLessonSwitch(lesson)}
-                      className={`w-full text-left p-3.5 flex items-start gap-3 transition-colors ${
-                        !isUnlocked
-                          ? 'opacity-60 cursor-not-allowed hover:bg-transparent'
-                          : isCurrent
-                          ? 'bg-totc-teal/15 text-white font-medium border-l-4 border-totc-teal'
-                          : 'hover:bg-slate-700/40 text-slate-300'
-                      }`}
-                    >
-                      {/* Type Icon & Completion Indicator */}
-                      <div className="mt-0.5 shrink-0">
-                        {isDone ? (
-                          <CheckCircle className="w-4 h-4 text-emerald-400" />
-                        ) : !isUnlocked ? (
-                          <Lock className="w-4 h-4 text-slate-500" />
-                        ) : type === 'Quiz' ? (
-                          <HelpCircle className="w-4 h-4 text-purple-400" />
-                        ) : type === 'Assignment' ? (
-                          <Code className="w-4 h-4 text-amber-400" />
-                        ) : isCurrent ? (
-                          <Play className="w-4 h-4 text-totc-teal fill-totc-teal animate-pulse" />
-                        ) : (
-                          <div className="w-4 h-4 rounded-full border border-slate-500" />
-                        )}
-                      </div>
+                {isExpanded && (
+                  <div className="flex flex-col p-2 gap-1.5">
+                    {filteredLessons.map((lesson, lIdx) => {
+                      const isCurrent = activeLesson?.id === lesson.id;
+                      const isDone = completedLessonIds.has(lesson.id);
+                      const isUnlocked = isLessonUnlocked(lesson.id);
+                      const type = lesson.lessonType || 'Video';
+                      const { averageRating, ratingsCount } = getLiveLessonRating(lesson, liveRatingsByLesson);
 
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-1.5">
-                          <p className={`text-xs line-clamp-2 ${isCurrent ? 'font-bold text-totc-cyan' : ''}`}>
-                            {lesson.title}
-                          </p>
-                          {!isUnlocked && (
-                            <span className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-400 text-[9px] font-bold shrink-0 flex items-center gap-1">
-                              <Lock className="w-2.5 h-2.5" />
-                              <span>დაბლოკილია</span>
+                      return (
+                        <button
+                          key={lesson.id || lIdx}
+                          type="button"
+                          onClick={() => handleLessonSwitch(lesson)}
+                          className={`w-full flex items-center justify-between p-2.5 rounded-lg text-left transition-colors ${
+                            !isUnlocked
+                              ? 'text-[#777587] opacity-75 cursor-not-allowed'
+                              : isCurrent
+                              ? 'bg-[#4F46E5] text-white shadow-sm cursor-pointer'
+                              : 'bg-white/70 hover:bg-white text-[#131B2E] cursor-pointer'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0 pr-2">
+                            {isCurrent ? (
+                              <Play className="w-4 h-4 text-white fill-white shrink-0 animate-pulse" />
+                            ) : isDone ? (
+                              <CheckCircle className="w-4 h-4 text-[#006C49] shrink-0" />
+                            ) : !isUnlocked ? (
+                              <Lock className="w-4 h-4 text-[#777587] shrink-0" />
+                            ) : type === 'Quiz' ? (
+                              <HelpCircle className="w-4 h-4 text-[#3525CD] shrink-0" />
+                            ) : type === 'Assignment' ? (
+                              <Upload className="w-4 h-4 text-amber-600 shrink-0" />
+                            ) : (
+                              <Play className="w-4 h-4 text-[#464555] shrink-0" />
+                            )}
+                            <span className={`text-xs truncate ${isCurrent ? 'font-semibold' : ''}`}>
+                              {lesson.title}
                             </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                            type === 'Quiz'
-                              ? 'bg-purple-500/20 text-purple-300'
-                              : type === 'Assignment'
-                              ? 'bg-amber-500/20 text-amber-300'
-                              : 'bg-slate-700 text-slate-300'
-                          }`}>
-                            {type}
-                          </span>
-                          <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
-                            {lesson.durationMinutes || 15} წთ
-                          </span>
-                          {lesson.resources && lesson.resources.length > 0 && (
-                            <span className="text-[10px] text-totc-cyan font-semibold flex items-center gap-0.5">
-                              <Download className="w-2.5 h-2.5" />
-                              {lesson.resources.length}
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {ratingsCount > 0 && (
+                              <span
+                                className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                                  isCurrent
+                                    ? 'bg-white/15 text-[#FDE68A]'
+                                    : 'bg-[#FFFBEB] text-[#B45309] border border-[#F59E0B]/25'
+                                }`}
+                                title={`ლექციის შეფასება: ${averageRating.toFixed(1)} (${ratingsCount})`}
+                              >
+                                <Star className={`w-2.5 h-2.5 ${isCurrent ? 'text-[#FBBF24] fill-[#FBBF24]' : 'text-[#F59E0B] fill-[#F59E0B]'}`} />
+                                <span>{averageRating.toFixed(1)}</span>
+                                <span className={isCurrent ? 'text-[#E0E7FF]' : 'text-[#92400E]'}>({ratingsCount})</span>
+                              </span>
+                            )}
+                            {isCurrent && (
+                              <span className="w-2 h-2 rounded-full bg-[#6FFBBF] animate-ping" />
+                            )}
+                            <span className={`font-mono text-xs ${
+                              isCurrent ? 'font-bold text-[#DAD7FF]' : 'text-[#464555]'
+                            }`}>
+                              {lesson.durationMinutes ? `${lesson.durationMinutes}:00` : '15:00'}
                             </span>
-                          )}
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
+            );
+          })}
+        </div>
+
+        {/* Gamification Milestone Box */}
+        <div className="mt-2 p-4 rounded-xl bg-[#F2F3FF] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-full bg-[#006C49]/15 text-[#006C49] flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5" />
             </div>
-          );
-        })}
+            <div className="flex flex-col min-w-0">
+              <span className="text-[13px] font-bold text-[#131B2E]">
+                {isCourseFullyCompleted ? 'კურსი დასრულებულია!' : 'სერტიფიკატის მიღებამდე'}
+              </span>
+              <span className="text-xs text-[#006C49] font-semibold truncate">
+                {isCourseFullyCompleted
+                  ? 'სერტიფიკატი მზადაა ჩამოსატვირთად'
+                  : `დარჩენილია მხოლოდ ${remainingCount} ლექცია`}
+              </span>
+            </div>
+          </div>
+          {isCourseFullyCompleted && (
+            <button
+              type="button"
+              onClick={() => {
+                if (loadEarnedCertificate) loadEarnedCertificate();
+                if (setShowCompletionCelebration) setShowCompletionCelebration(true);
+              }}
+              className="px-3 py-1.5 rounded-lg bg-[#006C49] text-white text-xs font-semibold shrink-0 cursor-pointer"
+            >
+              ნახვა
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 1-to-1 Instructor Support Desk Widget */}
+      <div className="w-full bg-white rounded-2xl shadow-sm p-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Headphones className="w-6 h-6 text-[#3525CD]" />
+          <div className="flex flex-col">
+            <span className="text-[13px] font-bold text-[#131B2E]">ტექნიკური დახმარება</span>
+            <span className="text-xs text-[#464555]">ლექტორის ასისტენტი ონლაინშია</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenSupportChat}
+          className="px-3 py-1.5 rounded-lg bg-[#E2E7FF] hover:bg-[#DAE2FD] text-[#3525CD] text-[11px] font-semibold transition-colors cursor-pointer"
+        >
+          ჩათი
+        </button>
       </div>
     </div>
   );

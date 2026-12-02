@@ -40,6 +40,19 @@ public class SubscriptionService : ISubscriptionService
                     using var doc = JsonDocument.Parse(settings.MembershipContentJson);
                     var hasPlans = doc.RootElement.TryGetProperty("plans", out var plansEl) && plansEl.ValueKind == JsonValueKind.Array;
 
+                    if (string.Equals(plan, "AiAddon", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (doc.RootElement.TryGetProperty("aiSection", out var aiOnlyEl) && aiOnlyEl.ValueKind == JsonValueKind.Object)
+                        {
+                            var addonKey = isAnnual ? "annualMonthlyAddonPrice" : "monthlyAddonPrice";
+                            if (aiOnlyEl.TryGetProperty(addonKey, out var addonEl) && addonEl.TryGetDecimal(out var addonVal) && addonVal > 0)
+                            {
+                                return (isAnnual ? addonVal * 12m : addonVal, "GEL");
+                            }
+                        }
+                        return (isAnnual ? 17.00m * 12m : 20.00m, "GEL");
+                    }
+
                     if (string.Equals(plan, "ProAI", StringComparison.OrdinalIgnoreCase))
                     {
                         var proBase = hasPlans ? TryMatchPlanPrice(plansEl, "Pro", isAnnual) : null;

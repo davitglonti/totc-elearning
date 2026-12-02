@@ -134,6 +134,12 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IWatchTimeService, WatchTimeService>();
 builder.Services.AddScoped<ICourseAccessService, CourseAccessService>();
 builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+builder.Services.AddSingleton<ILessonRatingBroadcaster, LessonRatingBroadcaster>();
+builder.Services.AddScoped<ILessonRatingService, LessonRatingService>();
+builder.Services.AddHttpClient<IAiAssistantService, AiAssistantService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(150);
+});
 
 // Health Checks & Observability
 builder.Services.AddHealthChecks()

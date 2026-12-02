@@ -41,6 +41,8 @@ public class CourseDto
     public string InstructorEmail { get; set; } = string.Empty;
     public double AverageRating { get; set; }
     public int ReviewsCount { get; set; }
+    public double LessonAverageRating { get; set; }
+    public int LessonRatingsCount { get; set; }
     public int TotalDurationMinutes { get; set; }
     public int StudentsCount { get; set; }
     public bool IsPopular { get; set; }

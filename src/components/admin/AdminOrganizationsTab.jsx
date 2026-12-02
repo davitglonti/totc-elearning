@@ -123,7 +123,7 @@ function getAdminStatusMeta(status) {
   }
   return {
     label: status || 'უცნობი',
-    badgeClass: 'bg-slate-50 text-slate-600 border-slate-200',
+    badgeClass: 'bg-[#F2F3FF] text-slate-600 border-slate-200',
     dotClass: 'bg-slate-400',
   };
 }
@@ -390,11 +390,11 @@ function OrganizationFormModal({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-white rounded-[28px] max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-gray-100 max-h-[92vh] overflow-y-auto space-y-6 relative my-auto">
+      <div className="bg-white rounded-[28px] max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-[#E2E8F0] max-h-[92vh] overflow-y-auto space-y-6 relative my-auto">
         {/* Modal Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center text-totc-teal shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] border border-[#E2E8F0] flex items-center justify-center text-totc-teal shrink-0">
               <Building2 className="w-6 h-6" />
             </div>
             <div>
@@ -443,7 +443,7 @@ function OrganizationFormModal({
                   placeholder="მაგ: TBC Bank / Georgian Tech LLC"
                   value={form.name}
                   onChange={(e) => handleFieldChange('name', e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 font-medium"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 font-medium"
                 />
               </div>
             </div>
@@ -461,7 +461,7 @@ function OrganizationFormModal({
                   required
                   value={form.seatLimit}
                   onChange={(e) => handleFieldChange('seatLimit', e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 font-bold"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 font-bold"
                 />
               </div>
               {isEdit && organization && (
@@ -485,7 +485,7 @@ function OrganizationFormModal({
                   required
                   value={form.subscriptionStartAt}
                   onChange={(e) => handleFieldChange('subscriptionStartAt', e.target.value)}
-                  className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-medium"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-medium"
                 />
               </div>
             </div>
@@ -501,7 +501,7 @@ function OrganizationFormModal({
                   required
                   value={form.subscriptionEndAt}
                   onChange={(e) => handleFieldChange('subscriptionEndAt', e.target.value)}
-                  className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-medium"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-medium"
                 />
               </div>
             </div>
@@ -517,14 +517,14 @@ function OrganizationFormModal({
                   placeholder="@company.ge"
                   value={form.allowedDomain}
                   onChange={(e) => handleFieldChange('allowedDomain', e.target.value)}
-                  className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-medium"
+                  className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-medium"
                 />
               </div>
             </div>
           </div>
 
           {/* Billing Model & Seat Pricing */}
-          <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200 space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F2F3FF]/90 border border-slate-200 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs font-bold text-totc-navy flex items-center gap-1.5">
                 <Receipt className="w-4 h-4 text-totc-teal" />
@@ -543,8 +543,8 @@ function OrganizationFormModal({
                 onClick={() => handleFieldChange('billingModel', 'ActiveSeatMetered')}
                 className={`p-3 rounded-xl border text-left transition-all ${
                   form.billingModel === 'ActiveSeatMetered'
-                    ? 'border-totc-teal bg-teal-50/70 ring-2 ring-totc-teal/20'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
+                    ? 'border-totc-teal bg-[#EEF2FF]/70 ring-2 ring-totc-teal/20'
+                    : 'border-[#E2E8F0] bg-white hover:border-gray-300'
                 }`}
               >
                 <div className="text-xs font-black text-totc-navy">
@@ -561,7 +561,7 @@ function OrganizationFormModal({
                 className={`p-3 rounded-xl border text-left transition-all ${
                   form.billingModel === 'PrepaidSeats'
                     ? 'border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-500/20'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
+                    : 'border-[#E2E8F0] bg-white hover:border-gray-300'
                 }`}
               >
                 <div className="text-xs font-black text-totc-navy">
@@ -584,7 +584,7 @@ function OrganizationFormModal({
                   step="0.01"
                   value={form.pricePerSeatMonthly}
                   onChange={(e) => handleFieldChange('pricePerSeatMonthly', e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-bold"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-bold"
                 />
               </div>
 
@@ -595,7 +595,7 @@ function OrganizationFormModal({
                 <select
                   value={form.billingCycle}
                   onChange={(e) => handleFieldChange('billingCycle', e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-bold"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-bold"
                 >
                   <option value="monthly">ყოველთვიური (monthly)</option>
                   <option value="annual">წლიური (annual • 12 თვე)</option>
@@ -615,8 +615,8 @@ function OrganizationFormModal({
                 onClick={() => handleFieldChange('accessType', 'AllCourses')}
                 className={`p-3.5 rounded-2xl border text-left transition-all flex items-start gap-3 ${
                   form.accessType === 'AllCourses'
-                    ? 'border-totc-teal bg-teal-50/60 ring-2 ring-totc-teal/20'
-                    : 'border-gray-200 hover:border-gray-300 bg-white'
+                    ? 'border-totc-teal bg-[#EEF2FF]/60 ring-2 ring-totc-teal/20'
+                    : 'border-[#E2E8F0] hover:border-gray-300 bg-white'
                 }`}
               >
                 <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
@@ -638,7 +638,7 @@ function OrganizationFormModal({
                 className={`p-3.5 rounded-2xl border text-left transition-all flex items-start gap-3 ${
                   form.accessType === 'SelectedCategories'
                     ? 'border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-500/20'
-                    : 'border-gray-200 hover:border-gray-300 bg-white'
+                    : 'border-[#E2E8F0] hover:border-gray-300 bg-white'
                 }`}
               >
                 <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
@@ -659,8 +659,8 @@ function OrganizationFormModal({
                 onClick={() => handleFieldChange('accessType', 'SelectedCourses')}
                 className={`p-3.5 rounded-2xl border text-left transition-all flex items-start gap-3 ${
                   form.accessType === 'SelectedCourses'
-                    ? 'border-totc-teal bg-teal-50/60 ring-2 ring-totc-teal/20'
-                    : 'border-gray-200 hover:border-gray-300 bg-white'
+                    ? 'border-totc-teal bg-[#EEF2FF]/60 ring-2 ring-totc-teal/20'
+                    : 'border-[#E2E8F0] hover:border-gray-300 bg-white'
                 }`}
               >
                 <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
@@ -736,7 +736,7 @@ function OrganizationFormModal({
                         className={`flex items-center justify-between gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${
                           isChecked
                             ? 'bg-indigo-100/70 border-indigo-400'
-                            : 'bg-white border-gray-200 hover:bg-gray-50'
+                            : 'bg-white border-[#E2E8F0] hover:bg-[#F2F3FF]'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -761,7 +761,7 @@ function OrganizationFormModal({
 
           {/* Searchable Multi-Select Courses List */}
           {form.accessType === 'SelectedCourses' && (
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-200/80 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="text-xs font-bold text-totc-navy flex items-center gap-2">
                   <span>აირჩიეთ კურსები</span>
@@ -795,7 +795,7 @@ function OrganizationFormModal({
                   placeholder="მოძებნეთ კურსი სახელით, კატეგორიით ან ინსტრუქტორით..."
                   value={courseSearch}
                   onChange={(e) => setCourseSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
                 />
               </div>
 
@@ -807,7 +807,7 @@ function OrganizationFormModal({
                     className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${
                       courseCategoryFilter === 'ALL'
                         ? 'bg-totc-navy text-white border-totc-navy'
-                        : 'bg-white text-totc-gray border-gray-200 hover:border-gray-300'
+                        : 'bg-white text-totc-gray border-[#E2E8F0] hover:border-gray-300'
                     }`}
                   >
                     ყველა მიმართულება
@@ -820,7 +820,7 @@ function OrganizationFormModal({
                       className={`px-2.5 py-1 rounded-full text-[10px] font-bold border transition-colors ${
                         String(courseCategoryFilter) === String(cat.id)
                           ? 'bg-totc-teal text-white border-totc-teal'
-                          : 'bg-white text-totc-gray border-gray-200 hover:border-gray-300'
+                          : 'bg-white text-totc-gray border-[#E2E8F0] hover:border-gray-300'
                       }`}
                     >
                       {cat.name}
@@ -842,8 +842,8 @@ function OrganizationFormModal({
                         key={course.id}
                         className={`flex items-center justify-between gap-3 p-2.5 rounded-xl border cursor-pointer transition-colors ${
                           isChecked
-                            ? 'bg-teal-50/70 border-totc-teal/50'
-                            : 'bg-white border-gray-200 hover:bg-gray-50'
+                            ? 'bg-[#EEF2FF]/70 border-totc-teal/50'
+                            : 'bg-white border-[#E2E8F0] hover:bg-[#F2F3FF]'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -894,7 +894,7 @@ function OrganizationFormModal({
                     placeholder="hr@company.ge"
                     value={form.initialAdminEmail}
                     onChange={(e) => handleFieldChange('initialAdminEmail', e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-medium"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-medium"
                   />
                 </div>
               </div>
@@ -917,7 +917,7 @@ function OrganizationFormModal({
           )}
 
           {/* IsActive Toggle */}
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-gray-200">
+          <div className="flex items-center justify-between p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]">
             <div>
               <p className="text-xs font-bold text-totc-navy">ორგანიზაციის სტატუსი (IsActive)</p>
               <p className="text-[11px] text-totc-gray">
@@ -942,7 +942,7 @@ function OrganizationFormModal({
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E2E8F0]">
             <button
               type="button"
               onClick={onClose}
@@ -954,7 +954,7 @@ function OrganizationFormModal({
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2.5 rounded-full text-xs font-bold bg-totc-teal hover:bg-[#3da8aa] text-white shadow-md hover:shadow-lg transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="px-6 py-2.5 rounded-full text-xs font-bold bg-totc-teal hover:bg-[#3525CD] text-white shadow-md hover:shadow-lg transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {submitting ? (
                 <>
@@ -1057,9 +1057,9 @@ function ManageOrgAdminsModal({ organization, onClose, onRefresh, setActionMessa
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-white rounded-[28px] max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-gray-100 max-h-[92vh] overflow-y-auto space-y-6 relative my-auto">
+      <div className="bg-white rounded-[28px] max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-[#E2E8F0] max-h-[92vh] overflow-y-auto space-y-6 relative my-auto">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
               <Shield className="w-6 h-6" />
@@ -1101,7 +1101,7 @@ function ManageOrgAdminsModal({ organization, onClose, onRefresh, setActionMessa
         )}
 
         {/* Add HR OrgAdmin Form */}
-        <form onSubmit={handleAddAdmin} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+        <form onSubmit={handleAddAdmin} className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-200/80 space-y-3">
           <h4 className="text-xs font-black text-totc-navy flex items-center gap-2">
             <UserPlus className="w-4 h-4 text-totc-teal" />
             <span>ახალი HR OrgAdmin-ის დამატება</span>
@@ -1119,13 +1119,13 @@ function ManageOrgAdminsModal({ organization, onClose, onRefresh, setActionMessa
                   setEmail(e.target.value);
                   if (error) setError(null);
                 }}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-medium"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal font-medium"
               />
             </div>
             <button
               type="submit"
               disabled={adding}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-totc-teal hover:bg-[#3da8aa] text-white transition-all shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50 shrink-0 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-totc-teal hover:bg-[#3525CD] text-white transition-all shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50 shrink-0 cursor-pointer"
             >
               {adding ? (
                 <>
@@ -1174,7 +1174,7 @@ function ManageOrgAdminsModal({ organization, onClose, onRefresh, setActionMessa
           </div>
 
           {admins.length === 0 ? (
-            <div className="p-6 rounded-2xl border border-dashed border-gray-200 text-center text-xs text-totc-gray">
+            <div className="p-6 rounded-2xl border border-dashed border-[#E2E8F0] text-center text-xs text-totc-gray">
               ამ ორგანიზაციას ჯერ არ ჰყავს დანიშნული HR ადმინისტრატორი.
             </div>
           ) : (
@@ -1188,7 +1188,7 @@ function ManageOrgAdminsModal({ organization, onClose, onRefresh, setActionMessa
                   <div
                     key={admin.memberId || `${admin.email}-${idx}`}
                     className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
-                      isRevoked ? 'bg-slate-50/70 border-gray-100 opacity-75' : 'bg-white border-gray-200'
+                      isRevoked ? 'bg-[#F2F3FF]/70 border-[#E2E8F0] opacity-75' : 'bg-white border-[#E2E8F0]'
                     }`}
                   >
                     <div className="min-w-0 space-y-1">
@@ -1232,7 +1232,7 @@ function ManageOrgAdminsModal({ organization, onClose, onRefresh, setActionMessa
           )}
         </div>
 
-        <div className="flex justify-end pt-3 border-t border-gray-100">
+        <div className="flex justify-end pt-3 border-t border-[#E2E8F0]">
           <button
             type="button"
             onClick={onClose}
@@ -1341,8 +1341,8 @@ function OrganizationInvoicesModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-      <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
-        <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+      <div className="bg-white rounded-3xl shadow-2xl border border-[#E2E8F0] w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div className="space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-totc-teal">
               B2B ბილინგი & ინვოისები
@@ -1377,13 +1377,13 @@ function OrganizationInvoicesModal({
         )}
 
         {/* Generate New Invoice Box */}
-        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-200 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
           <input
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="შენიშვნა ინვოისზე (არასავალდებულო, მაგ. მაისის ციკლი)"
-            className="flex-1 px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
+            className="flex-1 px-3.5 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy focus:outline-none focus:border-totc-teal"
           />
           <button
             type="button"
@@ -1400,7 +1400,7 @@ function OrganizationInvoicesModal({
         {loading ? (
           <div className="py-10 text-center text-xs text-totc-gray">ინვოისები იტვირთება...</div>
         ) : invoices.length === 0 ? (
-          <div className="py-10 text-center space-y-2 border border-dashed border-gray-200 rounded-2xl">
+          <div className="py-10 text-center space-y-2 border border-dashed border-[#E2E8F0] rounded-2xl">
             <Receipt className="w-9 h-9 text-slate-300 mx-auto" />
             <p className="text-sm font-bold text-totc-navy">ინვოისები ჯერ არ შექმნილა</p>
             <p className="text-xs text-totc-gray">დააჭირეთ „ინვოისის გენერირებას“ მიმდინარე აქტიური ადგილების ფიქსაციისთვის.</p>
@@ -1412,7 +1412,7 @@ function OrganizationInvoicesModal({
               return (
                 <div
                   key={inv.id}
-                  className="p-4 rounded-2xl border border-gray-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-4 rounded-2xl border border-[#E2E8F0] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1469,7 +1469,7 @@ function OrganizationInvoicesModal({
           </div>
         )}
 
-        <div className="flex justify-end pt-2 border-t border-gray-100">
+        <div className="flex justify-end pt-2 border-t border-[#E2E8F0]">
           <button
             type="button"
             onClick={onClose}
@@ -1584,8 +1584,8 @@ export function AdminOrganizationsTab({
     <div className="space-y-6">
       {/* Top Telemetry KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-teal-50 flex items-center justify-center text-totc-teal shrink-0">
+        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-sm flex items-center gap-4">
+          <div className="w-12 h-12 rounded-xl bg-[#EEF2FF] flex items-center justify-center text-totc-teal shrink-0">
             <Building2 className="w-6 h-6" />
           </div>
           <div>
@@ -1595,7 +1595,7 @@ export function AdminOrganizationsTab({
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
             <CheckCircle className="w-6 h-6" />
           </div>
@@ -1610,7 +1610,7 @@ export function AdminOrganizationsTab({
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
             <Shield className="w-6 h-6" />
           </div>
@@ -1621,7 +1621,7 @@ export function AdminOrganizationsTab({
           </div>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
             <Clock className="w-6 h-6" />
           </div>
@@ -1638,7 +1638,7 @@ export function AdminOrganizationsTab({
       </div>
 
       {/* Toolbar: Search, Filter Tabs & Create Button */}
-      <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm space-y-3">
+      <div className="bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-sm space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -1647,7 +1647,7 @@ export function AdminOrganizationsTab({
               placeholder="ძებნა ორგანიზაციის სახელით, დომენით ან HR ადმინის ელ-ფოსტით..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-xs font-medium text-totc-navy focus:outline-none focus:border-totc-teal transition-colors"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs font-medium text-totc-navy focus:outline-none focus:border-totc-teal transition-colors"
             />
           </div>
 
@@ -1677,7 +1677,7 @@ export function AdminOrganizationsTab({
             <button
               type="button"
               onClick={() => setFormModal({ isOpen: true, mode: 'create', org: null })}
-              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#3da8aa] transition-all shadow-sm hover:shadow flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-sm hover:shadow flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>ახალი ორგანიზაცია</span>
@@ -1688,7 +1688,7 @@ export function AdminOrganizationsTab({
 
       {/* Organizations List */}
       {filteredOrganizations.length === 0 ? (
-        <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-4 shadow-sm">
+        <div className="bg-white rounded-3xl p-12 text-center border border-[#E2E8F0] space-y-4 shadow-sm">
           <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
             <Building2 className="w-8 h-8" />
           </div>
@@ -1717,7 +1717,7 @@ export function AdminOrganizationsTab({
             <button
               type="button"
               onClick={() => setFormModal({ isOpen: true, mode: 'create', org: null })}
-              className="px-5 py-2.5 rounded-full text-xs font-bold bg-totc-teal text-white hover:bg-[#3da8aa] transition-colors inline-flex items-center gap-2 shadow-sm"
+              className="px-5 py-2.5 rounded-full text-xs font-bold bg-totc-teal text-white hover:bg-[#3525CD] transition-colors inline-flex items-center gap-2 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>პირველი ორგანიზაციის შექმნა</span>
@@ -1743,10 +1743,10 @@ export function AdminOrganizationsTab({
             return (
               <div
                 key={org.id}
-                className="bg-white rounded-[26px] p-6 border border-gray-100 shadow-sm hover:shadow-md transition-all space-y-5"
+                className="bg-white rounded-[26px] p-6 border border-[#E2E8F0] shadow-sm hover:shadow-md transition-all space-y-5"
               >
                 {/* Header Row */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-gray-100">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
                   <div className="flex items-start sm:items-center gap-3.5 min-w-0">
                     <div className="w-12 h-12 rounded-2xl bg-totc-navy text-totc-teal flex items-center justify-center shrink-0">
                       <Building2 className="w-6 h-6" />
@@ -1784,7 +1784,7 @@ export function AdminOrganizationsTab({
                         <p className="text-xs text-slate-400">მიმართულებები არჩეული არ არის</p>
                       )
                     ) : org.accessType === 'SelectedCourses' ? (
-                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-totc-teal border border-teal-200 inline-flex items-center gap-1">
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EEF2FF] text-totc-teal border border-[#C7C4D8]/60 inline-flex items-center gap-1">
                             <BookOpen className="w-3 h-3" />
                             <span>არჩეული კურსები ({selectedCourseIds.length})</span>
                           </span>
@@ -1867,7 +1867,7 @@ export function AdminOrganizationsTab({
                 {/* Seat Utilization & Selected Courses Summary */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-center">
                   {/* Seat Counter + Progress Bar */}
-                  <div className="lg:col-span-2 p-4 rounded-2xl bg-slate-50/80 border border-slate-100 space-y-2.5">
+                  <div className="lg:col-span-2 p-4 rounded-2xl bg-[#F2F3FF]/80 border border-slate-100 space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-totc-navy flex items-center gap-1.5">
                         <Users className="w-4 h-4 text-totc-teal" />
@@ -1925,7 +1925,7 @@ export function AdminOrganizationsTab({
                   </div>
 
                   {/* Selected Courses or AllCourses Preview */}
-                  <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 space-y-2 h-full flex flex-col justify-center">
+                  <div className="p-4 rounded-2xl bg-[#F2F3FF]/80 border border-slate-100 space-y-2 h-full flex flex-col justify-center">
                     <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       კურსებზე წვდომა
                     </span>
@@ -1956,14 +1956,14 @@ export function AdminOrganizationsTab({
                           {selectedCourseIds.slice(0, 3).map(courseId => (
                             <span
                               key={courseId}
-                              className="px-2 py-0.5 rounded-lg bg-white border border-gray-200 text-[10px] font-bold text-totc-navy truncate max-w-[170px]"
+                              className="px-2 py-0.5 rounded-lg bg-white border border-[#E2E8F0] text-[10px] font-bold text-totc-navy truncate max-w-[170px]"
                               title={courseTitleMap.get(courseId) || courseId}
                             >
                               {courseTitleMap.get(courseId) || courseId}
                             </span>
                           ))}
                           {selectedCourseIds.length > 3 && (
-                            <span className="px-2 py-0.5 rounded-lg bg-teal-50 text-totc-teal text-[10px] font-black">
+                            <span className="px-2 py-0.5 rounded-lg bg-[#EEF2FF] text-totc-teal text-[10px] font-black">
                               +{selectedCourseIds.length - 3} კურსი
                             </span>
                           )}
@@ -1980,9 +1980,9 @@ export function AdminOrganizationsTab({
                 </div>
 
                 {/* Organization Watch Time & Popular Courses Strip */}
-                <div className="px-4 py-3 rounded-2xl bg-gradient-to-r from-teal-50/70 via-white to-indigo-50/60 border border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="px-4 py-3 rounded-2xl bg-gradient-to-r from-teal-50/70 via-white to-indigo-50/60 border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-100/80 text-totc-teal text-[11px] font-black border border-teal-200/80">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-100/80 text-totc-teal text-[11px] font-black border border-[#C7C4D8]/60/80">
                       <Clock className="w-3.5 h-3.5" />
                       <span>ჯამური ყურება: {formatWatchDuration(org.totalWatchedSeconds)}</span>
                     </span>

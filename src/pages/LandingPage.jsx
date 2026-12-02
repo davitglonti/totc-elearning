@@ -1,13 +1,11 @@
-import React from 'react';
-import Hero from '../components/Hero';
-import SuccessStats from '../components/SuccessStats';
-import CloudSoftware from '../components/CloudSoftware';
-import WhatIsTotc from '../components/WhatIsTotc';
-import PhysicalClassroom from '../components/PhysicalClassroom';
-import Features from '../components/Features';
-import ExploreCourses from '../components/ExploreCourses';
-import Testimonials from '../components/Testimonials';
-import LatestNews from '../components/LatestNews';
+import React, { useState, useEffect } from 'react';
+import {
+  Search, ArrowRight, GraduationCap, Briefcase, ShieldCheck, Star,
+  Play, Award, Users, Headphones, CheckCircle, Calendar, Download,
+  Check, X, ChevronDown
+} from 'lucide-react';
+import { api, resolveBackendUrl } from '../services/api';
+import { useSettings, defaultMembershipContent } from '../context/SettingsContext';
 
 export default function LandingPage({
   openAuthModal,
@@ -15,17 +13,923 @@ export default function LandingPage({
   openAssessmentModal,
   setActivePage,
 }) {
+  const { settings } = useSettings();
+  const membershipContent = settings?.membershipContent || defaultMembershipContent;
+  const cmsPlans = (membershipContent.plans && membershipContent.plans.length > 0
+    ? membershipContent.plans
+    : defaultMembershipContent.plans
+  ).filter((p) => p.isEnabled !== false);
+
+  const [heroSearch, setHeroSearch] = useState('');
+  const [activeCategory, setActiveCategory] = useState('ყველა');
+  const [billingCycle, setBillingCycle] = useState('annual'); // 'monthly' | 'annual'
+  const [emailInput, setEmailInput] = useState('');
+  const [liveCourses, setLiveCourses] = useState([]);
+
+  const modernThumbnails = [
+    'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+  ];
+
+  const getCleanThumb = (url, idx) => {
+    if (!url || url.includes('explore_row_')) return modernThumbnails[idx % modernThumbnails.length];
+    return resolveBackendUrl(url);
+  };
+
+  useEffect(() => {
+    let mounted = true;
+    api.courses
+      .getAll()
+      .then((res) => {
+        const list = Array.isArray(res) ? res : res?.items;
+        if (mounted && Array.isArray(list) && list.length > 0) {
+          setLiveCourses(list.filter((c) => c.isPublished !== false).slice(0, 5));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleOpenCourses = () => {
+    setActivePage('courses');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenCourse = (course) => {
+    if (course?.id) {
+      setActivePage('course-detail', course);
+    } else {
+      setActivePage('courses');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const fallbackCourses = [
+    {
+      id: null,
+      title: 'პროდუქტის UI/UX დიზაინი და დიზაინ სისტემები',
+      description: 'შეისწავლეთ მომხმარებლის კვლევა, Wireframing, Figma-ს კომპონენტები, Auto-layout და შექმენით 3 რეალური პროექტი.',
+      categoryName: 'დიზაინი',
+      badge: 'ბესტსელერი',
+      tag: 'Figma & Design Systems',
+      level: 'დამწყები → PRO',
+      duration: '42 საათი (24 ლექცია)',
+      rating: '4.9 (1.4k)',
+      instructorName: 'გიორგი ივანიძე',
+      instructorRole: 'Lead Product Designer @ Silknet',
+      price: 189,
+      thumbnailUrl: 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=800&q=80',
+    },
+    {
+      id: null,
+      title: 'Full-Stack დეველოპმენტი: React, Next.js & Node.js',
+      description: 'სრულყოფილი ვებ აპლიკაციების აწყობა, API არქიტექტურა, PostgreSQL მონაცემთა ბაზები და AWS Cloud Deployment.',
+      categoryName: 'ტექნოლოგიები',
+      badge: 'ახალი კურსი',
+      tag: 'Full-Stack',
+      level: 'საშუალო დონე',
+      duration: '56 საათი (32 ლექცია)',
+      rating: '4.95 (890)',
+      instructorName: 'დავით მაისურაძე',
+      instructorRole: 'Senior Tech Lead @ EPAM',
+      price: 249,
+      thumbnailUrl: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80',
+    },
+    {
+      id: null,
+      title: 'Python მონაცემთა ანალიზისთვის და AI ინტეგრაცია',
+      description: 'Pandas, NumPy, მონაცემთა ვიზუალიზაცია Tableau-ში და LLM API-ების გამოყენება ბიზნეს ამოცანებში.',
+      categoryName: 'ტექნოლოგიები',
+      badge: 'B2B რეკომენდებული',
+      tag: 'AI & Analytics',
+      level: 'ყველა დონე',
+      duration: '38 საათი (20 ლექცია)',
+      rating: '4.88 (620)',
+      instructorName: 'თამარ გაჩეჩილაძე',
+      instructorRole: 'Data Scientist @ TBC Bank',
+      price: 210,
+      thumbnailUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80',
+    },
+    {
+      id: null,
+      title: 'IT პროექტების მართვა & Agile / Scrum პრაქტიკა',
+      description: 'Jira, Confluence, სპრინტების დაგეგმვა, რისკების მართვა და გუნდური კომუნიკაციის საერთაშორისო სტანდარტები.',
+      categoryName: 'ბიზნესი',
+      badge: 'Agile / Scrum',
+      tag: 'Management',
+      level: 'დამწყები → PRO',
+      duration: '30 საათი (16 ლექცია)',
+      rating: '4.92 (510)',
+      instructorName: 'ალექსანდრე ლორთქიფანიძე',
+      instructorRole: 'Agile Coach & PMP Certified',
+      price: 199,
+      thumbnailUrl: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=800&q=80',
+    },
+    {
+      id: null,
+      title: 'ციფრული მარკეტინგის სრული კურსი: Meta, Google Ads & SEO',
+      description: 'რეკლამების მართვა, გაყიდვების ძაბრები (Funnels), GA4 ანალიტიკა და კონვერტაციის ოპტიმიზაცია.',
+      categoryName: 'მარკეტინგი',
+      badge: 'Growth',
+      tag: 'Marketing',
+      level: 'პრაქტიკული',
+      duration: '28 საათი (18 ლექცია)',
+      rating: '4.85 (940)',
+      instructorName: 'ნათია წიკლაური',
+      instructorRole: 'Head of Growth @ Leavingstone',
+      price: 179,
+      thumbnailUrl: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+    },
+  ];
+
+  const displayedCourses = (liveCourses.length > 0 ? liveCourses : fallbackCourses).filter((c) => {
+    if (activeCategory === 'ყველა') return true;
+    const cat = (c.categoryName || c.category || '').toLowerCase();
+    return cat.includes(activeCategory.toLowerCase());
+  });
+
   return (
-    <div className="w-full">
-      <Hero openAuthModal={openAuthModal} openVideoModal={openVideoModal} />
-      <SuccessStats />
-      <CloudSoftware />
-      <WhatIsTotc openAuthModal={openAuthModal} />
-      <PhysicalClassroom openVideoModal={openVideoModal} />
-      <Features openAuthModal={openAuthModal} />
-      <ExploreCourses setActivePage={setActivePage} />
-      <Testimonials openAssessmentModal={openAssessmentModal} />
-      <LatestNews setActivePage={setActivePage} />
+    <div className="w-full pt-20 bg-[#FAF8FF] text-[#131B2E]">
+      {/* SECTION 1: HERO SECTION (1-to-1 Stitch) */}
+      <section className="relative w-full pt-10 pb-20 lg:pt-16 lg:pb-24 overflow-hidden bg-gradient-to-b from-[#FAF8FF] via-[#F2F3FF] to-[#FAF8FF]">
+        <div className="absolute -top-32 -left-20 w-96 h-96 rounded-full bg-[#3525CD]/5 blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 right-0 w-[500px] h-[500px] rounded-full bg-[#006C49]/5 blur-3xl pointer-events-none" />
+
+        <div className="max-w-[1640px] mx-auto px-6 lg:px-12 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            {/* Left Content Column */}
+            <div className="lg:col-span-6 flex flex-col gap-6">
+              <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-[#E2E7FF] text-[#3525CD] text-[11px] font-semibold tracking-wide shadow-sm">
+                <span className="flex h-2 w-2 shrink-0 rounded-full bg-[#006C49] animate-pulse" />
+                <span>⚡️ განახლებული პროგრამები &amp; AI სასწავლო ინსტრუმენტები</span>
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl font-bold text-[#131B2E] leading-[1.2] tracking-tight">
+                დაეუფლე მოთხოვნად{' '}
+                <span className="text-[#3525CD] underline decoration-[#4F46E5] decoration-wavy decoration-2">
+                  პროფესიებს
+                </span>{' '}
+                პრაქტიკოსი მენტორებისგან
+              </h1>
+
+              <p className="text-base sm:text-lg text-[#464555] max-w-2xl leading-relaxed">
+                ქართულენოვანი ონლაინ აკადემია B2C სტუდენტებისა და B2B კორპორატიული გუნდებისთვის. 120+ პრაქტიკული კურსი, ვერიფიცირებული საერთაშორისო სერტიფიკატები და კარიერული წინსვლის სრული მხარდაჭერა.
+              </p>
+
+              {/* Interactive Search & Filtering Container */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleOpenCourses();
+                }}
+                className="w-full bg-white rounded-xl p-2.5 shadow-md flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-1 border border-[#E2E8F0]"
+              >
+                <div className="flex items-center flex-1 px-3 gap-3">
+                  <Search className="w-5 h-5 text-[#3525CD] shrink-0" />
+                  <input
+                    type="text"
+                    value={heroSearch}
+                    onChange={(e) => setHeroSearch(e.target.value)}
+                    placeholder="რისი სწავლა გსურს დღეს? (მაგ. UI/UX, Python, ფინანსები...)"
+                    className="w-full bg-transparent border-0 outline-none text-sm text-[#131B2E] placeholder:text-[#777587]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="px-6 py-3 rounded-lg bg-[#4F46E5] text-white text-[13px] font-semibold hover:bg-[#3525CD] transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                >
+                  <span>ძებნა</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+
+              {/* Category Quick Chips */}
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="text-[11px] font-semibold text-[#777587] uppercase tracking-wider mr-1">
+                  პოპულარული:
+                </span>
+                {['Full-Stack', 'UI/UX დიზაინი', 'Data Science & AI', 'პროექტების მართვა', 'ციფრული მარკეტინგი'].map(
+                  (chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={handleOpenCourses}
+                      className="px-3 py-1 rounded-full bg-[#EAEDFF] hover:bg-[#E2E7FF] text-[#464555] text-[11px] font-semibold transition-colors cursor-pointer"
+                    >
+                      {chip}
+                    </button>
+                  )
+                )}
+              </div>
+
+              {/* CTA Buttons */}
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <button
+                  type="button"
+                  onClick={() => openAuthModal('register')}
+                  className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>დაიწყე სწავლა უფასოდ</span>
+                  <GraduationCap className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActivePage('corporate-inquiry')}
+                  className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Briefcase className="w-4 h-4 text-[#3525CD]" />
+                  <span>კორპორატიული შეთავაზება (B2B)</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Right Visual Showcase / Glass Mosaic */}
+            <div className="lg:col-span-6 relative">
+              <div className="relative w-full aspect-[4/3] max-w-2xl mx-auto">
+                <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-xl bg-[#EAEDFF]">
+                  <img
+                    src="/assets/hero_student_cards.png"
+                    alt="TOTC Interactive Classroom"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#131B2E]/85 via-transparent to-transparent" />
+                  <div className="absolute bottom-6 left-6 right-6 text-white">
+                    <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#006C49] text-white font-semibold">
+                      LIVE MASTERCLASS
+                    </span>
+                    <p className="text-lg font-semibold mt-2">UX არქიტექტურა &amp; AI სისტემები</p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <div className="flex -space-x-2">
+                        <div className="w-6 h-6 rounded-full bg-[#3525CD] flex items-center justify-center text-[10px] text-white font-bold">
+                          NB
+                        </div>
+                        <div className="w-6 h-6 rounded-full bg-[#006C49] flex items-center justify-center text-[10px] text-white font-bold">
+                          GK
+                        </div>
+                        <div className="w-6 h-6 rounded-full bg-[#885500] flex items-center justify-center text-[10px] text-[#FFD4A4] font-bold">
+                          +42
+                        </div>
+                      </div>
+                      <span className="text-xs text-[#DAE2FD]">ამ წამს ესწრება 328 სტუდენტი</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Floating Micro Card 1 */}
+                <div className="hidden sm:flex absolute -top-5 -left-5 bg-white/95 backdrop-blur-md p-4 rounded-xl shadow-lg items-center gap-3 border border-[#E2E8F0]">
+                  <div className="w-10 h-10 rounded-lg bg-[#6CF8BB] flex items-center justify-center text-[#00714D]">
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-semibold text-[#777587]">საერთაშორისო სერტიფიკატი</div>
+                    <div className="text-sm text-[#131B2E] font-bold">ISO 9001 / LinkedIn</div>
+                  </div>
+                </div>
+
+                {/* Floating Micro Card 2 */}
+                <div className="hidden sm:flex absolute -bottom-5 -right-5 bg-white/95 backdrop-blur-md p-4 rounded-xl shadow-lg items-center gap-4 border border-[#E2E8F0]">
+                  <div className="w-12 h-12 rounded-full bg-[#E2DFFF] flex items-center justify-center text-[#3525CD] font-bold text-base">
+                    94%
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[13px] text-[#131B2E] font-semibold">დასაქმების ტემპი</span>
+                    <span className="text-xs text-[#464555]">სწავლის დასრულებიდან 90 დღეში</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Trust Metrics & Corporate Partner Marquee */}
+          <div className="mt-16 pt-8 bg-white/85 backdrop-blur rounded-2xl p-8 shadow-sm border border-[#E2E8F0]">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x-0 md:divide-x divide-[#C7C4D8]/30 text-center">
+              <div className="flex flex-col items-center">
+                <span className="text-3xl font-bold text-[#3525CD]">45,000+</span>
+                <span className="text-sm text-[#464555] mt-1">აქტიური სტუდენტი</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-3xl font-bold text-[#3525CD]">120+</span>
+                <span className="text-sm text-[#464555] mt-1">აკრედიტებული კურსი</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-3xl font-bold text-[#006C49]">94%</span>
+                <span className="text-sm text-[#464555] mt-1">დასაქმების მაჩვენებელი</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-3xl font-bold text-[#131B2E]">85+</span>
+                <span className="text-sm text-[#464555] mt-1">პარტნიორი კომპანია</span>
+              </div>
+            </div>
+            <div className="mt-8 pt-6 border-t border-[#E2E8F0] flex flex-col md:flex-row items-center justify-between gap-6">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#777587] whitespace-nowrap">
+                ენდობიან წამყვანი ორგანიზაციები:
+              </span>
+              <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12 opacity-75">
+                {['საქართველოს ბანკი', 'TBC BANK', 'SILKNET', 'EPAM Systems', 'TEGETA MOTORS'].map((brand) => (
+                  <span key={brand} className="text-base sm:text-lg font-bold tracking-tight text-[#131B2E]">
+                    {brand}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 2: POPULAR COURSES GRID */}
+      <section className="w-full py-16 lg:py-24 bg-[#FAF8FF]" id="courses">
+        <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <span className="text-[11px] text-[#3525CD] uppercase font-bold tracking-widest">
+                პრაქტიკული განათლება
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-[#131B2E] mt-1">
+                პოპულარული კურსები &amp; სერტიფიკატები
+              </h2>
+              <p className="text-base text-[#464555] mt-2 max-w-xl">
+                ისწავლე ინდუსტრიის ტოპ ექსპერტებთან ერთად. ყველა კურსი მოიცავს პორტფოლიო პროექტებსა და ინდივიდუალურ მენტორინგს.
+              </p>
+            </div>
+
+            <div className="w-full md:w-auto max-w-full flex flex-wrap md:flex-nowrap items-center gap-1.5 p-1 bg-[#EAEDFF] rounded-xl">
+              {['ყველა', 'ტექნოლოგიები', 'დიზაინი', 'ბიზნესი', 'მარკეტინგი'].map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                    activeCategory === cat
+                      ? 'bg-white text-[#3525CD] shadow-sm'
+                      : 'text-[#464555] hover:text-[#131B2E]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Course Cards Bento Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {(displayedCourses.length > 0 ? displayedCourses : fallbackCourses).slice(0, 5).map((course, idx) => (
+              <div
+                key={course.id || idx}
+                className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group border border-[#E2E8F0]"
+              >
+                <div className="relative h-48 w-full overflow-hidden bg-[#EAEDFF]">
+                  <img
+                    src={getCleanThumb(course.thumbnailUrl, idx)}
+                    alt={course.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute top-3 left-3 flex gap-2">
+                    <span className="px-2.5 py-1 rounded-full bg-[#006C49] text-white text-[11px] font-semibold shadow-sm">
+                      {course.badge || course.categoryName || 'პოპულარული'}
+                    </span>
+                  </div>
+                  <div className="absolute bottom-3 right-3 bg-white/90 px-2 py-1 rounded text-[#131B2E] text-[11px] flex items-center gap-1 font-semibold">
+                    <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                    <span>{course.rating || '4.9'}</span>
+                  </div>
+                </div>
+
+                <div className="p-6 flex flex-col flex-1 justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2 text-[11px]">
+                      <span className="px-2 py-0.5 rounded bg-[#EAEDFF] text-[#464555] font-semibold">
+                        {course.level || 'ყველა დონე'}
+                      </span>
+                      <span className="text-[#777587]">• {course.duration || 'პრაქტიკული კურსი'}</span>
+                    </div>
+                    <h3 className="text-lg font-bold text-[#131B2E] group-hover:text-[#3525CD] transition-colors line-clamp-2">
+                      {course.title}
+                    </h3>
+                    <p className="text-sm text-[#464555] mt-2 line-clamp-2">{course.description}</p>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center gap-3 pt-3">
+                      <div className="w-9 h-9 rounded-full bg-[#E2DFFF] text-[#3525CD] flex items-center justify-center font-bold text-xs shrink-0">
+                        {(course.instructorName || 'TOTC').slice(0, 2).toUpperCase()}
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-[13px] text-[#131B2E] font-semibold truncate">
+                          {course.instructorName || 'TOTC მენტორი'}
+                        </span>
+                        <span className="text-[11px] text-[#777587] truncate">
+                          {course.instructorRole || 'Senior Instructor'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 pt-4 border-t border-[#E2E8F0] flex items-center justify-between">
+                      <div>
+                        <span className="text-[11px] text-[#006C49] font-semibold block">გამოწერით უფასო</span>
+                        <span className="text-lg font-bold text-[#131B2E]">
+                          {Number(course.price || 0) === 0 ? 'უფასო' : `${course.price} ₾`}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenCourse(course)}
+                        className="px-4 py-2 rounded-lg bg-[#F2F3FF] hover:bg-[#3525CD] hover:text-white text-[#3525CD] text-[13px] font-semibold transition-colors cursor-pointer"
+                      >
+                        დეტალურად
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {/* Course 6: TOTC UNLIMITED PASS Promo Card */}
+            <div className="bg-gradient-to-br from-[#3525CD] via-[#4F46E5] to-[#3323CC] rounded-2xl p-6 text-white flex flex-col justify-between shadow-md relative overflow-hidden">
+              <div className="absolute -right-8 -bottom-8 w-40 h-40 bg-[#006C49]/20 rounded-full blur-2xl" />
+              <div className="relative z-10">
+                <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-white font-semibold">
+                  TOTC UNLIMITED PASS
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-bold mt-4 leading-tight">
+                  მიიღე წვდომა ყველა 120+ კურსზე ერთი გამოწერით
+                </h3>
+                <p className="text-sm text-white/80 mt-3 leading-relaxed">
+                  პრემიუმ მასალები, ახალი ყოველთვიური მასტერკლასები, სერტიფიკატები და AI სასწავლო სტუდია შეუზღუდავად.
+                </p>
+              </div>
+              <div className="mt-8 flex flex-col gap-3 relative z-10">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-3xl font-bold">49 ₾</span>
+                  <span className="text-sm text-white/75">/ თვეში</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActivePage('membership')}
+                  className="w-full py-3.5 rounded-lg bg-white text-[#3525CD] text-[13px] font-bold text-center hover:bg-[#6FFBBE] hover:text-[#002113] transition-colors shadow-md cursor-pointer"
+                >
+                  გამოიწერე TOTC PRO
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-center mt-2">
+            <button
+              type="button"
+              onClick={handleOpenCourses}
+              className="px-8 py-3.5 rounded-lg bg-[#E2E7FF] hover:bg-[#DAE2FD] text-[#3525CD] text-[13px] font-semibold transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <span>კატალოგის სრულად ნახვა (120+ კურსი)</span>
+              <ChevronDown className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: PLATFORM ADVANTAGES / ECOSYSTEM */}
+      <section className="w-full py-16 lg:py-24 bg-[#F2F3FF]">
+        <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-12">
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="text-[11px] text-[#3525CD] uppercase font-bold tracking-widest">
+              ტექნოლოგიური უპირატესობა
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-semibold text-[#131B2E] mt-1">
+              რატომ ირჩევენ TOTC-ის ეკოსისტემას?
+            </h2>
+            <p className="text-base text-[#464555] mt-2">
+              ჩვენ შევქმენით უწყვეტი, მაღალტექნოლოგიური სასწავლო გარემო, სადაც ყოველი წუთი მიმართულია რეალური შედეგისკენ.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col gap-4 border border-[#E2E8F0]">
+              <div className="w-14 h-14 rounded-xl bg-[#E2DFFF] flex items-center justify-center text-[#3525CD]">
+                <Play className="w-7 h-7" />
+              </div>
+              <h3 className="text-lg font-semibold text-[#131B2E]">
+                ინტერაქტიული კლასრუმი &amp; Watermark-დაცვა
+              </h3>
+              <p className="text-sm text-[#464555] leading-relaxed">
+                Bunny Stream ულტრა-სწრაფი ვიდეო ფლეიერი, კონსპექტები, გადმოსაწერი რესურსები და სტუდენტის დინამიკური ID-watermark.
+              </p>
+            </div>
+
+            <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col gap-4 border border-[#E2E8F0]">
+              <div className="w-14 h-14 rounded-xl bg-[#6CF8BB] flex items-center justify-center text-[#00714D]">
+                <Award className="w-7 h-7" />
+              </div>
+              <h3 className="text-lg font-semibold text-[#131B2E]">ვერიფიცირებული სერტიფიკაცია</h3>
+              <p className="text-sm text-[#464555] leading-relaxed">
+                თითოეული სერტიფიკატი შეიცავს უნიკალურ ID კოდსა და QR ლინკს LinkedIn პროფილში გასაზიარებლად.
+              </p>
+            </div>
+
+            <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col gap-4 border border-[#E2E8F0]">
+              <div className="w-14 h-14 rounded-xl bg-[#DAE2FD] flex items-center justify-center text-[#131B2E]">
+                <Users className="w-7 h-7" />
+              </div>
+              <h3 className="text-lg font-semibold text-[#131B2E]">B2B Seats &amp; გუნდის მართვა</h3>
+              <p className="text-sm text-[#464555] leading-relaxed">
+                კომპანიის ადმინ პანელი თანამშრომლებზე ლიცენზიების გასანაწილებლად და პროგრესის რეპორტებისთვის.
+              </p>
+            </div>
+
+            <div className="bg-white p-8 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col gap-4 border border-[#E2E8F0]">
+              <div className="w-14 h-14 rounded-xl bg-[#FFDDB8] flex items-center justify-center text-[#653E00]">
+                <Headphones className="w-7 h-7" />
+              </div>
+              <h3 className="text-lg font-semibold text-[#131B2E]">1-on-1 მენტორინგი &amp; Q&amp;A</h3>
+              <p className="text-sm text-[#464555] leading-relaxed">
+                დაუსვი შეკითხვა ლექტორს ან AI სასწავლო სტუდიას პირდაპირ ვიდეო ლექციის ფანჯრიდან.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 4: B2B CORPORATE BANNER */}
+      <section className="w-full py-16 lg:py-24 bg-[#FAF8FF] relative overflow-hidden" id="b2b">
+        <div className="max-w-[1640px] mx-auto px-6 lg:px-12">
+          <div className="bg-[#283044] text-[#EEF0FF] rounded-3xl p-8 lg:p-14 shadow-xl relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#3525CD]/25 rounded-full blur-3xl pointer-events-none" />
+            <div className="lg:col-span-7 flex flex-col gap-6 relative z-10">
+              <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded bg-white/10 backdrop-blur text-[11px] font-semibold text-[#6FFBBE]">
+                <Briefcase className="w-4 h-4" />
+                <span>ENTERPRISE SOLUTIONS FOR TEAMS</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#EEF0FF] leading-tight">
+                გაზარდე შენი გუნდის პროდუქტიულობა TOTC Business-ით
+              </h2>
+              <p className="text-base text-[#DAE2FD] leading-relaxed">
+                მიეცი შენს თანამშრომლებს წვდომა ქვეყნის საუკეთესო სასწავლო რესურსებზე. მოამზადე გუნდი ახალი ტექნოლოგიური გამოწვევებისთვის ცენტრალიზებული მართვის სისტემით.
+              </p>
+              <div className="flex flex-col gap-3 pt-1">
+                {[
+                  'მოქნილი ადგილების (Seats) მართვა და გუნდის წევრებს შორის როტაცია',
+                  'დეტალური HR ანალიტიკა, დასწრების რეპორტები და პროგრესის მონიტორინგი',
+                  'უნაღდო ანგარიშსწორება ინვოისით და კომპანიაზე მორგებული სასწავლო გეგმა',
+                ].map((line) => (
+                  <div key={line} className="flex items-center gap-3 text-sm text-[#EEF0FF]">
+                    <CheckCircle className="w-5 h-5 text-[#6FFBBE] shrink-0" />
+                    <span>{line}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-4 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setActivePage('corporate-inquiry')}
+                  className="px-7 py-3.5 rounded-lg bg-[#4F46E5] hover:bg-[#3525CD] text-white text-[13px] font-semibold transition-colors shadow-md flex items-center gap-2 cursor-pointer"
+                >
+                  <span>მოითხოვე დემო / კონსულტაცია</span>
+                  <Calendar className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActivePage('membership')}
+                  className="px-6 py-3.5 rounded-lg bg-white/10 hover:bg-white/20 text-[#EEF0FF] text-[13px] font-semibold transition-colors cursor-pointer"
+                >
+                  B2B ტარიფების ნახვა
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 relative z-10">
+              <div className="bg-white text-[#131B2E] rounded-2xl p-6 shadow-2xl flex flex-col gap-5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-8 h-8 rounded-lg bg-[#3525CD] text-white flex items-center justify-center font-bold text-xs">
+                      TB
+                    </div>
+                    <span className="text-base font-bold">Bank of Georgia Squad #4</span>
+                  </div>
+                  <span className="text-[11px] px-2.5 py-1 rounded-full bg-[#6CF8BB] text-[#00714D] font-semibold">
+                    18/20 Seats Active
+                  </span>
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  <div>
+                    <div className="flex justify-between text-[11px] text-[#464555] mb-1">
+                      <span>UI/UX Design Track Completion</span>
+                      <span className="font-bold text-[#3525CD]">82%</span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-[#EAEDFF] overflow-hidden">
+                      <div className="h-full bg-[#3525CD] rounded-full w-[82%]" />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-[11px] text-[#464555] mb-1">
+                      <span>Backend &amp; Cloud Architecture</span>
+                      <span className="font-bold text-[#006C49]">64%</span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-[#EAEDFF] overflow-hidden">
+                      <div className="h-full bg-[#006C49] rounded-full w-[64%]" />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <span className="text-[11px] text-[#777587]">ტოპ აქტიური წევრები:</span>
+                  <div className="flex -space-x-2">
+                    <div className="w-8 h-8 rounded-full bg-[#E2DFFF] text-[#3525CD] font-bold text-xs flex items-center justify-center ring-2 ring-white">
+                      სქ
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-[#6FFBBE] text-[#006C49] font-bold text-xs flex items-center justify-center ring-2 ring-white">
+                      ლბ
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-[#FFDDB8] text-[#684000] font-bold text-xs flex items-center justify-center ring-2 ring-white">
+                      ნმ
+                    </div>
+                    <div className="w-8 h-8 rounded-full bg-[#E2E7FF] text-[#131B2E] font-bold text-xs flex items-center justify-center ring-2 ring-white">
+                      +15
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActivePage('corporate-inquiry')}
+                  className="w-full py-2.5 rounded-lg bg-[#EAEDFF] hover:bg-[#E2E7FF] text-[#131B2E] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>HR ანგარიშგების ნიმუში (PDF / XLSX)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 5: STUDENT TESTIMONIALS */}
+      <section className="w-full py-16 lg:py-24 bg-[#FAF8FF]">
+        <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div>
+              <span className="text-[11px] text-[#006C49] font-bold uppercase tracking-widest">
+                ისტორიები &amp; წარმატება
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-[#131B2E] mt-1">
+                რას ამბობენ TOTC-ის კურსდამთავრებულები
+              </h2>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center text-amber-400">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <Star key={n} className="w-5 h-5 fill-amber-400" />
+                ))}
+              </div>
+              <span className="text-lg font-bold text-[#131B2E]">4.92 / 5.0</span>
+              <span className="text-sm text-[#777587]">(6,800+ შეფასება)</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                quote:
+                  '„UI/UX კურსის გავლამდე სრულიად სხვა სფეროში ვმუშაობდი. მენტორის 1-on-1 უკუკავშირმა და რეალურმა დავალებებმა მომცა ის თავდაჯერებულობა, რომ სწავლის დასრულებიდან 1 თვეში მიმეღო შეთავაზება საერთაშორისო ფინტექ კომპანიიდან.“',
+                name: 'ნინო ქავთარაძე',
+                role: 'Product Designer @ Space Neobank',
+                initials: 'ნქ',
+                badge: 'ვერიფიცირებული',
+              },
+              {
+                quote:
+                  '„React & Next.js კურსი გამოირჩეოდა წარმოუდგენელი პრაქტიკული სიღრმით. არანაირი მშრალი თეორია — ყველა ლექცია პირდაპირ production-ready კოდის წერა იყო. სერტიფიკატის LinkedIn-ზე გაზიარებამ დამსაქმებლები თავად მომიზიდა.“',
+                name: 'ლევან გოგოლაძე',
+                role: 'Frontend Developer @ EPAM Systems',
+                initials: 'ლგ',
+                badge: 'ვერიფიცირებული',
+              },
+              {
+                quote:
+                  '„ჩვენი 25-კაციანი მარკეტინგის გუნდისთვის გამოვიყენეთ TOTC Business. ანალიტიკის პანელმა საშუალება მოგვცა ზუსტად გვენახა ვინ რა ტემპით პროგრესირებდა. გუნდის კვალიფიკაციის ნახტომი პირველივე კვარტალში აისახა ROI-ზე.“',
+                name: 'მარიამ ჯაფარიძე',
+                role: 'Head of Marketing @ TBC Pay',
+                initials: 'მჯ',
+                badge: 'B2B Team Lead',
+              },
+            ].map((item) => (
+              <div
+                key={item.name}
+                className="bg-white p-8 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col justify-between gap-6"
+              >
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex text-amber-400 gap-0.5">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <Star key={n} className="w-4 h-4 fill-amber-400" />
+                      ))}
+                    </div>
+                    <span className="text-[11px] px-2.5 py-0.5 rounded bg-[#6CF8BB] text-[#00714D] font-semibold">
+                      {item.badge}
+                    </span>
+                  </div>
+                  <p className="text-sm sm:text-base text-[#131B2E] leading-relaxed">{item.quote}</p>
+                </div>
+                <div className="flex items-center gap-3 pt-2">
+                  <div className="w-11 h-11 rounded-full bg-[#E2DFFF] text-[#3525CD] flex items-center justify-center font-bold text-sm">
+                    {item.initials}
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[13px] text-[#131B2E] font-semibold">{item.name}</span>
+                    <span className="text-xs text-[#777587]">{item.role}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 6: SUBSCRIPTION & PRICING TEASER */}
+      <section className="w-full py-16 lg:py-24 bg-[#F2F3FF]" id="pricing">
+        <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-12">
+          <div className="text-center max-w-xl mx-auto flex flex-col items-center">
+            <span className="text-[11px] text-[#3525CD] uppercase font-bold tracking-widest">
+              გამჭვირვალე ტარიფები
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-semibold text-[#131B2E] mt-1">
+              აირჩიე შენზე მორგებული გეგმა
+            </h2>
+            <p className="text-base text-[#464555] mt-2">
+              არანაირი ფარული გადასახადი. გააუქმე გამოწერა ნებისმიერ დროს ერთი კლიკით.
+            </p>
+
+            <div className="mt-6 inline-flex items-center gap-2 p-1.5 bg-white rounded-full shadow-sm border border-[#E2E8F0]">
+              <button
+                type="button"
+                onClick={() => setBillingCycle('monthly')}
+                className={`px-5 py-2 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+                  billingCycle === 'monthly' ? 'bg-[#3525CD] text-white shadow-sm' : 'text-[#464555]'
+                }`}
+              >
+                თვიური
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle('annual')}
+                className={`px-5 py-2 rounded-full text-[13px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  billingCycle === 'annual' ? 'bg-[#3525CD] text-white shadow-sm' : 'text-[#464555]'
+                }`}
+              >
+                <span>წლიური</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#006C49] text-white font-bold">
+                  დაზოგე 25%
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+            {cmsPlans.map((plan, idx) => {
+              const isFree =
+                plan.planId === 'Free' ||
+                (Number(plan.monthlyPrice) === 0 && Number(plan.annualMonthlyPrice) === 0);
+              const isCorporate =
+                plan.planId === 'Enterprise' ||
+                plan.id === 'enterprise' ||
+                plan.isCorporate ||
+                plan.planId?.toLowerCase?.() === 'enterprise';
+              const curr = plan.currency || '₾';
+              const priceLabel = isCorporate
+                ? 'ინდივიდუალური'
+                : isFree
+                ? `0 ${curr}`
+                : `${billingCycle === 'annual' ? (plan.annualMonthlyPrice ?? plan.monthlyPrice) : plan.monthlyPrice} ${curr}`;
+              const periodLabel = isCorporate
+                ? 'გუნდური შეთავაზება'
+                : isFree
+                ? plan.periodText || '/ სამუდამოდ უფასო'
+                : `/ თვეში (${billingCycle === 'annual' ? 'წლიური გადახდით' : 'თვიური'})`;
+              const isPopular = Boolean(plan.isPopular);
+
+              return (
+                <div
+                  key={plan.id || plan.planId || idx}
+                  className={`bg-white rounded-3xl p-8 flex flex-col justify-between relative ${
+                    isPopular
+                      ? 'shadow-xl ring-2 ring-[#3525CD]'
+                      : 'shadow-sm border border-[#E2E8F0]'
+                  }`}
+                >
+                  {isPopular && (
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#3525CD] text-white text-[11px] font-bold shadow-md uppercase tracking-wider">
+                      {plan.badgeText || 'ყველაზე პოპულარული'}
+                    </div>
+                  )}
+
+                  <div>
+                    <div className="flex justify-between items-center gap-2">
+                      <h3 className={`text-xl font-bold ${isPopular ? 'text-[#3525CD]' : 'text-[#131B2E]'}`}>
+                        {plan.name}
+                      </h3>
+                      <span
+                        className={`text-[11px] px-2.5 py-1 rounded font-bold ${
+                          isCorporate
+                            ? 'bg-[#283044] text-[#EEF0FF]'
+                            : isPopular
+                            ? 'bg-[#E2DFFF] text-[#3525CD]'
+                            : 'bg-[#EAEDFF] text-[#464555]'
+                        }`}
+                      >
+                        {plan.tag || (isCorporate ? 'TEAMS' : isPopular ? 'ALL-ACCESS' : 'დამწყებთათვის')}
+                      </span>
+                    </div>
+                    <p className="text-sm text-[#464555] mt-2">{plan.description}</p>
+                    <div className="mt-6 flex items-baseline gap-1.5 flex-wrap">
+                      <span className={`text-3xl font-bold ${isPopular ? 'text-[#3525CD]' : 'text-[#131B2E]'}`}>
+                        {priceLabel}
+                      </span>
+                      <span className="text-xs text-[#777587]">{periodLabel}</span>
+                    </div>
+                    <div className="flex flex-col gap-3 mt-8 text-sm">
+                      {(plan.features || []).map((f, fIdx) => (
+                        <div key={fIdx} className="flex items-center gap-3 text-[#131B2E]">
+                          {isPopular ? (
+                            <CheckCircle className="w-4 h-4 text-[#006C49] shrink-0" />
+                          ) : (
+                            <Check className="w-4 h-4 text-[#3525CD] shrink-0" />
+                          )}
+                          <span>{f}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isCorporate) setActivePage('corporate-inquiry');
+                      else if (isFree) openAuthModal('register');
+                      else setActivePage('membership');
+                    }}
+                    className={`w-full mt-8 py-3.5 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer ${
+                      isPopular
+                        ? 'bg-[#4F46E5] hover:bg-[#3525CD] text-white shadow-md'
+                        : 'bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E]'
+                    }`}
+                  >
+                    {plan.buttonText ||
+                      (isCorporate
+                        ? 'მოითხოვე შეთავაზება გუნდისთვის'
+                        : isFree
+                        ? 'უფასოდ დარეგისტრირება'
+                        : 'პაკეტების არჩევა')}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 7: FINAL CTA BANNER */}
+      <section className="w-full py-16 lg:py-24 bg-[#FAF8FF]">
+        <div className="max-w-[1640px] mx-auto px-6 lg:px-12">
+          <div className="bg-gradient-to-r from-[#3525CD] via-[#4F46E5] to-[#3525CD] text-white rounded-3xl p-10 lg:p-16 shadow-xl relative overflow-hidden text-center flex flex-col items-center gap-6">
+            <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-[#6FFBBE] uppercase tracking-wider font-semibold">
+              კარიერული წინსვლა იწყება აქ
+            </span>
+            <h2 className="text-3xl sm:text-5xl font-bold text-white max-w-3xl leading-tight">
+              მზად ხარ დაიწყო შენი კარიერული ტრანსფორმაცია?
+            </h2>
+            <p className="text-base sm:text-lg text-[#DAD7FF] max-w-2xl">
+              შემოუერთდი 45,000+ სტუდენტსა და პროფესიონალს. გაიარე რეგისტრაცია 30 წამში და მიიღე წვდომა უფასო შესავალ გაკვეთილებზე.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                openAuthModal('register');
+              }}
+              className="w-full max-w-md bg-white rounded-xl p-1.5 shadow-lg flex flex-col sm:flex-row items-center gap-2 mt-2"
+            >
+              <input
+                type="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
+                placeholder="შეიყვანე ელ-ფოსტის მისამართი..."
+                className="w-full px-4 py-3 bg-transparent border-0 outline-none text-sm text-[#131B2E] placeholder:text-[#777587]"
+              />
+              <button
+                type="submit"
+                className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#006C49] text-white text-[13px] font-semibold hover:bg-[#4EDEA3] hover:text-[#002113] whitespace-nowrap transition-colors shadow-sm cursor-pointer"
+              >
+                რეგისტრაცია
+              </button>
+            </form>
+            <span className="text-xs text-[#DAD7FF]/80">
+              ✓ უფასო 7-დღიანი წვდომა • საბანკო ბარათი არ არის საჭირო
+            </span>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

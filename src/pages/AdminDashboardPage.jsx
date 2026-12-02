@@ -4,7 +4,7 @@ import {
   CheckCircle, BookOpen, DollarSign, CreditCard, 
   RefreshCw, AlertCircle, X, ArrowUpRight, CheckSquare,
   Video, Layers, Settings as SettingsIcon, Layout, Bell, Sparkles, UserPlus,
-  Menu, ChevronRight, Database, Building2
+  Menu, ChevronRight, Database, Building2, Bot
 } from 'lucide-react';
 import { api, getSwaggerUrl } from '../services/api';
 import { adminApi } from '../services/api/adminApi';
@@ -20,6 +20,7 @@ import {
   AdminSystemTab,
   AdminCmsSettingsTab,
   AdminMembershipCmsTab,
+  AdminAiSettingsTab,
   AdminCorporateInquiriesTab,
   AdminOrganizationsTab,
   CourseReviewModal,
@@ -556,7 +557,13 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
     const matchesSearch = 
       user.fullName.toLowerCase().includes(userSearch.toLowerCase()) ||
       user.email.toLowerCase().includes(userSearch.toLowerCase());
-    const matchesRole = userRoleFilter === 'ALL' || user.role.toUpperCase() === userRoleFilter.toUpperCase();
+    const matchesRole = userRoleFilter === 'ALL'
+      ? true
+      : userRoleFilter === 'ORG_ADMIN'
+      ? Boolean(user.isOrgAdmin)
+      : userRoleFilter === 'STUDENT'
+      ? (user.role.toUpperCase() === 'STUDENT' && !user.isOrgAdmin)
+      : user.role.toUpperCase() === userRoleFilter.toUpperCase();
     return matchesSearch && matchesRole;
   });
 
@@ -621,6 +628,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       items: [
         { id: 'home_cms', label: 'მთავარი გვერდის CMS', icon: Layout, count: null, alert: false },
         { id: 'membership_cms', label: 'გამოწერა & ტარიფები', icon: Sparkles, count: null, alert: false },
+        { id: 'ai_settings', label: 'AI მენტორი & ლიმიტები', icon: Bot, count: null, alert: false },
         { id: 'settings', label: 'საიტის პარამეტრები & 80/20 წესები', icon: SettingsIcon, count: null, alert: false },
       ]
     },
@@ -694,6 +702,12 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       description: 'All-Access სააბონენტო პაკეტების, ფასების და პირობების მართვა.',
       icon: Sparkles
     },
+    ai_settings: {
+      title: 'AI მენტორი & ლიმიტები',
+      category: 'კონტენტი & CMS',
+      description: 'Google Gemini API გასაღების, მოდელის, დღიური ლიმიტებისა და გამოწერის წვდომის მართვა.',
+      icon: Bot
+    },
     settings: {
       title: 'საიტის პარამეტრები & 80/20 წესები',
       category: 'კონტენტი & CMS',
@@ -722,11 +736,11 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
   const CurrentTabIcon = activeTabMeta.icon;
 
   return (
-    <div className="pt-24 pb-24 bg-[#F8FAFC] min-h-screen">
+    <div className="pt-24 pb-24 bg-[#FAF8FF] min-h-screen">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Mobile Header / Quick Switcher Bar (< lg) */}
-        <div className="lg:hidden mb-6 bg-white p-4 rounded-[22px] border border-gray-100 shadow-sm flex items-center justify-between gap-3">
+        <div className="lg:hidden mb-6 bg-white p-4 rounded-[22px] border border-[#E2E8F0] shadow-sm flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -749,7 +763,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
           <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setIsCreateInstructorOpen(true)}
-              className="p-2.5 rounded-xl bg-totc-teal text-white hover:bg-[#3da8aa] transition-all shadow-sm"
+              className="p-2.5 rounded-xl bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-sm"
               title="+ ახალი ინსტრუქტორი"
             >
               <UserPlus className="w-4 h-4" />
@@ -773,7 +787,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
               onClick={() => setMobileMenuOpen(false)}
             />
             <div className="relative w-80 max-w-[85vw] bg-white h-full shadow-2xl flex flex-col z-10 p-5 overflow-y-auto">
-              <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
+              <div className="flex items-center justify-between pb-4 border-b border-[#E2E8F0] mb-4">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-xl bg-totc-navy text-totc-teal flex items-center justify-center font-black">
                     <Shield className="w-5 h-5" />
@@ -839,7 +853,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                 ))}
               </nav>
 
-              <div className="pt-4 mt-4 border-t border-gray-100 text-[11px] text-slate-400">
+              <div className="pt-4 mt-4 border-t border-[#E2E8F0] text-[11px] text-slate-400">
                 🟢 სერვერი: 200 OK ({stats?.dbEngine || 'DB'})
               </div>
             </div>
@@ -851,7 +865,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
           
           {/* Desktop Left Sidebar (Sticky w-72) */}
           <aside className="hidden lg:block w-72 shrink-0 sticky top-24 self-start">
-            <div className="bg-white rounded-[26px] border border-gray-100 shadow-sm p-4 max-h-[calc(100vh-7.5rem)] overflow-y-auto flex flex-col justify-between">
+            <div className="bg-white rounded-[26px] border border-[#E2E8F0] shadow-sm p-4 max-h-[calc(100vh-7.5rem)] overflow-y-auto flex flex-col justify-between">
               
               <div>
                 {/* Brand Header */}
@@ -923,8 +937,8 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
               </div>
 
               {/* Sidebar Footer: Server Health & Links */}
-              <div className="mt-5 pt-4 border-t border-gray-100 space-y-2.5">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between text-[11px]">
+              <div className="mt-5 pt-4 border-t border-[#E2E8F0] space-y-2.5">
+                <div className="p-3 rounded-xl bg-[#F2F3FF] border border-slate-100 flex items-center justify-between text-[11px]">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span className="font-bold text-slate-700">სერვერი: 200 OK</span>
@@ -958,7 +972,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
           <main className="flex-1 min-w-0 space-y-6">
             
             {/* Top Workspace Header Bar */}
-            <div className="bg-white p-6 sm:p-7 rounded-[26px] border border-gray-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="bg-white p-6 sm:p-7 rounded-[26px] border border-[#E2E8F0] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
               <div className="space-y-1">
                 <div className="flex items-center gap-2 text-xs font-bold text-totc-teal uppercase tracking-wider">
                   <span className="text-slate-400">ადმინისტრირება</span>
@@ -980,7 +994,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => setIsCreateInstructorOpen(true)}
-                  className="px-5 py-3 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#3da8aa] transition-all shadow-md hover:shadow-lg flex items-center gap-2 shrink-0 cursor-pointer"
+                  className="px-5 py-3 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-md hover:shadow-lg flex items-center gap-2 shrink-0 cursor-pointer"
                   title="ახალი ინსტრუქტორის დამატება"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
@@ -1062,7 +1076,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
             {/* If on Overview tab, show the 4 Real Metric Stat Cards */}
             {activeTab === 'overview' && (
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
+                <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
                     <Users className="w-6 h-6" />
                   </div>
@@ -1077,7 +1091,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
+                <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
                     <DollarSign className="w-6 h-6" />
                   </div>
@@ -1092,8 +1106,8 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-totc-teal shrink-0">
+                <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] flex items-center justify-center text-totc-teal shrink-0">
                     <BookOpen className="w-6 h-6" />
                   </div>
                   <div>
@@ -1107,7 +1121,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
+                <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
                     <Server className="w-6 h-6" />
                   </div>
@@ -1232,6 +1246,11 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
         {/* Tab 8: Membership & Pricing CMS */}
         {activeTab === 'membership_cms' && (
           <AdminMembershipCmsTab setActivePage={setActivePage} />
+        )}
+
+        {/* Tab 9: AI Mentor Settings */}
+        {activeTab === 'ai_settings' && (
+          <AdminAiSettingsTab />
         )}
 
         {/* Tabs 8, 9, 10: Categories, Home CMS, Site Settings */}

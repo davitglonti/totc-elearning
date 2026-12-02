@@ -19,6 +19,23 @@ export function resolveBackendUrl(path) {
   return `${API_ORIGIN}${normalized}`;
 }
 
+/**
+ * Resolves a backend media URL and appends JWT ?token= for protected /api/media/secure/
+ * streams so native <video>, <img>, and new-tab links authenticate properly.
+ */
+export function resolveAuthorizedMediaUrl(path) {
+  const resolved = resolveBackendUrl(path);
+  if (!resolved) return '';
+  if (resolved.includes('/api/media/secure') || resolved.includes('/media/secure')) {
+    const token = localStorage.getItem('totc_token');
+    if (token && !/[?&]token=/.test(resolved)) {
+      const separator = resolved.includes('?') ? '&' : '?';
+      return `${resolved}${separator}token=${encodeURIComponent(token)}`;
+    }
+  }
+  return resolved;
+}
+
 export function getCertificateDownloadUrl(certificateNumber) {
   return `${API_BASE}/certificates/${encodeURIComponent(certificateNumber)}/download`;
 }

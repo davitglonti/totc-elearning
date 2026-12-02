@@ -191,10 +191,11 @@ export default function AuthPage({
 
           if (googleBtnContainerRef.current) {
             googleBtnContainerRef.current.innerHTML = '';
+            const btnWidth = Math.min(360, Math.max(240, googleBtnContainerRef.current.clientWidth || 300));
             window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
               theme: 'outline',
               size: 'large',
-              width: 360,
+              width: btnWidth,
               text: mode === 'login' ? 'signin_with' : 'signup_with',
               shape: 'pill'
             });
@@ -286,12 +287,103 @@ export default function AuthPage({
     }
   };
 
+  const leftShowcasePanel = !embedded && (
+    <div className="lg:col-span-5 hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#3525CD] via-[#4F46E5] to-[#1E3A8A] p-8 xl:p-10 text-white relative overflow-hidden">
+      <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-[#10B981]/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="space-y-6 relative z-10">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold">
+          <Sparkles className="w-3.5 h-3.5 text-[#6FFBBE]" />
+          <span>{mode === 'login' ? 'TOTC ციფრული აკადემიის პლატფორმა' : 'მიღება დაწყებულია'}</span>
+        </span>
+
+        {mode === 'login' ? (
+          <>
+            <h2 className="text-2xl xl:text-3xl font-bold leading-snug">
+              გააგრძელე პროფესიული ზრდა და განვითარება
+            </h2>
+            <p className="text-sm text-white/80 leading-relaxed">
+              შეუერთდი 45,000+ სტუდენტსა და წამყვან ქართულ კომპანიებს. 120+ პრაქტიკული კურსი და საერთაშორისო სერტიფიკატები.
+            </p>
+
+            <div className="grid grid-cols-3 gap-2.5 pt-2">
+              <div className="bg-white/10 backdrop-blur rounded-xl p-3 border border-white/10">
+                <div className="text-lg font-bold">120+</div>
+                <div className="text-[11px] text-white/75">ექსპერტ კურსი</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur rounded-xl p-3 border border-white/10">
+                <div className="text-lg font-bold text-[#6FFBBE]">94%</div>
+                <div className="text-[11px] text-white/75">დასაქმების მაჩვენებელი</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur rounded-xl p-3 border border-white/10">
+                <div className="text-lg font-bold text-amber-300">4.92★</div>
+                <div className="text-[11px] text-white/75">სტუდენტთა შეფასება</div>
+              </div>
+            </div>
+
+            <div className="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/15 space-y-3 mt-2">
+              <p className="text-xs text-white/90 leading-relaxed">
+                „TOTC-ის კურსებმა სრულიად შეცვალა ჩემი კარიერული მიმართულება. რეალური პროექტები და მენტორების მხარდაჭერა შეუცვლელია.“
+              </p>
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">
+                  ნბ
+                </div>
+                <div>
+                  <div className="text-xs font-bold">ნინო ბერიძე</div>
+                  <div className="text-[10px] text-white/75">Lead Product Designer</div>
+                </div>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 className="text-2xl xl:text-3xl font-bold leading-snug">
+              დაიწყე სწავლა უფასოდ დღესვე
+            </h2>
+            <p className="text-sm text-white/80 leading-relaxed">
+              გახდი TOTC-ის სტუდენტი და მიიღე წვდომა ქართულენოვან პრაქტიკულ კურსებზე ტექნოლოგიებში, დიზაინსა და ბიზნესში.
+            </p>
+
+            <div className="space-y-3 pt-1">
+              {[
+                { title: 'უფასო საცდელი წვდომა', desc: '15+ შესავალი ლექცია სრულიად უფასოდ.' },
+                { title: 'პრაქტიკული მენტორინგი', desc: 'რეალური დავალებები და წამყვანი ლექტორების ყოველკვირეული უკუკავშირი.' },
+                { title: 'ვერიფიცირებული სერტიფიკატი', desc: 'LinkedIn-სა და CV-ზე მარტივად ინტეგრირებადი ISO სერტიფიკატები.' },
+              ].map((item) => (
+                <div key={item.title} className="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/10 flex items-start gap-3">
+                  <CheckCircle2 className="w-5 h-5 text-[#6FFBBE] shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-bold">{item.title}</div>
+                    <div className="text-[11px] text-white/80 mt-0.5">{item.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="pt-6 border-t border-white/15 relative z-10">
+        <p className="text-[10px] uppercase tracking-wider text-white/60 mb-2">კურსდამთავრებულთა დამსაქმებლები</p>
+        <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
+          {['Bank of Georgia', 'TBC', 'Silknet', 'EPAM'].map((b) => (
+            <span key={b} className="px-2.5 py-1 rounded bg-white/10 border border-white/10">
+              {b}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
   const authCard = (
-      <div className={`relative z-10 w-full ${embedded ? 'max-w-none' : 'max-w-[460px] sm:max-w-[480px]'} bg-white rounded-3xl border border-slate-200/80 shadow-[0_20px_50px_rgba(47,50,125,0.08)] p-6 sm:p-9 space-y-5 transition-all`}>
+    <div className={`relative z-10 w-full ${embedded ? 'max-w-none' : 'max-w-5xl grid grid-cols-1 lg:grid-cols-12'} bg-white rounded-3xl border border-[#E2E8F0] shadow-[0_20px_50px_rgba(53,37,205,0.08)] overflow-hidden transition-all`}>
+      {leftShowcasePanel}
+      <div className={`${embedded ? '' : 'lg:col-span-7'} p-6 sm:p-10 space-y-5`}>
         
         {/* Top Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-100 text-[#49BBBD] text-xs font-bold">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] border border-[#E2E8F0] text-[#4F46E5] text-xs font-bold">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             <span>
               {mode === 'login'
@@ -365,7 +457,7 @@ export default function AuthPage({
               }}
               className={`flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${
                 mode === 'register'
-                  ? 'bg-[#49BBBD] text-white shadow-sm'
+                  ? 'bg-[#4F46E5] text-white shadow-sm'
                   : 'text-slate-500 hover:text-[#2F327D]'
               }`}
             >
@@ -386,7 +478,7 @@ export default function AuthPage({
                 type="button"
                 disabled={resendingVerification}
                 onClick={() => handleResendVerification(email)}
-                className="text-xs font-bold text-[#2F327D] hover:text-[#49BBBD] underline cursor-pointer disabled:opacity-50"
+                className="text-xs font-bold text-[#2F327D] hover:text-[#4F46E5] underline cursor-pointer disabled:opacity-50"
               >
                 {resendingVerification ? 'იგზავნება...' : 'დადასტურების ბმულის ხელახლა გაგზავნა'}
               </button>
@@ -403,8 +495,8 @@ export default function AuthPage({
 
         {/* Email Verification Sent Screen after Registration */}
         {verificationSentEmail ? (
-          <div className="p-6 rounded-2xl bg-teal-50/70 border border-teal-200 text-slate-800 space-y-4 text-center animate-in fade-in">
-            <div className="w-12 h-12 rounded-2xl bg-teal-100 text-[#49BBBD] mx-auto flex items-center justify-center">
+          <div className="p-6 rounded-2xl bg-[#EEF2FF]/70 border border-[#C7C4D8]/60 text-slate-800 space-y-4 text-center animate-in fade-in">
+            <div className="w-12 h-12 rounded-2xl bg-teal-100 text-[#4F46E5] mx-auto flex items-center justify-center">
               <Mail className="w-6 h-6" />
             </div>
             <div className="space-y-1.5">
@@ -422,7 +514,7 @@ export default function AuthPage({
                 type="button"
                 disabled={resendingVerification}
                 onClick={() => handleResendVerification(verificationSentEmail)}
-                className="w-full py-2.5 rounded-xl bg-[#49BBBD] hover:bg-[#3DA5A7] text-white font-bold text-xs transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3DA5A7] text-white font-bold text-xs transition-colors shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {resendingVerification ? 'იგზავნება...' : 'ბმულის ხელახლა გაგზავნა'}
               </button>
@@ -456,7 +548,7 @@ export default function AuthPage({
                     setForgotSuccess(false);
                     setError('');
                   }}
-                  className="w-full py-2.5 rounded-xl bg-[#49BBBD] hover:bg-[#3DA5A7] text-white font-bold text-xs transition-colors shadow-sm mt-2 cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3DA5A7] text-white font-bold text-xs transition-colors shadow-sm mt-2 cursor-pointer"
                 >
                   ავტორიზაციაზე დაბრუნება
                 </button>
@@ -478,7 +570,7 @@ export default function AuthPage({
                         setEmail(e.target.value);
                       }}
                       placeholder="name@example.com"
-                      className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
+                      className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-[#F2F3FF]/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
                     />
                   </div>
                 </div>
@@ -486,7 +578,7 @@ export default function AuthPage({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-11 rounded-xl bg-[#49BBBD] hover:bg-[#3DA5A7] text-white font-bold text-sm transition-all shadow-[0_4px_15px_rgba(73,187,189,0.3)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full h-11 rounded-xl bg-[#4F46E5] hover:bg-[#3DA5A7] text-white font-bold text-sm transition-all shadow-[0_4px_15px_rgba(73,187,189,0.3)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? 'იგზავნება...' : 'აღდგენის ბმულის გაგზავნა'}
                 </button>
@@ -499,7 +591,7 @@ export default function AuthPage({
                       setError('');
                       setForgotSuccess(false);
                     }}
-                    className="text-xs font-semibold text-[#49BBBD] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-semibold text-[#4F46E5] hover:underline inline-flex items-center gap-1 cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>შესვლაზე დაბრუნება</span>
@@ -521,7 +613,7 @@ export default function AuthPage({
                   type="button"
                   onClick={() => setShowGoogleChooser(true)}
                   disabled={loading || googleLoading}
-                  className="w-full h-11 px-4 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 hover:border-[#49BBBD] text-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-all shadow-xs cursor-pointer"
+                  className="w-full h-11 px-4 rounded-xl border border-slate-200/90 bg-white hover:bg-[#F2F3FF] hover:border-[#49BBBD] text-slate-700 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2.5 transition-all shadow-xs cursor-pointer"
                 >
                   <GoogleIcon className="w-4 h-4 shrink-0" />
                   <span>{mode === 'login' ? 'Google-ით შესვლა' : 'Google-ით სწრაფი რეგისტრაცია'}</span>
@@ -561,7 +653,7 @@ export default function AuthPage({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="მაგ. დავით ბერიძე"
-                      className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
+                      className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-[#F2F3FF]/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
                     />
                   </div>
                 </div>
@@ -582,7 +674,7 @@ export default function AuthPage({
                       setEmail(e.target.value);
                     }}
                     placeholder="name@example.com"
-                    className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
+                    className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-[#F2F3FF]/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
                   />
                 </div>
               </div>
@@ -600,7 +692,7 @@ export default function AuthPage({
                         setError('');
                         setSuccessMsg('');
                       }}
-                      className="text-xs font-semibold text-[#49BBBD] hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[#4F46E5] hover:underline cursor-pointer"
                     >
                       დაგავიწყდათ?
                     </button>
@@ -615,7 +707,7 @@ export default function AuthPage({
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="•••••••• (მინიმუმ 6 სიმბოლო)"
-                    className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
+                    className="w-full h-11 pl-10 pr-10 rounded-xl border border-slate-200 bg-[#F2F3FF]/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
                   />
                   <button
                     type="button"
@@ -630,7 +722,7 @@ export default function AuthPage({
 
               {mode === 'register' && (
                 <div className="flex items-center gap-2 pt-0.5 text-[11px] text-slate-500">
-                  <ShieldCheck className="w-4 h-4 text-[#49BBBD] shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-[#4F46E5] shrink-0" />
                   <span>რეგისტრაცია უფასოა და იცავს თქვენს მონაცემებს.</span>
                 </div>
               )}
@@ -639,7 +731,7 @@ export default function AuthPage({
               <button
                 type="submit"
                 disabled={loading || googleLoading}
-                className="w-full h-11 rounded-xl font-bold text-sm text-white bg-[#49BBBD] hover:bg-[#3DA5A7] transition-all duration-200 shadow-[0_4px_15px_rgba(73,187,189,0.3)] hover:shadow-[0_6px_20px_rgba(73,187,189,0.4)] flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50 cursor-pointer pt-0.5"
+                className="w-full h-11 rounded-xl font-bold text-sm text-white bg-[#4F46E5] hover:bg-[#3DA5A7] transition-all duration-200 shadow-[0_4px_15px_rgba(73,187,189,0.3)] hover:shadow-[0_6px_20px_rgba(73,187,189,0.4)] flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50 cursor-pointer pt-0.5"
               >
                 {loading ? (
                   <div className="flex items-center gap-2">
@@ -672,7 +764,7 @@ export default function AuthPage({
                       setError('');
                       setSuccessMsg('');
                     }}
-                    className="font-bold text-[#49BBBD] hover:underline cursor-pointer"
+                    className="font-bold text-[#4F46E5] hover:underline cursor-pointer"
                   >
                     რეგისტრაცია
                   </button>
@@ -687,7 +779,7 @@ export default function AuthPage({
                       setError('');
                       setSuccessMsg('');
                     }}
-                    className="font-bold text-[#49BBBD] hover:underline cursor-pointer"
+                    className="font-bold text-[#4F46E5] hover:underline cursor-pointer"
                   >
                     შესვლა
                   </button>
@@ -697,6 +789,7 @@ export default function AuthPage({
           </>
         )}
       </div>
+    </div>
   );
 
   if (embedded) {
@@ -714,10 +807,10 @@ export default function AuthPage({
   }
 
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-gradient-to-b from-slate-50 via-teal-50/15 to-slate-100 flex flex-col justify-center items-center py-8 sm:py-12 px-4 sm:px-6 relative overflow-hidden">
+    <div className="min-h-screen pt-28 pb-16 bg-[#FAF8FF] flex flex-col justify-center items-center px-4 sm:px-6 relative overflow-hidden">
       {/* Subtle Ambient Background Glows */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[350px] bg-gradient-to-tr from-[#49BBBD]/15 via-[#23BDEE]/10 to-purple-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-6 left-6 w-64 h-64 bg-[#49BBBD]/8 rounded-full blur-2xl pointer-events-none" />
+      <div className="absolute bottom-6 left-6 w-64 h-64 bg-[#4F46E5]/8 rounded-full blur-2xl pointer-events-none" />
       <div className="absolute top-6 right-6 w-64 h-64 bg-[#2F327D]/5 rounded-full blur-2xl pointer-events-none" />
 
       {authCard}
@@ -725,7 +818,7 @@ export default function AuthPage({
       {/* Feature Highlights Pills Under Card */}
       <div className="relative z-10 mt-6 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs text-slate-500 font-medium px-4 max-w-lg mx-auto text-center">
         <div className="flex items-center gap-1.5 bg-white/60 backdrop-blur-xs px-3 py-1.5 rounded-full border border-slate-200/60 shadow-2xs">
-          <Video className="w-3.5 h-3.5 text-[#49BBBD]" />
+          <Video className="w-3.5 h-3.5 text-[#4F46E5]" />
           <span>Bunny CDN 1080p Ultra HD</span>
         </div>
         <div className="flex items-center gap-1.5 bg-white/60 backdrop-blur-xs px-3 py-1.5 rounded-full border border-slate-200/60 shadow-2xs">

@@ -45,5 +45,9 @@ public class LessonLearnDto
     public bool HasQuiz { get; set; } = false;
     public bool IsCompleted { get; set; }
     public int LastWatchedPositionSeconds { get; set; }
+    public double AverageRating { get; set; }
+    public int RatingsCount { get; set; }
+    public int? MyRating { get; set; }
+    public string? MyComment { get; set; }
     public List<LessonResourceDto> Resources { get; set; } = new();
 }

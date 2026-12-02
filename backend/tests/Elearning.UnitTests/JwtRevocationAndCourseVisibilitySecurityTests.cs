@@ -357,7 +357,9 @@ public class JwtRevocationAndCourseVisibilitySecurityTests
         nginx.Should().Contain("location = /api/instructor/media/upload-bunny");
 
         // General /api/ block must not allow 2048M uploads
-        var apiBlockStart = nginx.IndexOf("location /api/ {", StringComparison.Ordinal);
+        var apiBlockStart = nginx.IndexOf("location ^~ /api/ {", StringComparison.Ordinal);
+        if (apiBlockStart < 0) apiBlockStart = nginx.IndexOf("location /api/ {", StringComparison.Ordinal);
+        apiBlockStart.Should().BeGreaterThanOrEqualTo(0);
         var uploadsBlockStart = nginx.IndexOf("location ^~ /uploads/", StringComparison.Ordinal);
         var apiBlock = nginx.Substring(apiBlockStart, uploadsBlockStart - apiBlockStart);
         apiBlock.Should().NotContain("2048M");

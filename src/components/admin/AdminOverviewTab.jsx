@@ -52,7 +52,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
         {/* Role Distribution breakdown */}
-        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-5">
+        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-5">
           <h3 className="font-poppins font-bold text-lg text-totc-navy flex items-center gap-2">
             <Users className="w-5 h-5 text-indigo-600" />
             <span>პლატფორმის დემოგრაფია</span>
@@ -75,7 +75,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
               <span className="font-poppins font-black text-xl text-amber-700">{stats?.proSubscribers || 0}</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-teal-50/60 border border-teal-100/60 flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-[#EEF2FF]/60 border border-[#E2E8F0]/60 flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-teal-900">🏢 B2B ორგანიზაციები & სტუდენტები</p>
                 <p className="text-[11px] text-teal-700">{stats?.totalOrganizations || 0} ორგანიზაცია • აქტიური ადგილებით</p>
@@ -94,7 +94,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
         </div>
 
         {/* Recent Orders Overview */}
-        <div className="lg:col-span-2 bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-5">
+        <div className="lg:col-span-2 bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="font-poppins font-bold text-lg text-totc-navy flex items-center gap-2">
               <DollarSign className="w-5 h-5 text-emerald-600" />
@@ -114,13 +114,13 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
               const paidOrders = ordersList.filter(o => String(o.paymentStatus).toLowerCase() === 'paid');
               if (paidOrders.length === 0) {
                 return (
-                  <div className="p-8 text-center text-totc-gray text-xs bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
+                  <div className="p-8 text-center text-totc-gray text-xs bg-[#F2F3FF]/50 rounded-2xl border border-dashed border-[#E2E8F0]">
                     დადასტურებული ფინანსური ტრანზაქციები ჯერ არ არის.
                   </div>
                 );
               }
               return paidOrders.slice(0, 4).map(order => (
-                <div key={order.id} className="p-4 bg-gray-50/80 rounded-2xl border border-gray-100 flex items-center justify-between gap-4">
+                <div key={order.id} className="p-4 bg-[#F2F3FF]/80 rounded-2xl border border-[#E2E8F0] flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-totc-navy truncate">
                       {order.orderType === 'Subscription' ? '⭐ Pro გამოწერა' : order.itemTitle}
@@ -149,13 +149,13 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         
         {/* Widget 1: ტოპ კურსები ყურების დროის მიხედვით */}
-        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-5">
+        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 className="font-poppins font-bold text-lg text-totc-navy flex items-center gap-2">
               <Clock className="w-5 h-5 text-totc-teal shrink-0" />
               <span>ტოპ კურსები ყურების დროის მიხედვით</span>
             </h3>
-            <span className="self-start sm:self-auto text-xs font-bold text-totc-teal bg-teal-50 px-2.5 py-1 rounded-full border border-teal-100">
+            <span className="self-start sm:self-auto text-xs font-bold text-totc-teal bg-[#EEF2FF] px-2.5 py-1 rounded-full border border-[#E2E8F0]">
               ჯამში ⏱️ {formatDuration(totalPlatformSeconds, totalPlatformHours)}
             </span>
           </div>
@@ -178,7 +178,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
               const percent = Math.min(100, Math.round((currentMetric / maxMetric) * 100));
 
               return (
-                <div key={c.courseId || c.CourseId || idx} className="p-4 bg-gray-50/80 rounded-2xl border border-gray-100/80 space-y-2">
+                <div key={c.courseId || c.CourseId || idx} className="p-4 bg-[#F2F3FF]/80 rounded-2xl border border-[#E2E8F0]/80 space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
@@ -198,7 +198,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-teal-50 text-totc-teal border border-teal-200">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-black bg-[#EEF2FF] text-totc-teal border border-[#C7C4D8]/60">
                         ⏱️ {formatDuration(watchedSeconds, watchHours)}
                       </span>
                     </div>
@@ -215,7 +215,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
             })}
 
             {topCourses.length === 0 && (
-              <div className="p-8 text-center text-totc-gray text-xs bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
+              <div className="p-8 text-center text-totc-gray text-xs bg-[#F2F3FF]/50 rounded-2xl border border-dashed border-[#E2E8F0]">
                 ყურების დროის მონაცემები ჯერ არ არის დაფიქსირებული.
               </div>
             )}
@@ -223,7 +223,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
         </div>
 
         {/* Widget 2: ლექტორების საათობრივი სააბონენტო ფონდი */}
-        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-5">
+        <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 className="font-poppins font-bold text-lg text-totc-navy flex items-center gap-2">
               <Award className="w-5 h-5 text-purple-600 shrink-0" />
@@ -247,7 +247,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
               const payout = Number(inst.estimatedPayoutFromPool ?? inst.EstimatedPayoutFromPool ?? 0).toFixed(2);
 
               return (
-                <div key={inst.instructorId || inst.InstructorId || idx} className="p-4 bg-gray-50/80 rounded-2xl border border-gray-100/80 space-y-2">
+                <div key={inst.instructorId || inst.InstructorId || idx} className="p-4 bg-[#F2F3FF]/80 rounded-2xl border border-[#E2E8F0]/80 space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-totc-navy truncate">
@@ -278,7 +278,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
             })}
 
             {instructorShares.length === 0 && (
-              <div className="p-8 text-center text-totc-gray text-xs bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
+              <div className="p-8 text-center text-totc-gray text-xs bg-[#F2F3FF]/50 rounded-2xl border border-dashed border-[#E2E8F0]">
                 სააბონენტო ფონდის განაწილების მონაცემები ჯერ არ არის დაფიქსირებული.
               </div>
             )}

@@ -200,7 +200,7 @@ export default function InvitePage({
 
   if (loading) {
     return (
-      <div className="pt-28 pb-24 bg-[#F8FAFC] min-h-screen">
+      <div className="pt-28 pb-24 bg-[#FAF8FF] min-h-screen">
         <div className="max-w-xl mx-auto px-6 flex flex-col items-center justify-center min-h-[55vh] space-y-4">
           <div className="w-12 h-12 border-4 border-totc-teal border-t-transparent rounded-full animate-spin" />
           <p className="text-sm font-semibold text-totc-gray">
@@ -225,9 +225,9 @@ export default function InvitePage({
     const isAlreadyAccepted = !error && validation?.status === 'AlreadyAccepted';
 
     return (
-      <div className="pt-28 pb-24 bg-[#F8FAFC] min-h-screen">
+      <div className="pt-28 pb-24 bg-[#FAF8FF] min-h-screen">
         <div className="max-w-lg mx-auto px-6">
-          <div className="bg-white rounded-[28px] p-8 border border-gray-100 shadow-lg text-center space-y-6">
+          <div className="bg-white rounded-[28px] p-8 border border-[#E2E8F0] shadow-lg text-center space-y-6">
             <div className={`w-16 h-16 rounded-2xl border mx-auto flex items-center justify-center ${details.toneClass}`}>
               <StatusIcon className="w-8 h-8" />
             </div>
@@ -294,7 +294,7 @@ export default function InvitePage({
               <button
                 type="button"
                 onClick={() => setActivePage && setActivePage('home')}
-                className="px-5 py-3 rounded-full bg-white border border-gray-200 hover:bg-gray-50 text-totc-navy font-bold text-xs transition-colors inline-flex items-center gap-2 cursor-pointer"
+                className="px-5 py-3 rounded-full bg-white border border-[#E2E8F0] hover:bg-[#F2F3FF] text-totc-navy font-bold text-xs transition-colors inline-flex items-center gap-2 cursor-pointer"
               >
                 <Home className="w-4 h-4" />
                 <span>მთავარ გვერდზე დაბრუნება</span>
@@ -358,7 +358,7 @@ export default function InvitePage({
                   className={`px-2.5 py-1 rounded-full font-bold text-[11px] border ${
                     validation.orgRole === 'OrgAdmin'
                       ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
-                      : 'bg-teal-50 text-totc-teal border-teal-200'
+                      : 'bg-[#EEF2FF] text-totc-teal border-[#C7C4D8]/60'
                   }`}
                 >
                   {validation.orgRole || 'Employee'}

@@ -43,7 +43,7 @@ export function AdminBunnyTab({
 
       {/* Quick Specs Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs">
+        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-xs">
           <span className="text-[11px] font-bold text-totc-gray uppercase tracking-wider">ვიდეო ბიბლიოთეკის ID</span>
           <p className="font-poppins font-black text-xl text-totc-navy mt-1 font-mono">
             {bunnyConfig.libraryId || '805955'}
@@ -51,7 +51,7 @@ export function AdminBunnyTab({
           <p className="text-[10px] text-totc-gray mt-0.5">მიმაგრებული Bunny Stream ბიბლიოთეკა</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs">
+        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-xs">
           <span className="text-[11px] font-bold text-totc-gray uppercase tracking-wider">Edge Pull ზონა</span>
           <p className="font-poppins font-black text-xl text-totc-teal mt-1 font-mono">
             {bunnyConfig.pullZone || 'vz-f0959c15-d92'}
@@ -59,7 +59,7 @@ export function AdminBunnyTab({
           <p className="text-[10px] text-totc-gray mt-0.5">გლობალური Anycast CDN დისტრიბუცია</p>
         </div>
 
-        <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs">
+        <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-xs">
           <span className="text-[11px] font-bold text-totc-gray uppercase tracking-wider">CDN ჰოსტნეიმი</span>
           <p className="font-bold text-sm text-indigo-700 mt-1 font-mono truncate">
             {bunnyConfig.cdnHostname || 'vz-f0959c15-d92.b-cdn.net'}
@@ -69,8 +69,8 @@ export function AdminBunnyTab({
       </div>
 
       {/* Credentials & Test Form */}
-      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-100 pb-4">
+      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div>
             <h4 className="font-poppins font-bold text-lg text-totc-navy">Bunny Stream API პარამეტრები</h4>
             <p className="text-xs text-totc-gray">მართეთ და შეამოწმეთ კავშირი TOTC LMS-სა და Bunny.net-ს შორის.</p>
@@ -128,7 +128,7 @@ export function AdminBunnyTab({
                 value={bunnyConfig.libraryId}
                 onChange={(e) => setBunnyConfig({ ...bunnyConfig, libraryId: e.target.value })}
                 placeholder="805955"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-totc-teal outline-none text-xs font-mono text-totc-navy font-semibold"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs font-mono text-totc-navy font-semibold"
               />
             </div>
 
@@ -141,7 +141,7 @@ export function AdminBunnyTab({
                 value={bunnyConfig.cdnHostname}
                 onChange={(e) => setBunnyConfig({ ...bunnyConfig, cdnHostname: e.target.value })}
                 placeholder="vz-f0959c15-d92.b-cdn.net"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-totc-teal outline-none text-xs font-mono text-totc-navy font-semibold"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs font-mono text-totc-navy font-semibold"
               />
             </div>
           </div>
@@ -156,7 +156,7 @@ export function AdminBunnyTab({
                 value={bunnyConfig.pullZone}
                 onChange={(e) => setBunnyConfig({ ...bunnyConfig, pullZone: e.target.value })}
                 placeholder="vz-f0959c15-d92"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-totc-teal outline-none text-xs font-mono text-totc-navy font-semibold"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs font-mono text-totc-navy font-semibold"
               />
             </div>
 
@@ -179,7 +179,7 @@ export function AdminBunnyTab({
                 value={bunnyConfig.apiKey || ''}
                 onChange={(e) => setBunnyConfig({ ...bunnyConfig, apiKey: e.target.value })}
                 placeholder="ჩასვით API გასაღები dash.bunny.net-დან"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-totc-teal outline-none text-xs font-mono text-totc-navy font-semibold"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs font-mono text-totc-navy font-semibold"
               />
             </div>
           </div>

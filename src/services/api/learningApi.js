@@ -66,6 +66,20 @@ export const learningApi = {
       method: 'DELETE',
     });
   },
+
+  async getLessonRating(lessonId) {
+    return request(`/lessons/${lessonId}/rating`);
+  },
+
+  async rateLesson(lessonId, { rating, comment } = {}) {
+    return request(`/lessons/${lessonId}/rating`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        rating,
+        ...(comment !== undefined ? { comment } : {}),
+      }),
+    });
+  },
 };
 
 export const quizzesApi = {

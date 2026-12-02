@@ -18,19 +18,22 @@ public class InstructorCoursesController : BaseApiController
     private readonly IMediaService _mediaService;
     private readonly IBunnyStreamService _bunnyStreamService;
     private readonly IWatchTimeService _watchTimeService;
+    private readonly IServiceScopeFactory _scopeFactory;
 
     public InstructorCoursesController(
         IInstructorCourseService instructorCourseService,
         ICourseService courseService, 
         IMediaService mediaService,
         IBunnyStreamService bunnyStreamService,
-        IWatchTimeService watchTimeService)
+        IWatchTimeService watchTimeService,
+        IServiceScopeFactory scopeFactory)
     {
         _instructorCourseService = instructorCourseService;
         _courseService = courseService;
         _mediaService = mediaService;
         _bunnyStreamService = bunnyStreamService;
         _watchTimeService = watchTimeService;
+        _scopeFactory = scopeFactory;
     }
 
     /// <summary>
@@ -85,6 +88,7 @@ public class InstructorCoursesController : BaseApiController
         try
         {
             var resultDto = await _instructorCourseService.CreateFullCourseAsync(CurrentUserId ?? Guid.Empty, CurrentUserEmail, IsAdmin, dto);
+            TriggerBackgroundCourseVideoAnalysis(resultDto.Id, CurrentUserId ?? Guid.Empty);
             return CreatedAtAction(nameof(CoursesController.GetCourseById), "Courses", new { id = resultDto.Id }, resultDto);
         }
         catch (UnauthorizedAccessException ex)
@@ -319,6 +323,7 @@ public class InstructorCoursesController : BaseApiController
         try
         {
             var resultDto = await _instructorCourseService.UpdateFullCourseAsync(id, CurrentUserId ?? Guid.Empty, CurrentUserEmail, IsAdmin, dto);
+            TriggerBackgroundCourseVideoAnalysis(resultDto.Id, CurrentUserId ?? Guid.Empty);
             return Ok(resultDto);
         }
         catch (KeyNotFoundException ex)
@@ -333,5 +338,24 @@ public class InstructorCoursesController : BaseApiController
         {
             return BadRequest(new { message = ex.Message });
         }
+    }
+
+    private void TriggerBackgroundCourseVideoAnalysis(Guid courseId, Guid triggeredByUserId)
+    {
+        if (courseId == Guid.Empty || triggeredByUserId == Guid.Empty) return;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var aiService = scope.ServiceProvider.GetRequiredService<IAiAssistantService>();
+                await aiService.PreAnalyzeCourseVideosAsync(courseId, triggeredByUserId);
+            }
+            catch
+            {
+                // Background pre-analysis failure should never affect course persistence response
+            }
+        });
     }
 }

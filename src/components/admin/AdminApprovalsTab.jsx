@@ -12,7 +12,7 @@ export function AdminApprovalsTab({
 }) {
   return (
     <div className="space-y-6">
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="font-poppins font-bold text-xl text-totc-navy flex items-center gap-2">
@@ -30,7 +30,7 @@ export function AdminApprovalsTab({
       </div>
 
       {pendingCourses.length === 0 ? (
-        <div className="py-16 text-center space-y-3 bg-slate-50 rounded-2xl border border-gray-100">
+        <div className="py-16 text-center space-y-3 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]">
           <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
             <CheckCircle className="w-6 h-6" />
           </div>
@@ -50,7 +50,7 @@ export function AdminApprovalsTab({
                 <img
                   src={course.thumbnailUrl || '/assets/explore_row_1.png'}
                   alt={course.title}
-                  className="w-20 h-14 sm:w-28 sm:h-20 rounded-xl object-cover shrink-0 border border-gray-200 shadow-sm"
+                  className="w-20 h-14 sm:w-28 sm:h-20 rounded-xl object-cover shrink-0 border border-[#E2E8F0] shadow-sm"
                 />
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -112,7 +112,7 @@ export function AdminApprovalsTab({
     </div>
 
     {/* Instructor Course Deletion Requests Section */}
-    <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6">
+    <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h3 className="font-poppins font-bold text-xl text-totc-navy flex items-center gap-2">
@@ -127,14 +127,14 @@ export function AdminApprovalsTab({
         <span className={`px-3 py-1.5 rounded-full font-black text-xs border ${
           deletionRequests.length > 0
             ? 'bg-red-50 border-red-200 text-red-700'
-            : 'bg-slate-50 border-gray-200 text-slate-500'
+            : 'bg-[#F2F3FF] border-[#E2E8F0] text-slate-500'
         }`}>
           {deletionRequests.length} მოთხოვნა
         </span>
       </div>
 
       {deletionRequests.length === 0 ? (
-        <div className="py-10 text-center space-y-2 bg-slate-50 rounded-2xl border border-gray-100">
+        <div className="py-10 text-center space-y-2 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]">
           <p className="text-xs text-totc-gray">
             ამჟამად კურსის წაშლის მოთხოვნები არ არის.
           </p>
@@ -150,14 +150,14 @@ export function AdminApprovalsTab({
                 <img
                   src={course.thumbnailUrl || '/assets/explore_row_1.png'}
                   alt={course.title}
-                  className="w-20 h-14 sm:w-24 sm:h-16 rounded-xl object-cover shrink-0 border border-gray-200 shadow-sm"
+                  className="w-20 h-14 sm:w-24 sm:h-16 rounded-xl object-cover shrink-0 border border-[#E2E8F0] shadow-sm"
                 />
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="px-2.5 py-0.5 rounded-full bg-red-600 text-white font-black text-[10px] tracking-wide uppercase">
                       წაშლის მოთხოვნა
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-teal-50 text-totc-teal font-bold text-[10px] border border-teal-200">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-totc-teal font-bold text-[10px] border border-[#C7C4D8]/60">
                       {course.studentsCount || 0} ჩაწერილი სტუდენტი
                     </span>
                   </div>

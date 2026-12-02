@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { 
   Users, BookOpen, DollarSign, Star, Plus, Video, 
   CheckCircle, Trash2, Sparkles, Eye, EyeOff, Layers, 
@@ -8,8 +8,10 @@ import {
 import { api } from '../services/api';
 import { useSettings } from '../context/SettingsContext';
 import { InstructorFinanceTab } from '../components/instructor/InstructorFinanceTab';
+import TotcPortalShell from '../components/common/TotcPortalShell';
+import { useLessonRatingsLive } from '../hooks/useLessonRatingsLive';
 
-export default function InstructorDashboardPage({ currentUser, setActivePage, setSelectedCourse, onEditCourse }) {
+export default function InstructorDashboardPage({ currentUser, setActivePage, setSelectedCourse, onEditCourse, onLogout }) {
   const { settings } = useSettings();
   const referralShare = settings?.instructorReferralShare ?? 80;
   const organicShare = settings?.instructorOrganicShare ?? 60;
@@ -47,6 +49,37 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
   useEffect(() => {
     loadInstructorData();
   }, []);
+
+  const refreshTimeoutRef = useRef(null);
+  const [recentRatedCourseId, setRecentRatedCourseId] = useState(null);
+
+  const handleLiveLessonRating = useCallback((payload) => {
+    const targetCourseId = payload?.courseId ? String(payload.courseId).toLowerCase() : null;
+    if (targetCourseId) {
+      setRecentRatedCourseId(targetCourseId);
+      setTimeout(() => setRecentRatedCourseId((prev) => (prev === targetCourseId ? null : prev)), 3000);
+    }
+
+    clearTimeout(refreshTimeoutRef.current);
+    refreshTimeoutRef.current = setTimeout(async () => {
+      try {
+        const latest = await api.instructor.getMyCourses();
+        if (latest) {
+          setSummary(latest);
+        }
+      } catch {
+        // Keep existing summary on transient failure
+      }
+    }, 250);
+  }, []);
+
+  useEffect(() => () => clearTimeout(refreshTimeoutRef.current), []);
+
+  const { sseStatus: ratingSseStatus } = useLessonRatingsLive({
+    courseId: null,
+    enabled: true,
+    onRatingUpdate: handleLiveLessonRating,
+  });
 
   // Handle toggling publish state
   const handleTogglePublish = async (courseId, currentPublished) => {
@@ -97,12 +130,53 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
 
   const courses = summary?.courses || [];
 
+  const availableBalance = Number(summary?.availableBalance ?? summary?.totalRevenue ?? 0);
+
   return (
-    <div className="pt-28 pb-24 bg-[#F8FAFC] min-h-screen">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12">
+    <TotcPortalShell
+      variant="instructor"
+      activeNavId={activeTab === 'finance' ? 'finance' : 'overview'}
+      onSelectNav={(id) => {
+        if (id === 'finance') setActiveTab('finance');
+        else setActiveTab('courses');
+      }}
+      currentUser={currentUser}
+      setActivePage={setActivePage}
+      onLogout={onLogout}
+      searchPlaceholder="სწრაფი ძებნა (კურსები, სტუდენტები)..."
+      headerActions={
+        <button
+          type="button"
+          onClick={() => setActivePage('create-course')}
+          className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          <span>ახალი კურსის შექმნა</span>
+        </button>
+      }
+      sidebarFooter={
+        <div className="flex flex-col gap-3 p-3.5 bg-white rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+          <div className="flex items-center justify-between text-[11px] font-semibold">
+            <span className="text-[#464555]">ხელმისაწვდომი ბალანსი</span>
+            <span className="w-2 h-2 rounded-full bg-[#006C49]" />
+          </div>
+          <div className="text-lg font-extrabold text-[#131B2E]">
+            {availableBalance.toLocaleString()} ₾
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('finance')}
+            className="w-full py-2 rounded-lg bg-[#E2E7FF] hover:bg-[#DAE2FD] text-[#3525CD] text-xs font-bold transition-colors cursor-pointer"
+          >
+            გამოტანა / Withdraw
+          </button>
+        </div>
+      }
+    >
+      <div className="max-w-[1440px] mx-auto">
         
         {/* Header */}
-        <div className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-6 sm:p-8 rounded-[28px] border border-gray-100 shadow-sm">
+        <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-6 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-sm">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
@@ -158,7 +232,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
         {/* Instructor Metrics & Watch Time Telemetry */}
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4 sm:gap-6 mb-12">
           {/* My Courses */}
-          <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
+          <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
               <BookOpen className="w-6 h-6" />
             </div>
@@ -172,7 +246,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
           </div>
 
           {/* Total Lectures Count */}
-          <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
+          <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
               <Video className="w-6 h-6" />
             </div>
@@ -186,8 +260,8 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
           </div>
 
           {/* Enrolled Students */}
-          <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-teal-50 flex items-center justify-center text-totc-teal shrink-0">
+          <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] flex items-center justify-center text-totc-teal shrink-0">
               <Users className="w-6 h-6" />
             </div>
             <div>
@@ -200,7 +274,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
           </div>
 
           {/* Revenue */}
-          <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
+          <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
               <DollarSign className="w-6 h-6" />
             </div>
@@ -214,7 +288,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
           </div>
 
           {/* Watch Time Hours Card */}
-          <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
+          <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
               <Clock className="w-6 h-6" />
             </div>
@@ -232,7 +306,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
           </div>
 
           {/* Subscription Pool Share Card */}
-          <div className="bg-white p-6 rounded-[24px] border border-gray-100 shadow-sm flex items-center gap-4">
+          <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
             <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
               <Sparkles className="w-6 h-6" />
             </div>
@@ -253,7 +327,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
             className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 ${
               activeTab === 'courses'
                 ? 'bg-totc-navy text-white shadow-md'
-                : 'bg-white text-totc-gray hover:text-totc-navy hover:bg-gray-50 border border-gray-100'
+                : 'bg-white text-totc-gray hover:text-totc-navy hover:bg-[#F2F3FF] border border-[#E2E8F0]'
             }`}
           >
             <BookOpen className="w-4 h-4" />
@@ -270,7 +344,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
             className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 ${
               activeTab === 'finance'
                 ? 'bg-totc-navy text-white shadow-md'
-                : 'bg-white text-totc-gray hover:text-totc-navy hover:bg-gray-50 border border-gray-100'
+                : 'bg-white text-totc-gray hover:text-totc-navy hover:bg-[#F2F3FF] border border-[#E2E8F0]'
             }`}
           >
             <DollarSign className="w-4 h-4" />
@@ -285,24 +359,33 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
 
         {/* Curriculum Management Table */}
         {activeTab === 'courses' && (
-        <div className="bg-white rounded-[28px] border border-gray-100 shadow-sm overflow-hidden mb-12">
-          <div className="p-6 sm:p-8 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-[28px] border border-[#E2E8F0] shadow-sm overflow-hidden mb-12">
+          <div className="p-6 sm:p-8 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 className="font-poppins font-bold text-xl text-totc-navy">ჩემი შექმნილი კურსები</h3>
               <p className="text-xs text-totc-gray">მართეთ მოდულები, ვიდეო ლექციები, სტუდენტები და გამოქვეყნების სტატუსი.</p>
             </div>
-            <span className="text-xs font-bold text-totc-teal bg-teal-50 px-3 py-1.5 rounded-full">
-              {courses.length} კურსი
-            </span>
+            <div className="flex items-center gap-2">
+              {ratingSseStatus === 'live' && (
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#006C49] bg-[#ECFDF5] border border-[#10B981]/30 px-3 py-1.5 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
+                  LIVE რეიტინგები
+                </span>
+              )}
+              <span className="text-xs font-bold text-totc-teal bg-[#EEF2FF] px-3 py-1.5 rounded-full">
+                {courses.length} კურსი
+              </span>
+            </div>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-totc-gray">
-              <thead className="bg-gray-50/80 text-[10px] font-bold uppercase tracking-wider text-totc-navy border-b border-gray-100">
+              <thead className="bg-[#F2F3FF]/80 text-[10px] font-bold uppercase tracking-wider text-totc-navy border-b border-[#E2E8F0]">
                 <tr>
                   <th className="px-6 py-4">კურსი</th>
                   <th className="px-6 py-4">კატეგორია და დონე</th>
                   <th className="px-6 py-4">ლექციები</th>
+                  <th className="px-6 py-4">ლექციების რეიტინგი</th>
                   <th className="px-6 py-4">სტუდენტები</th>
                   <th className="px-6 py-4">ფასი</th>
                   <th className="px-6 py-4">შემოსავალი</th>
@@ -312,14 +395,14 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {courses.map((c) => (
-                  <tr key={c.id} className="hover:bg-slate-50/60 transition-colors">
+                  <tr key={c.id} className="hover:bg-[#F2F3FF]/60 transition-colors">
                     {/* Course Title & Thumbnail */}
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <img
                           src={c.thumbnailUrl || '/assets/explore_row_1.png'}
                           alt={c.title}
-                          className="w-12 h-9 rounded-lg object-cover shrink-0 border border-gray-200"
+                          className="w-12 h-9 rounded-lg object-cover shrink-0 border border-[#E2E8F0]"
                         />
                         <div className="min-w-0 max-w-xs">
                           <p className="font-bold text-totc-navy truncate flex items-center gap-1.5">
@@ -327,7 +410,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
                           </p>
                           <div className="flex items-center gap-2 mt-0.5">
                             <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded inline-flex items-center gap-1 ${
-                              c.isOpenAccess ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-amber-50 text-amber-700 border border-amber-200'
+                              c.isOpenAccess ? 'bg-[#EEF2FF] text-teal-700 border border-[#C7C4D8]/60' : 'bg-amber-50 text-amber-700 border border-amber-200'
                             }`}>
                               {c.isOpenAccess ? <Unlock className="w-2.5 h-2.5" /> : <Lock className="w-2.5 h-2.5" />}
                               <span>{c.isOpenAccess ? 'ღია წვდომა' : 'ეტაპობრივი'}</span>
@@ -355,9 +438,32 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
                       <p className="text-[10px] text-totc-gray">{c.sectionsCount} მოდული</p>
                     </td>
 
+                    {/* Live Lesson Ratings Metric */}
+                    <td className="px-6 py-4">
+                      {Number(c.lessonRatingsCount ?? 0) > 0 ? (
+                        <div className={`inline-flex flex-col gap-0.5 px-2.5 py-1.5 rounded-xl border transition-all ${
+                          recentRatedCourseId === String(c.id).toLowerCase()
+                            ? 'bg-[#ECFDF5] border-[#10B981]/50 ring-2 ring-[#10B981]/25'
+                            : 'bg-[#FFFBEB] border-[#F59E0B]/30'
+                        }`}>
+                          <span className="inline-flex items-center gap-1 font-bold text-[#131B2E] text-xs">
+                            <Star className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B]" />
+                            <span>{Number(c.lessonAverageRating ?? 0).toFixed(1)}</span>
+                          </span>
+                          <span className="text-[10px] font-semibold text-[#92400E]">
+                            {c.lessonRatingsCount} შეფასება
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-[#777587] font-medium">
+                          ჯერ არ შეფასებულა
+                        </span>
+                      )}
+                    </td>
+
                     {/* Students Count */}
                     <td className="px-6 py-4">
-                      <span className="font-bold text-totc-teal bg-teal-50 px-2.5 py-1 rounded-full text-[11px]">
+                      <span className="font-bold text-totc-teal bg-[#EEF2FF] px-2.5 py-1 rounded-full text-[11px]">
                         {c.studentsCount} სტუდენტი
                       </span>
                     </td>
@@ -443,7 +549,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
                             };
                             setActivePage('course-player', courseObj);
                           }}
-                          className="px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-totc-teal hover:text-white text-xs font-bold text-totc-teal transition-colors inline-flex items-center gap-1 shadow-2xs"
+                          className="px-3 py-1.5 rounded-lg bg-[#EEF2FF] hover:bg-totc-teal hover:text-white text-xs font-bold text-totc-teal transition-colors inline-flex items-center gap-1 shadow-2xs"
                           title="სასწავლო ოთახში გადასვლა"
                         >
                           <Video className="w-3.5 h-3.5" />
@@ -526,7 +632,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
       {/* Course Deletion Request Modal */}
       {deletionRequestCourse && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-[28px] max-w-md w-full p-6 sm:p-8 shadow-2xl border border-gray-100 space-y-5">
+          <div className="bg-white rounded-[28px] max-w-md w-full p-6 sm:p-8 shadow-2xl border border-[#E2E8F0] space-y-5">
             <div className="space-y-1.5">
               <div className="w-11 h-11 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mb-2">
                 <Trash2 className="w-5 h-5" />
@@ -546,7 +652,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
                 value={deletionReason}
                 onChange={(e) => setDeletionReason(e.target.value)}
                 placeholder="მაგ: კურსი მოძველდა და ჩანაცვლდა ახალი ვერსიით..."
-                className="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-totc-teal focus:outline-none text-xs text-totc-navy resize-none"
+                className="w-full px-4 py-3 rounded-2xl border border-[#E2E8F0] focus:border-totc-teal focus:outline-none text-xs text-totc-navy resize-none"
               />
             </div>
 
@@ -575,6 +681,6 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
           </div>
         </div>
       )}
-    </div>
+    </TotcPortalShell>
   );
 }

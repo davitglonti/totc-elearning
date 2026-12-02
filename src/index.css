@@ -5,8 +5,11 @@
 @tailwind utilities;
 
 @layer base {
-  html {
+  html,
+  body {
     scroll-behavior: smooth;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
@@ -33,14 +36,14 @@
    Matches Bunny Stream's sleek dark UI with vibrant teal highlights
    ========================================================================= */
 :root {
-  --plyr-color-main: #00CBB8;
-  --plyr-video-control-background-hover: #00CBB8;
+  --plyr-color-main: #4F46E5;
+  --plyr-video-control-background-hover: #4F46E5;
   --plyr-video-controls-background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.95) 100%);
   --plyr-control-radius: 8px;
   --plyr-control-spacing: 12px;
   --plyr-video-control-color: #F8FAFC;
   --plyr-video-control-color-hover: #FFFFFF;
-  --plyr-menu-background: rgba(30, 41, 59, 0.96);
+  --plyr-menu-background: rgba(19, 27, 46, 0.96);
   --plyr-menu-color: #F8FAFC;
   --plyr-menu-radius: 12px;
   --plyr-menu-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
@@ -55,7 +58,7 @@
 
 .bunny-stream-player .plyr {
   font-family: inherit;
-  border-radius: 24px;
+  border-radius: 16px;
   overflow: hidden;
   height: 100%;
   width: 100%;
@@ -63,8 +66,8 @@
 }
 
 .bunny-stream-player .plyr__control--overlaid {
-  background: #00CBB8 !important;
-  box-shadow: 0 0 35px rgba(0, 203, 184, 0.65);
+  background: #4F46E5 !important;
+  box-shadow: 0 0 35px rgba(79, 70, 229, 0.55);
   padding: 22px !important;
   border-radius: 9999px !important;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
@@ -75,9 +78,9 @@
 }
 
 .bunny-stream-player .plyr__control--overlaid:hover {
-  background: #00b3a2 !important;
+  background: #3525CD !important;
   transform: translate(-50%, -50%) scale(1.12);
-  box-shadow: 0 0 50px rgba(0, 203, 184, 0.9);
+  box-shadow: 0 0 50px rgba(79, 70, 229, 0.8);
 }
 
 .bunny-stream-player .plyr__control--overlaid svg {

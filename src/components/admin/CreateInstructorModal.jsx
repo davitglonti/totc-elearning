@@ -95,12 +95,12 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="bg-white rounded-[28px] max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-gray-100 max-h-[92vh] overflow-y-auto space-y-6 relative my-auto">
+      <div className="bg-white rounded-[28px] max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-[#E2E8F0] max-h-[92vh] overflow-y-auto space-y-6 relative my-auto">
         
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center text-totc-teal shrink-0">
+            <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] border border-[#E2E8F0] flex items-center justify-center text-totc-teal shrink-0">
               <UserPlus className="w-6 h-6" />
             </div>
             <div>
@@ -150,7 +150,7 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
                 placeholder="მაგ: გიორგი ბერიძე"
                 value={formData.fullName}
                 onChange={(e) => handleChange('fullName', e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium"
               />
             </div>
           </div>
@@ -168,7 +168,7 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
                 placeholder="მაგ: g.beridze@totc.edu.ge"
                 value={formData.email}
                 onChange={(e) => handleChange('email', e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium"
               />
             </div>
           </div>
@@ -196,7 +196,7 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
                 placeholder="მინიმუმ 6 სიმბოლო"
                 value={formData.password}
                 onChange={(e) => handleChange('password', e.target.value)}
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium font-mono"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium font-mono"
               />
               <button
                 type="button"
@@ -227,7 +227,7 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
                 placeholder="მაგ: Senior Fullstack Engineer & AI Researcher"
                 value={formData.headline}
                 onChange={(e) => handleChange('headline', e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium"
               />
             </div>
           </div>
@@ -245,14 +245,14 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
                   placeholder="https://images.unsplash.com/photo-..."
                   value={formData.avatarUrl}
                   onChange={(e) => handleChange('avatarUrl', e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium"
                 />
               </div>
               <img
                 src={formData.avatarUrl || '/assets/testimonial_avatar.png'}
                 alt="Avatar Preview"
                 onError={(e) => { e.target.src = '/assets/testimonial_avatar.png'; }}
-                className="w-10 h-10 rounded-full object-cover border-2 border-totc-teal/40 shrink-0 bg-gray-50"
+                className="w-10 h-10 rounded-full object-cover border-2 border-totc-teal/40 shrink-0 bg-[#F2F3FF]"
               />
             </div>
           </div>
@@ -269,13 +269,13 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
                 placeholder="მოკლე ინფორმაცია ინსტრუქტორის შესახებ..."
                 value={formData.bio}
                 onChange={(e) => handleChange('bio', e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium resize-none"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium resize-none"
               />
             </div>
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#E2E8F0]">
             <button
               type="button"
               onClick={onClose}
@@ -287,7 +287,7 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-full text-xs font-bold bg-totc-teal hover:bg-[#3da8aa] text-white shadow-md hover:shadow-lg transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="px-6 py-2.5 rounded-full text-xs font-bold bg-totc-teal hover:bg-[#3525CD] text-white shadow-md hover:shadow-lg transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <>
