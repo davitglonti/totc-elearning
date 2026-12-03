@@ -112,14 +112,12 @@ public class WatchTimeService : IWatchTimeService
             lessonId,
             watchedSeconds,
             currentPositionSeconds,
+            trackPersonalSeconds: isInstructorOrAdmin,
             now);
 
         if (isInstructorOrAdmin || !hasCourseAccess)
         {
-            if (!_context.Database.IsRelational())
-            {
-                await _context.SaveChangesAsync();
-            }
+            await _context.SaveChangesAsync();
 
             return new RecordWatchTimeResponseDto
             {
@@ -240,10 +238,12 @@ public class WatchTimeService : IWatchTimeService
         Guid lessonId,
         int watchedSeconds,
         int? currentPositionSeconds,
+        bool trackPersonalSeconds,
         DateTime now)
     {
         var hasExplicitPosition = currentPositionSeconds.HasValue && currentPositionSeconds.Value >= 0;
         var explicitPosition = hasExplicitPosition ? currentPositionSeconds!.Value : 0;
+        var personalDelta = trackPersonalSeconds ? watchedSeconds : 0;
 
         if (_context.Database.IsRelational())
         {
@@ -253,9 +253,11 @@ public class WatchTimeService : IWatchTimeService
             var updatedProgressRows = hasExplicitPosition
                 ? await progressQuery.ExecuteUpdateAsync(s => s
                     .SetProperty(lp => lp.LastWatchedPositionSeconds, explicitPosition)
+                    .SetProperty(lp => lp.PersonalWatchedSeconds, lp => lp.PersonalWatchedSeconds + personalDelta)
                     .SetProperty(lp => lp.UpdatedAt, (DateTime?)now))
                 : await progressQuery.ExecuteUpdateAsync(s => s
                     .SetProperty(lp => lp.LastWatchedPositionSeconds, lp => lp.LastWatchedPositionSeconds + watchedSeconds)
+                    .SetProperty(lp => lp.PersonalWatchedSeconds, lp => lp.PersonalWatchedSeconds + personalDelta)
                     .SetProperty(lp => lp.UpdatedAt, (DateTime?)now));
 
             if (updatedProgressRows == 0)
@@ -266,6 +268,7 @@ public class WatchTimeService : IWatchTimeService
                     UserId = userId,
                     LessonId = lessonId,
                     LastWatchedPositionSeconds = initialPos,
+                    PersonalWatchedSeconds = personalDelta,
                     IsCompleted = false
                 };
                 _context.LessonProgresses.Add(progress);
@@ -286,6 +289,7 @@ public class WatchTimeService : IWatchTimeService
             existingProgress.LastWatchedPositionSeconds = hasExplicitPosition
                 ? explicitPosition
                 : existingProgress.LastWatchedPositionSeconds + watchedSeconds;
+            existingProgress.PersonalWatchedSeconds += personalDelta;
             existingProgress.UpdatedAt = now;
             return existingProgress.LastWatchedPositionSeconds;
         }
@@ -296,6 +300,7 @@ public class WatchTimeService : IWatchTimeService
             UserId = userId,
             LessonId = lessonId,
             LastWatchedPositionSeconds = createdPos,
+            PersonalWatchedSeconds = personalDelta,
             IsCompleted = false
         });
         return createdPos;
@@ -366,15 +371,34 @@ public class WatchTimeService : IWatchTimeService
             .Where(w => w.UserId == userId)
             .ToListAsync();
 
-        var totalSeconds = records.Sum(r => r.WatchedSeconds);
+        var personalProgressSeconds = await _context.LessonProgresses
+            .AsNoTracking()
+            .Where(lp => lp.UserId == userId && lp.PersonalWatchedSeconds > 0 && lp.Lesson != null && lp.Lesson.Section != null)
+            .Select(lp => new
+            {
+                CourseId = lp.Lesson!.Section!.CourseId,
+                Seconds = lp.PersonalWatchedSeconds
+            })
+            .ToListAsync();
+
+        var secondsByCourse = new Dictionary<Guid, int>();
+        foreach (var r in records)
+        {
+            secondsByCourse[r.CourseId] = secondsByCourse.GetValueOrDefault(r.CourseId) + r.WatchedSeconds;
+        }
+        foreach (var p in personalProgressSeconds)
+        {
+            secondsByCourse[p.CourseId] = secondsByCourse.GetValueOrDefault(p.CourseId) + p.Seconds;
+        }
+
+        var totalSeconds = secondsByCourse.Values.Sum();
         var totalHours = Math.Round((double)totalSeconds / 3600.0, 1);
 
-        var courseGroups = records
-            .GroupBy(r => r.CourseId)
-            .Select(g => new
+        var courseGroups = secondsByCourse
+            .Select(kv => new
             {
-                CourseId = g.Key,
-                Seconds = g.Sum(x => x.WatchedSeconds)
+                CourseId = kv.Key,
+                Seconds = kv.Value
             })
             .OrderByDescending(x => x.Seconds)
             .ToList();

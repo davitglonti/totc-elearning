@@ -92,6 +92,7 @@ public class EnrollmentService : IEnrollmentService
 
             foreach (var c in otherCourses)
             {
+                enrolledCourseIds.Add(c.Id);
                 var allLessonIds = c.Sections.SelectMany(s => s.Lessons).Select(l => l.Id).ToList();
                 var totalLessons = allLessonIds.Count;
                 var completedCount = allLessonIds.Count(id => userLessonProgresses.Contains(id));
@@ -109,6 +110,78 @@ public class EnrollmentService : IEnrollmentService
                     ProgressPercentage = percentage,
                     IsCompleted = totalLessons > 0 && completedCount == totalLessons,
                     IsProAccess = true
+                });
+            }
+        }
+
+        // Also include courses where the user has active progress, watch time, certificates, or course projects (e.g. Admin/Author learning without an explicit Enrollment row)
+        var progressCourseIds = await _context.LessonProgresses
+            .AsNoTracking()
+            .Where(lp => lp.UserId == userId && lp.Lesson != null && lp.Lesson.Section != null)
+            .Select(lp => lp.Lesson!.Section!.CourseId)
+            .Distinct()
+            .ToListAsync();
+        var watchCourseIds = await _context.WatchTimeRecords
+            .AsNoTracking()
+            .Where(w => w.UserId == userId)
+            .Select(w => w.CourseId)
+            .Distinct()
+            .ToListAsync();
+        var certCourseIds = await _context.Certificates
+            .AsNoTracking()
+            .Where(cert => cert.UserId == userId)
+            .Select(cert => cert.CourseId)
+            .Distinct()
+            .ToListAsync();
+        var projectCourseIds = await _context.StudentCourseProjects
+            .AsNoTracking()
+            .Where(p => p.UserId == userId)
+            .Select(p => p.CourseId)
+            .Distinct()
+            .ToListAsync();
+
+        var activeCourseIds = progressCourseIds
+            .Concat(watchCourseIds)
+            .Concat(certCourseIds)
+            .Concat(projectCourseIds)
+            .Where(id => !enrolledCourseIds.Contains(id))
+            .Distinct()
+            .ToList();
+
+        if (activeCourseIds.Count > 0)
+        {
+            var isAdminUser = user?.Role == UserRole.Admin;
+            var activeCourses = await _context.Courses
+                .AsNoTracking()
+                .Include(c => c.Instructor)
+                .Include(c => c.Sections).ThenInclude(s => s.Lessons)
+                .Where(c => !c.IsDeleted && activeCourseIds.Contains(c.Id))
+                .ToListAsync();
+
+            foreach (var c in activeCourses)
+            {
+                var isPublishedApproved = c.IsPublished && string.Equals(c.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase);
+                var isAuthor = c.InstructorId == userId;
+                var hasAccess = isAdminUser || isAuthor || (isPublishedApproved && await _courseAccessService.HasCourseAccessAsync(userId, c.Id));
+                if (!hasAccess) continue;
+
+                var allLessonIds = c.Sections.SelectMany(s => s.Lessons).Select(l => l.Id).ToList();
+                var totalLessons = allLessonIds.Count;
+                var completedCount = allLessonIds.Count(id => userLessonProgresses.Contains(id));
+                var percentage = totalLessons > 0 ? (int)Math.Round((double)completedCount / totalLessons * 100) : 0;
+
+                result.Add(new MyCourseDto
+                {
+                    CourseId = c.Id,
+                    Title = c.Title,
+                    ThumbnailUrl = c.ThumbnailUrl,
+                    InstructorName = c.Instructor?.FullName ?? string.Empty,
+                    EnrolledAt = DateTime.UtcNow,
+                    CompletedLessonsCount = completedCount,
+                    TotalLessonsCount = totalLessons,
+                    ProgressPercentage = percentage,
+                    IsCompleted = certCourseIds.Contains(c.Id) || (totalLessons > 0 && completedCount == totalLessons),
+                    IsProAccess = isAdminUser || isSubscribed || hasAllOrgCourses || selectedOrgCourseIds.Contains(c.Id)
                 });
             }
         }

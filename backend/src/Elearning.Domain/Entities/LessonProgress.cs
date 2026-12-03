@@ -15,5 +15,6 @@ public class LessonProgress : BaseEntity
 
     public bool IsCompleted { get; set; } = false;
     public int LastWatchedPositionSeconds { get; set; } = 0;
+    public int PersonalWatchedSeconds { get; set; } = 0;
     public DateTime? CompletedAt { get; set; }
 }

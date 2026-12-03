@@ -242,26 +242,26 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               )}
             </div>
 
-            <h1 className="font-poppins font-bold text-3xl sm:text-4xl text-totc-navy">
+            <h1 className="font-poppins font-bold text-2xl sm:text-3xl lg:text-4xl text-totc-navy">
               გამარჯობა, {currentUser?.fullName || 'სტუდენტო'}! 👋
             </h1>
-            <p className="font-poppins text-totc-gray text-base">
+            <p className="font-poppins text-totc-gray text-sm sm:text-base">
               განაგრძეთ სწავლა იქიდან, სადაც გაჩერდით და მიაღწიეთ ახალ შედეგებს.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
             <button
               onClick={() => setActivePage('courses')}
-              className="px-6 py-3 rounded-full font-semibold text-sm bg-totc-teal text-white hover:bg-totc-teal-dark transition-all shadow-sm hover:shadow flex items-center gap-2"
+              className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold text-xs sm:text-sm bg-[#4F46E5] text-white hover:bg-[#3525CD] transition-all shadow-sm hover:shadow flex items-center gap-2 whitespace-nowrap cursor-pointer"
             >
-              <Compass className="w-4 h-4" />
-              კურსების კატალოგი
+              <Compass className="w-4 h-4 shrink-0" />
+              <span>კურსების კატალოგი</span>
             </button>
             {!currentUser?.isSubscribed && !currentUser?.hasActiveOrganizationAccess && (
               <button
                 onClick={() => setActivePage('membership')}
-                className="px-6 py-3 rounded-full font-semibold text-sm bg-white border border-[#E2E8F0] text-totc-navy hover:bg-[#F2F3FF] transition-all shadow-sm"
+                className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold text-xs sm:text-sm bg-white border border-[#E2E8F0] text-totc-navy hover:bg-[#F2F3FF] transition-all shadow-sm whitespace-nowrap cursor-pointer"
               >
                 Pro პაკეტზე გადასვლა
               </button>
@@ -270,62 +270,47 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
         </div>
 
         {/* 4 Learning Metrics Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-10">
-          <div className="bg-white p-6 rounded-[22px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] flex items-center justify-center text-totc-teal shrink-0">
-              <BookOpen className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">ჩემი კურსები</p>
-              <h3 className="font-poppins font-bold text-2xl text-totc-navy">{totalEnrolled}</h3>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-[22px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500 shrink-0">
-              <Clock className="w-6 h-6" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-8">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5 sm:gap-4">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#EEF2FF] flex items-center justify-center text-[#4F46E5] shrink-0">
+              <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">სასწავლო დრო</p>
-              <h3 className="font-poppins font-bold text-2xl text-totc-navy flex items-center gap-1.5">
-                <span>
-                  ⏱️ {(() => {
-                    const sec = Number(watchStats?.totalWatchSeconds ?? watchStats?.TotalWatchSeconds ?? 0);
-                    if (sec > 0) {
-                      if (sec >= 3600) return `${(sec / 3600).toFixed(1)} სთ`;
-                      const mins = Math.floor(sec / 60);
-                      const remSec = sec % 60;
-                      if (mins > 0) return remSec > 0 ? `${mins} წთ ${remSec} წმ` : `${mins} წთ`;
-                      return `${sec} წმ`;
-                    }
-                    const hrs = watchStats?.totalWatchHours ?? watchStats?.TotalWatchHours;
-                    return hrs != null ? `${Number(hrs).toFixed(1)} სთ` : `${estimatedHours} სთ`;
-                  })()}
-                </span>
-              </h3>
-              {(watchStats?.mostWatchedCourseTitle || watchStats?.MostWatchedCourseTitle || watchStats?.mostActiveCourseTitle || watchStats?.MostActiveCourseTitle) ? (
-                <div
-                  className="mt-1.5 flex items-center gap-1"
-                  title={`ყველაზე აქტიური კურსი: ${watchStats.mostWatchedCourseTitle || watchStats.MostWatchedCourseTitle || watchStats.mostActiveCourseTitle || watchStats.MostActiveCourseTitle}`}
-                >
-                  <span className="text-[10px] text-totc-gray font-medium shrink-0">აქტიური:</span>
-                  <span className="inline-block max-w-[140px] truncate text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EEF2FF] text-totc-teal border border-[#C7C4D8]/60">
-                    {watchStats.mostWatchedCourseTitle || watchStats.MostWatchedCourseTitle || watchStats.mostActiveCourseTitle || watchStats.MostActiveCourseTitle}
-                  </span>
-                </div>
-              ) : (
-                <p className="text-[11px] text-totc-gray mt-0.5">აქტიური ყურების დრო</p>
-              )}
+              <p className="text-[11px] sm:text-xs font-semibold text-[#777587] uppercase tracking-wider truncate">ჩემი კურსები</p>
+              <h3 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] mt-0.5">{totalEnrolled}</h3>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-[22px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500 shrink-0">
-              <CheckCircle className="w-6 h-6" />
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5 sm:gap-4">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500 shrink-0">
+              <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">გავლილი ლექციები</p>
-              <h3 className="font-poppins font-bold text-2xl text-totc-navy">{totalCompletedLessons}</h3>
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-[#777587] uppercase tracking-wider truncate">სასწავლო დრო</p>
+              <h3 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] mt-0.5 whitespace-nowrap">
+                {(() => {
+                  const sec = Number(watchStats?.totalWatchSeconds ?? watchStats?.TotalWatchSeconds ?? 0);
+                  if (sec > 0) {
+                    if (sec >= 3600) return `${(sec / 3600).toFixed(1)} სთ`;
+                    const mins = Math.floor(sec / 60);
+                    const remSec = sec % 60;
+                    if (mins > 0) return remSec > 0 ? `${mins} წთ ${remSec} წმ` : `${mins} წთ`;
+                    return `${sec} წმ`;
+                  }
+                  const hrs = watchStats?.totalWatchHours ?? watchStats?.TotalWatchHours;
+                  return hrs != null ? `${Number(hrs).toFixed(1)} სთ` : `${estimatedHours} სთ`;
+                })()}
+              </h3>
+            </div>
+          </div>
+
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5 sm:gap-4">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-[#006C49] shrink-0">
+              <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-[#777587] uppercase tracking-wider truncate">გავლილი ლექციები</p>
+              <h3 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] mt-0.5">{totalCompletedLessons}</h3>
             </div>
           </div>
 
@@ -335,15 +320,15 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               const el = document.getElementById('dashboard-tabs-section');
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="bg-white p-6 rounded-[22px] border border-[#E2E8F0] shadow-sm flex items-center gap-4 cursor-pointer hover:border-amber-400/60 transition-all hover:shadow group"
+            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5 sm:gap-4 cursor-pointer hover:border-[#4F46E5]/40 transition-all hover:shadow-sm group"
             title="დააწკაპუნეთ სერტიფიკატების ჩამონათვალზე გადასასვლელად"
           >
-            <div className="w-12 h-12 rounded-2xl bg-purple-50 group-hover:bg-purple-100 flex items-center justify-center text-purple-500 shrink-0 transition-colors">
-              <Award className="w-6 h-6" />
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-50 group-hover:bg-purple-100 flex items-center justify-center text-purple-600 shrink-0 transition-colors">
+              <Award className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div>
-              <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">სერტიფიკატები</p>
-              <h3 className="font-poppins font-bold text-2xl text-totc-navy">{certificates.length || completedCount}</h3>
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold text-[#777587] uppercase tracking-wider truncate">სერტიფიკატები</p>
+              <h3 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] mt-0.5">{certificates.length || completedCount}</h3>
             </div>
           </div>
         </div>
@@ -397,68 +382,16 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
         )}
 
         {/* Course Catalog Filter & Search Bar */}
-        <div id="dashboard-tabs-section" className="bg-white rounded-[24px] p-6 border border-[#E2E8F0] shadow-sm mb-8 space-y-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            
-            {/* Filter Tabs */}
-            <div className="flex items-center gap-2 p-1 bg-gray-100 rounded-full self-start sm:self-auto flex-wrap">
-              <button
-                onClick={() => setActiveTab('all')}
-                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
-                  activeTab === 'all'
-                    ? 'bg-totc-teal text-white shadow-sm'
-                    : 'text-totc-gray hover:text-totc-navy'
-                }`}
-              >
-                ყველა კურსი ({courses.length})
-              </button>
-              <button
-                onClick={() => setActiveTab('in-progress')}
-                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
-                  activeTab === 'in-progress'
-                    ? 'bg-totc-teal text-white shadow-sm'
-                    : 'text-totc-gray hover:text-totc-navy'
-                }`}
-              >
-                მიმდინარე ({inProgressCount})
-              </button>
-              <button
-                onClick={() => setActiveTab('completed')}
-                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
-                  activeTab === 'completed'
-                    ? 'bg-totc-teal text-white shadow-sm'
-                    : 'text-totc-gray hover:text-totc-navy'
-                }`}
-              >
-                დასრულებული ({completedCount})
-              </button>
-              <button
-                onClick={() => setActiveTab('certificates')}
-                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 ${
-                  activeTab === 'certificates'
-                    ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm'
-                    : 'text-totc-gray hover:text-amber-600'
-                }`}
-              >
-                <Award className="w-4 h-4" />
-                <span>სერტიფიკატები ({certificates.length || completedCount})</span>
-              </button>
-              <button
-                onClick={() => setActiveTab('orders')}
-                className={`px-5 py-2 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 ${
-                  activeTab === 'orders'
-                    ? 'bg-totc-navy text-white shadow-sm'
-                    : 'text-totc-gray hover:text-totc-navy'
-                }`}
-              >
-                <Receipt className="w-4 h-4" />
-                <span>შესყიდვები & დაბრუნება ({orders.length})</span>
-              </button>
+        <div id="dashboard-tabs-section" className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E2E8F0] shadow-xs mb-6 space-y-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-[#131B2E]">ჩემი სასწავლო პროგრამები</h2>
+              <p className="text-[11px] text-[#777587]">კურსები, სერტიფიკატები და შესყიდვების ისტორია</p>
             </div>
 
             {/* Search Input */}
-            <div className="relative w-full md:w-72">
-              <Search className="w-4 h-4 text-totc-gray absolute left-4 top-1/2 -translate-y-1/2" />
+            <div className="relative w-full sm:w-72">
+              <Search className="w-4 h-4 text-[#777587] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 placeholder={
@@ -470,9 +403,65 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                 }
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-11 pr-4 py-2.5 rounded-full bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-totc-navy focus:outline-none focus:border-totc-teal focus:bg-white transition-colors"
+                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-xs sm:text-sm text-[#131B2E] focus:outline-none focus:border-[#4F46E5] focus:bg-white transition-colors"
               />
             </div>
+          </div>
+
+          {/* Filter Tabs (Clean Single-Row Scrollable Strip) */}
+          <div className="flex items-center gap-1.5 p-1.5 bg-[#F2F3FF] border border-[#E2E8F0] rounded-xl overflow-x-auto no-scrollbar">
+            <button
+              onClick={() => setActiveTab('all')}
+              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'all'
+                  ? 'bg-[#4F46E5] text-white shadow-sm'
+                  : 'text-[#464555] hover:text-[#131B2E] hover:bg-white/60'
+              }`}
+            >
+              ყველა კურსი ({courses.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('in-progress')}
+              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'in-progress'
+                  ? 'bg-[#4F46E5] text-white shadow-sm'
+                  : 'text-[#464555] hover:text-[#131B2E] hover:bg-white/60'
+              }`}
+            >
+              მიმდინარე ({inProgressCount})
+            </button>
+            <button
+              onClick={() => setActiveTab('completed')}
+              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'completed'
+                  ? 'bg-[#4F46E5] text-white shadow-sm'
+                  : 'text-[#464555] hover:text-[#131B2E] hover:bg-white/60'
+              }`}
+            >
+              დასრულებული ({completedCount})
+            </button>
+            <button
+              onClick={() => setActiveTab('certificates')}
+              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'certificates'
+                  ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm'
+                  : 'text-[#464555] hover:text-amber-600 hover:bg-white/60'
+              }`}
+            >
+              <Award className="w-3.5 h-3.5 shrink-0" />
+              <span>სერტიფიკატები ({certificates.length || completedCount})</span>
+            </button>
+            <button
+              onClick={() => setActiveTab('orders')}
+              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'orders'
+                  ? 'bg-[#131B2E] text-white shadow-sm'
+                  : 'text-[#464555] hover:text-[#131B2E] hover:bg-white/60'
+              }`}
+            >
+              <Receipt className="w-3.5 h-3.5 shrink-0" />
+              <span>შესყიდვები &amp; დაბრუნება ({orders.length})</span>
+            </button>
           </div>
         </div>
 
@@ -1041,20 +1030,20 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
               <button
                 onClick={() => setActivePage('courses')}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full font-bold text-sm bg-totc-teal text-white hover:bg-totc-teal-dark transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-[#4F46E5] text-white hover:bg-[#3525CD] transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
               >
-                <Compass className="w-4 h-4" />
+                <Compass className="w-4 h-4 shrink-0" />
                 <span>კურსების დათვალიერება</span>
               </button>
 
               <button
                 onClick={() => setActivePage('membership')}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full font-bold text-sm bg-totc-orange text-white hover:bg-[#e07f04] transition-all shadow-md flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-totc-orange text-white hover:bg-[#e07f04] transition-all shadow-md flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
               >
-                <Sparkles className="w-4 h-4" />
+                <Sparkles className="w-4 h-4 shrink-0" />
                 <span>Pro გამოწერაზე გადასვლა</span>
               </button>
             </div>

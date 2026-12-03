@@ -288,4 +288,48 @@ public class WatchTimeTests
         studentDto!.TotalWatchHours.Should().Be(1.0);
         studentDto.MostWatchedCourseTitle.Should().Be("Classical Mechanics");
     }
+
+    [Fact]
+    public async Task AdminOrAuthorWatchTime_UpdatesPersonalStudyStatsAndMyCourses_WithoutPollutingPayoutPool()
+    {
+        using var context = CreateInMemoryDbContext();
+        var watchService = new WatchTimeService(context);
+        var enrollmentService = new EnrollmentService(context);
+
+        var instructor = new User { Id = Guid.NewGuid(), FullName = "Inst", Email = "inst-track@totc.com", Role = UserRole.Instructor };
+        var admin = new User { Id = Guid.NewGuid(), FullName = "Admin Learner", Email = "admin-track@totc.com", Role = UserRole.Admin };
+        var course = new Course
+        {
+            Id = Guid.NewGuid(),
+            Title = "ვინ არის ვებ დეველოპერი",
+            InstructorId = instructor.Id,
+            IsPublished = true,
+            ApprovalStatus = "Approved"
+        };
+        var section = new Section { Id = Guid.NewGuid(), Title = "Mod 1", CourseId = course.Id };
+        var lesson = new Lesson { Id = Guid.NewGuid(), Title = "Lesson 1", SectionId = section.Id };
+
+        context.Users.AddRange(instructor, admin);
+        context.Courses.Add(course);
+        context.Sections.Add(section);
+        context.Lessons.Add(lesson);
+        await context.SaveChangesAsync();
+
+        var r1 = await watchService.RecordWatchTimeAsync(admin.Id, course.Id, lesson.Id, 15, 15);
+        var r2 = await watchService.RecordWatchTimeAsync(admin.Id, course.Id, lesson.Id, 15, 30);
+
+        r1.RecordedSeconds.Should().Be(0);
+        r2.RecordedSeconds.Should().Be(0);
+
+        var stats = await watchService.GetStudentWatchStatsAsync(admin.Id);
+        stats.TotalWatchSeconds.Should().Be(30);
+        stats.MostWatchedCourseTitle.Should().Be("ვინ არის ვებ დეველოპერი");
+
+        var myCourses = await enrollmentService.GetUserCoursesAsync(admin.Id);
+        myCourses.Should().ContainSingle(c => c.CourseId == course.Id && c.Title == "ვინ არის ვებ დეველოპერი");
+
+        // Payout pools remain untouched
+        var analytics = await watchService.GetAdminWatchTimeAnalyticsAsync(customPoolAmount: 1000m);
+        analytics.TotalPlatformWatchSeconds.Should().Be(0);
+    }
 }
