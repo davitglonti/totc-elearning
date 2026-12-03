@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   HelpCircle, Clock, BookOpen, Award, Timer, ShieldCheck, 
   ShieldAlert, Lock, Play, EyeOff, AlertTriangle, Minimize2, 
-  Maximize2, Check, X, AlertCircle, ArrowRight, RefreshCw, Sparkles, Bot 
+  Maximize2, Check, X, AlertCircle, ArrowLeft, ArrowRight, RefreshCw, Sparkles, Bot 
 } from 'lucide-react';
 import { api } from '../../services/api';
 
@@ -37,11 +37,16 @@ export function ExamEnvironmentView({
   const [aiExplanation, setAiExplanation] = useState('');
   const [loadingAiExplain, setLoadingAiExplain] = useState(false);
   const [aiExplainError, setAiExplainError] = useState('');
+  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
 
   useEffect(() => {
     setAiExplanation('');
     setAiExplainError('');
   }, [quizResult, activeLesson?.id]);
+
+  useEffect(() => {
+    setCurrentQuestionIdx(0);
+  }, [activeLesson?.id, quizData?.id, isExamStarted]);
 
   const wrongFeedbacks = (quizResult?.questionFeedbacks || []).filter(f => !f.isCorrect);
 
@@ -366,35 +371,90 @@ export function ExamEnvironmentView({
         )}
       </div>
 
-      {/* Questions List with Anti-Copy & Anti-Selection Protection */}
-      <div 
-        className="space-y-6 select-none"
-        style={{ userSelect: 'none', WebkitUserSelect: 'none', MozUserSelect: 'none' }}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          triggerProctorToast('🚫 მარჯვენა ღილაკის კონტექსტური მენიუ დაბლოკილია საგამოცდო რეჟიმში');
-        }}
-        onCopy={(e) => {
-          e.preventDefault();
-          triggerProctorToast('🚫 ტექსტის კოპირება დაბლოკილია საგამოცდო რეჟიმში');
-        }}
-        onCut={(e) => {
-          e.preventDefault();
-          triggerProctorToast('🚫 ამოჭრა დაბლოკილია');
-        }}
-        onPaste={(e) => {
-          e.preventDefault();
-          triggerProctorToast('🚫 ჩასმა დაბლოკილია');
-        }}
-      >
-        {quizData.questions.map((q, qIndex) => {
-          const selectedOptId = selectedAnswers[q.id];
-          const feedback = quizResult?.questionFeedbacks?.find(f => f.questionId === q.id);
+      {/* Step-by-Step Single Question View with Anti-Copy & Anti-Selection Protection */}
+      {(() => {
+        const questions = quizData?.questions || [];
+        const totalQuestions = questions.length;
+        const safeIdx = Math.min(Math.max(0, currentQuestionIdx), Math.max(0, totalQuestions - 1));
+        const q = questions[safeIdx];
+        const answeredCount = questions.filter((item) => selectedAnswers?.[item.id] !== undefined).length;
+        const progressPct = totalQuestions > 0 ? Math.round(((safeIdx + 1) / totalQuestions) * 100) : 0;
 
-          return (
+        if (!q) return null;
+
+        const selectedOptId = selectedAnswers[q.id];
+        const feedback = quizResult?.questionFeedbacks?.find(f => f.questionId === q.id);
+
+        return (
+          <div
+            className="space-y-4 select-none"
+            style={{ userSelect: 'none', WebkitUserSelect: 'none', MozUserSelect: 'none' }}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              triggerProctorToast('🚫 მარჯვენა ღილაკის კონტექსტური მენიუ დაბლოკილია საგამოცდო რეჟიმში');
+            }}
+            onCopy={(e) => {
+              e.preventDefault();
+              triggerProctorToast('🚫 ტექსტის კოპირება დაბლოკილია საგამოცდო რეჟიმში');
+            }}
+            onCut={(e) => {
+              e.preventDefault();
+              triggerProctorToast('🚫 ამოჭრა დაბლოკილია');
+            }}
+            onPaste={(e) => {
+              e.preventDefault();
+              triggerProctorToast('🚫 ჩასმა დაბლოკილია');
+            }}
+          >
+            {/* Progress & Question Number Pills */}
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                <span className="text-[#3525CD]">
+                  კითხვა {safeIdx + 1} / {totalQuestions}
+                </span>
+                <span className="text-[#464555]">
+                  პასუხგაცემულია: <strong className="text-[#131B2E]">{answeredCount}</strong> / {totalQuestions}
+                </span>
+              </div>
+              <div className="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#4F46E5] rounded-full transition-all duration-300"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+                {questions.map((item, idx) => {
+                  const isCurrent = idx === safeIdx;
+                  const isAnswered = selectedAnswers?.[item.id] !== undefined;
+                  const itemFeedback = quizResult?.questionFeedbacks?.find(f => f.questionId === item.id);
+                  let pillClass = 'bg-white border-[#E2E8F0] text-[#464555] hover:border-[#4F46E5]/40';
+                  if (itemFeedback) {
+                    pillClass = itemFeedback.isCorrect
+                      ? (isCurrent ? 'bg-[#006C49] border-[#006C49] text-white' : 'bg-[#ECFDF5] border-[#006C49]/40 text-[#006C49]')
+                      : (isCurrent ? 'bg-red-600 border-red-600 text-white' : 'bg-red-50 border-red-300 text-[#93000A]');
+                  } else if (isCurrent) {
+                    pillClass = 'bg-[#4F46E5] border-[#4F46E5] text-white shadow-xs';
+                  } else if (isAnswered) {
+                    pillClass = 'bg-[#ECFDF5] border-[#006C49]/35 text-[#006C49]';
+                  }
+                  return (
+                    <button
+                      key={item.id || idx}
+                      type="button"
+                      onClick={() => setCurrentQuestionIdx(idx)}
+                      className={`w-8 h-8 rounded-lg border text-xs font-bold shrink-0 flex items-center justify-center transition-all cursor-pointer ${pillClass}`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Single Focused Question Card */}
             <div
-              key={q.id || qIndex}
-              className={`p-5 rounded-2xl border transition-all ${
+              key={q.id || safeIdx}
+              className={`p-4 sm:p-6 rounded-2xl border transition-all animate-in fade-in duration-150 ${
                 feedback
                   ? feedback.isCorrect
                     ? 'bg-emerald-50 border-emerald-400'
@@ -403,16 +463,16 @@ export function ExamEnvironmentView({
               }`}
             >
               <div className="flex items-start gap-3 mb-4">
-                <span className="w-6 h-6 rounded-full bg-[#EEF2FF] border border-[#4F46E5]/25 text-[#4F46E5] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                  {qIndex + 1}
+                <span className="w-7 h-7 rounded-full bg-[#EEF2FF] border border-[#4F46E5]/25 text-[#4F46E5] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  {safeIdx + 1}
                 </span>
-                <h4 className="font-bold text-sm text-[#131B2E] leading-snug">
+                <h4 className="font-bold text-sm sm:text-base text-[#131B2E] leading-snug">
                   {q.questionText}
                 </h4>
               </div>
 
               {/* Options */}
-              <div className="space-y-2.5 pl-9">
+              <div className="space-y-2.5 sm:pl-10">
                 {q.options?.map((opt) => {
                   const isSelected = selectedOptId === opt.id;
                   const isCorrectAnswer = feedback && feedback.correctOptionId === opt.id;
@@ -421,21 +481,22 @@ export function ExamEnvironmentView({
                   return (
                     <button
                       key={opt.id}
+                      type="button"
                       disabled={quizResult !== null || examTerminated}
                       onClick={() => handleSelectOption(q.id, opt.id)}
-                      className={`w-full text-left p-3.5 rounded-xl border text-xs font-medium transition-all flex items-center justify-between cursor-pointer ${
+                      className={`w-full text-left p-3.5 rounded-xl border text-xs sm:text-[13px] font-medium transition-all flex items-center justify-between gap-2 cursor-pointer ${
                         isCorrectAnswer
                           ? 'bg-[#ECFDF5] border-[#006C49] text-[#006C49] font-bold'
                           : isSelectedWrong
                           ? 'bg-red-50 border-red-500 text-[#93000A] font-bold'
                           : isSelected
                           ? 'bg-[#4F46E5] border-[#4F46E5] text-white shadow-sm font-semibold'
-                          : 'bg-[#EAEDFF] border-[#E2E8F0] text-[#131B2E] hover:bg-[#DCE2FF] hover:border-[#4F46E5]/40'
+                          : 'bg-white border-[#E2E8F0] text-[#131B2E] hover:bg-[#EAEDFF] hover:border-[#4F46E5]/40'
                       }`}
                     >
                       <span>{opt.optionText}</span>
-                      {isCorrectAnswer && <Check className="w-4 h-4 text-emerald-400" />}
-                      {isSelectedWrong && <X className="w-4 h-4 text-red-400" />}
+                      {isCorrectAnswer && <Check className="w-4 h-4 text-[#006C49] shrink-0" />}
+                      {isSelectedWrong && <X className="w-4 h-4 text-red-600 shrink-0" />}
                     </button>
                   );
                 })}
@@ -446,16 +507,44 @@ export function ExamEnvironmentView({
                 <div className={`mt-4 p-3 rounded-xl text-xs flex items-start gap-2 ${
                   feedback.isCorrect
                     ? 'bg-emerald-500/10 text-[#006C49] border border-emerald-500/20'
-                    : 'bg-red-500/10 text-red-300 border border-red-500/20'
+                    : 'bg-red-50 text-[#93000A] border border-red-300'
                 }`}>
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span><strong>ახსნა-განმარტება:</strong> {feedback.explanation}</span>
                 </div>
               )}
             </div>
-          );
-        })}
-      </div>
+
+            {/* Step Navigation Controls */}
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setCurrentQuestionIdx(Math.max(0, safeIdx - 1))}
+                disabled={safeIdx === 0}
+                className="px-4 py-2.5 rounded-full bg-white hover:bg-[#F2F3FF] border border-[#E2E8F0] text-xs font-bold text-[#131B2E] inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>წინა</span>
+              </button>
+
+              {safeIdx < totalQuestions - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setCurrentQuestionIdx(Math.min(totalQuestions - 1, safeIdx + 1))}
+                  className="px-5 py-2.5 rounded-full bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors"
+                >
+                  <span>შემდეგი</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              ) : (
+                <span className="text-[11px] font-semibold text-[#464555]">
+                  ბოლო კითხვა ({totalQuestions}/{totalQuestions})
+                </span>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Quiz Action / Result Summary */}
       <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[#E2E8F0]">
@@ -562,8 +651,8 @@ export function ExamEnvironmentView({
       )}
 
       {aiExplanation && (
-        <div className="p-5 rounded-2xl bg-teal-950/40 border border-totc-teal/40 space-y-2 animate-in fade-in duration-200">
-          <div className="flex items-center gap-2 text-xs font-bold text-totc-cyan">
+        <div className="p-5 rounded-2xl bg-[#EEF2FF] border border-[#4F46E5]/30 space-y-2 animate-in fade-in duration-200">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#4F46E5]">
             <Bot className="w-4 h-4" />
             <span>AI შეცდომების ანალიზი და ახსნა</span>
           </div>
