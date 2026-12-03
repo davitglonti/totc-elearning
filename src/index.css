@@ -111,3 +111,11 @@
 .bunny-stream-player .plyr__menu__container .plyr__control[role="menuitemradio"][aria-checked="true"]::before {
   background: #00CBB8;
 }
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
