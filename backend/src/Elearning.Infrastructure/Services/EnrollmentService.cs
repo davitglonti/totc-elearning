@@ -69,7 +69,7 @@ public class EnrollmentService : IEnrollmentService
                 CompletedLessonsCount = completedCount,
                 TotalLessonsCount = totalLessons,
                 ProgressPercentage = percentage,
-                IsCompleted = e.IsCompleted || (totalLessons > 0 && completedCount == totalLessons),
+                IsCompleted = totalLessons > 0 ? completedCount == totalLessons : e.IsCompleted,
                 IsProAccess = isSubscribed || hasAllOrgCourses || selectedOrgCourseIds.Contains(e.CourseId)
             });
         }
@@ -180,7 +180,7 @@ public class EnrollmentService : IEnrollmentService
                     CompletedLessonsCount = completedCount,
                     TotalLessonsCount = totalLessons,
                     ProgressPercentage = percentage,
-                    IsCompleted = certCourseIds.Contains(c.Id) || (totalLessons > 0 && completedCount == totalLessons),
+                    IsCompleted = totalLessons > 0 && completedCount == totalLessons,
                     IsProAccess = isAdminUser || isSubscribed || hasAllOrgCourses || selectedOrgCourseIds.Contains(c.Id)
                 });
             }

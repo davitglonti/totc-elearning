@@ -267,4 +267,40 @@ public class AuthServiceTests
         await act.Should().ThrowAsync<UnauthorizedAccessException>()
             .WithMessage("*Invalid email*password*");
     }
+
+    [Fact]
+    public async Task RegisterAsync_WhenEmailVerificationDisabled_IssuesTokenAndAllowsImmediateLogin()
+    {
+        var noVerifyConfig = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Jwt:Secret"] = "super_secret_test_key_with_at_least_32_characters!!",
+                ["Auth:RequireEmailVerification"] = "false"
+            })
+            .Build();
+
+        var authNoVerify = new AuthService(_context, _tokenServiceMock.Object, noVerifyConfig);
+
+        var reg = await authNoVerify.RegisterAsync(new RegisterDto
+        {
+            FullName = "Instant Student",
+            Email = "instant@example.com",
+            Password = "SecurePassword123!",
+            Role = UserRole.Student
+        });
+
+        reg.RequiresEmailVerification.Should().BeFalse();
+        reg.Token.Should().Be("mock_jwt_token_xyz");
+
+        var dbUser = await _context.Users.FirstAsync(u => u.Email == "instant@example.com");
+        dbUser.IsEmailVerified.Should().BeTrue();
+        dbUser.EmailVerificationTokenHash.Should().BeNull();
+
+        var login = await authNoVerify.LoginAsync(new LoginDto
+        {
+            Email = "instant@example.com",
+            Password = "SecurePassword123!"
+        });
+        login.Token.Should().Be("mock_jwt_token_xyz");
+    }
 }

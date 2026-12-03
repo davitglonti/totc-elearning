@@ -50,6 +50,9 @@ public class AuthService : IAuthService
     {
     }
 
+    private bool IsEmailVerificationRequired() =>
+        !bool.TryParse(_configuration["Auth:RequireEmailVerification"], out var required) || required;
+
     private class NullEmailService : IEmailService
     {
         public Task SendPasswordResetEmailAsync(string toEmail, string resetToken, string recipientName) => Task.CompletedTask;
@@ -78,11 +81,17 @@ public class AuthService : IAuthService
         }
 
         var defaultAvatar = "/assets/testimonial_avatar.png";
+        var requireVerification = IsEmailVerificationRequired();
 
-        var tokenBytes = new byte[32];
-        RandomNumberGenerator.Fill(tokenBytes);
-        var rawVerificationToken = Convert.ToHexString(tokenBytes).ToLowerInvariant();
-        var verificationHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawVerificationToken))).ToLowerInvariant();
+        string? rawVerificationToken = null;
+        string? verificationHash = null;
+        if (requireVerification)
+        {
+            var tokenBytes = new byte[32];
+            RandomNumberGenerator.Fill(tokenBytes);
+            rawVerificationToken = Convert.ToHexString(tokenBytes).ToLowerInvariant();
+            verificationHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawVerificationToken))).ToLowerInvariant();
+        }
 
         var user = new User
         {
@@ -96,17 +105,30 @@ public class AuthService : IAuthService
             Education = null,
             Experience = null,
             Website = dto.Website?.Trim(),
-            IsEmailVerified = false,
+            IsEmailVerified = !requireVerification,
             EmailVerificationTokenHash = verificationHash,
-            EmailVerificationTokenExpiresAt = DateTime.UtcNow.AddHours(24)
+            EmailVerificationTokenExpiresAt = requireVerification ? DateTime.UtcNow.AddHours(24) : null
         };
 
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
+        if (!requireVerification)
+        {
+            await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
+            var immediateToken = _tokenService.GenerateToken(user);
+            return new AuthResponseDto
+            {
+                Token = immediateToken,
+                RequiresEmailVerification = false,
+                Message = "რეგისტრაცია წარმატებით დასრულდა.",
+                User = await MapToProfileAsync(user)
+            };
+        }
+
         try
         {
-            await _emailService.SendEmailVerificationAsync(user.Email, rawVerificationToken, user.FullName);
+            await _emailService.SendEmailVerificationAsync(user.Email, rawVerificationToken!, user.FullName);
         }
         catch (Exception ex)
         {
@@ -130,7 +152,8 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException("Invalid email address or password.");
         }
 
-        if (!user.IsEmailVerified)
+        var requireVerification = IsEmailVerificationRequired();
+        if (requireVerification && !user.IsEmailVerified)
         {
             throw new UnauthorizedAccessException("გთხოვთ ჯერ დაადასტუროთ თქვენი ელ-ფოსტა. შეამოწმეთ შემოსული წერილები ან მოითხოვეთ ახალი ბმული.");
         }

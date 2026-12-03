@@ -77,6 +77,7 @@ services:
       - Email__SmtpUser=${Email__SmtpUser:-}
       - Email__SmtpPassword=${Email__SmtpPassword:-}
       - Email__EnableSsl=${Email__EnableSsl:-true}
+      - Auth__RequireEmailVerification=${Auth__RequireEmailVerification:-false}
       - Admin__Email=${Admin__Email:-}
       - Admin__Password=${Admin__Password:-}
     volumes:
