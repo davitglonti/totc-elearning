@@ -8,6 +8,7 @@ using Elearning.Infrastructure.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace Elearning.API.Controllers;
@@ -31,6 +32,7 @@ public class CorporateInquiriesController : BaseApiController
     /// </summary>
     [HttpPost]
     [AllowAnonymous]
+    [EnableRateLimiting("payment-policy")]
     [ProducesResponseType(typeof(CorporateInquiryDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateInquiry([FromBody] CreateCorporateInquiryDto dto)

@@ -110,9 +110,9 @@ public class AuthController : BaseApiController
         {
             return BadRequest(new { message = ex.Message });
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return BadRequest(new { message = $"Google authentication error: {ex.Message}" });
+            return BadRequest(new { message = "Google-ით ავტორიზაცია ვერ განხორციელდა. გთხოვთ სცადოთ ხელახლა." });
         }
     }
 

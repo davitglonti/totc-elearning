@@ -129,16 +129,11 @@ public class PaymentsController : BaseApiController
 
         if (string.IsNullOrWhiteSpace(configuredSecret))
         {
-            var isProduction = _configuration["ASPNETCORE_ENVIRONMENT"]?.Equals("Production", StringComparison.OrdinalIgnoreCase) ?? false;
-            if (isProduction)
+            return StatusCode(StatusCodes.Status500InternalServerError, new
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new
-                {
-                    error = "ConfigurationError",
-                    message = "Payment gateway webhook secret is not configured on the server."
-                });
-            }
-            configuredSecret = "dev_webhook_secret_not_for_prod";
+                error = "ConfigurationError",
+                message = "Payment gateway webhook secret is not configured on the server."
+            });
         }
 
         var signatureHeader = Request.Headers["Stripe-Signature"].FirstOrDefault()

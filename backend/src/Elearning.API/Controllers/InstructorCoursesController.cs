@@ -236,6 +236,8 @@ public class InstructorCoursesController : BaseApiController
     /// Upload course thumbnail image or generic lecture attachment to local storage.
     /// </summary>
     [HttpPost("media/upload")]
+    [RequestSizeLimit(209715200)] // 200 MB limit for media/attachment uploads
+    [RequestFormLimits(MultipartBodyLengthLimit = 209715200)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UploadMedia(IFormFile file, [FromQuery] bool isPublic = false)
@@ -258,6 +260,7 @@ public class InstructorCoursesController : BaseApiController
     /// </summary>
     [HttpPost("media/upload-bunny")]
     [RequestSizeLimit(2147483648)] // 2 GB limit for raw 4K/1080p lesson video
+    [RequestFormLimits(MultipartBodyLengthLimit = 2147483648)]
     [ProducesResponseType(typeof(BunnyUploadResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> UploadVideoToBunny(IFormFile file, [FromForm] string? title = null)

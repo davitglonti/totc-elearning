@@ -60,18 +60,18 @@ if (builder.Environment.IsDevelopment())
 builder.Configuration.AddEnvironmentVariables();
 builder.Configuration.AddCommandLine(hostArgs);
 
-// Configure Kestrel to support large video file uploads (up to 2 GB)
+// Configure Kestrel global request limit (20 MB default; video upload endpoints override per-action)
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.Limits.MaxRequestBodySize = 2147483648; // 2 GB
+    options.Limits.MaxRequestBodySize = 20 * 1024 * 1024; // 20 MB
 });
 
-// Configure FormOptions for multipart video uploads
+// Configure FormOptions default multipart limit (20 MB; video/media upload actions override via [RequestFormLimits])
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(options =>
 {
-    options.MultipartBodyLengthLimit = 2147483648; // 2 GB
-    options.ValueLengthLimit = int.MaxValue;
-    options.MultipartHeadersLengthLimit = int.MaxValue;
+    options.MultipartBodyLengthLimit = 20 * 1024 * 1024; // 20 MB
+    options.ValueLengthLimit = 4 * 1024 * 1024;
+    options.MultipartHeadersLengthLimit = 64 * 1024;
 });
 
 // 1. Configure & Validate Database Connection Security
@@ -206,20 +206,27 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 
-// 4. Configure CORS
-var defaultOrigins = new List<string>
+// 4. Configure CORS (localhost origins allowed only in Development)
+var allowedOrigins = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+if (builder.Environment.IsDevelopment())
 {
-    "http://localhost",
-    "http://localhost:80",
-    "https://localhost",
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:5174",
-    "http://127.0.0.1:5174",
-    "http://localhost:5175",
-    "http://127.0.0.1:5175",
-    "http://localhost:3000"
-};
+    foreach (var devOrigin in new[]
+    {
+        "http://localhost",
+        "http://localhost:80",
+        "https://localhost",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+        "http://localhost:5175",
+        "http://127.0.0.1:5175",
+        "http://localhost:3000"
+    })
+    {
+        allowedOrigins.Add(devOrigin);
+    }
+}
 
 var configuredOrigins = builder.Configuration["Cors:AllowedOrigins"];
 if (!string.IsNullOrWhiteSpace(configuredOrigins))
@@ -227,29 +234,25 @@ if (!string.IsNullOrWhiteSpace(configuredOrigins))
     var extraOrigins = configuredOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     foreach (var origin in extraOrigins)
     {
-        if (!defaultOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase))
-        {
-            defaultOrigins.Add(origin);
-        }
+        allowedOrigins.Add(origin);
     }
+}
+
+bool IsOriginAllowed(string? origin)
+{
+    if (string.IsNullOrWhiteSpace(origin)) return false;
+    if (builder.Environment.IsDevelopment() && Uri.TryCreate(origin, UriKind.Absolute, out var uri))
+    {
+        if (uri.Host == "localhost" || uri.Host == "127.0.0.1") return true;
+    }
+    return allowedOrigins.Contains(origin);
 }
 
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins(defaultOrigins.ToArray())
-            .SetIsOriginAllowed(origin =>
-            {
-                if (builder.Environment.IsDevelopment())
-                {
-                    if (Uri.TryCreate(origin, UriKind.Absolute, out var uri))
-                    {
-                        return uri.Host == "localhost" || uri.Host == "127.0.0.1";
-                    }
-                }
-                return defaultOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase);
-            })
+        policy.SetIsOriginAllowed(IsOriginAllowed)
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
@@ -484,35 +487,48 @@ app.UseRouting();
 app.UseCors("AllowFrontend");
 app.UseRateLimiter();
 
-// 8. Protect sensitive file extensions from direct anonymous static serving (RFC 7807 403 Forbidden)
+// 8. Strict /uploads/ allowlist: allow only safe public raster images directly; block SVG/HTML/JS/PDF/ZIP/video (RFC 7807 403)
+var allowedPublicUploadExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+{
+    ".jpg", ".jpeg", ".png", ".webp", ".gif"
+};
+
 app.Use(async (context, next) =>
 {
-    var path = context.Request.Path.Value?.ToLowerInvariant() ?? "";
-    if (path.StartsWith("/uploads/") && 
-        (path.EndsWith(".pdf") || path.EndsWith(".zip") || path.EndsWith(".mp4") || path.EndsWith(".webm")))
+    var path = context.Request.Path.Value ?? string.Empty;
+    if (path.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
     {
-        context.Response.StatusCode = StatusCodes.Status403Forbidden;
-        context.Response.ContentType = "application/problem+json";
-        await context.Response.WriteAsJsonAsync(new
+        var ext = Path.GetExtension(path);
+        if (string.IsNullOrWhiteSpace(ext) || !allowedPublicUploadExtensions.Contains(ext))
         {
-            type = "https://tools.ietf.org/html/rfc7231#section-6.5.3",
-            title = "Forbidden",
-            status = StatusCodes.Status403Forbidden,
-            detail = "Direct static access to protected course files is forbidden. Access these assets via /api/media/secure/."
-        });
-        return;
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "application/problem+json";
+            await context.Response.WriteAsJsonAsync(new
+            {
+                type = "https://tools.ietf.org/html/rfc7231#section-6.5.3",
+                title = "Forbidden",
+                status = StatusCodes.Status403Forbidden,
+                detail = "Direct static access to non-public or non-image upload files is forbidden. Access protected assets via /api/media/secure/."
+            });
+            return;
+        }
     }
     await next();
 });
 
-// Serve Static Uploaded Files with CORS support
+// Serve Static Uploaded Files with scoped CORS (never wildcard *) and nosniff
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx =>
     {
-        ctx.Context.Response.Headers.Append("Access-Control-Allow-Origin", "*");
-        ctx.Context.Response.Headers.Append("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
-        ctx.Context.Response.Headers.Append("Access-Control-Allow-Headers", "*");
+        ctx.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        var requestOrigin = ctx.Context.Request.Headers.Origin.FirstOrDefault();
+        if (IsOriginAllowed(requestOrigin))
+        {
+            ctx.Context.Response.Headers["Access-Control-Allow-Origin"] = requestOrigin!;
+            ctx.Context.Response.Headers["Vary"] = "Origin";
+            ctx.Context.Response.Headers["Access-Control-Allow-Methods"] = "GET, HEAD, OPTIONS";
+        }
     }
 });
 
