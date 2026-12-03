@@ -84,7 +84,9 @@ public class AiAssistantService : IAiAssistantService
             throw new ArgumentException("შეტყობინება არ უნდა აღემატებოდეს 4000 სიმბოლოს.");
 
         var (config, apiKey, usedToday) = await EnsureUserCanCallAiAsync(userId, dto.CourseId);
-        var contextBlock = await BuildCourseLessonContextAsync(dto.CourseId, dto.LessonId, userId);
+        var asksAboutProject = message.Contains("პროექტ", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("დავალებ", StringComparison.OrdinalIgnoreCase);
+        var contextBlock = await BuildCourseLessonContextAsync(dto.CourseId, dto.LessonId, userId, includeStudentProject: asksAboutProject);
 
         var systemText = BuildSystemInstruction(config.SystemPrompt, contextBlock) +
             "\n\n--- ჩატის მკაცრი წესები (ტოკენების დაზოგვა და თემის შეზღუდვა) ---\n" +
@@ -131,7 +133,7 @@ public class AiAssistantService : IAiAssistantService
     public async Task<AiResponseDto> SummarizeLessonAsync(Guid userId, AiSummarizeRequestDto dto)
     {
         var (config, apiKey, usedToday) = await EnsureUserCanCallAiAsync(userId, dto.CourseId);
-        var contextBlock = await BuildCourseLessonContextAsync(dto.CourseId, dto.LessonId, userId);
+        var contextBlock = await BuildCourseLessonContextAsync(dto.CourseId, dto.LessonId, userId, includeStudentProject: false);
 
         var systemText = BuildSystemInstruction(config.SystemPrompt, contextBlock) +
             "\n\n--- ჩატის პასუხის წესი ---\n" +
@@ -168,7 +170,7 @@ public class AiAssistantService : IAiAssistantService
             throw new ArgumentException("ასახსნელი შეცდომები არ მოიძებნა.");
 
         var (config, apiKey, usedToday) = await EnsureUserCanCallAiAsync(userId, dto.CourseId);
-        var contextBlock = await BuildCourseLessonContextAsync(dto.CourseId, dto.LessonId, userId);
+        var contextBlock = await BuildCourseLessonContextAsync(dto.CourseId, dto.LessonId, userId, includeStudentProject: false);
         var systemText = BuildSystemInstruction(config.SystemPrompt, contextBlock) +
             "\n\n--- ჩატის პასუხის წესი ---\n" +
             "1. უპასუხე მხოლოდ და უშუალოდ დასმულ კითხვას მოკლედ, ზუსტად და ლაკონურად — ზედმეტი გაფორმებისა და დამატებითი შეკითხვების დასმის გარეშე.\n" +
@@ -641,7 +643,7 @@ public class AiAssistantService : IAiAssistantService
             await AnalyzeLessonVideoAsync(userId, lessonId, new AnalyzeLessonVideoRequestDto { ForceRefresh = false });
         }
 
-        var contextBlock = await BuildCourseLessonContextAsync(courseId, lessonId, userId);
+        var contextBlock = await BuildCourseLessonContextAsync(courseId, lessonId, userId, includeStudentProject: false);
 
         var mins = Math.Max(0, seconds) / 60;
         var secs = Math.Max(0, seconds) % 60;
@@ -649,11 +651,12 @@ public class AiAssistantService : IAiAssistantService
 
         var prompt =
             $"სტუდენტი უყურებს ვიდეოს დროის ნიშნულზე {formattedTime}. " +
-            "გაითვალისწინე მხოლოდ ვიდეოს რეალური ანალიზის შინაარსი (თუ კურსის სათაური განსხვავდება ვიდეოს რეალური შინაარსისგან, დაეყრდენი უშუალოდ ვიდეოს!). " +
-            "დაუწერე მოკლე, 2-4 წინადადებიანი ჩანაწერი (Note) ქართულ ენაზე ამ მომენტისთვის.";
+            "ახსენი მხოლოდ და უშუალოდ ის ნაბიჯი, კოდი ან კონცეფცია, რაც ვიდეოს ამ მონაკვეთში ხდება და იხსნება (დაეყრდენი მხოლოდ ვიდეოს ტრანსკრიპტსა და მომენტებს). " +
+            "არავითარ შემთხვევაში არ ახსენო და არ დაუკავშირო სტუდენტის ინდივიდუალური პროექტი ან დავალება. " +
+            "დაუწერე მოკლე, 2-3 წინადადებიანი ზუსტი განმარტება ქართულ ენაზე.";
 
         var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
-        var (reply, pt, ct) = await CallGeminiAsync(apiKey, config.Model, BuildSystemInstruction(config.SystemPrompt, contextBlock), contents);
+        var (reply, pt, ct) = await CallGeminiAsync(apiKey, config.Model, BuildSystemInstruction(config.SystemPrompt, contextBlock), contents, maxOutputTokens: 450);
         await LogUsageAsync(userId, courseId, lessonId, "TimestampNote", config.Model, pt, ct);
 
         var newUsed = usedToday + 1;
@@ -911,7 +914,7 @@ public class AiAssistantService : IAiAssistantService
             .FirstOrDefaultAsync(l => l.Id == lessonId);
         var courseId = lesson?.Section?.CourseId;
         var (config, apiKey, _) = await EnsureUserCanCallAiAsync(userId, courseId);
-        var contextBlock = await BuildCourseLessonContextAsync(courseId, lessonId, userId);
+        var contextBlock = await BuildCourseLessonContextAsync(courseId, lessonId, userId, includeStudentProject: true);
 
         var prompt =
             $"დავალება ({task.ProjectTitleSnapshot}): {task.TaskTitle}\n" +
@@ -1442,7 +1445,7 @@ public class AiAssistantService : IAiAssistantService
         return await _context.AiUsageLogs.CountAsync(a => a.UserId == userId && a.CreatedAt >= dayStartUtc);
     }
 
-    private async Task<string> BuildCourseLessonContextAsync(Guid? courseId, Guid? lessonId, Guid? userId = null)
+    private async Task<string> BuildCourseLessonContextAsync(Guid? courseId, Guid? lessonId, Guid? userId = null, bool includeStudentProject = false)
     {
         var sb = new StringBuilder();
 
@@ -1463,7 +1466,7 @@ public class AiAssistantService : IAiAssistantService
                 }
             }
 
-            if (userId.HasValue && userId.Value != Guid.Empty)
+            if (includeStudentProject && userId.HasValue && userId.Value != Guid.Empty)
             {
                 var project = await _context.StudentCourseProjects.AsNoTracking()
                     .FirstOrDefaultAsync(p => p.UserId == userId.Value && p.CourseId == courseId.Value);
@@ -1484,7 +1487,7 @@ public class AiAssistantService : IAiAssistantService
             if (analysis != null && string.Equals(analysis.SourceType, "GeminiVideoFile", StringComparison.OrdinalIgnoreCase))
             {
                 sb.Clear();
-                if (courseId.HasValue && courseId.Value != Guid.Empty && userId.HasValue && userId.Value != Guid.Empty)
+                if (includeStudentProject && courseId.HasValue && courseId.Value != Guid.Empty && userId.HasValue && userId.Value != Guid.Empty)
                 {
                     var project = await _context.StudentCourseProjects.AsNoTracking()
                         .FirstOrDefaultAsync(p => p.UserId == userId.Value && p.CourseId == courseId.Value);
