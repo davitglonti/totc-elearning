@@ -29,6 +29,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const [seekRequest, setSeekRequest] = useState(null);
   const [activeTab, setActiveTab] = useState('overview'); // 'ai', 'overview', 'quiz', 'resources', 'qa', 'notes'
   const [hasAiAccess, setHasAiAccess] = useState(false);
+  const [aiStatus, setAiStatus] = useState(null);
   const hasAppliedDefaultAiTabRef = useRef(false);
   const [courseSearchQuery, setCourseSearchQuery] = useState('');
   const [courseSearchResults, setCourseSearchResults] = useState([]);
@@ -515,6 +516,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     api.ai.getStatus()
       .then((res) => {
         if (cancelled) return;
+        setAiStatus(res || null);
         const allowed = Boolean(res?.hasAccess);
         setHasAiAccess(allowed);
         if (allowed && !hasAppliedDefaultAiTabRef.current) {
@@ -1770,7 +1772,12 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 ) : (
                   <>
                     {activeTab === 'overview' && (
-                      <LessonOverviewTab activeLesson={activeLesson} liveRating={activeLessonLiveRating} />
+                      <LessonOverviewTab
+                        activeLesson={activeLesson}
+                        liveRating={activeLessonLiveRating}
+                        showAiPromo={!hasAiAccess && aiStatus?.isEnabled !== false && aiStatus?.requiresAiSubscription !== false}
+                        setActivePage={setActivePage}
+                      />
                     )}
 
                     {activeTab === 'quiz' && (
