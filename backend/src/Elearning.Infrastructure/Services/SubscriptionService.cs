@@ -219,6 +219,41 @@ public class SubscriptionService : ISubscriptionService
 
         var hasActiveCourseSub = user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > now);
         var hasActiveAiSub = user.HasAiSubscription && (user.AiSubscriptionExpiresAt == null || user.AiSubscriptionExpiresAt > now);
+        var activeMemberships = await _context.OrganizationMembers
+            .AsNoTracking()
+            .Include(m => m.Organization)
+            .Where(m =>
+                m.UserId == userId
+                && m.Status == OrganizationMemberStatus.Active
+                && !m.IsDeleted
+                && m.Organization != null
+                && !m.Organization.IsDeleted)
+            .OrderBy(m => m.Organization!.Name)
+            .ToListAsync();
+
+        var managedOrganizations = activeMemberships
+            .Where(m => m.OrgRole == OrganizationRole.OrgAdmin)
+            .Select(m => m.Organization!)
+            .GroupBy(o => o.Id)
+            .Select(g => g.First())
+            .Select(o => new ManagedOrganizationSummaryDto
+            {
+                OrganizationId = o.Id,
+                OrganizationName = o.Name,
+                IsActive = o.IsActive,
+                SeatLimit = o.SeatLimit,
+                SubscriptionEndAt = o.SubscriptionEndAt
+            })
+            .ToList();
+
+        var activeCourseOrg = activeMemberships
+            .Where(m =>
+                m.ConsumesSeat
+                && m.Organization!.IsActive
+                && DateTime.SpecifyKind(m.Organization.SubscriptionStartAt, DateTimeKind.Utc) <= now
+                && DateTime.SpecifyKind(m.Organization.SubscriptionEndAt, DateTimeKind.Utc) > now)
+            .Select(m => m.Organization!)
+            .FirstOrDefault();
 
         var userProfile = new UserProfileDto
         {
@@ -234,6 +269,10 @@ public class SubscriptionService : ISubscriptionService
             HasAiSubscription = hasActiveAiSub,
             AiSubscriptionPlan = user.AiSubscriptionPlan,
             AiSubscriptionExpiresAt = user.AiSubscriptionExpiresAt,
+            IsOrgAdmin = managedOrganizations.Count > 0,
+            HasActiveOrganizationAccess = activeCourseOrg != null,
+            ActiveOrganizationName = activeCourseOrg?.Name,
+            ManagedOrganizations = managedOrganizations,
             CreatedAt = user.CreatedAt
         };
 

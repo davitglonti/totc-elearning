@@ -86,8 +86,29 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
 
   const aiSection = membershipContent.aiSection || defaultMembershipContent.aiSection;
   const rawProPlan = rawPlans.find(p => p.planId?.toLowerCase() === 'pro') || defaultMembershipContent.plans[1];
+  const aiCurrency = rawProPlan?.currency || '₾';
   const aiMonthlyAddon = Number(aiSection?.monthlyAddonPrice ?? 20);
   const aiAnnualMonthlyAddon = Number(aiSection?.annualMonthlyAddonPrice ?? 17);
+  const aiStandalonePlan = {
+    id: 'ai-addon',
+    planId: 'AiAddon',
+    currency: aiCurrency,
+    name: 'AI ასისტენტის დამატება (Add-on)',
+    desc: aiSection?.desc || 'პერსონალური AI მენტორი გაკვეთილებში, კონსპექტები და ტესტების ანალიზი.',
+    price: annualBilling ? `${aiCurrency}${aiAnnualMonthlyAddon}` : `${aiCurrency}${aiMonthlyAddon}`,
+    period: annualBilling ? `/ თვეში (წლიური ${aiCurrency}${aiAnnualMonthlyAddon * 12})` : '/ თვეში',
+    checkoutAmount: annualBilling ? aiAnnualMonthlyAddon * 12 : aiMonthlyAddon,
+    features: aiSection?.extraFeatures || [],
+  };
+  const getCheckoutAmountLabel = (plan) => {
+    if (!plan) return '₾0.00';
+    const curr = plan.currency || aiCurrency;
+    if (plan.checkoutAmount != null) return `${curr}${Number(plan.checkoutAmount).toFixed(2)}`;
+    const raw = annualBilling
+      ? Number(plan.annualFullPrice ?? Number(plan.annualMonthlyPrice ?? plan.monthlyPrice ?? 0) * 12)
+      : Number(plan.monthlyPrice ?? 0);
+    return `${curr}${raw.toFixed(2)}`;
+  };
   const proAiPlan = aiSection?.isEnabled !== false && rawProPlan
     ? formatPlanCard({
         ...rawProPlan,
@@ -193,7 +214,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
       });
 
       if (onSubscriptionUpdated && res.user) {
-        onSubscriptionUpdated(res.user);
+        onSubscriptionUpdated({ ...currentUser, ...res.user });
       }
 
       setSubscriptionSuccess(res);
@@ -250,18 +271,26 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
             VIEW A-0: ACTIVE CORPORATE B2B LICENSE HUB (When user has org seat)
             ===================================================================== */}
         {currentUser?.hasActiveOrganizationAccess && !currentUser?.isSubscribed && !viewOtherPlans ? (
-          <div className="space-y-8 animate-in fade-in duration-300">
-            <div className="bg-gradient-to-r from-totc-navy via-[#252b4a] to-indigo-700 rounded-[32px] p-8 sm:p-12 text-white shadow-2xl relative overflow-hidden">
+          <div className="space-y-6 animate-in fade-in duration-300">
+            <div className="bg-gradient-to-r from-totc-navy via-[#252b4a] to-indigo-700 rounded-[32px] p-6 sm:p-12 text-white shadow-2xl relative overflow-hidden">
               <div className="relative z-10 max-w-3xl space-y-5">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-400/20 text-indigo-100 border border-indigo-300/30 text-xs font-black uppercase tracking-wider">
-                  <ShieldCheck className="w-4 h-4 text-totc-teal" />
-                  კორპორატიული B2B ლიცენზია აქტიურია
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-400/20 text-indigo-100 border border-indigo-300/30 text-xs font-black uppercase tracking-wider">
+                    <ShieldCheck className="w-4 h-4 text-totc-teal shrink-0" />
+                    <span>კორპორატიული B2B ლიცენზია აქტიურია</span>
+                  </div>
+                  {currentUser?.hasAiSubscription && (
+                    <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-400/20 text-emerald-100 border border-emerald-300/40 text-xs font-bold">
+                      <Bot className="w-3.5 h-3.5" />
+                      <span>AI სტუდია აქტიურია</span>
+                    </div>
+                  )}
                 </div>
-                <h1 className="font-poppins font-bold text-3xl sm:text-4xl text-white">
+                <h1 className="font-poppins font-bold text-2xl sm:text-4xl text-white leading-tight">
                   თქვენი სასწავლო გამოწერა გააქტიურებულია კომპანიის მიერ
                 </h1>
                 <p className="text-white/85 text-sm sm:text-base leading-relaxed">
-                  ორგანიზაციამ <strong className="text-white">{currentUser.activeOrganizationName || 'თქვენი კომპანია'}</strong> მოგანიჭათ კორპორატიული სასწავლო ადგილი. დამატებითი ინდივიდუალური გამოწერის შეძენა საჭირო არ არის.
+                  ორგანიზაციამ <strong className="text-white">{currentUser.activeOrganizationName || 'თქვენი კომპანია'}</strong> მოგანიჭათ კორპორატიული სასწავლო ადგილი. დამატებითი ინდივიდუალური კურს-გამოწერის შეძენა საჭირო არ არის.
                 </p>
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <button
@@ -269,20 +298,62 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                       setActivePage('dashboard');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="px-6 py-3.5 rounded-full font-bold text-sm bg-totc-teal text-white hover:bg-totc-teal-dark shadow-md flex items-center gap-2"
+                    className="px-6 py-3.5 rounded-full font-bold text-sm bg-totc-teal text-white hover:bg-totc-teal-dark shadow-md flex items-center gap-2 cursor-pointer"
                   >
                     <BookOpen className="w-4 h-4" />
                     <span>ჩემი სწავლება</span>
                   </button>
+                  {!currentUser?.hasAiSubscription && aiSection?.isEnabled !== false && (
+                    <button
+                      type="button"
+                      onClick={() => handleSelectPlan(aiStandalonePlan)}
+                      className="px-6 py-3.5 rounded-full font-extrabold text-sm bg-amber-400 hover:bg-amber-300 text-totc-navy shadow-lg flex items-center gap-2 cursor-pointer transition-all"
+                    >
+                      <Bot className="w-4 h-4 shrink-0" />
+                      <span>AI სტუდიის ცალკე შეძენა ({aiStandalonePlan.price}/თვე)</span>
+                    </button>
+                  )}
                   <button
                     onClick={() => setViewOtherPlans(true)}
-                    className="px-5 py-3.5 rounded-full font-semibold text-xs bg-white/10 text-white hover:bg-white/20 border border-white/20 transition-all"
+                    className="px-5 py-3.5 rounded-full font-semibold text-xs bg-white/10 text-white hover:bg-white/20 border border-white/20 transition-all cursor-pointer"
                   >
                     ინდივიდუალური ტარიფების ნახვა
                   </button>
                 </div>
               </div>
             </div>
+
+            {!currentUser?.hasAiSubscription && aiSection?.isEnabled !== false && (
+              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#4F46E5]/25 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div className="space-y-2 max-w-2xl">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#4F46E5] text-[11px] font-bold uppercase tracking-wider">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>AI Add-on კორპორატიული წევრებისთვის</span>
+                  </span>
+                  <h2 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E]">
+                    გაააქტიურე პერსონალური AI მენტორი ცალკე
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#464555] leading-relaxed">
+                    თუ კომპანიის B2B პაკეტში AI ფუნქციები არ შედის, შეგიძლია ცალკე გაიაქტიურო სასწავლო სტუდია: ვიდეოს ანალიზი, ქეშირებული კონსპექტები, პროექტზე მორგებული დავალებები და 24/7 AI მენტორის ჩატი.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row md:flex-col items-start md:items-end gap-3 shrink-0">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-poppins font-black text-3xl text-[#131B2E]">{aiStandalonePlan.price}</span>
+                    <span className="text-xs text-[#464555] font-medium">/ თვეში</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectPlan(aiStandalonePlan)}
+                    className="px-6 py-3 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#3525CD] hover:brightness-110 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-md cursor-pointer transition-all whitespace-nowrap"
+                  >
+                    <Bot className="w-4 h-4 shrink-0" />
+                    <span>AI პაკეტის გააქტიურება</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         ) : currentUser?.isSubscribed && !viewOtherPlans ? (
           <div className="space-y-10 animate-in fade-in duration-300">
@@ -385,25 +456,12 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
 
                   {!currentUser?.hasAiSubscription && aiSection?.isEnabled !== false && (
                     <button
-                      onClick={() => {
-                        const curr = rawProPlan?.currency || '₾';
-                        const mAddon = Number(aiSection?.monthlyAddonPrice ?? 20);
-                        const aAddon = Number(aiSection?.annualMonthlyAddonPrice ?? 17);
-                        handleSelectPlan({
-                          id: 'ai-addon',
-                          planId: 'AiAddon',
-                          name: 'AI ასისტენტის დამატება (Add-on)',
-                          desc: aiSection?.desc || 'პერსონალური AI მენტორი გაკვეთილებში, კონსპექტები და ტესტების ანალიზი.',
-                          price: annualBilling ? `${curr}${aAddon}` : `${curr}${mAddon}`,
-                          period: annualBilling ? `/ თვეში (წლიური ${curr}${aAddon * 12})` : '/ თვეში',
-                          features: aiSection?.extraFeatures || [],
-                        });
-                      }}
+                      onClick={() => handleSelectPlan(aiStandalonePlan)}
                       className="w-full sm:w-auto px-6 py-3 rounded-full font-bold text-xs bg-amber-400 hover:bg-amber-300 text-totc-navy transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Bot className="w-4 h-4" />
                       <span>
-                        AI-ს დამატება (+{rawProPlan?.currency || '₾'}
+                        AI-ს დამატება (+{aiCurrency}
                         {annualBilling ? aiAnnualMonthlyAddon : aiMonthlyAddon}/თვე)
                       </span>
                     </button>
@@ -680,6 +738,39 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
               })}
             </div>
 
+            {/* Standalone AI Add-on Banner (useful for B2B or individual-course learners) */}
+            {!currentUser?.hasAiSubscription && aiSection?.isEnabled !== false && (
+              <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#F2F3FF] via-white to-[#EEF2FF] border border-[#4F46E5]/25 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+                <div className="space-y-2 max-w-2xl">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#4F46E5] text-[11px] font-bold uppercase tracking-wider">
+                    <Bot className="w-3.5 h-3.5" />
+                    <span>დამოუკიდებელი AI პაკეტი (Add-on)</span>
+                  </span>
+                  <h3 className="font-poppins font-bold text-xl text-[#131B2E]">
+                    გაააქტიურე მხოლოდ AI სასწავლო სტუდია
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#464555] leading-relaxed">
+                    კორპორატიული ან ცალკეული კურსების მფლობელებისთვის: იხსნება მხოლოდ AI სტუდია (ვიდეო-ანალიზი, კონსპექტი, პერსონალური დავალებები და მენტორის ჩატი) სრული კატალოგის ყიდვის გარეშე.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row md:flex-col items-start md:items-end gap-3 shrink-0">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-poppins font-black text-3xl text-[#131B2E]">{aiStandalonePlan.price}</span>
+                    <span className="text-xs text-[#464555] font-medium">/ თვეში</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectPlan(aiStandalonePlan)}
+                    className="px-6 py-3 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#3525CD] hover:brightness-110 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-md cursor-pointer transition-all whitespace-nowrap"
+                  >
+                    <Sparkles className="w-4 h-4 shrink-0" />
+                    <span>AI პაკეტის ყიდვა</span>
+                    <ArrowRight className="w-4 h-4 shrink-0" />
+                  </button>
+                </div>
+              </div>
+            )}
+
             {headerContent.guaranteeText && (
               <div className="text-center text-xs text-totc-gray flex items-center justify-center gap-2 -mt-12 mb-16">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -786,7 +877,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                   <div className="text-right">
                     <div className="text-xs text-totc-gray font-medium">გადასახდელი თანხა</div>
                     <div className="text-2xl font-black text-totc-teal">
-                      {annualBilling ? '₾588.00' : '₾65.00'}
+                      {getCheckoutAmountLabel(selectedPlanModal)}
                     </div>
                   </div>
                 </div>
@@ -1002,7 +1093,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                       <>
                         <Lock className="w-4 h-4" />
                         <span>
-                          გადახდა ({annualBilling ? '₾588.00' : '₾65.00'}) და გააქტიურება
+                          გადახდა ({getCheckoutAmountLabel(selectedPlanModal)}) და გააქტიურება
                         </span>
                       </>
                     )}
