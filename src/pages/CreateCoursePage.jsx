@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  ArrowLeft, BookOpen, Save, Sparkles, RefreshCw, AlertCircle, CheckCircle
+  ArrowLeft, ArrowRight, BookOpen, Save, Sparkles, RefreshCw, AlertCircle, CheckCircle, X, FileText, Layers
 } from 'lucide-react';
 import { api } from '../services/api';
 import { CourseMetadataForm, CurriculumBuilder } from '../components/course-builder';
@@ -15,6 +15,8 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
+  const [builderStep, setBuilderStep] = useState('details'); // 'details' | 'curriculum'
+  const [curriculumSearch, setCurriculumSearch] = useState('');
 
   // Course Essentials
   const [title, setTitle] = useState(courseToEdit?.title || '');
@@ -187,6 +189,32 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
 
   const handleSectionTitleChange = (secIndex, val) => {
     setSections(prev => prev.map((s, idx) => idx === secIndex ? { ...s, title: val } : s));
+  };
+
+  const handleMoveSection = (secIndex, delta) => {
+    setSections(prev => {
+      const target = secIndex + delta;
+      if (target < 0 || target >= prev.length) return prev;
+      const copy = [...prev];
+      const [moved] = copy.splice(secIndex, 1);
+      copy.splice(target, 0, moved);
+      return copy.map((s, idx) => ({ ...s, orderIndex: idx + 1 }));
+    });
+  };
+
+  const handleMoveLesson = (secIndex, lesIndex, delta) => {
+    setSections(prev => prev.map((sec, sI) => {
+      if (sI !== secIndex) return sec;
+      const target = lesIndex + delta;
+      if (target < 0 || target >= sec.lessons.length) return sec;
+      const copy = [...sec.lessons];
+      const [moved] = copy.splice(lesIndex, 1);
+      copy.splice(target, 0, moved);
+      return {
+        ...sec,
+        lessons: copy.map((l, idx) => ({ ...l, orderIndex: idx + 1 }))
+      };
+    }));
   };
 
   // Lesson Management within Section
@@ -732,6 +760,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
   // Submit Course to Backend (Create or Update)
   const handleSubmitCourse = async (publishImmediately) => {
     if (!title.trim()) {
+      setBuilderStep('details');
       setErrorMessage('გთხოვთ შეიყვანოთ კურსის სათაური.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -842,42 +871,81 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
       currentUser={currentUser}
       setActivePage={setActivePage}
       onLogout={onLogout}
-      searchPlaceholder="სწრაფი ძებნა კურსის სილაბუსში..."
+      searchPlaceholder="ძებნა კურსის სილაბუსში..."
+      searchValue={curriculumSearch}
+      onSearchChange={(val) => {
+        setCurriculumSearch(val);
+        if (val.trim() && builderStep !== 'curriculum') {
+          setBuilderStep('curriculum');
+        }
+      }}
     >
-      <div className="max-w-[1280px] mx-auto">
+      <div className="max-w-[1400px] mx-auto space-y-6">
         
-        {/* Top Navigation Bar */}
-        <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <button
-            onClick={() => setActivePage('instructor-dashboard')}
-            className="inline-flex items-center gap-2 text-sm font-bold text-totc-gray hover:text-totc-navy transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>ინსტრუქტორის სტუდიაში დაბრუნება</span>
-          </button>
-
-          <div className="flex items-center gap-3">
+        {/* Sticky Studio Action Header & Step Switcher */}
+        <div className="sticky top-16 z-20 -mx-4 sm:-mx-8 px-4 sm:px-8 py-3.5 bg-[#FAF8FF]/95 backdrop-blur-md border-b border-[#E2E8F0] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button
+              type="button"
+              onClick={() => setActivePage('instructor-dashboard')}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E2E8F0] text-xs font-bold text-totc-gray hover:text-totc-navy transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>სტუდია</span>
+            </button>
+
+            <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white border border-[#E2E8F0]">
+              <button
+                type="button"
+                onClick={() => setBuilderStep('details')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  builderStep === 'details'
+                    ? 'bg-[#4F46E5] text-white shadow-xs'
+                    : 'text-[#464555] hover:bg-[#F2F3FF]'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>1. ძირითადი &amp; გარეკანი</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setBuilderStep('curriculum')}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  builderStep === 'curriculum'
+                    ? 'bg-[#4F46E5] text-white shadow-xs'
+                    : 'text-[#464555] hover:bg-[#F2F3FF]'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>2. სასწავლო გეგმა ({sections.length} • {totalLecturesCount})</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
               onClick={() => handleSubmitCourse(false)}
               disabled={submitting || loadingCourse}
-              className="px-5 py-2.5 rounded-full font-bold text-xs bg-gray-100 text-totc-navy hover:bg-gray-200 transition-all flex items-center gap-2 disabled:opacity-50"
+              className="px-4 py-2 rounded-full font-bold text-xs bg-white border border-[#E2E8F0] text-totc-navy hover:bg-gray-100 transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
-              <Save className="w-4 h-4" />
+              <Save className="w-3.5 h-3.5" />
               <span>მონახაზად შენახვა</span>
             </button>
 
             <button
+              type="button"
               onClick={() => handleSubmitCourse(true)}
               disabled={submitting || loadingCourse}
-              className="px-6 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-totc-teal-dark transition-all shadow-md hover:shadow-lg flex items-center gap-2 disabled:opacity-50"
+              className="px-5 py-2 rounded-full font-bold text-xs bg-[#4F46E5] text-white hover:bg-[#3525CD] transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
-              <Sparkles className="w-4 h-4" />
+              <Sparkles className="w-3.5 h-3.5" />
               <span>
                 {submitting 
                   ? 'ინახება...' 
                   : isEditing 
-                    ? (currentUser?.role === 'Admin' ? 'შენახვა და განახლება' : 'შენახვა და განხილვაზე გაგზავნა') 
-                    : (currentUser?.role === 'Admin' ? 'შენახვა და გამოქვეყნება' : 'განხილვაზე გაგზავნა')}
+                    ? (currentUser?.role === 'Admin' ? 'შენახვა და განახლება' : 'განხილვაზე გაგზავნა') 
+                    : (currentUser?.role === 'Admin' ? 'გამოქვეყნება' : 'განხილვაზე გაგზავნა')}
               </span>
             </button>
           </div>
@@ -885,7 +953,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
 
         {/* Loading Spinner in Edit Mode */}
         {loadingCourse && (
-          <div className="mb-8 p-6 bg-white rounded-2xl border border-[#E2E8F0] shadow-sm flex items-center justify-center gap-3 text-totc-teal font-bold text-sm">
+          <div className="p-6 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs flex items-center justify-center gap-3 text-[#4F46E5] font-bold text-sm">
             <RefreshCw className="w-5 h-5 animate-spin" />
             <span>იტვირთება კურსის სრული პროგრამა და ვიდეო ლექციები...</span>
           </div>
@@ -893,7 +961,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
 
         {/* Admin Feedback Rejection Banner (If Changes Requested) */}
         {isEditing && approvalStatus === 'Rejected' && rejectionReason && (
-          <div className="mb-8 p-6 rounded-[24px] bg-red-50 border-2 border-red-200 text-red-900 space-y-3 shadow-xs animate-in fade-in">
+          <div className="p-6 rounded-2xl bg-red-50 border border-red-200 text-red-900 space-y-3 shadow-xs">
             <div className="flex items-center gap-2.5 font-bold text-sm text-red-800">
               <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
               <span className="uppercase tracking-wider">ადმინისტრატორის კომენტარი — საჭიროა ცვლილებები</span>
@@ -902,66 +970,44 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
               "{rejectionReason}"
             </div>
             <p className="text-xs text-red-700 font-medium">
-              გთხოვთ გაითვალისწინოთ ადმინისტრატორის შენიშვნა (დაამატეთ ან შეცვალეთ ლექციები, განაახლეთ ვიდეოები ან აღწერა) და შემდეგ დააჭირეთ ღილაკს <strong>„შენახვა და განხილვაზე გაგზავნა“</strong>.
+              გთხოვთ გაითვალისწინოთ შენიშვნა და შემდეგ დააჭირეთ ღილაკს <strong>„განხილვაზე გაგზავნა“</strong>.
             </p>
           </div>
         )}
 
-        {/* Page Banner Title */}
-        <div className="mb-8 bg-white p-6 sm:p-8 rounded-[28px] border border-[#E2E8F0] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold uppercase tracking-wider">
+        {/* Compact Page Header */}
+        <div className="bg-white p-5 sm:p-6 rounded-2xl border border-[#E2E8F0] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[11px] font-bold uppercase tracking-wider">
               <BookOpen className="w-3.5 h-3.5" />
-              <span>{isEditing ? 'კურსის პროგრამის რედაქტორი' : 'კურსის შექმნის სტუდია'}</span>
+              <span>{isEditing ? 'კურსის რედაქტორი' : 'კურსის კონსტრუქტორი'}</span>
             </div>
-            <h1 className="font-poppins font-black text-3xl sm:text-4xl text-totc-navy tracking-tight">
-              {isEditing ? `რედაქტირება: ${title || 'კურსი'}` : 'ახალი კურსის შექმნა'}
+            <h1 className="font-poppins font-bold text-2xl sm:text-3xl text-totc-navy truncate">
+              {isEditing ? (title || 'კურსის რედაქტირება') : 'ახალი კურსის შექმნა'}
             </h1>
-            <p className="font-poppins text-totc-gray text-sm">
-              {isEditing 
-                ? 'განაახლეთ კურსის მონაცემები, მართეთ მოდულები, დაამატეთ ან წაშალეთ ვიდეო ლექციები და გაგზავნეთ დასამტკიცებლად.' 
-                : 'განსაზღვრეთ კურსის პარამეტრები, დააწყვეთ სასწავლო მოდულები და ატვირთეთ ვიდეო ლექციები.'}
-            </p>
           </div>
 
-          {/* Quick Metrics Badge */}
-          <div className="flex items-center gap-4 bg-[#F2F3FF] p-4 rounded-2xl border border-[#E2E8F0] text-xs">
+          <div className="flex items-center gap-4 bg-[#F2F3FF] px-4 py-3 rounded-xl border border-[#E2E8F0] text-xs shrink-0">
             <div>
-              <p className="text-totc-gray font-semibold">მოდულები</p>
-              <p className="font-black text-lg text-totc-navy">{sections.length}</p>
+              <p className="text-totc-gray font-semibold">მოდული</p>
+              <p className="font-black text-base text-totc-navy">{sections.length}</p>
             </div>
-            <div className="h-8 w-px bg-gray-200" />
+            <div className="h-7 w-px bg-gray-200" />
             <div>
-              <p className="text-totc-gray font-semibold">სულ ლექცია</p>
-              <p className="font-black text-lg text-totc-teal">{totalLecturesCount}</p>
+              <p className="text-totc-gray font-semibold">ლექცია</p>
+              <p className="font-black text-base text-[#4F46E5]">{totalLecturesCount}</p>
             </div>
-            <div className="h-8 w-px bg-gray-200" />
+            <div className="h-7 w-px bg-gray-200" />
             <div>
               <p className="text-totc-gray font-semibold">ხანგრძლივობა</p>
-              <p className="font-black text-lg text-indigo-700">{Math.round(totalDurationMinutes / 60 * 10) / 10} სთ</p>
+              <p className="font-black text-base text-[#006C49]">{Math.round(totalDurationMinutes / 60 * 10) / 10} სთ</p>
             </div>
           </div>
         </div>
 
-        {/* Alert Feedback Messages */}
-        {errorMessage && (
-          <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 flex items-center gap-3 text-sm font-semibold">
-            <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
-
-        {successMessage && (
-          <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-3 text-sm font-semibold">
-            <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
-            <span>{successMessage}</span>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* LEFT COLUMN: Course Meta & Settings (4 cols) */}
-          <div className="lg:col-span-4 space-y-6">
+        {/* Step Content: Step 1 (Details & Artwork) vs Step 2 (Curriculum & Videos) */}
+        {builderStep === 'details' ? (
+          <div className="space-y-5">
             <CourseMetadataForm
               title={title}
               setTitle={setTitle}
@@ -981,52 +1027,99 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
               uploadingArtwork={uploadingArtwork}
               handleArtworkUpload={handleArtworkUpload}
             />
-          </div>
 
-          {/* RIGHT COLUMN: Curriculum Builder (Modules & Lectures) (8 cols) */}
-          <div className="lg:col-span-8 space-y-6">
-            <CurriculumBuilder
-              sections={sections}
-              setSections={setSections}
-              handleAddSection={handleAddSection}
-              handleRemoveSection={handleRemoveSection}
-              handleSectionTitleChange={handleSectionTitleChange}
-              handleAddLesson={handleAddLesson}
-              handleAddFinalExam={handleAddFinalExam}
-              handleRemoveLesson={handleRemoveLesson}
-              handleLessonChange={handleLessonChange}
-              uploadingKey={uploadingKey}
-              uploadProgress={uploadProgress}
-              uploadNotice={uploadNotice}
-              setUploadNotice={setUploadNotice}
-              uploadingProgressMap={uploadingProgressMap}
-              uploadNotices={uploadNotices}
-              setUploadNotices={setUploadNotices}
-              handleVideoUpload={handleVideoUpload}
-              uploadingResourceKey={uploadingResourceKey}
-              handleResourceUpload={handleResourceUpload}
-              handleRemoveResource={handleRemoveResource}
-              expandedQuizKey={expandedQuizKey}
-              setExpandedQuizKey={setExpandedQuizKey}
-              handleToggleQuiz={handleToggleQuiz}
-              handleAddQuizQuestion={handleAddQuizQuestion}
-              handleRemoveQuizQuestion={handleRemoveQuizQuestion}
-              handleQuizQuestionChange={handleQuizQuestionChange}
-              handleAddQuizOption={handleAddQuizOption}
-              handleRemoveQuizOption={handleRemoveQuizOption}
-              handleQuizOptionChange={handleQuizOptionChange}
-              handleSetCorrectOption={handleSetCorrectOption}
-              handleSubmitCourse={handleSubmitCourse}
-              submitting={submitting}
-              loadingCourse={loadingCourse}
-              isEditing={isEditing}
-              currentUser={currentUser}
-            />
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setBuilderStep('curriculum');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="px-6 py-3 rounded-full bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs sm:text-sm font-bold shadow-md flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <span>შემდეგი: სასწავლო გეგმა და ვიდეოები</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-
-        </div>
+        ) : (
+          <CurriculumBuilder
+            sections={sections}
+            setSections={setSections}
+            handleAddSection={handleAddSection}
+            handleRemoveSection={handleRemoveSection}
+            handleMoveSection={handleMoveSection}
+            handleSectionTitleChange={handleSectionTitleChange}
+            handleAddLesson={handleAddLesson}
+            handleAddFinalExam={handleAddFinalExam}
+            handleRemoveLesson={handleRemoveLesson}
+            handleMoveLesson={handleMoveLesson}
+            handleLessonChange={handleLessonChange}
+            handleBackToDetails={() => {
+              setBuilderStep('details');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            uploadingKey={uploadingKey}
+            uploadProgress={uploadProgress}
+            uploadNotice={uploadNotice}
+            setUploadNotice={setUploadNotice}
+            uploadingProgressMap={uploadingProgressMap}
+            uploadNotices={uploadNotices}
+            setUploadNotices={setUploadNotices}
+            handleVideoUpload={handleVideoUpload}
+            uploadingResourceKey={uploadingResourceKey}
+            handleResourceUpload={handleResourceUpload}
+            handleRemoveResource={handleRemoveResource}
+            expandedQuizKey={expandedQuizKey}
+            setExpandedQuizKey={setExpandedQuizKey}
+            handleToggleQuiz={handleToggleQuiz}
+            handleAddQuizQuestion={handleAddQuizQuestion}
+            handleRemoveQuizQuestion={handleRemoveQuizQuestion}
+            handleQuizQuestionChange={handleQuizQuestionChange}
+            handleAddQuizOption={handleAddQuizOption}
+            handleRemoveQuizOption={handleRemoveQuizOption}
+            handleQuizOptionChange={handleQuizOptionChange}
+            handleSetCorrectOption={handleSetCorrectOption}
+            handleSubmitCourse={handleSubmitCourse}
+            submitting={submitting}
+            loadingCourse={loadingCourse}
+            isEditing={isEditing}
+            currentUser={currentUser}
+            searchQuery={curriculumSearch}
+          />
+        )}
 
       </div>
+
+      {/* Bottom-Right Floating Toast */}
+      {(errorMessage || successMessage) && (
+        <div
+          role="status"
+          className={`fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100vw-2.5rem)] p-4 rounded-2xl border shadow-2xl flex items-start gap-3 text-xs sm:text-sm font-semibold bg-white animate-in fade-in slide-in-from-bottom-4 duration-200 ${
+            errorMessage ? 'border-rose-200 text-rose-900' : 'border-emerald-200 text-emerald-900'
+          }`}
+        >
+          <div
+            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+              errorMessage ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'
+            }`}
+          >
+            {errorMessage ? <AlertCircle className="w-4 h-4" /> : <CheckCircle className="w-4 h-4" />}
+          </div>
+          <span className="flex-1 leading-snug pt-0.5">{errorMessage || successMessage}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setErrorMessage('');
+              setSuccessMessage('');
+            }}
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0"
+            aria-label="დახურვა"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
     </TotcPortalShell>
   );
 }

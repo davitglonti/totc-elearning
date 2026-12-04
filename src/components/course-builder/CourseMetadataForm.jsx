@@ -31,9 +31,9 @@ export function CourseMetadataForm({
   handleArtworkUpload,
 }) {
   return (
-    <div className="space-y-6">
-      {/* Basic Info Card */}
-      <div className="bg-white p-6 rounded-[28px] border border-[#E2E8F0] shadow-sm space-y-4">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Basic Info Card (7 cols) */}
+      <div className="lg:col-span-7 bg-white p-5 sm:p-7 rounded-2xl border border-[#E2E8F0] shadow-xs space-y-5">
         <h3 className="font-poppins font-bold text-lg text-totc-navy flex items-center gap-2">
           <FileText className="w-4 h-4 text-totc-teal" />
           <span>კურსის ძირითადი მონაცემები</span>
@@ -145,13 +145,13 @@ export function CourseMetadataForm({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Sequential / Gated option */}
             <div
               onClick={() => setIsOpenAccess(false)}
-              className={`cursor-pointer p-3 rounded-2xl border transition-all flex items-start gap-3 text-left ${
+              className={`cursor-pointer p-3.5 rounded-2xl border transition-all flex items-start gap-3 text-left ${
                 !isOpenAccess 
-                  ? 'bg-amber-50/60 border-amber-300 ring-2 ring-amber-400/20 shadow-xs' 
+                  ? 'bg-amber-50/70 border-amber-300 ring-2 ring-amber-400/20 shadow-xs' 
                   : 'bg-white border-[#E2E8F0] hover:border-gray-300'
               }`}
             >
@@ -160,15 +160,15 @@ export function CourseMetadataForm({
                 name="courseAccessMode"
                 checked={!isOpenAccess}
                 onChange={() => setIsOpenAccess(false)}
-                className="mt-0.5 text-amber-500 focus:ring-amber-400 cursor-pointer"
+                className="mt-0.5 text-amber-500 focus:ring-amber-400 cursor-pointer shrink-0"
               />
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 <div className="flex items-center gap-1.5 font-bold text-xs text-totc-navy">
                   <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                  <span>🔒 ეტაპობრივი გავლა (გავლის მიხედვით)</span>
+                  <span>ეტაპობრივი გავლა</span>
                 </div>
                 <p className="text-[11px] text-gray-500 leading-relaxed">
-                  ლექციები და ტესტები იხსნება თანმიმდევრულად — წინა მასალის ნახვისა და გამოცდის ჩაბარების შემდეგ.
+                  მასალები და ტესტები იხსნება თანმიმდევრულად, გავლის მიხედვით.
                 </p>
               </div>
             </div>
@@ -176,9 +176,9 @@ export function CourseMetadataForm({
             {/* Open Access non-linear option */}
             <div
               onClick={() => setIsOpenAccess(true)}
-              className={`cursor-pointer p-3 rounded-2xl border transition-all flex items-start gap-3 text-left ${
+              className={`cursor-pointer p-3.5 rounded-2xl border transition-all flex items-start gap-3 text-left ${
                 isOpenAccess 
-                  ? 'bg-[#EEF2FF]/60 border-teal-400 ring-2 ring-teal-500/20 shadow-xs' 
+                  ? 'bg-[#EEF2FF]/70 border-indigo-400 ring-2 ring-indigo-500/20 shadow-xs' 
                   : 'bg-white border-[#E2E8F0] hover:border-gray-300'
               }`}
             >
@@ -187,15 +187,15 @@ export function CourseMetadataForm({
                 name="courseAccessMode"
                 checked={isOpenAccess}
                 onChange={() => setIsOpenAccess(true)}
-                className="mt-0.5 text-totc-teal focus:ring-totc-teal cursor-pointer"
+                className="mt-0.5 text-[#4F46E5] focus:ring-[#4F46E5] cursor-pointer shrink-0"
               />
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 <div className="flex items-center gap-1.5 font-bold text-xs text-totc-navy">
-                  <Unlock className="w-3.5 h-3.5 text-totc-teal shrink-0" />
-                  <span>🔓 სრულად ღია კურსი (თავისუფალი წვდომა)</span>
+                  <Unlock className="w-3.5 h-3.5 text-[#4F46E5] shrink-0" />
+                  <span>სრულად ღია კურსი</span>
                 </div>
                 <p className="text-[11px] text-gray-500 leading-relaxed">
-                  შეძენისთანავე სტუდენტს შეუძლია ნებისმიერი ლექციის (მაგ. მე-6 ლექციის) პირდაპირ ნახვა წინების გავლის გარეშე.
+                  სტუდენტს შეძენისთანავე შეუძლია ნებისმიერი ლექციის პირდაპირ ნახვა.
                 </p>
               </div>
             </div>
@@ -203,8 +203,8 @@ export function CourseMetadataForm({
         </div>
       </div>
 
-      {/* Thumbnail Selection */}
-      <div className="bg-white p-6 rounded-[28px] border border-[#E2E8F0] shadow-sm space-y-4">
+      {/* Thumbnail Selection (5 cols) */}
+      <div className="lg:col-span-5 bg-white p-5 sm:p-7 rounded-2xl border border-[#E2E8F0] shadow-xs space-y-4">
         <h3 className="font-poppins font-bold text-lg text-totc-navy flex items-center gap-2">
           <ImageIcon className="w-4 h-4 text-totc-teal" />
           <span>კურსის გარეკანი</span>

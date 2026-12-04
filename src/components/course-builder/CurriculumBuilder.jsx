@@ -1,6 +1,7 @@
-import React from 'react';
-import { 
-  Layers, Plus, Trash2, Clock, HelpCircle, Save, Sparkles 
+import React, { useState } from 'react';
+import {
+  Layers, Plus, Trash2, Clock, HelpCircle, Save, Sparkles,
+  ChevronDown, ChevronUp, ArrowUp, ArrowDown, Video, CheckCircle2, Eye
 } from 'lucide-react';
 import { LessonMediaUploader } from './LessonMediaUploader';
 import { QuizBuilderModal } from './QuizBuilderModal';
@@ -10,11 +11,14 @@ export function CurriculumBuilder({
   setSections,
   handleAddSection,
   handleRemoveSection,
+  handleMoveSection,
   handleSectionTitleChange,
   handleAddLesson,
   handleAddFinalExam,
   handleRemoveLesson,
+  handleMoveLesson,
   handleLessonChange,
+  handleBackToDetails,
   // LessonMediaUploader props
   uploadingKey,
   uploadProgress,
@@ -44,218 +48,479 @@ export function CurriculumBuilder({
   loadingCourse,
   isEditing,
   currentUser,
+  searchQuery = '',
 }) {
+  const [expandedLessons, setExpandedLessons] = useState({ '0-0': true });
+  const [collapsedSections, setCollapsedSections] = useState({});
+
+  const toggleLesson = (key) => {
+    setExpandedLessons((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  const toggleSection = (sIdx) => {
+    setCollapsedSections((prev) => ({
+      ...prev,
+      [sIdx]: !prev[sIdx],
+    }));
+  };
+
+  const expandAll = () => {
+    const next = {};
+    sections.forEach((sec, sIdx) => {
+      sec.lessons.forEach((_, lIdx) => {
+        next[`${sIdx}-${lIdx}`] = true;
+      });
+    });
+    setCollapsedSections({});
+    setExpandedLessons(next);
+  };
+
+  const collapseAll = () => {
+    setExpandedLessons({});
+  };
+
+  const onAddLessonAndExpand = (sIdx) => {
+    const nextIdx = sections[sIdx]?.lessons?.length || 0;
+    handleAddLesson(sIdx);
+    setCollapsedSections((prev) => ({ ...prev, [sIdx]: false }));
+    setExpandedLessons((prev) => ({ ...prev, [`${sIdx}-${nextIdx}`]: true }));
+  };
+
+  const onAddFinalExamAndExpand = (sIdx) => {
+    const nextIdx = sections[sIdx]?.lessons?.length || 0;
+    handleAddFinalExam(sIdx);
+    setCollapsedSections((prev) => ({ ...prev, [sIdx]: false }));
+    setExpandedLessons((prev) => ({ ...prev, [`${sIdx}-${nextIdx}`]: true }));
+  };
+
+  const query = (searchQuery || '').trim().toLowerCase();
+
   return (
-    <div className="bg-white p-6 sm:p-8 rounded-[28px] border border-[#E2E8F0] shadow-sm space-y-6">
-      
+    <div className="bg-white p-5 sm:p-7 rounded-2xl border border-[#E2E8F0] shadow-xs space-y-6">
+      {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
         <div>
-          <h3 className="font-poppins font-bold text-xl text-totc-navy flex items-center gap-2">
-            <Layers className="w-5 h-5 text-indigo-600" />
+          <h3 className="font-poppins font-bold text-lg sm:text-xl text-totc-navy flex items-center gap-2">
+            <Layers className="w-5 h-5 text-[#4F46E5]" />
             <span>სასწავლო გეგმა და ვიდეო ლექციები</span>
           </h3>
           <p className="text-xs text-totc-gray mt-0.5">
-            ააწყვეთ მრავალმოდულიანი სტრუქტურა, ატვირთეთ ვიდეოები და მონიშნეთ უფასო საჩვენებელი ლექციები.
+            დააკლიკეთ ლექციას ვიდეოს, მასალებისა და ტესტის რედაქტირებისთვის.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleAddSection}
-          className="px-4 py-2 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs transition-colors flex items-center gap-1.5 shrink-0 self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>მოდულის დამატება</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={expandAll}
+            className="px-3 py-1.5 rounded-lg bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#464555] text-[11px] font-bold transition-colors cursor-pointer"
+          >
+            ყველას გაშლა
+          </button>
+          <button
+            type="button"
+            onClick={collapseAll}
+            className="px-3 py-1.5 rounded-lg bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#464555] text-[11px] font-bold transition-colors cursor-pointer"
+          >
+            ჩაკეცვა
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const nextSecIdx = sections.length;
+              handleAddSection();
+              setExpandedLessons((prev) => ({ ...prev, [`${nextSecIdx}-0`]: true }));
+            }}
+            className="px-4 py-2 rounded-full bg-[#EEF2FF] hover:bg-[#E2E7FF] text-[#3525CD] font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>მოდულის დამატება</span>
+          </button>
+        </div>
       </div>
 
       {/* Sections List */}
-      <div className="space-y-6">
-        {sections.map((section, sIdx) => (
-          <div
-            key={section.id || sIdx}
-            className="p-5 sm:p-6 rounded-2xl bg-[#F2F3FF]/70 border border-[#E2E8F0]/80 space-y-4 shadow-2xs"
-          >
-            {/* Section Header */}
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex-1 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 font-black text-xs flex items-center justify-center shrink-0">
-                  {sIdx + 1}
-                </span>
-                <input
-                  type="text"
-                  value={section.title}
-                  onChange={(e) => handleSectionTitleChange(sIdx, e.target.value)}
-                  placeholder={`მოდული ${sIdx + 1}-ის სათაური`}
-                  className="flex-1 px-3 py-1.5 bg-white rounded-lg border border-[#E2E8F0] focus:border-indigo-600 outline-none text-sm font-bold text-totc-navy transition-all"
-                />
+      <div className="space-y-5">
+        {sections.map((section, sIdx) => {
+          const isSecCollapsed = Boolean(collapsedSections[sIdx]) && !query;
+          const secMinutes = (section.lessons || []).reduce(
+            (sum, l) => sum + (parseInt(l.durationMinutes, 10) || 0),
+            0
+          );
+
+          const matchingLessons = section.lessons.filter(
+            (l) => !query || (l.title || '').toLowerCase().includes(query) || (section.title || '').toLowerCase().includes(query)
+          );
+          if (query && matchingLessons.length === 0) return null;
+
+          return (
+            <div
+              key={section.id || sIdx}
+              className="p-4 sm:p-5 rounded-2xl bg-[#F2F3FF]/70 border border-[#E2E8F0] space-y-4"
+            >
+              {/* Module Header */}
+              <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
+                <div className="flex-1 flex items-center gap-2 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(sIdx)}
+                    className="w-7 h-7 rounded-lg bg-white border border-[#E2E8F0] text-[#464555] hover:text-[#3525CD] flex items-center justify-center shrink-0 cursor-pointer"
+                    title={isSecCollapsed ? 'მოდულის გაშლა' : 'მოდულის ჩაკეცვა'}
+                  >
+                    {isSecCollapsed ? (
+                      <ChevronDown className="w-4 h-4" />
+                    ) : (
+                      <ChevronUp className="w-4 h-4" />
+                    )}
+                  </button>
+                  <span className="w-7 h-7 rounded-lg bg-[#4F46E5] text-white font-black text-xs flex items-center justify-center shrink-0">
+                    {sIdx + 1}
+                  </span>
+                  <input
+                    type="text"
+                    value={section.title}
+                    onChange={(e) => handleSectionTitleChange(sIdx, e.target.value)}
+                    placeholder={`მოდული ${sIdx + 1}-ის სათაური`}
+                    className="flex-1 min-w-0 px-3 py-2 bg-white rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] outline-none text-sm font-bold text-totc-navy transition-all"
+                  />
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0 ml-auto">
+                  <span className="hidden sm:inline text-[11px] font-semibold text-[#464555] bg-white px-2.5 py-1 rounded-lg border border-[#E2E8F0]">
+                    {section.lessons?.length || 0} ლექცია • {secMinutes} წთ
+                  </span>
+                  {handleMoveSection && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={sIdx === 0}
+                        onClick={() => handleMoveSection(sIdx, -1)}
+                        className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#464555] hover:text-[#3525CD] disabled:opacity-35 cursor-pointer"
+                        title="ზემოთ აწევა"
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={sIdx === sections.length - 1}
+                        onClick={() => handleMoveSection(sIdx, 1)}
+                        className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#464555] hover:text-[#3525CD] disabled:opacity-35 cursor-pointer"
+                        title="ქვემოთ ჩამოწევა"
+                      >
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveSection(sIdx)}
+                    className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+                    title="მოდულის წაშლა"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleRemoveSection(sIdx)}
-                className="p-2 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors"
-                title="მოდულის წაშლა"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
+              {/* Lessons List inside Module */}
+              {!isSecCollapsed && (
+                <div className="space-y-2.5 sm:pl-3 sm:border-l-2 sm:border-indigo-200/70">
+                  {section.lessons.map((lesson, lIdx) => {
+                    if (
+                      query &&
+                      !(lesson.title || '').toLowerCase().includes(query) &&
+                      !(section.title || '').toLowerCase().includes(query)
+                    ) {
+                      return null;
+                    }
 
-            {/* Lessons inside Section */}
-            <div className="space-y-3 pl-2 sm:pl-4 border-l-2 border-indigo-200/60">
-              {section.lessons.map((lesson, lIdx) => (
-                <div
-                  key={lesson.id || lIdx}
-                  className="bg-white p-4 rounded-xl border border-[#E2E8F0] space-y-3 shadow-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 flex-1">
-                      <span className="text-[11px] font-bold text-totc-gray">
-                        {sIdx + 1}.{lIdx + 1}
-                      </span>
-                      <input
-                        type="text"
-                        value={lesson.title}
-                        onChange={(e) => handleLessonChange(sIdx, lIdx, 'title', e.target.value)}
-                        placeholder="ლექციის სათაური"
-                        className="flex-1 px-3 py-1.5 rounded-lg border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs font-semibold text-totc-navy"
-                      />
-                    </div>
+                    const lessonKey = `${sIdx}-${lIdx}`;
+                    const isOpen = Boolean(expandedLessons[lessonKey] || uploadingProgressMap?.[lessonKey] !== undefined);
+                    const hasVideo = Boolean(lesson.videoUrl && lesson.videoUrl.trim());
+                    const isQuizOnly = lesson.lessonType === 'Quiz';
+                    const quizCount = lesson.quiz?.questions?.length || 0;
 
+                    return (
+                      <div
+                        key={lesson.id || lIdx}
+                        className="bg-white rounded-xl border border-[#E2E8F0] shadow-2xs overflow-hidden"
+                      >
+                        {/* Compact 1-Line Lesson Accordion Header */}
+                        <div className="p-3 sm:px-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 hover:bg-[#FAF8FF] transition-colors">
+                          <button
+                            type="button"
+                            onClick={() => toggleLesson(lessonKey)}
+                            className="flex-1 flex items-center gap-2.5 text-left min-w-0 cursor-pointer"
+                          >
+                            <span className="px-2 py-0.5 rounded-md bg-[#F2F3FF] text-[#3525CD] text-[11px] font-bold shrink-0">
+                              {sIdx + 1}.{lIdx + 1}
+                            </span>
+                            {isQuizOnly ? (
+                              <HelpCircle className="w-4 h-4 text-purple-600 shrink-0" />
+                            ) : (
+                              <Video
+                                className={`w-4 h-4 shrink-0 ${
+                                  hasVideo ? 'text-[#006C49]' : 'text-amber-500'
+                                }`}
+                              />
+                            )}
+                            <span className="text-xs sm:text-sm font-bold text-[#131B2E] truncate">
+                              {lesson.title || 'უსათაურო ლექცია'}
+                            </span>
+                          </button>
+
+                          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+                            {/* Quick Status Badges */}
+                            {!isQuizOnly && (
+                              <span
+                                className={`hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  hasVideo
+                                    ? 'bg-emerald-50 text-[#006C49]'
+                                    : 'bg-amber-50 text-amber-700'
+                                }`}
+                              >
+                                {hasVideo ? (
+                                  <>
+                                    <CheckCircle2 className="w-3 h-3" />
+                                    <span>ვიდეო</span>
+                                  </>
+                                ) : (
+                                  <span>ვიდეოს გარეშე</span>
+                                )}
+                              </span>
+                            )}
+                            {quizCount > 0 && (
+                              <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[10px] font-bold">
+                                ტესტი ({quizCount})
+                              </span>
+                            )}
+                            {lesson.isFreePreview && (
+                              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#3525CD] text-[10px] font-bold">
+                                <Eye className="w-3 h-3" />
+                                <span>უფასო</span>
+                              </span>
+                            )}
+                            <span className="text-[11px] font-semibold text-[#777587] px-1">
+                              {lesson.durationMinutes || 15} წთ
+                            </span>
+
+                            {/* Reorder / Delete / Expand Controls */}
+                            {handleMoveLesson && (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={lIdx === 0}
+                                  onClick={() => handleMoveLesson(sIdx, lIdx, -1)}
+                                  className="p-1 text-gray-400 hover:text-[#3525CD] disabled:opacity-30 cursor-pointer"
+                                  title="ზემოთ აწევა"
+                                >
+                                  <ArrowUp className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={lIdx === section.lessons.length - 1}
+                                  onClick={() => handleMoveLesson(sIdx, lIdx, 1)}
+                                  className="p-1 text-gray-400 hover:text-[#3525CD] disabled:opacity-30 cursor-pointer"
+                                  title="ქვემოთ ჩამოწევა"
+                                >
+                                  <ArrowDown className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveLesson(sIdx, lIdx)}
+                              className="p-1 text-gray-400 hover:text-red-500 rounded transition-colors cursor-pointer"
+                              title="ლექციის წაშლა"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleLesson(lessonKey)}
+                              className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
+                                isOpen
+                                  ? 'bg-[#4F46E5] text-white'
+                                  : 'bg-[#F2F3FF] text-[#464555] hover:bg-[#E2E7FF]'
+                              }`}
+                              aria-label={isOpen ? 'ჩაკეცვა' : 'გახსნა'}
+                            >
+                              {isOpen ? (
+                                <ChevronUp className="w-3.5 h-3.5" />
+                              ) : (
+                                <ChevronDown className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Collapsible Lesson Editor Body */}
+                        {isOpen && (
+                          <div className="p-4 pt-3 border-t border-[#E2E8F0] space-y-3.5 bg-white">
+                            <div>
+                              <label className="block text-[11px] font-bold text-[#464555] mb-1">
+                                ლექციის სათაური
+                              </label>
+                              <input
+                                type="text"
+                                value={lesson.title}
+                                onChange={(e) => handleLessonChange(sIdx, lIdx, 'title', e.target.value)}
+                                placeholder="ლექციის სათაური"
+                                className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] outline-none text-xs sm:text-sm font-semibold text-totc-navy"
+                              />
+                            </div>
+
+                            <LessonMediaUploader
+                              sIdx={sIdx}
+                              lIdx={lIdx}
+                              lesson={lesson}
+                              handleLessonChange={handleLessonChange}
+                              uploadingKey={uploadingKey}
+                              uploadProgress={uploadProgress}
+                              uploadNotice={uploadNotice}
+                              setUploadNotice={setUploadNotice}
+                              uploadingProgressMap={uploadingProgressMap}
+                              uploadNotices={uploadNotices}
+                              setUploadNotices={setUploadNotices}
+                              handleVideoUpload={handleVideoUpload}
+                              uploadingResourceKey={uploadingResourceKey}
+                              handleResourceUpload={handleResourceUpload}
+                              handleRemoveResource={handleRemoveResource}
+                            />
+
+                            {/* Duration, Free Preview & Summary */}
+                            <div className="flex flex-wrap items-center justify-between gap-4 pt-1 text-xs">
+                              <div className="flex items-center gap-2">
+                                <span className="text-[11px] font-bold text-totc-gray flex items-center gap-1">
+                                  <Clock className="w-3.5 h-3.5 text-gray-400" />
+                                  ხანგრძლივობა:
+                                </span>
+                                <div className="relative w-24">
+                                  <input
+                                    type="number"
+                                    min="1"
+                                    value={lesson.durationMinutes}
+                                    onChange={(e) =>
+                                      handleLessonChange(sIdx, lIdx, 'durationMinutes', e.target.value)
+                                    }
+                                    placeholder="წთ"
+                                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] focus:border-[#4F46E5] outline-none text-xs font-bold text-totc-navy"
+                                  />
+                                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 font-semibold">
+                                    წთ
+                                  </span>
+                                </div>
+                              </div>
+
+                              <label className="inline-flex items-center gap-2 cursor-pointer text-xs text-totc-navy font-semibold shrink-0">
+                                <input
+                                  type="checkbox"
+                                  checked={lesson.isFreePreview}
+                                  onChange={(e) =>
+                                    handleLessonChange(sIdx, lIdx, 'isFreePreview', e.target.checked)
+                                  }
+                                  className="w-4 h-4 rounded accent-[#4F46E5]"
+                                />
+                                <span>უფასო ნახვა</span>
+                              </label>
+                            </div>
+
+                            <div>
+                              <input
+                                type="text"
+                                value={lesson.contentText || ''}
+                                onChange={(e) =>
+                                  handleLessonChange(sIdx, lIdx, 'contentText', e.target.value)
+                                }
+                                placeholder="ლექციის მოკლე აღწერა ან ძირითადი თეზისები..."
+                                className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-[#FAF8FF] focus:bg-white focus:border-[#4F46E5] outline-none text-xs text-totc-gray transition-colors"
+                              />
+                            </div>
+
+                            <QuizBuilderModal
+                              sIdx={sIdx}
+                              lIdx={lIdx}
+                              lesson={lesson}
+                              sections={sections}
+                              setSections={setSections}
+                              expandedQuizKey={expandedQuizKey}
+                              setExpandedQuizKey={setExpandedQuizKey}
+                              handleToggleQuiz={handleToggleQuiz}
+                              handleAddQuizQuestion={handleAddQuizQuestion}
+                              handleRemoveQuizQuestion={handleRemoveQuizQuestion}
+                              handleQuizQuestionChange={handleQuizQuestionChange}
+                              handleAddQuizOption={handleAddQuizOption}
+                              handleRemoveQuizOption={handleRemoveQuizOption}
+                              handleQuizOptionChange={handleQuizOptionChange}
+                              handleSetCorrectOption={handleSetCorrectOption}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  {/* Add Lesson & Add Final Exam Buttons */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <button
                       type="button"
-                      onClick={() => handleRemoveLesson(sIdx, lIdx)}
-                      className="text-gray-400 hover:text-red-500 p-1 rounded transition-colors"
-                      title="ლექციის წაშლა"
+                      onClick={() => onAddLessonAndExpand(sIdx)}
+                      className="py-2.5 px-4 rounded-xl border border-dashed border-indigo-300 hover:border-indigo-500 bg-white hover:bg-indigo-50/50 text-indigo-700 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>ლექციის დამატება</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onAddFinalExamAndExpand(sIdx)}
+                      className="py-2.5 px-4 rounded-xl border border-dashed border-purple-300 hover:border-purple-500 bg-purple-50/40 hover:bg-purple-100/50 text-purple-700 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <HelpCircle className="w-3.5 h-3.5 text-purple-600" />
+                      <span>მოდულის ფინალური გამოცდა</span>
                     </button>
                   </div>
-
-                  {/* Video Upload & Stream Settings and Attachments */}
-                  <LessonMediaUploader
-                    sIdx={sIdx}
-                    lIdx={lIdx}
-                    lesson={lesson}
-                    handleLessonChange={handleLessonChange}
-                    uploadingKey={uploadingKey}
-                    uploadProgress={uploadProgress}
-                    uploadNotice={uploadNotice}
-                    setUploadNotice={setUploadNotice}
-                    uploadingProgressMap={uploadingProgressMap}
-                    uploadNotices={uploadNotices}
-                    setUploadNotices={setUploadNotices}
-                    handleVideoUpload={handleVideoUpload}
-                    uploadingResourceKey={uploadingResourceKey}
-                    handleResourceUpload={handleResourceUpload}
-                    handleRemoveResource={handleRemoveResource}
-                  />
-
-                  {/* Lecture Metadata Row: Duration & Free Preview */}
-                  <div className="flex items-center justify-between gap-4 pt-1 text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-bold text-totc-gray flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-gray-400" />
-                        ხანგრძლივობა:
-                      </span>
-                      <div className="relative w-24">
-                        <input
-                          type="number"
-                          min="1"
-                          value={lesson.durationMinutes}
-                          onChange={(e) => handleLessonChange(sIdx, lIdx, 'durationMinutes', e.target.value)}
-                          placeholder="წთ"
-                          className="w-full px-2.5 py-1 rounded-lg border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs font-bold text-totc-navy"
-                        />
-                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 font-semibold">წთ</span>
-                      </div>
-                    </div>
-
-                    <label className="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-totc-navy font-semibold shrink-0">
-                      <input
-                        type="checkbox"
-                        checked={lesson.isFreePreview}
-                        onChange={(e) => handleLessonChange(sIdx, lIdx, 'isFreePreview', e.target.checked)}
-                        className="rounded text-totc-teal focus:ring-totc-teal"
-                      />
-                      <span>უფასო ნახვა</span>
-                    </label>
-                  </div>
-
-                  {/* Lesson Summary / Content */}
-                  <div>
-                    <input
-                      type="text"
-                      value={lesson.contentText || ''}
-                      onChange={(e) => handleLessonChange(sIdx, lIdx, 'contentText', e.target.value)}
-                      placeholder="ლექციის მოკლე აღწერა ან ძირითადი თეზისები..."
-                      className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#F2F3FF]/70 focus:bg-white focus:border-totc-teal outline-none text-[11px] text-totc-gray transition-colors"
-                    />
-                  </div>
-
-                  {/* Knowledge Check Quiz Section */}
-                  <QuizBuilderModal
-                    sIdx={sIdx}
-                    lIdx={lIdx}
-                    lesson={lesson}
-                    sections={sections}
-                    setSections={setSections}
-                    expandedQuizKey={expandedQuizKey}
-                    setExpandedQuizKey={setExpandedQuizKey}
-                    handleToggleQuiz={handleToggleQuiz}
-                    handleAddQuizQuestion={handleAddQuizQuestion}
-                    handleRemoveQuizQuestion={handleRemoveQuizQuestion}
-                    handleQuizQuestionChange={handleQuizQuestionChange}
-                    handleAddQuizOption={handleAddQuizOption}
-                    handleRemoveQuizOption={handleRemoveQuizOption}
-                    handleQuizOptionChange={handleQuizOptionChange}
-                    handleSetCorrectOption={handleSetCorrectOption}
-                  />
-
                 </div>
-              ))}
-
-              {/* Add Lesson & Add Final Exam Buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => handleAddLesson(sIdx)}
-                  className="py-2.5 px-4 rounded-xl border border-dashed border-indigo-300 hover:border-indigo-500 bg-white hover:bg-indigo-50/50 text-indigo-700 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>+ ლექციის დამატება</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAddFinalExam(sIdx)}
-                  className="py-2.5 px-4 rounded-xl border border-dashed border-purple-300 hover:border-purple-500 bg-purple-50/40 hover:bg-purple-100/50 text-purple-700 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 shadow-sm"
-                >
-                  <HelpCircle className="w-3.5 h-3.5 text-purple-600" />
-                  <span>+ მოდულის ფინალური გამოცდა</span>
-                </button>
-              </div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Bottom Action Footer */}
       <div className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={handleAddSection}
-          className="px-5 py-2.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition-colors inline-flex items-center gap-1.5"
-        >
-          <Plus className="w-4 h-4" />
-          <span>ახალი მოდულის დამატება</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {handleBackToDetails && (
+            <button
+              type="button"
+              onClick={handleBackToDetails}
+              className="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[#131B2E] font-bold text-xs transition-colors cursor-pointer"
+            >
+              ← ძირითადი მონაცემები
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              const nextSecIdx = sections.length;
+              handleAddSection();
+              setExpandedLessons((prev) => ({ ...prev, [`${nextSecIdx}-0`]: true }));
+            }}
+            className="px-5 py-2.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>ახალი მოდულის დამატება</span>
+          </button>
+        </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={() => handleSubmitCourse(false)}
             disabled={submitting || loadingCourse}
-            className="px-5 py-2.5 rounded-full font-bold text-xs bg-gray-100 text-totc-navy hover:bg-gray-200 transition-all flex items-center gap-1.5"
+            className="px-5 py-2.5 rounded-full font-bold text-xs bg-gray-100 text-totc-navy hover:bg-gray-200 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <Save className="w-3.5 h-3.5" />
             <span>მონახაზად შენახვა</span>
@@ -265,20 +530,23 @@ export function CurriculumBuilder({
             type="button"
             onClick={() => handleSubmitCourse(true)}
             disabled={submitting || loadingCourse}
-            className="px-6 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-totc-teal-dark transition-all shadow-md hover:shadow-lg flex items-center gap-2"
+            className="px-6 py-2.5 rounded-full font-bold text-xs bg-[#4F46E5] text-white hover:bg-[#3525CD] transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <Sparkles className="w-4 h-4" />
             <span>
-              {submitting 
-                ? 'ინახება...' 
-                : isEditing 
-                  ? (currentUser?.role === 'Admin' ? 'შენახვა და განახლება' : 'შენახვა და განხილვაზე გაგზავნა') 
-                  : (currentUser?.role === 'Admin' ? 'შენახვა და გამოქვეყნება' : 'განხილვაზე გაგზავნა')}
+              {submitting
+                ? 'ინახება...'
+                : isEditing
+                  ? currentUser?.role === 'Admin'
+                    ? 'შენახვა და განახლება'
+                    : 'შენახვა და განხილვაზე გაგზავნა'
+                  : currentUser?.role === 'Admin'
+                    ? 'შენახვა და გამოქვეყნება'
+                    : 'განხილვაზე გაგზავნა'}
             </span>
           </button>
         </div>
       </div>
-
     </div>
   );
 }

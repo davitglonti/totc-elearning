@@ -42,9 +42,9 @@ export function TotcPortalShell({
       ? [
           { id: 'overview', label: 'მთავარი პანელი', icon: LayoutDashboard },
           { id: 'courses', label: 'ჩემი კურსები', icon: BookOpen },
-          { id: 'builder', label: 'კურსის კონსტრუქტორი', icon: Layers, page: 'create-course' },
-          { id: 'qa', label: 'კითხვა-პასუხი / Q&A', icon: MessageSquare },
-          { id: 'finance', label: 'შემოსავლები & ფინანსები', icon: DollarSign },
+          { id: 'builder', label: 'კონსტრუქტორი', icon: Layers, page: 'create-course' },
+          { id: 'qa', label: 'კითხვა-პასუხი', icon: MessageSquare },
+          { id: 'finance', label: 'ფინანსები', icon: DollarSign },
         ]
       : variant === 'b2b'
       ? [
