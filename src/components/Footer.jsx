@@ -98,16 +98,16 @@ export default function Footer({ setActivePage }) {
           <div className="flex flex-col gap-2">
             <h3 className="text-base text-[#131B2E] font-semibold mb-1">მხარდაჭერა და წესები</h3>
             <ul className="flex flex-col gap-2 text-sm text-[#464555]">
-              <li onClick={() => go('membership')} className="hover:text-[#131B2E] transition-colors cursor-pointer">
+              <li onClick={() => go('faq')} className="hover:text-[#131B2E] transition-colors cursor-pointer">
                 ხშირად დასმული კითხვები (FAQ)
               </li>
-              <li onClick={() => go('membership')} className="hover:text-[#131B2E] transition-colors cursor-pointer">
+              <li onClick={() => go('refund-policy')} className="hover:text-[#131B2E] transition-colors cursor-pointer">
                 თანხის დაბრუნების პოლიტიკა
               </li>
-              <li onClick={() => go('blog')} className="hover:text-[#131B2E] transition-colors cursor-pointer">
+              <li onClick={() => go('privacy-policy')} className="hover:text-[#131B2E] transition-colors cursor-pointer">
                 კონფიდენციალურობის პოლიტიკა
               </li>
-              <li onClick={() => go('blog')} className="hover:text-[#131B2E] transition-colors cursor-pointer">
+              <li onClick={() => go('terms')} className="hover:text-[#131B2E] transition-colors cursor-pointer">
                 სერვისის გამოყენების წესები
               </li>
               <li className="text-[#3525CD] font-medium pt-1">კონტაქტი: support@totc.ge</li>

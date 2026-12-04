@@ -28,6 +28,7 @@ const CorporateInquiryPage = lazy(() => import('./pages/CorporateInquiryPage'));
 const CompanyDashboardPage = lazy(() => import('./pages/CompanyDashboardPage'));
 const InvitePage = lazy(() => import('./pages/InvitePage'));
 const UserSettingsPage = lazy(() => import('./pages/UserSettingsPage'));
+const SupportLegalPage = lazy(() => import('./pages/SupportLegalPage'));
 
 function PageLoadingFallback() {
   return (
@@ -120,6 +121,14 @@ const getPathForPage = (page, course, playCourse, instructor, extraToken) => {
       return '/blog/edtech-trends-2026';
     case 'checkout':
       return '/checkout';
+    case 'faq':
+      return '/faq';
+    case 'refund-policy':
+      return '/refund-policy';
+    case 'privacy-policy':
+      return '/privacy-policy';
+    case 'terms':
+      return '/terms';
     case 'certificate-detail': {
       const activeCert = course || playCourse;
       const certNum = activeCert?.certificateNumber || activeCert?.verificationHash || activeCert?.id || 'TOTC-2026-ARCH';
@@ -473,6 +482,14 @@ export default function App() {
         setActivePage('blog');
       } else if (cleanPath === '/checkout') {
         setActivePage('checkout');
+      } else if (cleanPath === '/faq') {
+        setActivePage('faq');
+      } else if (cleanPath === '/refund-policy') {
+        setActivePage('refund-policy');
+      } else if (cleanPath === '/privacy-policy') {
+        setActivePage('privacy-policy');
+      } else if (cleanPath === '/terms') {
+        setActivePage('terms');
       } else if (cleanPath.startsWith('/certificates/') || cleanPath.startsWith('/verify/certificate/') || cleanPath.startsWith('/certificate/')) {
         const parts = cleanPath.split('/').filter(Boolean);
         const rawId = decodeURIComponent(parts[parts.length - 1] || '');
@@ -951,6 +968,13 @@ export default function App() {
               certificateIdentifier={certificateIdentifier}
               setActivePage={handleSafePageTransition}
               currentUser={currentUser}
+            />
+          )}
+
+          {['faq', 'refund-policy', 'privacy-policy', 'terms'].includes(activePage) && (
+            <SupportLegalPage
+              pageType={activePage}
+              setActivePage={handleSafePageTransition}
             />
           )}
         </Suspense>
