@@ -36,6 +36,7 @@ public class ElearningDbContext : DbContext
     public DbSet<Certificate> Certificates => Set<Certificate>();
     public DbSet<PromoCode> PromoCodes => Set<PromoCode>();
     public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
+    public DbSet<QuizSession> QuizSessions => Set<QuizSession>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
     public DbSet<CorporateInquiry> CorporateInquiries => Set<CorporateInquiry>();
     public DbSet<WatchTimeRecord> WatchTimeRecords => Set<WatchTimeRecord>();
@@ -382,6 +383,23 @@ public class ElearningDbContext : DbContext
             entity.HasOne(qa => qa.User)
                   .WithMany(u => u.QuizAttempts)
                   .HasForeignKey(qa => qa.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // QuizSession entity configuration
+        modelBuilder.Entity<QuizSession>(entity =>
+        {
+            entity.Property(qs => qs.Status).IsRequired().HasMaxLength(32);
+            entity.HasIndex(qs => new { qs.UserId, qs.QuizId, qs.Status });
+
+            entity.HasOne(qs => qs.Quiz)
+                  .WithMany()
+                  .HasForeignKey(qs => qs.QuizId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(qs => qs.User)
+                  .WithMany()
+                  .HasForeignKey(qs => qs.UserId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
 

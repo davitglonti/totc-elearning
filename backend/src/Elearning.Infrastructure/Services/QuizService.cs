@@ -9,10 +9,13 @@ using Microsoft.EntityFrameworkCore;
 namespace Elearning.Infrastructure.Services;
 
 /// <summary>
-/// Implements interactive quiz assessment, answer verification, attempt history tracking, and server-side proctoring cooldowns.
+/// Implements interactive quiz assessment, persistent proctored exam sessions, answer verification,
+/// attempt history tracking, and server-side proctoring cooldowns.
 /// </summary>
 public class QuizService : IQuizService
 {
+    private const int MaxQuestionsPerAttempt = 15;
+
     private readonly ElearningDbContext _context;
     private readonly IEnrollmentService _enrollmentService;
     private readonly ICourseAccessService _courseAccessService;
@@ -49,7 +52,6 @@ public class QuizService : IQuizService
         var course = lesson.Section.Course;
         var courseId = lesson.Section.CourseId;
 
-        // Verify access: student must be enrolled, pro subscriber, B2B licensed, author, or admin (or lesson is free preview)
         var user = await _context.Users.FindAsync(userId);
         var isInstructorOrAdmin = IsInstructorOrAdmin(user, course);
 
@@ -59,7 +61,6 @@ public class QuizService : IQuizService
         }
 
         var hasAccess = lesson.IsFreePreview || await _courseAccessService.HasCourseAccessAsync(userId, courseId);
-
         if (!hasAccess)
         {
             throw new UnauthorizedAccessException("You must be enrolled in the course to access lecture quizzes.");
@@ -92,10 +93,17 @@ public class QuizService : IQuizService
 
         if (quiz == null) return null;
 
-        const int maxQuestionsPerAttempt = 15;
-        var selectedQuestions = quiz.Questions.Count > maxQuestionsPerAttempt
-            ? quiz.Questions.OrderBy(_ => Random.Shared.Next()).Take(maxQuestionsPerAttempt).ToList()
-            : quiz.Questions.ToList();
+        var remainingCooldown = await GetRemainingCooldownSecondsAsync(quiz.Id, userId);
+
+        var activeSession = await _context.QuizSessions
+            .AsNoTracking()
+            .Where(qs => qs.QuizId == quiz.Id && qs.UserId == userId && qs.Status == "InProgress")
+            .OrderByDescending(qs => qs.StartedAt)
+            .FirstOrDefaultAsync();
+
+        var selectedQuestions = activeSession != null
+            ? ResolveSessionQuestions(quiz, activeSession)
+            : DrawAttemptQuestions(quiz);
 
         return new QuizDto
         {
@@ -104,86 +112,144 @@ public class QuizService : IQuizService
             Title = quiz.Title,
             Description = quiz.Description,
             PassingScorePercentage = quiz.PassingScorePercentage,
-            Questions = selectedQuestions.Select((qu, idx) => new QuizQuestionDto
-            {
-                Id = qu.Id,
-                QuestionText = qu.QuestionText,
-                OrderIndex = idx + 1,
-                Options = qu.Options.Select(o => new QuizOptionDto
-                {
-                    Id = o.Id,
-                    OptionText = o.OptionText
-                }).ToList()
-            }).ToList()
+            RemainingCooldownSeconds = remainingCooldown,
+            ActiveSession = activeSession != null ? MapSessionDto(activeSession, null) : null,
+            Questions = MapQuestionsDto(selectedQuestions)
         };
+    }
+
+    public async Task<QuizSessionDto> StartOrResumeSessionAsync(Guid quizId, Guid userId, StartQuizSessionRequestDto? dto = null)
+    {
+        var quiz = await GetAuthorizedQuizAsync(quizId, userId, "Enrollment is required to start quiz assessments.");
+
+        var cooldownRemaining = await GetRemainingCooldownSecondsAsync(quizId, userId);
+        if (cooldownRemaining > 0)
+        {
+            throw new QuizCooldownException(
+                $"Exam cooldown active. You have failed 3 attempts within the past hour. Please wait {cooldownRemaining} seconds before re-attempting.",
+                cooldownRemaining);
+        }
+
+        var existingSession = await _context.QuizSessions
+            .Where(qs => qs.QuizId == quizId && qs.UserId == userId && qs.Status == "InProgress")
+            .OrderByDescending(qs => qs.StartedAt)
+            .FirstOrDefaultAsync();
+
+        if (existingSession != null)
+        {
+            var existingQuestions = ResolveSessionQuestions(quiz, existingSession);
+            return MapSessionDto(existingSession, MapQuestionsDto(existingQuestions));
+        }
+
+        var drawnQuestions = DrawAttemptQuestions(quiz);
+        var defaultMinutes = quiz.Lesson?.DurationMinutes > 0 ? quiz.Lesson.DurationMinutes : 20;
+        var durationMinutes = Math.Clamp(dto?.DurationMinutes ?? defaultMinutes, 1, 180);
+        var now = DateTime.UtcNow;
+
+        var session = new QuizSession
+        {
+            QuizId = quizId,
+            UserId = userId,
+            StartedAt = now,
+            ExpiresAt = now.AddMinutes(durationMinutes),
+            StrikeCount = 0,
+            CurrentQuestionIndex = 0,
+            QuestionIdsJson = JsonSerializer.Serialize(drawnQuestions.Select(q => q.Id).ToList()),
+            AnswersJson = "{}",
+            Status = "InProgress"
+        };
+
+        _context.QuizSessions.Add(session);
+        await _context.SaveChangesAsync();
+
+        return MapSessionDto(session, MapQuestionsDto(drawnQuestions));
+    }
+
+    public async Task<QuizSessionDto> SaveSessionProgressAsync(Guid quizId, Guid userId, SaveQuizSessionProgressDto dto)
+    {
+        await GetAuthorizedQuizAsync(quizId, userId, "Enrollment is required to update quiz sessions.");
+
+        var session = await _context.QuizSessions
+            .Where(qs => qs.QuizId == quizId && qs.UserId == userId && qs.Status == "InProgress")
+            .OrderByDescending(qs => qs.StartedAt)
+            .FirstOrDefaultAsync();
+
+        if (session == null)
+        {
+            throw new KeyNotFoundException("No active in-progress quiz session found.");
+        }
+
+        var safeAnswers = dto.Answers ?? new Dictionary<Guid, Guid>();
+        session.AnswersJson = JsonSerializer.Serialize(safeAnswers);
+        session.CurrentQuestionIndex = Math.Max(0, dto.CurrentQuestionIndex);
+        session.StrikeCount = Math.Max(session.StrikeCount, Math.Clamp(dto.StrikeCount, 0, 3));
+
+        if (session.StrikeCount >= 3)
+        {
+            session.Status = "Terminated";
+            session.CompletedAt = DateTime.UtcNow;
+
+            _context.QuizAttempts.Add(new QuizAttempt
+            {
+                QuizId = quizId,
+                UserId = userId,
+                ScorePercentage = 0,
+                Passed = false,
+                StrikeCount = 3,
+                AttemptedAt = DateTime.UtcNow,
+                AnswersJson = session.AnswersJson
+            });
+        }
+
+        await _context.SaveChangesAsync();
+        return MapSessionDto(session, null);
     }
 
     public async Task<QuizSubmitResultDto> SubmitQuizAsync(Guid quizId, Guid userId, QuizSubmitRequestDto dto)
     {
-        var quiz = await _context.Quizzes
-            .Include(q => q.Lesson).ThenInclude(l => l!.Section).ThenInclude(s => s!.Course).ThenInclude(c => c!.Instructor)
-            .Include(q => q.Section).ThenInclude(s => s!.Course).ThenInclude(c => c!.Instructor)
-            .Include(q => q.Questions)
-                .ThenInclude(qu => qu.Options)
-            .FirstOrDefaultAsync(q => q.Id == quizId);
+        var quiz = await GetAuthorizedQuizAsync(quizId, userId, "Enrollment is required to submit quiz assessments.");
 
-        if (quiz == null)
-            throw new KeyNotFoundException("Quiz not found.");
-
-        var course = quiz.Lesson?.Section?.Course ?? quiz.Section?.Course;
-        var courseId = quiz.Lesson?.Section?.CourseId ?? quiz.Section?.CourseId;
-
-        if (!courseId.HasValue || course == null)
+        var cooldownRemaining = await GetRemainingCooldownSecondsAsync(quizId, userId);
+        if (cooldownRemaining > 0)
         {
-            throw new UnauthorizedAccessException("Cannot verify course enrollment for this quiz.");
+            throw new QuizCooldownException(
+                $"Exam cooldown active. You have failed 3 attempts within the past hour. Please wait {cooldownRemaining} seconds before re-attempting.",
+                cooldownRemaining);
         }
 
-        // Verify access / enrollment
-        var user = await _context.Users.FindAsync(userId);
-        var isInstructorOrAdmin = IsInstructorOrAdmin(user, course);
+        var answers = dto.Answers ?? new Dictionary<Guid, Guid>();
 
-        if (!IsCoursePublished(course) && !isInstructorOrAdmin)
+        var activeSession = await _context.QuizSessions
+            .Where(qs => qs.QuizId == quizId && qs.UserId == userId && qs.Status == "InProgress")
+            .OrderByDescending(qs => qs.StartedAt)
+            .FirstOrDefaultAsync();
+
+        var isTimeoutOrExpired = dto.IsTimedOut || (activeSession != null && activeSession.ExpiresAt <= DateTime.UtcNow);
+
+        List<QuizQuestion> questionsToScore;
+        if (activeSession != null)
         {
-            throw new UnauthorizedAccessException("This course is not currently published.");
-        }
-
-        var hasAccess = (quiz.Lesson?.IsFreePreview ?? false) || await _courseAccessService.HasCourseAccessAsync(userId, courseId.Value);
-
-        if (!hasAccess)
-        {
-            throw new UnauthorizedAccessException("Enrollment is required to submit quiz assessments.");
-        }
-
-        // 1. Server-Side Proctoring Cooldown Gate:
-        // If student failed 3 attempts within the past 1 hour, block submission until cooldown expires
-        var oneHourAgo = DateTime.UtcNow.AddHours(-1);
-        var recentFailedAttempts = await _context.QuizAttempts
-            .Where(qa => qa.QuizId == quizId && qa.UserId == userId && !qa.Passed && qa.AttemptedAt >= oneHourAgo)
-            .OrderByDescending(qa => qa.AttemptedAt)
-            .ToListAsync();
-
-        if (recentFailedAttempts.Count >= 3)
-        {
-            var latestAttempt = recentFailedAttempts[0];
-            var cooldownExpiry = latestAttempt.AttemptedAt.AddHours(1);
-            if (DateTime.UtcNow < cooldownExpiry)
+            questionsToScore = ResolveSessionQuestions(quiz, activeSession);
+            if (!isTimeoutOrExpired && quiz.Questions.Count > MaxQuestionsPerAttempt)
             {
-                var remainingSec = (int)Math.Ceiling((cooldownExpiry - DateTime.UtcNow).TotalSeconds);
-                throw new QuizCooldownException(
-                    $"Exam cooldown active. You have failed 3 attempts within the past hour. Please wait {remainingSec} seconds before re-attempting.",
-                    remainingSec);
+                var answeredSessionCount = questionsToScore.Count(q => answers.ContainsKey(q.Id));
+                var requiredCount = Math.Min(MaxQuestionsPerAttempt, questionsToScore.Count);
+                if (answeredSessionCount < requiredCount)
+                {
+                    throw new ArgumentException($"All {MaxQuestionsPerAttempt} quiz questions must be answered.");
+                }
             }
         }
-
-        // 2. Score calculation (supports randomized 15-question draw from larger AI question banks)
-        const int maxQuestionsPerAttempt = 15;
-        List<QuizQuestion> questionsToScore;
-        if (quiz.Questions.Count > maxQuestionsPerAttempt)
+        else if (quiz.Questions.Count > MaxQuestionsPerAttempt)
         {
-            questionsToScore = quiz.Questions.Where(q => dto.Answers.ContainsKey(q.Id)).ToList();
-            if (questionsToScore.Count < maxQuestionsPerAttempt)
+            questionsToScore = quiz.Questions.Where(q => answers.ContainsKey(q.Id)).ToList();
+            if (!isTimeoutOrExpired && questionsToScore.Count < MaxQuestionsPerAttempt)
             {
-                throw new ArgumentException($"All {maxQuestionsPerAttempt} quiz questions must be answered.");
+                throw new ArgumentException($"All {MaxQuestionsPerAttempt} quiz questions must be answered.");
+            }
+            if (questionsToScore.Count == 0)
+            {
+                questionsToScore = quiz.Questions.OrderBy(q => q.OrderIndex).Take(MaxQuestionsPerAttempt).ToList();
             }
         }
         else
@@ -197,7 +263,7 @@ public class QuizService : IQuizService
         foreach (var question in questionsToScore)
         {
             var correctOption = question.Options.FirstOrDefault(o => o.IsCorrect);
-            dto.Answers.TryGetValue(question.Id, out var selectedOptionId);
+            answers.TryGetValue(question.Id, out var selectedOptionId);
 
             bool isCorrect = correctOption != null && selectedOptionId == correctOption.Id;
             if (isCorrect) correctCount++;
@@ -224,21 +290,30 @@ public class QuizService : IQuizService
             Explanation = passed ? item.Question.Explanation : null
         }).ToList();
 
-        // 3. Persist attempt record to DB
+        var serializedAnswers = JsonSerializer.Serialize(answers);
+        var strikeCount = Math.Max(activeSession?.StrikeCount ?? 0, Math.Clamp(dto.StrikeCount, 0, 3));
+
+        if (activeSession != null)
+        {
+            activeSession.AnswersJson = serializedAnswers;
+            activeSession.StrikeCount = strikeCount;
+            activeSession.Status = isTimeoutOrExpired ? "Expired" : "Submitted";
+            activeSession.CompletedAt = DateTime.UtcNow;
+        }
+
         var attempt = new QuizAttempt
         {
             QuizId = quizId,
             UserId = userId,
             ScorePercentage = scorePercentage,
             Passed = passed,
-            StrikeCount = 0,
+            StrikeCount = strikeCount,
             AttemptedAt = DateTime.UtcNow,
-            AnswersJson = JsonSerializer.Serialize(dto.Answers)
+            AnswersJson = serializedAnswers
         };
         _context.QuizAttempts.Add(attempt);
         await _context.SaveChangesAsync();
 
-        // 4. If passed and linked to a lesson, complete the lesson via EnrollmentService
         if (passed && quiz.LessonId.HasValue)
         {
             await _enrollmentService.CompleteLessonAsync(quiz.LessonId.Value, userId, new CompleteLessonDto
@@ -264,6 +339,145 @@ public class QuizService : IQuizService
                 : $"თქვენი შედეგია {scorePercentage}%. მინიმალური გამსვლელი ქულაა {quiz.PassingScorePercentage}%. გაიმეორეთ მასალა და სცადეთ ხელახლა!",
             QuestionFeedbacks = feedbacks
         };
+    }
+
+    private async Task<Quiz> GetAuthorizedQuizAsync(Guid quizId, Guid userId, string unauthorizedEnrollmentMessage)
+    {
+        var quiz = await _context.Quizzes
+            .Include(q => q.Lesson).ThenInclude(l => l!.Section).ThenInclude(s => s!.Course).ThenInclude(c => c!.Instructor)
+            .Include(q => q.Section).ThenInclude(s => s!.Course).ThenInclude(c => c!.Instructor)
+            .Include(q => q.Questions.OrderBy(qu => qu.OrderIndex))
+                .ThenInclude(qu => qu.Options)
+            .FirstOrDefaultAsync(q => q.Id == quizId);
+
+        if (quiz == null)
+            throw new KeyNotFoundException("Quiz not found.");
+
+        var course = quiz.Lesson?.Section?.Course ?? quiz.Section?.Course;
+        var courseId = quiz.Lesson?.Section?.CourseId ?? quiz.Section?.CourseId;
+
+        if (!courseId.HasValue || course == null)
+        {
+            throw new UnauthorizedAccessException("Cannot verify course enrollment for this quiz.");
+        }
+
+        var user = await _context.Users.FindAsync(userId);
+        var isInstructorOrAdmin = IsInstructorOrAdmin(user, course);
+
+        if (!IsCoursePublished(course) && !isInstructorOrAdmin)
+        {
+            throw new UnauthorizedAccessException("This course is not currently published.");
+        }
+
+        var hasAccess = (quiz.Lesson?.IsFreePreview ?? false) || await _courseAccessService.HasCourseAccessAsync(userId, courseId.Value);
+        if (!hasAccess)
+        {
+            throw new UnauthorizedAccessException(unauthorizedEnrollmentMessage);
+        }
+
+        return quiz;
+    }
+
+    private async Task<int> GetRemainingCooldownSecondsAsync(Guid quizId, Guid userId)
+    {
+        var oneHourAgo = DateTime.UtcNow.AddHours(-1);
+        var recentFailedAttempts = await _context.QuizAttempts
+            .AsNoTracking()
+            .Where(qa => qa.QuizId == quizId && qa.UserId == userId && !qa.Passed && qa.AttemptedAt >= oneHourAgo)
+            .OrderByDescending(qa => qa.AttemptedAt)
+            .ToListAsync();
+
+        if (recentFailedAttempts.Count < 3) return 0;
+
+        var cooldownExpiry = recentFailedAttempts[0].AttemptedAt.AddHours(1);
+        if (DateTime.UtcNow >= cooldownExpiry) return 0;
+
+        return Math.Max(0, (int)Math.Ceiling((cooldownExpiry - DateTime.UtcNow).TotalSeconds));
+    }
+
+    private static List<QuizQuestion> DrawAttemptQuestions(Quiz quiz)
+    {
+        return quiz.Questions.Count > MaxQuestionsPerAttempt
+            ? quiz.Questions.OrderBy(_ => Random.Shared.Next()).Take(MaxQuestionsPerAttempt).ToList()
+            : quiz.Questions.OrderBy(qu => qu.OrderIndex).ToList();
+    }
+
+    private static List<QuizQuestion> ResolveSessionQuestions(Quiz quiz, QuizSession session)
+    {
+        var orderedIds = DeserializeGuidList(session.QuestionIdsJson);
+        if (orderedIds.Count > 0)
+        {
+            var questionMap = quiz.Questions.ToDictionary(q => q.Id, q => q);
+            var matched = orderedIds
+                .Where(id => questionMap.ContainsKey(id))
+                .Select(id => questionMap[id])
+                .ToList();
+            if (matched.Count > 0) return matched;
+        }
+        return DrawAttemptQuestions(quiz);
+    }
+
+    private static List<QuizQuestionDto> MapQuestionsDto(List<QuizQuestion> questions)
+    {
+        return questions.Select((qu, idx) => new QuizQuestionDto
+        {
+            Id = qu.Id,
+            QuestionText = qu.QuestionText,
+            OrderIndex = idx + 1,
+            Options = qu.Options.Select(o => new QuizOptionDto
+            {
+                Id = o.Id,
+                OptionText = o.OptionText
+            }).ToList()
+        }).ToList();
+    }
+
+    private static QuizSessionDto MapSessionDto(QuizSession session, List<QuizQuestionDto>? questions)
+    {
+        var now = DateTime.UtcNow;
+        var remainingSeconds = Math.Max(0, (int)Math.Ceiling((session.ExpiresAt - now).TotalSeconds));
+        var answers = DeserializeAnswers(session.AnswersJson);
+
+        return new QuizSessionDto
+        {
+            Id = session.Id,
+            QuizId = session.QuizId,
+            StartedAt = session.StartedAt,
+            ExpiresAt = session.ExpiresAt,
+            RemainingSeconds = remainingSeconds,
+            StrikeCount = session.StrikeCount,
+            CurrentQuestionIndex = session.CurrentQuestionIndex,
+            Status = session.Status,
+            IsExpired = remainingSeconds <= 0,
+            Answers = answers,
+            Questions = questions ?? new List<QuizQuestionDto>()
+        };
+    }
+
+    private static List<Guid> DeserializeGuidList(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return new List<Guid>();
+        try
+        {
+            return JsonSerializer.Deserialize<List<Guid>>(json) ?? new List<Guid>();
+        }
+        catch
+        {
+            return new List<Guid>();
+        }
+    }
+
+    private static Dictionary<Guid, Guid> DeserializeAnswers(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return new Dictionary<Guid, Guid>();
+        try
+        {
+            return JsonSerializer.Deserialize<Dictionary<Guid, Guid>>(json) ?? new Dictionary<Guid, Guid>();
+        }
+        catch
+        {
+            return new Dictionary<Guid, Guid>();
+        }
     }
 
     private static bool IsCoursePublished(Course course) =>

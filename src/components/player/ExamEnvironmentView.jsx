@@ -33,11 +33,15 @@ export function ExamEnvironmentView({
   courseContent,
   loadEarnedCertificate,
   setShowCompletionCelebration,
+  controlledQuestionIdx = null,
+  setControlledQuestionIdx = null,
 }) {
   const [aiExplanation, setAiExplanation] = useState('');
   const [loadingAiExplain, setLoadingAiExplain] = useState(false);
   const [aiExplainError, setAiExplainError] = useState('');
-  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
+  const [localQuestionIdx, setLocalQuestionIdx] = useState(0);
+  const currentQuestionIdx = controlledQuestionIdx !== null ? controlledQuestionIdx : localQuestionIdx;
+  const setCurrentQuestionIdx = setControlledQuestionIdx || setLocalQuestionIdx;
 
   useEffect(() => {
     setAiExplanation('');
@@ -45,8 +49,10 @@ export function ExamEnvironmentView({
   }, [quizResult, activeLesson?.id]);
 
   useEffect(() => {
-    setCurrentQuestionIdx(0);
-  }, [activeLesson?.id, quizData?.id, isExamStarted]);
+    if (!isExamStarted && setControlledQuestionIdx === null) {
+      setLocalQuestionIdx(0);
+    }
+  }, [activeLesson?.id, quizData?.id, isExamStarted, setControlledQuestionIdx]);
 
   const wrongFeedbacks = (quizResult?.questionFeedbacks || []).filter(f => !f.isCorrect);
 

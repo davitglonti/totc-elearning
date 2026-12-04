@@ -144,4 +144,112 @@ public class QuizServiceTests
         ex.Which.RemainingCooldownSeconds.Should().BeGreaterThan(0);
         ex.Which.Message.Should().Contain("Exam cooldown active");
     }
+
+    [Fact]
+    public async Task StartOrResumeAndSaveProgress_PersistsSessionAcrossReload_AndTerminatesAtThreeStrikes()
+    {
+        var instructor = new User { Id = Guid.NewGuid(), FullName = "Instructor", Email = "inst1@test.com", PasswordHash = "x", Role = UserRole.Instructor };
+        var user = new User { Id = Guid.NewGuid(), FullName = "Student", Email = "s1@test.com", PasswordHash = "x", Role = UserRole.Student };
+        var course = new Course { Id = Guid.NewGuid(), Title = "Course", ApprovalStatus = "Approved", IsPublished = true, InstructorId = instructor.Id, Instructor = instructor };
+        var section = new Section { Id = Guid.NewGuid(), CourseId = course.Id, Course = course, Title = "Sec" };
+        var lesson = new Lesson { Id = Guid.NewGuid(), SectionId = section.Id, Section = section, Title = "Exam", DurationMinutes = 15, IsFreePreview = true };
+        var q1 = new QuizQuestion { Id = Guid.NewGuid(), QuestionText = "Q1", OrderIndex = 1 };
+        var opt1 = new QuizOption { Id = Guid.NewGuid(), OptionText = "A", IsCorrect = true, QuizQuestion = q1 };
+        q1.Options.Add(opt1);
+        var quiz = new Quiz { Id = Guid.NewGuid(), LessonId = lesson.Id, Lesson = lesson, Title = "Quiz", PassingScorePercentage = 70, Questions = new List<QuizQuestion> { q1 } };
+
+        _context.Users.Add(instructor);
+        _context.Users.Add(user);
+        _context.Courses.Add(course);
+        _context.Sections.Add(section);
+        _context.Lessons.Add(lesson);
+        _context.Quizzes.Add(quiz);
+        await _context.SaveChangesAsync();
+
+        var started = await _quizService.StartOrResumeSessionAsync(quiz.Id, user.Id, new StartQuizSessionRequestDto { DurationMinutes = 15 });
+        started.Status.Should().Be("InProgress");
+        started.RemainingSeconds.Should().BeGreaterThan(0);
+
+        var saved = await _quizService.SaveSessionProgressAsync(quiz.Id, user.Id, new SaveQuizSessionProgressDto
+        {
+            Answers = new Dictionary<Guid, Guid> { { q1.Id, opt1.Id } },
+            CurrentQuestionIndex = 0,
+            StrikeCount = 2
+        });
+        saved.StrikeCount.Should().Be(2);
+        saved.Answers.Should().ContainKey(q1.Id);
+
+        // Resuming via GetQuizByLessonIdAsync must restore the active session
+        var reloaded = await _quizService.GetQuizByLessonIdAsync(lesson.Id, user.Id);
+        reloaded.Should().NotBeNull();
+        reloaded!.ActiveSession.Should().NotBeNull();
+        reloaded.ActiveSession!.StrikeCount.Should().Be(2);
+        reloaded.ActiveSession.Answers.Should().ContainKey(q1.Id);
+
+        // Attempting to lower strike count downward should be clamped cleanly
+        var attemptedDowngrade = await _quizService.SaveSessionProgressAsync(quiz.Id, user.Id, new SaveQuizSessionProgressDto
+        {
+            Answers = new Dictionary<Guid, Guid> { { q1.Id, opt1.Id } },
+            CurrentQuestionIndex = 0,
+            StrikeCount = 0
+        });
+        attemptedDowngrade.StrikeCount.Should().Be(2);
+
+        // 3rd strike terminates session and logs failed attempt
+        var terminated = await _quizService.SaveSessionProgressAsync(quiz.Id, user.Id, new SaveQuizSessionProgressDto
+        {
+            Answers = new Dictionary<Guid, Guid> { { q1.Id, opt1.Id } },
+            CurrentQuestionIndex = 0,
+            StrikeCount = 3
+        });
+        terminated.Status.Should().Be("Terminated");
+        _context.QuizAttempts.Count(a => a.QuizId == quiz.Id && a.UserId == user.Id && !a.Passed && a.StrikeCount == 3).Should().Be(1);
+    }
+
+    [Fact]
+    public async Task SubmitQuizAsync_TimedOutWithPartialAnswers_ScoresWithoutThrowing()
+    {
+        var user = new User { Id = Guid.NewGuid(), FullName = "Student", Email = "s2@test.com", PasswordHash = "x", Role = UserRole.Student };
+        var course = new Course { Id = Guid.NewGuid(), Title = "Course", ApprovalStatus = "Approved", IsPublished = true, InstructorId = Guid.NewGuid() };
+        var section = new Section { Id = Guid.NewGuid(), CourseId = course.Id, Course = course, Title = "Sec" };
+        var lesson = new Lesson { Id = Guid.NewGuid(), SectionId = section.Id, Section = section, Title = "Quiz", IsFreePreview = true };
+        var questions = new List<QuizQuestion>();
+        Guid firstQId = Guid.Empty;
+        Guid firstRightOptId = Guid.Empty;
+        for (int i = 0; i < 20; i++)
+        {
+            var q = new QuizQuestion { Id = Guid.NewGuid(), QuestionText = $"Q{i}", OrderIndex = i + 1 };
+            var right = new QuizOption { Id = Guid.NewGuid(), OptionText = "Right", IsCorrect = true, QuizQuestion = q };
+            var wrong = new QuizOption { Id = Guid.NewGuid(), OptionText = "Wrong", IsCorrect = false, QuizQuestion = q };
+            q.Options.Add(right);
+            q.Options.Add(wrong);
+            if (i == 0) { firstQId = q.Id; firstRightOptId = right.Id; }
+            questions.Add(q);
+        }
+        var quiz = new Quiz { Id = Guid.NewGuid(), LessonId = lesson.Id, Lesson = lesson, Title = "20 Bank", PassingScorePercentage = 70, Questions = questions };
+
+        _context.Users.Add(user);
+        _context.Courses.Add(course);
+        _context.Sections.Add(section);
+        _context.Lessons.Add(lesson);
+        _context.Quizzes.Add(quiz);
+        await _context.SaveChangesAsync();
+
+        var session = await _quizService.StartOrResumeSessionAsync(quiz.Id, user.Id);
+        var drawnFirstQ = session.Questions[0].Id;
+        var drawnFirstOpt = questions.First(x => x.Id == drawnFirstQ).Options.First(o => o.IsCorrect).Id;
+
+        var result = await _quizService.SubmitQuizAsync(quiz.Id, user.Id, new QuizSubmitRequestDto
+        {
+            Answers = new Dictionary<Guid, Guid> { { drawnFirstQ, drawnFirstOpt } },
+            IsTimedOut = true,
+            StrikeCount = 1
+        });
+
+        result.TotalQuestions.Should().Be(15);
+        result.CorrectAnswersCount.Should().Be(1);
+        result.Passed.Should().BeFalse();
+        var updatedSession = await _context.QuizSessions.FindAsync(session.Id);
+        updatedSession!.Status.Should().Be("Expired");
+    }
 }

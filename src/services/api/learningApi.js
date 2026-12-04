@@ -87,10 +87,28 @@ export const quizzesApi = {
     return request(`/quizzes/lesson/${lessonId}`);
   },
 
-  async submit(quizId, answers) {
+  async startSession(quizId, durationMinutes = null) {
+    return request(`/quizzes/${quizId}/session/start`, {
+      method: 'POST',
+      body: JSON.stringify(durationMinutes ? { durationMinutes } : {}),
+    });
+  },
+
+  async saveSessionProgress(quizId, { answers = {}, currentQuestionIndex = 0, strikeCount = 0 } = {}) {
+    return request(`/quizzes/${quizId}/session/progress`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        answers,
+        currentQuestionIndex,
+        strikeCount,
+      }),
+    });
+  },
+
+  async submit(quizId, answers, { isTimedOut = false, strikeCount = 0 } = {}) {
     return request(`/quizzes/${quizId}/submit`, {
       method: 'POST',
-      body: JSON.stringify({ answers }),
+      body: JSON.stringify({ answers, isTimedOut, strikeCount }),
     });
   },
 };

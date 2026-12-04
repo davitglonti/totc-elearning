@@ -28,6 +28,7 @@ export default function BunnyPlayer({
   lessonId = null,
   hasAiAccess = true,
   onRequireAiPro = null,
+  forcePause = false,
 }) {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
@@ -150,6 +151,14 @@ export default function BunnyPlayer({
   }, []);
 
   // Watch Time Heartbeat Interval Timer (TSK-WatchTime)
+  useEffect(() => {
+    if (forcePause && videoRef.current && !videoRef.current.paused) {
+      videoRef.current.pause();
+      setIsPlaying(false);
+      flushPendingWatchTime();
+    }
+  }, [forcePause, flushPendingWatchTime]);
+
   useEffect(() => {
     if (!isPlaying || !courseId || !lessonId) {
       return;

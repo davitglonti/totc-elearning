@@ -8,6 +8,8 @@ public class QuizDto
     public string Description { get; set; } = string.Empty;
     public int PassingScorePercentage { get; set; } = 70;
     public List<QuizQuestionDto> Questions { get; set; } = new();
+    public QuizSessionDto? ActiveSession { get; set; }
+    public int RemainingCooldownSeconds { get; set; }
 }
 
 public class QuizQuestionDto
@@ -27,6 +29,35 @@ public class QuizOptionDto
 public class QuizSubmitRequestDto
 {
     public Dictionary<Guid, Guid> Answers { get; set; } = new();
+    public bool IsTimedOut { get; set; } = false;
+    public int StrikeCount { get; set; } = 0;
+}
+
+public class StartQuizSessionRequestDto
+{
+    public int? DurationMinutes { get; set; }
+}
+
+public class SaveQuizSessionProgressDto
+{
+    public Dictionary<Guid, Guid> Answers { get; set; } = new();
+    public int CurrentQuestionIndex { get; set; } = 0;
+    public int StrikeCount { get; set; } = 0;
+}
+
+public class QuizSessionDto
+{
+    public Guid Id { get; set; }
+    public Guid QuizId { get; set; }
+    public DateTime StartedAt { get; set; }
+    public DateTime ExpiresAt { get; set; }
+    public int RemainingSeconds { get; set; }
+    public int StrikeCount { get; set; }
+    public int CurrentQuestionIndex { get; set; }
+    public string Status { get; set; } = "InProgress";
+    public bool IsExpired { get; set; }
+    public Dictionary<Guid, Guid> Answers { get; set; } = new();
+    public List<QuizQuestionDto> Questions { get; set; } = new();
 }
 
 public class QuizSubmitResultDto

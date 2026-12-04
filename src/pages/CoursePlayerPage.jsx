@@ -57,6 +57,11 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const [quizResult, setQuizResult] = useState(null);
   const [isSubmittingQuiz, setIsSubmittingQuiz] = useState(false);
   const [isExamStarted, setIsExamStarted] = useState(false);
+  const [examExpiresAtMs, setExamExpiresAtMs] = useState(null);
+  const [examQuestionIdx, setExamQuestionIdx] = useState(0);
+  const isSubmittingQuizRef = useRef(false);
+  const isExamStartedRef = useRef(false);
+  const progressSyncTimeoutRef = useRef(null);
 
   // Q&A Discussion State
   const [questionsList, setQuestionsList] = useState([
@@ -119,6 +124,33 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const targetCourseId = activeCourse?.courseId || activeCourse?.id;
   const courseId = targetCourseId;
   const courseData = courseContent;
+
+  const userStorageKey = currentUserId || userEmail || 'student';
+  const getExamSessionStorageKey = (lessonId) => `totc_exam_session_${userStorageKey}_${lessonId || 'default'}`;
+  const getLastLessonStorageKey = (cId) => `totc_last_lesson_${userStorageKey}_${cId || 'default'}`;
+
+  const readLocalExamSession = (lessonId) => {
+    try {
+      const raw = localStorage.getItem(getExamSessionStorageKey(lessonId));
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const writeLocalExamSession = (lessonId, payload) => {
+    if (!lessonId) return;
+    try {
+      localStorage.setItem(getExamSessionStorageKey(lessonId), JSON.stringify(payload));
+    } catch {}
+  };
+
+  const clearLocalExamSession = (lessonId) => {
+    if (!lessonId) return;
+    try {
+      localStorage.removeItem(getExamSessionStorageKey(lessonId));
+    } catch {}
+  };
   const liveStreamCourseId = courseContent?.id || targetCourseId || null;
   const { ratingsByLesson: liveRatingsByLesson, sseStatus: ratingSseStatus } = useLessonRatingsLive({
     courseId: liveStreamCourseId,
@@ -315,20 +347,45 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   };
 
   // Submit Quiz for evaluation
-  const handleSubmitQuiz = async () => {
-    if (!quizData) return;
+  const handleSubmitQuiz = async ({ isTimedOut = false, overrideAnswers = null, overrideStrikes = null } = {}) => {
+    if (!quizData || isSubmittingQuizRef.current) return;
+    isSubmittingQuizRef.current = true;
     setIsSubmittingQuiz(true);
+
+    if (progressSyncTimeoutRef.current) {
+      clearTimeout(progressSyncTimeoutRef.current);
+      progressSyncTimeoutRef.current = null;
+    }
+
+    const answersToSubmit = overrideAnswers || selectedAnswers;
+    const strikesToSubmit = overrideStrikes !== null ? overrideStrikes : examStrikes;
 
     try {
       let res = null;
       try {
-        res = await api.quizzes.submit(quizData.id, selectedAnswers);
+        res = await api.quizzes.submit(quizData.id, answersToSubmit, {
+          isTimedOut,
+          strikeCount: strikesToSubmit,
+        });
       } catch (e) {
-        // Local evaluation fallback
+        if (e?.status === 429 || e?.data?.error === 'CooldownActive') {
+          const rem = Number(e?.data?.remainingSeconds || e?.data?.retryAfter || 3600);
+          setCooldownRemainingSeconds(rem);
+          setIsExamStarted(false);
+          isExamStartedRef.current = false;
+          setExamExpiresAtMs(null);
+          clearLocalExamSession(activeLesson?.id);
+          return;
+        }
+        if (isGuidValue(String(quizData.id)) && e?.status === 400) {
+          triggerProctorToast(e.message || 'გთხოვთ უპასუხოთ ყველა შეკითხვას გაგზავნამდე.');
+          return;
+        }
+        // Local evaluation fallback (for demo/offline courses without GUID quiz)
         const questions = quizData.questions || [];
         let correct = 0;
         const feedbacks = questions.map(q => {
-          const selected = selectedAnswers[q.id];
+          const selected = answersToSubmit[q.id];
           const isRight = selected === q.correctOptionId;
           if (isRight) correct++;
           return {
@@ -340,7 +397,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
           };
         });
 
-        const pct = Math.round((correct / questions.length) * 100);
+        const pct = questions.length > 0 ? Math.round((correct / questions.length) * 100) : 0;
         const passed = pct >= (quizData.passingScorePercentage || 70);
 
         res = {
@@ -355,6 +412,10 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
         };
       }
 
+      clearLocalExamSession(activeLesson?.id);
+      setExamExpiresAtMs(null);
+      setIsExamStarted(false);
+      isExamStartedRef.current = false;
       setQuizResult(res);
 
       if (res && res.passed) {
@@ -401,18 +462,57 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
         setSuccessNotice(`🎉 გამოცდა წარმატებით ჩაბარებულია (${res.scorePercentage}%)! ${isAllLessonsCompleted ? 'კურსი წარმატებით დასრულდა! 🎉' : 'შემდეგი ეტაპი განბლოკილია!'}`);
         setTimeout(() => setSuccessNotice(''), 6000);
       } else {
-        // Failed: apply 1 hour cooldown lockout as requested by user
+        // Failed: apply 1 hour cooldown lockout on local backup when server cooldown applies
         if (activeLesson) {
           const cooldownKey = getCooldownStorageKey(activeLesson.id);
           const oneHourSeconds = 60 * 60;
           const unlockTimestamp = Date.now() + oneHourSeconds * 1000;
           localStorage.setItem(cooldownKey, unlockTimestamp.toString());
           setCooldownRemainingSeconds(oneHourSeconds);
+          clearLocalExamSession(activeLesson.id);
         }
+        setExamExpiresAtMs(null);
         setIsExamStarted(false);
+        isExamStartedRef.current = false;
       }
     } finally {
+      isSubmittingQuizRef.current = false;
       setIsSubmittingQuiz(false);
+    }
+  };
+
+  const syncExamProgress = (nextAnswers, nextQuestionIdx, nextStrikes, { immediate = false } = {}) => {
+    if (!activeLesson?.id || !isExamStartedRef.current) return;
+
+    writeLocalExamSession(activeLesson.id, {
+      quizId: quizData?.id || null,
+      lessonId: activeLesson.id,
+      expiresAtMs: examExpiresAtMs,
+      selectedAnswers: nextAnswers,
+      currentQuestionIndex: nextQuestionIdx,
+      strikeCount: nextStrikes,
+      questionOrderIds: (quizData?.questions || []).map(q => q.id),
+    });
+
+    if (!quizData?.id || !isGuidValue(String(quizData.id))) return;
+
+    const sendProgress = () => {
+      api.quizzes.saveSessionProgress(quizData.id, {
+        answers: nextAnswers,
+        currentQuestionIndex: nextQuestionIdx,
+        strikeCount: nextStrikes,
+      }).catch(() => {});
+    };
+
+    if (progressSyncTimeoutRef.current) {
+      clearTimeout(progressSyncTimeoutRef.current);
+      progressSyncTimeoutRef.current = null;
+    }
+
+    if (immediate) {
+      sendProgress();
+    } else {
+      progressSyncTimeoutRef.current = setTimeout(sendProgress, 350);
     }
   };
 
@@ -446,7 +546,39 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     currentUserId,
     userEmail,
     handleSubmitQuiz,
+    examExpiresAtMs,
+    onStrikeChange: (nextStrikes) => {
+      if (nextStrikes >= 3 && activeLesson?.id) {
+        clearLocalExamSession(activeLesson.id);
+        setExamExpiresAtMs(null);
+        isExamStartedRef.current = false;
+      } else {
+        writeLocalExamSession(activeLesson?.id, {
+          quizId: quizData?.id || null,
+          lessonId: activeLesson?.id,
+          expiresAtMs: examExpiresAtMs,
+          selectedAnswers,
+          currentQuestionIndex: examQuestionIdx,
+          strikeCount: nextStrikes,
+          questionOrderIds: (quizData?.questions || []).map(q => q.id),
+        });
+      }
+      if (quizData?.id && isGuidValue(String(quizData.id))) {
+        api.quizzes.saveSessionProgress(quizData.id, {
+          answers: selectedAnswers,
+          currentQuestionIndex: examQuestionIdx,
+          strikeCount: nextStrikes,
+        }).catch(() => {});
+      }
+    },
+    onExamTimeExpired: () => {
+      handleSubmitQuiz({ isTimedOut: true });
+    },
   });
+
+  useEffect(() => {
+    isExamStartedRef.current = isExamStarted;
+  }, [isExamStarted]);
 
   // Load Course Content and Curriculum
   useEffect(() => {
@@ -475,8 +607,24 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
 
             const allLessonsList = data.sections.flatMap(s => s.lessons);
             let targetLesson = null;
+            let savedTab = null;
             if (activeCourse?.targetLessonId) {
               targetLesson = allLessonsList.find(l => l.id === activeCourse.targetLessonId);
+            }
+            if (!targetLesson) {
+              try {
+                const rawLast = localStorage.getItem(getLastLessonStorageKey(targetCourseId));
+                if (rawLast) {
+                  const parsed = JSON.parse(rawLast);
+                  if (parsed?.lessonId) {
+                    const matched = allLessonsList.find(l => l.id === parsed.lessonId);
+                    if (matched) {
+                      targetLesson = matched;
+                      savedTab = parsed.activeTab || null;
+                    }
+                  }
+                }
+              } catch {}
             }
             if (!targetLesson) {
               const firstIncomplete = allLessonsList.find(l => !l.isCompleted);
@@ -485,8 +633,20 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
 
             if (targetLesson) {
               setActiveLesson(targetLesson);
-              if (targetLesson.lessonType === 'Quiz' || !targetLesson.videoUrl || targetLesson.title?.toLowerCase().includes('exam') || targetLesson.title?.toLowerCase().includes('quiz') || targetLesson.title?.toLowerCase().includes('გამოცდა')) {
+              const localBackup = readLocalExamSession(targetLesson.id);
+              const hasActiveBackup = Boolean(localBackup && localBackup.expiresAtMs && localBackup.expiresAtMs > Date.now());
+              if (
+                hasActiveBackup ||
+                savedTab === 'quiz' ||
+                targetLesson.lessonType === 'Quiz' ||
+                !targetLesson.videoUrl ||
+                targetLesson.title?.toLowerCase().includes('exam') ||
+                targetLesson.title?.toLowerCase().includes('quiz') ||
+                targetLesson.title?.toLowerCase().includes('გამოცდა')
+              ) {
                 setActiveTab('quiz');
+              } else if (savedTab) {
+                setActiveTab(savedTab);
               }
               loadQuizForLesson(targetLesson.id, targetLesson);
             }
@@ -529,14 +689,26 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
             activeLesson.title?.toLowerCase().includes('quiz') ||
             activeLesson.title?.toLowerCase().includes('გამოცდა')
           );
-          if (!isPureQuizLesson) {
-            setActiveTab('ai');
+          if (!isPureQuizLesson && !isExamStartedRef.current) {
+            setActiveTab(prev => (prev === 'quiz' ? prev : 'ai'));
           }
         }
       })
       .catch(() => {});
     return () => { cancelled = true; };
   }, [activeLesson?.id]);
+
+  // Persist current lesson & active tab across page reload
+  useEffect(() => {
+    const cId = courseContent?.id || targetCourseId;
+    if (!cId || !activeLesson?.id) return;
+    try {
+      localStorage.setItem(getLastLessonStorageKey(cId), JSON.stringify({
+        lessonId: activeLesson.id,
+        activeTab,
+      }));
+    } catch {}
+  }, [courseContent?.id, targetCourseId, activeLesson?.id, activeTab]);
 
   // Refresh quiz data when user switches to the Exam/Quiz tab if not yet loaded
   useEffect(() => {
@@ -672,11 +844,14 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     setTimeout(() => setCopiedCertLink(false), 3000);
   };
 
-  // Load Quiz when lesson changes
+  // Load Quiz when lesson changes (resumes persisted active exam session on F5 if present)
   const loadQuizForLesson = async (lessonId, lessonObj = null) => {
     setSelectedAnswers({});
     setQuizResult(null);
     setIsExamStarted(false);
+    isExamStartedRef.current = false;
+    setExamExpiresAtMs(null);
+    setExamQuestionIdx(0);
     setExamStrikes(0);
     setExamTerminated(false);
     setStrikeModal({ isOpen: false, strikes: 0, message: '' });
@@ -684,21 +859,94 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
 
     const cooldownKey = getCooldownStorageKey(lessonId);
     const savedCooldown = localStorage.getItem(cooldownKey);
+    let localCooldownDiff = 0;
     if (savedCooldown) {
-      const diff = Math.max(0, Math.floor((parseInt(savedCooldown, 10) - Date.now()) / 1000));
-      setCooldownRemainingSeconds(diff);
-    } else {
-      setCooldownRemainingSeconds(0);
+      localCooldownDiff = Math.max(0, Math.floor((parseInt(savedCooldown, 10) - Date.now()) / 1000));
     }
 
-    if (lessonObj?.quiz && lessonObj.quiz.questions && lessonObj.quiz.questions.length > 0) {
-      setQuizData(randomizeQuizOptions(lessonObj.quiz));
-      return;
-    }
+    const restoreSessionState = (resolvedQuiz, sessionLike, { isFromServer = false } = {}) => {
+      if (!sessionLike) return false;
+      const expiresAtMs = sessionLike.expiresAt
+        ? new Date(sessionLike.expiresAt).getTime()
+        : (sessionLike.expiresAtMs || 0);
+      const savedAnswers = sessionLike.answers || sessionLike.selectedAnswers || {};
+      const strikes = Number(sessionLike.strikeCount || 0);
+      const qIdx = Number(sessionLike.currentQuestionIndex || 0);
+
+      if (strikes >= 3 || sessionLike.status === 'Terminated') {
+        setExamStrikes(3);
+        setExamTerminated(true);
+        setIsExamStarted(false);
+        isExamStartedRef.current = false;
+        clearLocalExamSession(lessonId);
+        return false;
+      }
+
+      if (expiresAtMs > Date.now()) {
+        const remaining = Math.max(1, Math.ceil((expiresAtMs - Date.now()) / 1000));
+        setQuizData(resolvedQuiz);
+        setSelectedAnswers(savedAnswers);
+        setExamStrikes(strikes);
+        setExamQuestionIdx(Math.min(Math.max(0, qIdx), Math.max(0, (resolvedQuiz?.questions?.length || 1) - 1)));
+        setExamExpiresAtMs(expiresAtMs);
+        setExamTimerSeconds(remaining);
+        setIsExamStarted(true);
+        isExamStartedRef.current = true;
+        setActiveTab('quiz');
+        writeLocalExamSession(lessonId, {
+          quizId: resolvedQuiz?.id || null,
+          lessonId,
+          expiresAtMs,
+          selectedAnswers: savedAnswers,
+          currentQuestionIndex: qIdx,
+          strikeCount: strikes,
+          questionOrderIds: (resolvedQuiz?.questions || []).map(q => q.id),
+        });
+        setSuccessNotice('🔄 გაგრძელებულია მიმდინარე გამოცდის სესია (დარჩენილი დრო და პასუხები აღდგენილია)');
+        setTimeout(() => setSuccessNotice(''), 4500);
+        return true;
+      }
+
+      // Expired while student closed or refreshed the page -> auto-submit saved answers
+      if (isFromServer) {
+        clearLocalExamSession(lessonId);
+        setQuizData(resolvedQuiz);
+        api.quizzes.submit(resolvedQuiz.id, savedAnswers, { isTimedOut: true, strikeCount: strikes })
+          .then((res) => {
+            setQuizResult(res);
+            setIsExamStarted(false);
+            isExamStartedRef.current = false;
+            setActiveTab('quiz');
+            setSuccessNotice('⏱️ გამოცდის დრო ამოიწურა — შენახული პასუხები ავტომატურად გაიგზავნა');
+            setTimeout(() => setSuccessNotice(''), 5000);
+          })
+          .catch(() => {});
+        return true;
+      }
+
+      clearLocalExamSession(lessonId);
+      return false;
+    };
 
     try {
       const q = await api.quizzes.getByLesson(lessonId);
       if (q && q.questions && q.questions.length > 0) {
+        const effectiveCooldown = Math.max(localCooldownDiff, Number(q.remainingCooldownSeconds || 0));
+        setCooldownRemainingSeconds(effectiveCooldown);
+
+        if (effectiveCooldown <= 0 && q.activeSession) {
+          if (restoreSessionState(q, q.activeSession, { isFromServer: true })) {
+            return;
+          }
+        }
+
+        const localBackup = readLocalExamSession(lessonId);
+        if (effectiveCooldown <= 0 && localBackup && localBackup.quizId === q.id && localBackup.expiresAtMs > Date.now()) {
+          if (restoreSessionState(q, localBackup)) {
+            return;
+          }
+        }
+
         setQuizData(randomizeQuizOptions(q));
         return;
       }
@@ -706,10 +954,23 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
       console.warn('API quiz fetch note:', e.message);
     }
 
+    setCooldownRemainingSeconds(localCooldownDiff);
+
+    if (lessonObj?.quiz && lessonObj.quiz.questions && lessonObj.quiz.questions.length > 0) {
+      const localBackup = readLocalExamSession(lessonId);
+      if (localCooldownDiff <= 0 && restoreSessionState(lessonObj.quiz, localBackup)) return;
+      setQuizData(randomizeQuizOptions(lessonObj.quiz));
+      return;
+    }
+
     const isExam = lessonObj?.title?.toLowerCase().includes('exam') || lessonId === 'les-exam-1';
     if (isExam) {
+      const localBackup = readLocalExamSession(lessonId);
+      if (localCooldownDiff <= 0 && restoreSessionState(fallbackExamQuiz, localBackup)) return;
       setQuizData(randomizeQuizOptions(fallbackExamQuiz));
     } else if (lessonId === 'les-1' || !activeCourse?.id || activeCourse?.id === 'demo') {
+      const localBackup = readLocalExamSession(lessonId);
+      if (localCooldownDiff <= 0 && restoreSessionState(fallbackQuiz, localBackup)) return;
       setQuizData(randomizeQuizOptions(fallbackQuiz));
     } else {
       setQuizData(null);
@@ -717,6 +978,10 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   };
 
   const handleLessonSwitch = (lesson) => {
+    if (isExamFocusActive && lesson?.id !== activeLesson?.id) {
+      triggerProctorToast('🔒 გამოცდის მიმდინარეობისას სხვა ლექციაზე გადასვლა დაბლოკილია დასრულებამდე');
+      return;
+    }
     const sections = courseContent?.sections || [];
     const secIdx = sections.findIndex(s => s.lessons?.some(l => l.id === lesson.id));
 
@@ -757,18 +1022,67 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     loadQuizForLesson(lesson.id, lesson);
   };
 
-  const handleStartExam = () => {
-    if (cooldownRemainingSeconds > 0) return;
-    setIsExamStarted(true);
-    setSelectedAnswers({});
+  const handleStartExam = async () => {
+    if (cooldownRemainingSeconds > 0 || !quizData) return;
+
+    const durationMins = activeLesson?.durationMinutes || 20;
+    let resolvedQuiz = quizData;
+    let initialAnswers = {};
+    let initialStrikes = 0;
+    let initialQIdx = 0;
+    let expiresAtMs = Date.now() + durationMins * 60 * 1000;
+    let initialRemainingSeconds = durationMins * 60;
+
+    if (isGuidValue(String(quizData.id))) {
+      try {
+        const session = await api.quizzes.startSession(quizData.id, durationMins);
+        if (session) {
+          if (Array.isArray(session.questions) && session.questions.length > 0) {
+            resolvedQuiz = { ...quizData, questions: session.questions };
+            setQuizData(resolvedQuiz);
+          }
+          if (session.expiresAt) {
+            expiresAtMs = new Date(session.expiresAt).getTime();
+            initialRemainingSeconds = Math.max(1, Number(session.remainingSeconds || Math.ceil((expiresAtMs - Date.now()) / 1000)));
+          }
+          initialAnswers = session.answers || {};
+          initialStrikes = Number(session.strikeCount || 0);
+          initialQIdx = Number(session.currentQuestionIndex || 0);
+        }
+      } catch (e) {
+        if (e?.status === 429 || e?.data?.error === 'CooldownActive') {
+          const rem = Number(e?.data?.remainingSeconds || e?.data?.retryAfter || 3600);
+          setCooldownRemainingSeconds(rem);
+          return;
+        }
+      }
+    } else {
+      resolvedQuiz = randomizeQuizOptions(quizData);
+      setQuizData(resolvedQuiz);
+    }
+
+    setIsPlaying(false);
+    setSelectedAnswers(initialAnswers);
     setQuizResult(null);
-    setExamStrikes(0);
+    setExamStrikes(initialStrikes);
     setExamTerminated(false);
     setStrikeModal({ isOpen: false, strikes: 0, message: '' });
-    setExamTimerSeconds((activeLesson?.durationMinutes || 20) * 60);
-    if (quizData) {
-      setQuizData(randomizeQuizOptions(quizData));
-    }
+    setExamQuestionIdx(initialQIdx);
+    setExamExpiresAtMs(expiresAtMs);
+    setExamTimerSeconds(initialRemainingSeconds);
+    setIsExamStarted(true);
+    isExamStartedRef.current = true;
+    setActiveTab('quiz');
+
+    writeLocalExamSession(activeLesson?.id, {
+      quizId: resolvedQuiz.id || null,
+      lessonId: activeLesson?.id,
+      expiresAtMs,
+      selectedAnswers: initialAnswers,
+      currentQuestionIndex: initialQIdx,
+      strikeCount: initialStrikes,
+      questionOrderIds: (resolvedQuiz?.questions || []).map(q => q.id),
+    });
   };
 
   const handleCompleteCurrentLesson = async ({ autoAdvance = true, showRatingPrompt = false } = {}) => {
@@ -837,10 +1151,22 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
 
   const handleSelectOption = (questionId, optionId) => {
     if (quizResult || examTerminated) return;
-    setSelectedAnswers(prev => ({
-      ...prev,
-      [questionId]: optionId
-    }));
+    setSelectedAnswers(prev => {
+      const next = {
+        ...prev,
+        [questionId]: optionId
+      };
+      syncExamProgress(next, examQuestionIdx, examStrikes);
+      return next;
+    });
+  };
+
+  const handleExamQuestionIdxChange = (updater) => {
+    setExamQuestionIdx(prev => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      syncExamProgress(selectedAnswers, next, examStrikes);
+      return next;
+    });
   };
 
   const handleRetakeQuiz = () => {
@@ -848,7 +1174,11 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
       triggerProctorToast(`⏳ შემდეგი ცდა შესაძლებელი იქნება ${formatCooldownTime(cooldownRemainingSeconds)}-ში`);
       return;
     }
+    clearLocalExamSession(activeLesson?.id);
     setIsExamStarted(false);
+    isExamStartedRef.current = false;
+    setExamExpiresAtMs(null);
+    setExamQuestionIdx(0);
     setSelectedAnswers({});
     setQuizResult(null);
     setExamStrikes(0);
@@ -1023,6 +1353,14 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     activeLesson?.title?.toLowerCase().includes('გამოცდა')
   );
 
+  const isExamFocusActive = Boolean(
+    activeTab === 'quiz' &&
+    isExamStarted &&
+    !quizResult &&
+    !examTerminated &&
+    cooldownRemainingSeconds <= 0
+  );
+
   return (
     <div className="bg-[#FAF8FF] text-[#131B2E] min-h-screen font-sans antialiased">
       {/* Main Content Shell (full width without left sidebar) */}
@@ -1081,10 +1419,18 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                     <button
                       type="button"
                       onClick={() => {
+                        if (isExamFocusActive) {
+                          triggerProctorToast('🔒 გამოცდის მიმდინარეობისას კაბინეტში დაბრუნება დაბლოკილია დასრულებამდე');
+                          return;
+                        }
                         setActivePage('dashboard');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="inline-flex items-center gap-1.5 text-[#3525CD] hover:text-[#4F46E5] text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer shrink-0"
+                      className={`inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold transition-colors shrink-0 ${
+                        isExamFocusActive
+                          ? 'text-[#777587] cursor-not-allowed opacity-60'
+                          : 'text-[#3525CD] hover:text-[#4F46E5] cursor-pointer'
+                      }`}
                     >
                       <ArrowLeft className="w-4 h-4 shrink-0" />
                       <span className="sm:hidden">კაბინეტი</span>
@@ -1135,19 +1481,26 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
 
                 {/* Action Stepper Controls */}
                 <div className="flex items-center gap-2 w-full sm:w-auto">
-                  {allLessons.findIndex(l => l.id === activeLesson?.id) > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const idx = allLessons.findIndex(l => l.id === activeLesson?.id);
-                        if (idx > 0) handleLessonSwitch(allLessons[idx - 1]);
-                      }}
-                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-[#E2E7FF] text-[#131B2E] hover:bg-[#DAE2FD] text-xs sm:text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap"
-                    >
-                      <SkipBack className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>წინა</span>
-                    </button>
-                  )}
+                  {isExamFocusActive ? (
+                    <div className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold whitespace-nowrap">
+                      <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                      <span>საგამოცდო ფოკუს-რეჟიმი</span>
+                    </div>
+                  ) : (
+                    <>
+                      {allLessons.findIndex(l => l.id === activeLesson?.id) > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const idx = allLessons.findIndex(l => l.id === activeLesson?.id);
+                            if (idx > 0) handleLessonSwitch(allLessons[idx - 1]);
+                          }}
+                          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-[#E2E7FF] text-[#131B2E] hover:bg-[#DAE2FD] text-xs sm:text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap"
+                        >
+                          <SkipBack className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                          <span>წინა</span>
+                        </button>
+                      )}
 
                   {isCourseFullyCompleted ? (
                     <>
@@ -1190,6 +1543,8 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                       <span className="hidden sm:inline">{completedLessonIds.has(activeLesson?.id) ? 'შემდეგი ლექცია' : 'მონიშნე და შემდეგი'}</span>
                       <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                     </button>
+                  )}
+                    </>
                   )}
                 </div>
               </div>
@@ -1404,6 +1759,8 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 isSubmittingQuiz={isSubmittingQuiz}
                 handleRetakeQuiz={handleRetakeQuiz}
                 courseContent={courseContent}
+                controlledQuestionIdx={examQuestionIdx}
+                setControlledQuestionIdx={handleExamQuestionIdxChange}
                 loadEarnedCertificate={loadEarnedCertificate}
                 setShowCompletionCelebration={setShowCompletionCelebration}
               />
@@ -1421,85 +1778,114 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
           ) : (
             /* Standard Video Lecture / Lab Environment */
             <>
-              {/* Video Container with Bunny Stream Player */}
-              <div className="relative group">
-                <div className="absolute -inset-1 rounded-[28px] bg-gradient-to-r from-totc-teal/20 via-cyan-500/10 to-indigo-500/20 blur-xl opacity-60 pointer-events-none" />
-                <div
-                  onContextMenu={(e) => e.preventDefault()}
-                  className="relative rounded-2xl sm:rounded-[24px] overflow-hidden bg-black shadow-[0_24px_70px_-15px_rgba(0,0,0,0.85)] aspect-video flex items-center justify-center border border-white/10 ring-1 ring-white/5"
-                >
-                  <BunnyPlayer
-                    key={activeLesson?.id || activeLesson?.videoUrl || 'no-lesson'}
-                    src={resolveVideoUrl(activeLesson?.videoUrl)}
-                    title={activeLesson?.title}
-                    moduleTitle={courseContent?.sections?.find(s => s.lessons?.some(l => l.id === activeLesson?.id))?.title}
-                    currentUser={currentUser}
-                    courseId={courseData?.id || targetCourseId || courseId}
-                    lessonId={activeLesson?.id}
-                    initialTime={activeLesson?.lastWatchedPositionSeconds || 0}
-                    seekTo={seekRequest}
-                    hasAiAccess={hasAiAccess}
-                    onRequireAiPro={() => {
-                      setActivePage('membership');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    onTimeUpdate={(seconds) => {
-                      setCurrentVideoTime(seconds);
-                      if (activeLesson?.id) {
-                        activeLesson.lastWatchedPositionSeconds = seconds;
-                      }
-                    }}
-                    onEnded={() => {
-                      if (activeLesson?.id) {
-                        handleCompleteCurrentLesson({ autoAdvance: false, showRatingPrompt: true });
-                      }
-                    }}
-                  />
+              {/* Video Container OR Exam Focus Mode Lock Banner */}
+              {isExamFocusActive ? (
+                <div className="rounded-2xl bg-gradient-to-r from-[#EEF2FF] via-white to-[#F2F3FF] border border-[#4F46E5]/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                  <div className="flex items-start sm:items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center shrink-0 shadow-sm">
+                      <ShieldCheck className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#131B2E]">
+                        🔒 საგამოცდო ფოკუს-რეჟიმი აქტიურია
+                      </p>
+                      <p className="text-xs text-[#464555] leading-relaxed">
+                        გამოცდის მსვლელობისას ლექციის ვიდეო, AI სტუდია, კონსპექტი და კურსში ძებნა დროებით დაბლოკილია.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="px-3 py-1.5 rounded-xl bg-[#E2E7FF] text-[#3525CD] text-xs font-mono font-bold">
+                      ⏱️ {formatExamTime(examTimerSeconds)}
+                    </span>
+                    <span className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                      {examStrikes}/3
+                    </span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="relative group">
+                  <div className="absolute -inset-1 rounded-[28px] bg-gradient-to-r from-totc-teal/20 via-cyan-500/10 to-indigo-500/20 blur-xl opacity-60 pointer-events-none" />
+                  <div
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="relative rounded-2xl sm:rounded-[24px] overflow-hidden bg-black shadow-[0_24px_70px_-15px_rgba(0,0,0,0.85)] aspect-video flex items-center justify-center border border-white/10 ring-1 ring-white/5"
+                  >
+                    <BunnyPlayer
+                      key={activeLesson?.id || activeLesson?.videoUrl || 'no-lesson'}
+                      src={resolveVideoUrl(activeLesson?.videoUrl)}
+                      title={activeLesson?.title}
+                      moduleTitle={courseContent?.sections?.find(s => s.lessons?.some(l => l.id === activeLesson?.id))?.title}
+                      currentUser={currentUser}
+                      courseId={courseData?.id || targetCourseId || courseId}
+                      lessonId={activeLesson?.id}
+                      initialTime={activeLesson?.lastWatchedPositionSeconds || 0}
+                      seekTo={seekRequest}
+                      hasAiAccess={hasAiAccess}
+                      forcePause={isExamFocusActive}
+                      onRequireAiPro={() => {
+                        setActivePage('membership');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      onTimeUpdate={(seconds) => {
+                        setCurrentVideoTime(seconds);
+                        if (activeLesson?.id) {
+                          activeLesson.lastWatchedPositionSeconds = seconds;
+                        }
+                      }}
+                      onEnded={() => {
+                        if (activeLesson?.id) {
+                          handleCompleteCurrentLesson({ autoAdvance: false, showRatingPrompt: true });
+                        }
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
 
-              {/* Active Lecture Info & Completion Bar (Single Clean Header — No Duplicates) */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-totc-card">
-                <div className="space-y-1.5 min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#4F46E5] uppercase tracking-wider bg-[#EEF2FF] px-2.5 py-0.5 rounded-full border border-[#4F46E5]/25">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5]" />
-                      აქტიური გაკვეთილი
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#F2F3FF] border border-[#E2E8F0] text-[#464555] text-[10px] font-semibold">
-                      {activeLesson?.lessonType === 'Assignment' ? 'დავალება' : 'ვიდეო ლექცია'}
-                    </span>
-                    {activeLessonLiveRating.ratingsCount > 0 && (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFFBEB] border border-[#F59E0B]/30 text-[#B45309] text-[10px] font-bold">
-                        <Star className="w-3 h-3 text-[#F59E0B] fill-[#F59E0B]" />
-                        <span>{activeLessonLiveRating.averageRating.toFixed(1)}</span>
-                        <span>({activeLessonLiveRating.ratingsCount})</span>
+              {/* Active Lecture Info & Completion Bar (Hidden during Exam Focus Mode) */}
+              {!isExamFocusActive && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-totc-card">
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#4F46E5] uppercase tracking-wider bg-[#EEF2FF] px-2.5 py-0.5 rounded-full border border-[#4F46E5]/25">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5]" />
+                        აქტიური გაკვეთილი
                       </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#F2F3FF] border border-[#E2E8F0] text-[#464555] text-[10px] font-semibold">
+                        {activeLesson?.lessonType === 'Assignment' ? 'დავალება' : 'ვიდეო ლექცია'}
+                      </span>
+                      {activeLessonLiveRating.ratingsCount > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFFBEB] border border-[#F59E0B]/30 text-[#B45309] text-[10px] font-bold">
+                          <Star className="w-3 h-3 text-[#F59E0B] fill-[#F59E0B]" />
+                          <span>{activeLessonLiveRating.averageRating.toFixed(1)}</span>
+                          <span>({activeLessonLiveRating.ratingsCount})</span>
+                        </span>
+                      )}
+                    </div>
+                    <h1 className="font-bold text-base sm:text-xl text-[#131B2E] tracking-tight leading-snug">
+                      {activeLesson?.title || 'ლექცია'}
+                    </h1>
+                  </div>
+
+                  <div className="flex items-center shrink-0">
+                    {completedLessonIds.has(activeLesson?.id) ? (
+                      <div className="w-full sm:w-auto justify-center px-4 py-2 sm:py-2.5 rounded-xl bg-[#ECFDF5] text-[#006C49] border border-[#10B981]/30 text-xs font-bold flex items-center gap-2">
+                        <Check className="w-4 h-4 text-[#10B981]" />
+                        <span>დასრულებულია</span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleCompleteCurrentLesson({ autoAdvance: false, showRatingPrompt: true })}
+                        className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold transition-all shadow-totc-float flex items-center gap-2 cursor-pointer"
+                      >
+                        <CheckCircle className="w-4 h-4" />
+                        <span>დასრულებულად მონიშვნა</span>
+                      </button>
                     )}
                   </div>
-                  <h1 className="font-bold text-base sm:text-xl text-[#131B2E] tracking-tight leading-snug">
-                    {activeLesson?.title || 'ლექცია'}
-                  </h1>
                 </div>
-
-                <div className="flex items-center shrink-0">
-                  {completedLessonIds.has(activeLesson?.id) ? (
-                    <div className="w-full sm:w-auto justify-center px-4 py-2 sm:py-2.5 rounded-xl bg-[#ECFDF5] text-[#006C49] border border-[#10B981]/30 text-xs font-bold flex items-center gap-2">
-                      <Check className="w-4 h-4 text-[#10B981]" />
-                      <span>დასრულებულია</span>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleCompleteCurrentLesson({ autoAdvance: false, showRatingPrompt: true })}
-                      className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold transition-all shadow-totc-float flex items-center gap-2 cursor-pointer"
-                    >
-                      <CheckCircle className="w-4 h-4" />
-                      <span>დასრულებულად მონიშვნა</span>
-                    </button>
-                  )}
-                </div>
-              </div>
+              )}
 
               {/* Completion-Gated Celebratory Prompt OR Persistent Interactive 5-Star Lesson Rating Card */}
               {justFinishedLesson && justFinishedLesson.lesson?.id === activeLesson?.id ? (
@@ -1533,7 +1919,8 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 />
               ) : null}
 
-              {/* Course-wide Word & Moment Search Bar (TOTC Pro Light Theme) */}
+              {/* Course-wide Word & Moment Search Bar (Hidden during Exam Focus Mode) */}
+              {!isExamFocusActive && (
               <div className="bg-white p-3 sm:p-4 rounded-2xl border border-[#E2E8F0] shadow-totc-card space-y-3">
                 <form
                   onSubmit={async (e) => {
@@ -1653,6 +2040,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                   </div>
                 )}
               </div>
+              )}
 
               {/* Module Unlocked Banner */}
               {moduleUnlockNotice && (
@@ -1695,7 +2083,17 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
               {/* Interactive Learning Studio & AI Workspace Tabs */}
               <div className="rounded-2xl p-3 sm:p-6 bg-white border border-[#E2E8F0] shadow-totc-card transition-all duration-300 space-y-5 sm:space-y-6">
                 <div className="flex flex-wrap items-center border-b border-[#E2E8F0] gap-1.5 sm:gap-2 pb-3.5 text-[11px] sm:text-[13px] font-semibold">
-                  {(hasAiAccess
+                  {isExamFocusActive ? (
+                    <div className="w-full flex items-center justify-between gap-2">
+                      <span className="px-3 py-1.5 rounded-xl bg-[#4F46E5] text-white font-bold inline-flex items-center gap-2 shadow-sm">
+                        <HelpCircle className="w-4 h-4 text-white" />
+                        <span>გამოცდა / ქვიზი — მიმდინარე სესია</span>
+                      </span>
+                      <span className="text-[11px] text-[#464555] font-medium">
+                        სხვა ჩანართები დროებით დაბლოკილია
+                      </span>
+                    </div>
+                  ) : (hasAiAccess
                     ? [
                         { id: 'ai', label: 'სასწავლო სტუდია', icon: Bot, badge: null, isAiTab: true },
                         { id: 'overview', label: 'მიმოხილვა', icon: BookOpen, badge: null },
@@ -1839,6 +2237,8 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                         isSubmittingQuiz={isSubmittingQuiz}
                         handleRetakeQuiz={handleRetakeQuiz}
                         courseContent={courseContent}
+                        controlledQuestionIdx={examQuestionIdx}
+                        setControlledQuestionIdx={handleExamQuestionIdxChange}
                         loadEarnedCertificate={loadEarnedCertificate}
                         setShowCompletionCelebration={setShowCompletionCelebration}
                       />
@@ -1935,7 +2335,10 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
           completedLessonIds={completedLessonIds}
           liveRatingsByLesson={liveRatingsByLesson}
           handleLessonSwitch={handleLessonSwitch}
-          onOpenSupportChat={() => setActiveTab('qa')}
+          isExamFocusActive={isExamFocusActive}
+          onOpenSupportChat={() => {
+            if (!isExamFocusActive) setActiveTab('qa');
+          }}
         />
 
       </div>

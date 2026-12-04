@@ -18,6 +18,7 @@ export function PlayerCurriculumSidebar({
   liveRatingsByLesson = {},
   handleLessonSwitch,
   onOpenSupportChat,
+  isExamFocusActive = false,
 }) {
   const [syllabusQuery, setSyllabusQuery] = useState('');
   const [filterMode, setFilterMode] = useState('all'); // 'all' | 'incomplete'
@@ -44,6 +45,13 @@ export function PlayerCurriculumSidebar({
             {completedCount} / {allLessons.length} ლექცია
           </span>
         </div>
+
+        {isExamFocusActive && (
+          <div className="px-3 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold leading-snug flex items-start gap-2">
+            <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+            <span>გამოცდის მიმდინარეობისას სხვა ლექციაზე გადასვლა დაბლოკილია.</span>
+          </div>
+        )}
 
         {/* Search & Filter Controls */}
         <div className="flex flex-col gap-2">
@@ -171,14 +179,15 @@ export function PlayerCurriculumSidebar({
                       const type = lesson.lessonType || 'Video';
                       const { averageRating, ratingsCount } = getLiveLessonRating(lesson, liveRatingsByLesson);
 
+                      const isLockedByExam = isExamFocusActive && !isCurrent;
                       return (
                         <button
                           key={lesson.id || lIdx}
                           type="button"
                           onClick={() => handleLessonSwitch(lesson)}
                           className={`w-full flex items-center justify-between p-2.5 rounded-lg text-left transition-colors ${
-                            !isUnlocked
-                              ? 'text-[#777587] opacity-75 cursor-not-allowed'
+                            !isUnlocked || isLockedByExam
+                              ? 'text-[#777587] opacity-65 cursor-not-allowed'
                               : isCurrent
                               ? 'bg-[#4F46E5] text-white shadow-sm cursor-pointer'
                               : 'bg-white/70 hover:bg-white text-[#131B2E] cursor-pointer'
@@ -187,6 +196,8 @@ export function PlayerCurriculumSidebar({
                           <div className="flex items-center gap-2.5 min-w-0 pr-2">
                             {isCurrent ? (
                               <Play className="w-4 h-4 text-white fill-white shrink-0 animate-pulse" />
+                            ) : isLockedByExam ? (
+                              <Lock className="w-4 h-4 text-amber-500 shrink-0" />
                             ) : isDone ? (
                               <CheckCircle className="w-4 h-4 text-[#006C49] shrink-0" />
                             ) : !isUnlocked ? (

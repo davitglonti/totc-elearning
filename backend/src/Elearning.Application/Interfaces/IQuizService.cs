@@ -21,5 +21,7 @@ public class QuizCooldownException : Exception
 public interface IQuizService
 {
     Task<QuizDto?> GetQuizByLessonIdAsync(Guid lessonId, Guid userId);
+    Task<QuizSessionDto> StartOrResumeSessionAsync(Guid quizId, Guid userId, StartQuizSessionRequestDto? dto = null);
+    Task<QuizSessionDto> SaveSessionProgressAsync(Guid quizId, Guid userId, SaveQuizSessionProgressDto dto);
     Task<QuizSubmitResultDto> SubmitQuizAsync(Guid quizId, Guid userId, QuizSubmitRequestDto dto);
 }

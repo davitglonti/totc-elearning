@@ -11,6 +11,9 @@ export function useExamProctoring({
   currentUserId,
   userEmail,
   handleSubmitQuiz,
+  examExpiresAtMs = null,
+  onStrikeChange = null,
+  onExamTimeExpired = null,
 }) {
   const [examStrikes, setExamStrikes] = useState(0);
   const [examTerminated, setExamTerminated] = useState(false);
@@ -75,7 +78,10 @@ export function useExamProctoring({
       debounceTimeout = setTimeout(() => { debounceTimeout = null; }, 1200);
 
       setExamStrikes(prev => {
-        const nextStrikes = prev + 1;
+        const nextStrikes = Math.min(3, prev + 1);
+        if (onStrikeChange) {
+          onStrikeChange(nextStrikes);
+        }
         if (nextStrikes >= 3) {
           setExamTerminated(true);
           setIsExamStarted(false);
@@ -133,7 +139,18 @@ export function useExamProctoring({
       window.removeEventListener('blur', onWindowBlur);
       if (debounceTimeout) clearTimeout(debounceTimeout);
     };
-  }, [activeTab, isExamStarted, quizResult, examTerminated, quizData, cooldownRemainingSeconds, activeLesson, getCooldownStorageKey, setIsExamStarted, setQuizResult]);
+  }, [activeTab, isExamStarted, quizResult, examTerminated, quizData, cooldownRemainingSeconds, activeLesson, getCooldownStorageKey, setIsExamStarted, setQuizResult, onStrikeChange]);
+
+  // 1b. Warn before accidental tab close or reload during active exam
+  useEffect(() => {
+    if (activeTab !== 'quiz' || !isExamStarted || quizResult || examTerminated || cooldownRemainingSeconds > 0) return;
+    const handleBeforeUnload = (e) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [activeTab, isExamStarted, quizResult, examTerminated, cooldownRemainingSeconds]);
 
   // 2. Anti-Cheating: Keyboard Shortcut Interception
   useEffect(() => {
@@ -158,24 +175,44 @@ export function useExamProctoring({
     return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, [activeTab, isExamStarted, quizResult, quizData, cooldownRemainingSeconds, triggerProctorToast]);
 
-  // 3. Anti-Cheating: Countdown Timer
+  // 3. Anti-Cheating: Countdown Timer (wall-clock synced against examExpiresAtMs when set)
   useEffect(() => {
     if (activeTab !== 'quiz' || !isExamStarted || quizResult || examTerminated || !quizData?.questions?.length || cooldownRemainingSeconds > 0) return;
 
+    let handledExpiry = false;
+    const triggerExpiry = () => {
+      if (handledExpiry) return;
+      handledExpiry = true;
+      if (onExamTimeExpired) {
+        onExamTimeExpired();
+      } else if (handleSubmitQuiz) {
+        handleSubmitQuiz({ isTimedOut: true });
+      }
+      triggerProctorToast('⏱️ საგამოცდო დრო ამოიწურა! პასუხები ავტომატურად გაიგზავნა შესაფასებლად.');
+    };
+
     const timer = setInterval(() => {
-      setExamTimerSeconds(prev => {
-        if (prev <= 1) {
+      if (examExpiresAtMs) {
+        const nextRemaining = Math.max(0, Math.ceil((examExpiresAtMs - Date.now()) / 1000));
+        setExamTimerSeconds(nextRemaining);
+        if (nextRemaining <= 0) {
           clearInterval(timer);
-          if (handleSubmitQuiz) handleSubmitQuiz();
-          triggerProctorToast('⏱️ საგამოცდო დრო ამოიწურა! პასუხები ავტომატურად გაიგზავნა შესაფასებლად.');
-          return 0;
+          triggerExpiry();
         }
-        return prev - 1;
-      });
+      } else {
+        setExamTimerSeconds(prev => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            triggerExpiry();
+            return 0;
+          }
+          return prev - 1;
+        });
+      }
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [activeTab, isExamStarted, quizResult, examTerminated, quizData, cooldownRemainingSeconds, handleSubmitQuiz, triggerProctorToast]);
+  }, [activeTab, isExamStarted, quizResult, examTerminated, quizData, cooldownRemainingSeconds, examExpiresAtMs, handleSubmitQuiz, onExamTimeExpired, triggerProctorToast]);
 
   // Fullscreen exam toggle
   const toggleFullscreenExam = useCallback(() => {
