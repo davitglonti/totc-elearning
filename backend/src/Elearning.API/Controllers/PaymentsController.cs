@@ -9,29 +9,108 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace Elearning.API.Controllers;
 
 /// <summary>
-/// Endpoints for checkout session initialization and payment gateway webhooks.
+/// Endpoints for checkout session initialization, payment methods, orders, and payment gateway webhooks.
 /// </summary>
-[EnableRateLimiting("payment-policy")]
 public class PaymentsController : BaseApiController
 {
     private readonly IPaymentService _paymentService;
+    private readonly IPaymentMethodService _paymentMethodService;
     private readonly IConfiguration _configuration;
     private readonly IRefundService _refundService;
 
     public PaymentsController(
         IPaymentService paymentService,
+        IPaymentMethodService paymentMethodService,
         IConfiguration configuration,
         IRefundService refundService)
     {
         _paymentService = paymentService;
+        _paymentMethodService = paymentMethodService;
         _configuration = configuration;
         _refundService = refundService;
+    }
+
+    /// <summary>
+    /// Retrieve the authenticated user's saved payment methods (masked brand/last4 metadata only).
+    /// </summary>
+    [Authorize]
+    [HttpGet("methods")]
+    [ProducesResponseType(typeof(List<PaymentMethodDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetPaymentMethods()
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        var methods = await _paymentMethodService.GetUserPaymentMethodsAsync(CurrentUserId.Value);
+        return Ok(methods);
+    }
+
+    /// <summary>
+    /// Add a new masked payment card to the user's account.
+    /// </summary>
+    [Authorize]
+    [HttpPost("methods")]
+    [ProducesResponseType(typeof(PaymentMethodDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> AddPaymentMethod([FromBody] AddPaymentMethodDto dto)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        try
+        {
+            var created = await _paymentMethodService.AddPaymentMethodAsync(CurrentUserId.Value, dto);
+            return Ok(created);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Set one of the user's saved payment methods as default.
+    /// </summary>
+    [Authorize]
+    [HttpPut("methods/{paymentMethodId:guid}/default")]
+    [ProducesResponseType(typeof(List<PaymentMethodDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetDefaultPaymentMethod(Guid paymentMethodId)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        try
+        {
+            var updated = await _paymentMethodService.SetDefaultPaymentMethodAsync(CurrentUserId.Value, paymentMethodId);
+            return Ok(updated);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Remove a saved payment method from the user's account.
+    /// </summary>
+    [Authorize]
+    [HttpDelete("methods/{paymentMethodId:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeletePaymentMethod(Guid paymentMethodId)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        try
+        {
+            await _paymentMethodService.DeletePaymentMethodAsync(CurrentUserId.Value, paymentMethodId);
+            return Ok(new { success = true });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
     }
 
     /// <summary>
     /// Initialize a checkout session for purchasing a course.
     /// </summary>
     [Authorize]
+    [EnableRateLimiting("payment-policy")]
     [HttpPost("checkout")]
     [ProducesResponseType(typeof(CheckoutResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -76,6 +155,7 @@ public class PaymentsController : BaseApiController
     /// Submit a student refund request for an eligible paid order within the 14-day / &lt;20% consumption window.
     /// </summary>
     [Authorize]
+    [EnableRateLimiting("payment-policy")]
     [HttpPost("orders/{orderId:guid}/refund-request")]
     [ProducesResponseType(typeof(StudentOrderRefundDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -116,6 +196,7 @@ public class PaymentsController : BaseApiController
     /// Webhook callback invoked by payment processor (Stripe/PayPal/BOG/TBC) to confirm payment and grant course enrollment.
     /// Secured via cryptographic webhook secret / signature verification header.
     /// </summary>
+    [EnableRateLimiting("payment-policy")]
     [HttpPost("webhook")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

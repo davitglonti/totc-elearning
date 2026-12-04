@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   User, Target, PlayCircle, Bell, ShieldCheck, Camera,
-  Save, CheckCircle, AlertCircle, Globe, Lock, Loader2, ArrowLeft, Building2, X
+  Save, CheckCircle, AlertCircle, Globe, Loader2, ArrowLeft, Building2, X,
+  CreditCard, Crown
 } from 'lucide-react';
 import { api, resolveBackendUrl } from '../services/api';
+import SettingsSubscriptionTab from '../components/settings/SettingsSubscriptionTab';
+import SettingsBillingTab from '../components/settings/SettingsBillingTab';
+import SettingsSecurityTab from '../components/settings/SettingsSecurityTab';
 
 const TIMEZONE_OPTIONS = [
   { offset: 240, label: 'UTC+4 — თბილისი / ბაქო / დუბაი' },
@@ -21,11 +25,13 @@ const GOAL_PRESETS_HOURS = [2, 5, 7, 10, 15];
 const SETTINGS_TABS = [
   { id: 'goal', label: 'მიზანი & პლეერი', desc: 'კვირის საათები, სიჩქარე', icon: Target },
   { id: 'profile', label: 'პირადი პროფილი', desc: 'სახელი, ფოტო, ბიო', icon: User },
+  { id: 'subscription', label: 'გამოწერის მართვა', desc: 'Pro, AI პაკეტი, რეფერალები', icon: Crown },
+  { id: 'billing', label: 'გადახდები & ისტორია', desc: 'ბარათები, ჩეკები, დაბრუნება', icon: CreditCard },
   { id: 'notifications', label: 'შეტყობინებები', desc: 'ელ-ფოსტა და შეხსენებები', icon: Bell },
-  { id: 'security', label: 'უსაფრთხოება', desc: 'პაროლის შეცვლა', icon: ShieldCheck },
+  { id: 'security', label: 'უსაფრთხოება & ექაუნთი', desc: 'პაროლი, ექსპორტი, წაშლა', icon: ShieldCheck },
 ];
 
-export default function UserSettingsPage({ currentUser, setActivePage, onUserUpdated }) {
+export default function UserSettingsPage({ currentUser, setActivePage, onUserUpdated, onLogout }) {
   const fileInputRef = useRef(null);
 
   const [activeTab, setActiveTab] = useState(() => {
@@ -78,12 +84,6 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
   const [courseUpdatesEnabled, setCourseUpdatesEnabled] = useState(
     currentUser?.courseUpdatesEnabled ?? true
   );
-
-  // Password change
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [savingPassword, setSavingPassword] = useState(false);
 
   useEffect(() => {
     if (!notice) return undefined;
@@ -185,41 +185,6 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
     }
   };
 
-  const handleChangePassword = async (e) => {
-    e.preventDefault();
-    setNotice(null);
-
-    if (!currentPassword || !newPassword) {
-      setNotice({ type: 'error', text: 'გთხოვთ შეავსოთ მიმდინარე და ახალი პაროლის ველები.' });
-      return;
-    }
-    if (newPassword.length < 6) {
-      setNotice({ type: 'error', text: 'ახალი პაროლი უნდა შედგებოდეს მინიმუმ 6 სიმბოლოსგან.' });
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setNotice({ type: 'error', text: 'ახალი პაროლი და დადასტურება ერთმანეთს არ ემთხვევა.' });
-      return;
-    }
-
-    setSavingPassword(true);
-    try {
-      const updated = await api.users.updateProfile({
-        currentPassword,
-        newPassword,
-      });
-      if (onUserUpdated && updated) onUserUpdated(updated);
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
-      setNotice({ type: 'success', text: 'პაროლი წარმატებით შეიცვალა.' });
-    } catch (err) {
-      setNotice({ type: 'error', text: err?.message || 'პაროლის შეცვლა ვერ მოხერხდა.' });
-    } finally {
-      setSavingPassword(false);
-    }
-  };
-
   const dailyAvgMinutes = Math.round(((Number(weeklyGoalHours) || 5) * 60) / 7);
   const resolvedAvatar = avatarUrl ? resolveBackendUrl(avatarUrl) : '';
 
@@ -314,7 +279,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
 
             {/* Active Settings Panel */}
             <div className="lg:col-span-8">
-              {activeTab !== 'security' ? (
+              {['goal', 'profile', 'notifications'].includes(activeTab) ? (
                 <form onSubmit={handleSaveSettings} className="space-y-6">
                   {activeTab === 'goal' && (
                     <div className="space-y-6">
@@ -657,67 +622,25 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                     </button>
                   </div>
                 </form>
+              ) : activeTab === 'subscription' ? (
+                <SettingsSubscriptionTab
+                  currentUser={currentUser}
+                  setActivePage={setActivePage}
+                  onUserUpdated={onUserUpdated}
+                  setNotice={setNotice}
+                />
+              ) : activeTab === 'billing' ? (
+                <SettingsBillingTab
+                  currentUser={currentUser}
+                  setNotice={setNotice}
+                />
               ) : (
-                <form
-                  onSubmit={handleChangePassword}
-                  className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs space-y-5"
-                >
-                  <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0]">
-                    <div className="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                      <ShieldCheck className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-base font-bold text-[#131B2E]">უსაფრთხოება და პაროლი</h2>
-                      <p className="text-xs text-[#777587]">
-                        შეცვალეთ პაროლი ანგარიშის უსაფრთხოებისთვის (მინიმუმ 6 სიმბოლო).
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-[#131B2E] mb-1">მიმდინარე პაროლი</label>
-                      <input
-                        type="password"
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#131B2E] mb-1">ახალი პაროლი</label>
-                      <input
-                        type="password"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-[#131B2E] mb-1">გაიმეორეთ პაროლი</label>
-                      <input
-                        type="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex justify-end">
-                    <button
-                      type="submit"
-                      disabled={savingPassword}
-                      className="px-6 py-2.5 rounded-full bg-[#131B2E] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
-                    >
-                      <Lock className="w-4 h-4" />
-                      <span>{savingPassword ? 'იცვლება...' : 'პაროლის განახლება'}</span>
-                    </button>
-                  </div>
-                </form>
+                <SettingsSecurityTab
+                  currentUser={currentUser}
+                  onUserUpdated={onUserUpdated}
+                  onLogout={onLogout}
+                  setNotice={setNotice}
+                />
               )}
             </div>
           </div>

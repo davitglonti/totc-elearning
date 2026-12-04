@@ -175,3 +175,20 @@ public class ReferralValidationDto
     public string Code { get; set; } = string.Empty;
     public string? ReferrerName { get; set; }
 }
+
+public class DeleteAccountDto
+{
+    [Required(ErrorMessage = "Confirmation email is required.")]
+    [EmailAddress(ErrorMessage = "Invalid email format.")]
+    public string ConfirmEmail { get; set; } = string.Empty;
+
+    public string? CurrentPassword { get; set; }
+    public string? Reason { get; set; }
+}
+
+public class SessionRevokeResponseDto
+{
+    public bool Success { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public string? NewToken { get; set; }
+}

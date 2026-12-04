@@ -122,4 +122,69 @@ public class UsersController : BaseApiController
             return BadRequest(new { message = ex.Message });
         }
     }
+
+    /// <summary>
+    /// Revoke all other active sessions by rotating the user's TokenVersion and issuing a fresh token for the current device.
+    /// </summary>
+    [HttpPost("logout-all")]
+    [ProducesResponseType(typeof(SessionRevokeResponseDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> LogoutAllDevices()
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        try
+        {
+            var res = await _authService.LogoutAllDevicesAsync(CurrentUserId.Value);
+            return Ok(res);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Export the authenticated user's profile, enrollments, certificates, orders, and saved cards as JSON.
+    /// </summary>
+    [HttpGet("export-data")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ExportMyData()
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        try
+        {
+            var data = await _authService.ExportUserDataAsync(CurrentUserId.Value);
+            return Ok(data);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Soft-delete and anonymize the authenticated user's account after explicit email confirmation.
+    /// </summary>
+    [HttpDelete("account")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DeleteAccount([FromBody] DeleteAccountDto dto)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        try
+        {
+            await _authService.DeleteAccountAsync(CurrentUserId.Value, dto);
+            return Ok(new { success = true, message = "თქვენი ანგარიში წარმატებით წაიშალა." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }

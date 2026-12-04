@@ -18,4 +18,7 @@ public interface IAuthService
     Task<AuthResponseDto> VerifyEmailAsync(VerifyEmailDto dto);
     Task ResendVerificationEmailAsync(ResendVerificationEmailDto dto);
     Task<ReferralValidationDto> ValidateReferralCodeAsync(string code);
+    Task<SessionRevokeResponseDto> LogoutAllDevicesAsync(Guid userId);
+    Task<object> ExportUserDataAsync(Guid userId);
+    Task DeleteAccountAsync(Guid userId, DeleteAccountDto dto);
 }

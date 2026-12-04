@@ -199,4 +199,22 @@ export const usersApi = {
   async getInstructorProfile(idOrName) {
     return request(`/users/instructors/${encodeURIComponent(idOrName)}`);
   },
+  async logoutAll() {
+    const res = await request('/users/logout-all', {
+      method: 'POST',
+    });
+    if (res?.newToken) {
+      localStorage.setItem('totc_token', res.newToken);
+    }
+    return res;
+  },
+  async exportData() {
+    return request('/users/export-data');
+  },
+  async deleteAccount({ confirmEmail, currentPassword, reason } = {}) {
+    return request('/users/account', {
+      method: 'DELETE',
+      body: JSON.stringify({ confirmEmail, currentPassword, reason }),
+    });
+  },
 };

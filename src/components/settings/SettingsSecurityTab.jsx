@@ -1,0 +1,357 @@
+import React, { useState } from 'react';
+import {
+  ShieldCheck, Lock, LogOut, Download, Trash2,
+  AlertTriangle, Loader2, X
+} from 'lucide-react';
+import { api } from '../../services/api';
+
+export default function SettingsSecurityTab({
+  currentUser,
+  onUserUpdated,
+  onLogout,
+  setNotice,
+}) {
+  // Password change state
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [savingPassword, setSavingPassword] = useState(false);
+
+  // Sessions & Data Export state
+  const [revokingSessions, setRevokingSessions] = useState(false);
+  const [exportingData, setExportingData] = useState(false);
+
+  // Account Deletion state
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deleteEmail, setDeleteEmail] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteReason, setDeleteReason] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setNotice?.(null);
+
+    if (!currentPassword || !newPassword) {
+      setNotice?.({ type: 'error', text: 'გთხოვთ შეავსოთ მიმდინარე და ახალი პაროლის ველები.' });
+      return;
+    }
+    if (newPassword.length < 6) {
+      setNotice?.({ type: 'error', text: 'ახალი პაროლი უნდა შედგებოდეს მინიმუმ 6 სიმბოლოსგან.' });
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setNotice?.({ type: 'error', text: 'ახალი პაროლი და დადასტურება ერთმანეთს არ ემთხვევა.' });
+      return;
+    }
+
+    setSavingPassword(true);
+    try {
+      const updated = await api.users.updateProfile({
+        currentPassword,
+        newPassword,
+      });
+      if (onUserUpdated && updated) onUserUpdated(updated);
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setNotice?.({ type: 'success', text: 'პაროლი წარმატებით შეიცვალა.' });
+    } catch (err) {
+      setNotice?.({ type: 'error', text: err?.message || 'პაროლის შეცვლა ვერ მოხერხდა.' });
+    } finally {
+      setSavingPassword(false);
+    }
+  };
+
+  const handleLogoutAllDevices = async () => {
+    setRevokingSessions(true);
+    try {
+      const res = await api.users.logoutAll();
+      setNotice?.({
+        type: 'success',
+        text: res?.message || 'ყველა სხვა სესია და მოწყობილობა გამოეთიშა.',
+      });
+    } catch (err) {
+      setNotice?.({ type: 'error', text: err?.message || 'სესიების გაუქმება ვერ მოხერხდა.' });
+    } finally {
+      setRevokingSessions(false);
+    }
+  };
+
+  const handleExportData = async () => {
+    setExportingData(true);
+    try {
+      const data = await api.users.exportData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `totc-account-data-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setNotice?.({ type: 'success', text: 'თქვენი მონაცემების არქივი (JSON) ჩამოიტვირთა.' });
+    } catch (err) {
+      setNotice?.({ type: 'error', text: err?.message || 'მონაცემების ექსპორტი ვერ მოხერხდა.' });
+    } finally {
+      setExportingData(false);
+    }
+  };
+
+  const handleDeleteAccount = async (e) => {
+    e.preventDefault();
+    if (!deleteEmail.trim()) {
+      setNotice?.({ type: 'error', text: 'გთხოვთ შეიყვანოთ თქვენი ელ-ფოსტა დასადასტურებლად.' });
+      return;
+    }
+
+    setDeletingAccount(true);
+    try {
+      await api.users.deleteAccount({
+        confirmEmail: deleteEmail.trim(),
+        currentPassword: deletePassword || undefined,
+        reason: deleteReason.trim() || undefined,
+      });
+      setShowDeleteModal(false);
+      if (onLogout) {
+        onLogout();
+      } else {
+        api.auth.logout();
+        window.location.href = '/';
+      }
+    } catch (err) {
+      setNotice?.({ type: 'error', text: err?.message || 'ანგარიშის წაშლა ვერ მოხერხდა.' });
+      setDeletingAccount(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* 1. Password Update Card */}
+      <form
+        onSubmit={handleChangePassword}
+        className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs space-y-5"
+      >
+        <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0]">
+          <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#4F46E5] flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="text-base font-bold text-[#131B2E]">პაროლის შეცვლა</h2>
+            <p className="text-xs text-[#777587]">
+              გამოიყენეთ ძლიერი პაროლი (მინიმუმ 6 სიმბოლო) ანგარიშის დასაცავად.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className="block text-xs font-bold text-[#131B2E] mb-1">მიმდინარე პაროლი</label>
+            <input
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-[#131B2E] mb-1">ახალი პაროლი</label>
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-[#131B2E] mb-1">გაიმეორეთ პაროლი</label>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={savingPassword}
+            className="px-6 py-2.5 rounded-full bg-[#131B2E] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+          >
+            <Lock className="w-4 h-4" />
+            <span>{savingPassword ? 'იცვლება...' : 'პაროლის განახლება'}</span>
+          </button>
+        </div>
+      </form>
+
+      {/* 2. Sessions & Privacy / Data Export */}
+      <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs space-y-4">
+        <h3 className="text-sm font-bold text-[#131B2E] pb-2 border-b border-[#E2E8F0]">
+          სესიები და პირადი მონაცემები
+        </h3>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-[#FAF8FF] border border-[#E2E8F0]">
+          <div>
+            <p className="text-xs sm:text-sm font-bold text-[#131B2E]">ყველა სხვა მოწყობილობიდან გამოსვლა</p>
+            <p className="text-[11px] text-[#777587]">
+              გააუქმეთ წვდომა ყველა სხვა ბრაუზერსა და მოწყობილობაზე, მიმდინარე სესიის შენარჩუნებით.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={revokingSessions}
+            onClick={handleLogoutAllDevices}
+            className="px-4 py-2 rounded-xl bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-60 self-start sm:self-center"
+          >
+            {revokingSessions ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <LogOut className="w-3.5 h-3.5" />}
+            <span>სესიების გაუქმება</span>
+          </button>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-[#FAF8FF] border border-[#E2E8F0]">
+          <div>
+            <p className="text-xs sm:text-sm font-bold text-[#131B2E]">პირადი მონაცემების ექსპორტი (JSON)</p>
+            <p className="text-[11px] text-[#777587]">
+              ჩამოტვირთეთ თქვენი პროფილის, კურსების, სერტიფიკატებისა და გადახდების ასლი.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={exportingData}
+            onClick={handleExportData}
+            className="px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-[#131B2E] border border-[#E2E8F0] text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-60 self-start sm:self-center"
+          >
+            {exportingData ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+            <span>ჩამოტვირთვა</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 3. Danger Zone — Account Deletion */}
+      <div className="bg-rose-50/60 rounded-2xl p-6 border border-rose-200 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-5 h-5" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm font-bold text-rose-900">საშიში ზონა — ექაუნთის წაშლა</h3>
+              <p className="text-xs text-rose-800/90 leading-relaxed">
+                ანგარიშის წაშლის შემდეგ გაუქმდება ყველა აქტიური გამოწერა, შენახული ბარათი და წვდომა შეძენილ კურსებსა და სერტიფიკატებზე. მოქმედება შეუქცევადია.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDeleteEmail('');
+              setDeletePassword('');
+              setDeleteReason('');
+              setShowDeleteModal(true);
+            }}
+            className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer self-start sm:self-center"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>ექაუნთის წაშლა</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Delete Account Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <form
+            onSubmit={handleDeleteAccount}
+            className="bg-white rounded-2xl max-w-md w-full p-6 border border-rose-200 shadow-2xl space-y-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-rose-700">
+                <AlertTriangle className="w-5 h-5 shrink-0" />
+                <h3 className="text-base font-bold">ექაუნთის სამუდამოდ წაშლა</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <p className="text-xs text-[#464555] leading-relaxed">
+              დასადასტურებლად შეიყვანეთ თქვენი ანგარიშის ელ-ფოსტა (<strong className="text-[#131B2E]">{currentUser?.email}</strong>):
+            </p>
+
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-[#131B2E] mb-1">
+                  თქვენი ელ-ფოსტა <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  value={deleteEmail}
+                  onChange={(e) => setDeleteEmail(e.target.value)}
+                  placeholder={currentUser?.email || 'you@example.com'}
+                  required
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-rose-50/40 border border-rose-200 text-sm text-[#131B2E] outline-none focus:border-rose-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#131B2E] mb-1">
+                  პაროლი (სურვილისამებრ, თუ პაროლით ხართ რეგისტრირებული)
+                </label>
+                <input
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-rose-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#131B2E] mb-1">
+                  წაშლის მიზეზი (არასავალდებულო)
+                </label>
+                <input
+                  type="text"
+                  value={deleteReason}
+                  onChange={(e) => setDeleteReason(e.target.value)}
+                  placeholder="მოკლე კომენტარი..."
+                  className="w-full px-3.5 py-2 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-xs text-[#131B2E] outline-none focus:border-rose-500"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowDeleteModal(false)}
+                disabled={deletingAccount}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-[#131B2E] cursor-pointer"
+              >
+                გაუქმება
+              </button>
+              <button
+                type="submit"
+                disabled={deletingAccount}
+                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                {deletingAccount && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>სამუდამოდ წაშლა</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

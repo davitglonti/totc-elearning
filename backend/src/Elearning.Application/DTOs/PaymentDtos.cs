@@ -60,3 +60,26 @@ public class SubscriptionStatusDto
     public string AiPlan { get; set; } = "None";
     public DateTime? AiExpiresAt { get; set; }
 }
+
+public class PaymentMethodDto
+{
+    public Guid Id { get; set; }
+    public string Brand { get; set; } = "Card";
+    public string Last4 { get; set; } = string.Empty;
+    public int ExpiryMonth { get; set; }
+    public int ExpiryYear { get; set; }
+    public string CardholderName { get; set; } = string.Empty;
+    public string? BankLabel { get; set; }
+    public bool IsDefault { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public class AddPaymentMethodDto
+{
+    public string CardNumber { get; set; } = string.Empty;
+    public int ExpiryMonth { get; set; }
+    public int ExpiryYear { get; set; }
+    public string CardholderName { get; set; } = string.Empty;
+    public string? BankLabel { get; set; }
+    public bool SetAsDefault { get; set; } = true;
+}

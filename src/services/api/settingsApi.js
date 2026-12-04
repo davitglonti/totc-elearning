@@ -31,6 +31,29 @@ export const paymentsApi = {
       body: JSON.stringify({ reason }),
     });
   },
+
+  async getMethods() {
+    return request('/payments/methods');
+  },
+
+  async addMethod(payload) {
+    return request('/payments/methods', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async setDefaultMethod(methodId) {
+    return request(`/payments/methods/${methodId}/default`, {
+      method: 'PUT',
+    });
+  },
+
+  async deleteMethod(methodId) {
+    return request(`/payments/methods/${methodId}`, {
+      method: 'DELETE',
+    });
+  },
 };
 
 export const promoCodesApi = {

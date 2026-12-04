@@ -51,6 +51,7 @@ public class ElearningDbContext : DbContext
     public DbSet<OrganizationAuditLog> OrganizationAuditLogs => Set<OrganizationAuditLog>();
     public DbSet<OrganizationInvoice> OrganizationInvoices => Set<OrganizationInvoice>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<UserPaymentMethod> UserPaymentMethods => Set<UserPaymentMethod>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -663,6 +664,23 @@ public class ElearningDbContext : DbContext
             entity.HasOne(n => n.User)
                   .WithMany()
                   .HasForeignKey(n => n.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Saved User Payment Methods (masked card metadata only)
+        modelBuilder.Entity<UserPaymentMethod>(entity =>
+        {
+            entity.Property(pm => pm.Brand).IsRequired().HasMaxLength(32);
+            entity.Property(pm => pm.Last4).IsRequired().HasMaxLength(4);
+            entity.Property(pm => pm.CardholderName).IsRequired().HasMaxLength(120);
+            entity.Property(pm => pm.BankLabel).HasMaxLength(50);
+            entity.Property(pm => pm.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(64);
+
+            entity.HasIndex(pm => new { pm.UserId, pm.IsDefault });
+
+            entity.HasOne(pm => pm.User)
+                  .WithMany()
+                  .HasForeignKey(pm => pm.UserId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }
