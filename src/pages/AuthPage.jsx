@@ -76,42 +76,6 @@ export default function AuthPage({
   const [email, setEmail] = useState(prefilledEmail || '');
   const [emailTouched, setEmailTouched] = useState(false);
   const [password, setPassword] = useState('');
-  const [referralCode, setReferralCode] = useState(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      return (params.get('ref') || localStorage.getItem('totc_referral_code') || '').trim().toUpperCase();
-    } catch {
-      return '';
-    }
-  });
-  const [referralInfo, setReferralInfo] = useState(null);
-
-  const referralCodeRef = useRef(referralCode);
-  useEffect(() => {
-    referralCodeRef.current = referralCode;
-  }, [referralCode]);
-
-  useEffect(() => {
-    const clean = (referralCode || '').trim();
-    if (clean.length < 4 || mode !== 'register') {
-      setReferralInfo(null);
-      return;
-    }
-    let cancelled = false;
-    const timer = setTimeout(() => {
-      api.auth.validateReferralCode(clean)
-        .then((res) => {
-          if (!cancelled) setReferralInfo(res);
-        })
-        .catch(() => {
-          if (!cancelled) setReferralInfo(null);
-        });
-    }, 250);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [referralCode, mode]);
 
   // Keep latest inviteToken accessible inside Google GIS callback
   const inviteTokenRef = useRef(inviteToken);
@@ -189,15 +153,11 @@ export default function AuthPage({
     try {
       // Public registration / login is strictly for students
       const activeInviteToken = (inviteTokenRef.current || inviteToken || '').trim() || undefined;
-      const activeReferralCode = (referralCodeRef.current || referralCode || '').trim() || undefined;
       const res = await api.auth.googleLogin({
         idToken: response.credential,
         role: 'Student',
-        ...(activeInviteToken ? { inviteToken: activeInviteToken } : {}),
-        ...(activeReferralCode ? { referralCode: activeReferralCode } : {})
+        ...(activeInviteToken ? { inviteToken: activeInviteToken } : {})
       });
-
-      try { localStorage.removeItem('totc_referral_code'); } catch {}
 
       setSuccessMsg(`🎉 Google-ით ავტორიზაცია წარმატებით დასრულდა (${res.user?.fullName || ''})! გადამისამართება...`);
       if (onAuthSuccess) {
@@ -286,7 +246,6 @@ export default function AuthPage({
         if (onAuthSuccess) onAuthSuccess(res.user);
       } else {
         // Public registration is strictly for students
-        const activeReferralCode = (referralCode || '').trim() || undefined;
         const res = await api.auth.register(
           fullName.trim(),
           email.trim(),
@@ -294,10 +253,8 @@ export default function AuthPage({
           'Student',
           {
             ...(activeInviteToken ? { inviteToken: activeInviteToken } : {}),
-            ...(activeReferralCode ? { referralCode: activeReferralCode } : {}),
           }
         );
-        try { localStorage.removeItem('totc_referral_code'); } catch {}
         if (res?.requiresEmailVerification || !res?.token) {
           setVerificationSentEmail(email.trim());
           setSuccessMsg('');
@@ -456,24 +413,6 @@ export default function AuthPage({
               : 'დაიწყეთ ონლაინ სწავლა TOTC-ის სტუდენტურ საზოგადოებაში.'}
           </p>
         </div>
-
-        {/* Subtle Referral Invite Banner when referral code is present during registration */}
-        {Boolean(referralCode) && mode === 'register' && (
-          <div className="p-3.5 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-emerald-950 text-xs flex items-start gap-2.5">
-            <div className="w-7 h-7 rounded-xl bg-emerald-100 text-[#006C49] flex items-center justify-center shrink-0 mt-0.5">
-              <Gift className="w-4 h-4" />
-            </div>
-            <div className="space-y-0.5 text-left min-w-0">
-              <p className="font-bold text-emerald-950">
-                რეფერალური კოდი: <span className="font-mono text-[#3525CD]">{referralCode}</span>
-                {referralInfo?.valid && referralInfo?.referrerName ? ` (${referralInfo.referrerName})` : ''}
-              </p>
-              <p className="text-[11px] text-emerald-800 leading-relaxed">
-                თუ Pro პაკეტს შეიძენთ, თქვენც და თქვენი მომწვევიც მიიღებთ <strong>1-თვიან უფასო AI გამოწერას</strong>!
-              </p>
-            </div>
-          </div>
-        )}
 
         {/* Subtle Invitation Banner when inviteToken is present */}
         {Boolean(inviteToken) && mode !== 'forgot-password' && (
@@ -785,38 +724,10 @@ export default function AuthPage({
               </div>
 
               {mode === 'register' && (
-                <>
-                  <div className="space-y-1 text-left">
-                    <div className="flex items-center justify-between">
-                      <label className="block text-xs font-bold text-[#2F327D] uppercase tracking-wider">
-                        რეფერალური კოდი (არასავალდებულო)
-                      </label>
-                      {referralCode && referralInfo && (
-                        <span className={`text-[11px] font-bold ${referralInfo.valid ? 'text-[#006C49]' : 'text-rose-600'}`}>
-                          {referralInfo.valid ? '✓ კოდი ვალიდურია' : 'კოდი ვერ მოიძებნა'}
-                        </span>
-                      )}
-                    </div>
-                    <div className="relative">
-                      <Gift className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                      <input
-                        type="text"
-                        value={referralCode}
-                        onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-                        placeholder="მაგ. 09901C5F"
-                        className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-[#F2F3FF]/50 focus:bg-white text-slate-800 text-sm font-mono uppercase focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
-                      />
-                    </div>
-                    <p className="text-[11px] text-slate-500">
-                      Pro პაკეტის შეძენისას თქვენც და მომწვევსაც მიიღებთ 1-თვიან უფასო AI გამოწერას.
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-0.5 text-[11px] text-slate-500">
-                    <ShieldCheck className="w-4 h-4 text-[#4F46E5] shrink-0" />
-                    <span>რეგისტრაცია უფასოა და იცავს თქვენს მონაცემებს.</span>
-                  </div>
-                </>
+                <div className="flex items-center gap-2 pt-0.5 text-[11px] text-slate-500">
+                  <ShieldCheck className="w-4 h-4 text-[#4F46E5] shrink-0" />
+                  <span>რეგისტრაცია უფასოა და იცავს თქვენს მონაცემებს.</span>
+                </div>
               )}
 
               {/* Submit CTA */}

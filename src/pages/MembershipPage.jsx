@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Check, Star, ArrowRight, HelpCircle, Sparkles, ShieldCheck, 
   Zap, X, CreditCard, Calendar, Clock, AlertTriangle, Download, 
@@ -28,6 +28,29 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
       return '';
     }
   });
+  const [referralValidation, setReferralValidation] = useState(null);
+
+  useEffect(() => {
+    const clean = (checkoutReferralCode || '').trim();
+    if (clean.length < 4 || !selectedPlanModal) {
+      setReferralValidation(null);
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      api.auth.validateReferralCode(clean)
+        .then((res) => {
+          if (!cancelled) setReferralValidation(res);
+        })
+        .catch(() => {
+          if (!cancelled) setReferralValidation(null);
+        });
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [checkoutReferralCode, selectedPlanModal]);
 
   // Real Payment / Checkout form state
   const [paymentMethod, setPaymentMethod] = useState('card'); // 'card', 'paypal', 'googlepay'
@@ -911,9 +934,16 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                     </div>
                   ) : !currentUser?.referralRewardClaimed ? (
                     <div className="p-3.5 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] space-y-2">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#131B2E]">
-                        <Gift className="w-4 h-4 text-[#4F46E5]" />
-                        <span>გაქვთ რეფერალური კოდი? (არასავალდებულო)</span>
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#131B2E]">
+                        <div className="flex items-center gap-1.5">
+                          <Gift className="w-4 h-4 text-[#4F46E5]" />
+                          <span>გაქვთ რეფერალური კოდი? (არასავალდებულო)</span>
+                        </div>
+                        {checkoutReferralCode && referralValidation && (
+                          <span className={`text-[11px] font-bold ${referralValidation.valid ? 'text-[#006C49]' : 'text-rose-600'}`}>
+                            {referralValidation.valid ? '✓ კოდი ვალიდურია' : 'კოდი ვერ მოიძებნა'}
+                          </span>
+                        )}
                       </div>
                       <input
                         type="text"

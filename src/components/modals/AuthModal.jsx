@@ -42,19 +42,8 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
   const [form, setForm] = useState({
     name: '',
     email: '',
-    password: '',
-    referralCode: ''
+    password: ''
   });
-
-  useEffect(() => {
-    if (!isOpen) return;
-    try {
-      const savedRef = (localStorage.getItem('totc_referral_code') || '').trim().toUpperCase();
-      if (savedRef) {
-        setForm(prev => (prev.referralCode ? prev : { ...prev, referralCode: savedRef }));
-      }
-    } catch {}
-  }, [isOpen]);
 
   // Google OAuth Integration State
   const [googleClientId, setGoogleClientId] = useState('');
@@ -101,13 +90,10 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
 
     try {
       // Public registration / login is strictly for students
-      const activeRef = (form.referralCode || '').trim() || undefined;
       const res = await api.auth.googleLogin({
         idToken: response.credential,
-        role: 'Student',
-        ...(activeRef ? { referralCode: activeRef } : {})
+        role: 'Student'
       });
-      try { localStorage.removeItem('totc_referral_code'); } catch {}
 
       setSubmitted(true);
       if (onAuthSuccess) {
@@ -191,15 +177,13 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
         if (onAuthSuccess) onAuthSuccess(res.user);
       } else {
         // Public registration is strictly for students
-        const activeRef = (form.referralCode || '').trim() || undefined;
         const res = await api.auth.register(
           form.name.trim(),
           form.email.trim(),
           form.password,
           'Student',
-          activeRef ? { referralCode: activeRef } : {}
+          {}
         );
-        try { localStorage.removeItem('totc_referral_code'); } catch {}
         if (onAuthSuccess) onAuthSuccess(res.user);
       }
       setSubmitted(true);
@@ -491,24 +475,6 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                       </button>
                     </div>
                   </div>
-
-                  {mode === 'register' && (
-                    <div className="space-y-1">
-                      <label className="block text-xs font-bold text-[#2F327D] uppercase tracking-wider">
-                        რეფერალური კოდი (არასავალდებულო)
-                      </label>
-                      <div className="relative">
-                        <Gift className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
-                        <input
-                          type="text"
-                          value={form.referralCode}
-                          onChange={(e) => setForm({ ...form, referralCode: e.target.value.toUpperCase() })}
-                          placeholder="მაგ. 09901C5F (Pro-ზე +1 თვე AI ორივეს)"
-                          className="w-full pl-10 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm font-mono uppercase focus:outline-none focus:border-[#49BBBD] focus:ring-4 focus:ring-[#49BBBD]/15 transition-all shadow-sm"
-                        />
-                      </div>
-                    </div>
-                  )}
 
                   {mode === 'login' && (
                     <div className="flex items-center justify-between text-xs text-slate-500 pt-0.5">
