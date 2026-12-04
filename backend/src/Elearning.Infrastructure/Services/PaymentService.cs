@@ -15,15 +15,18 @@ public class PaymentService : IPaymentService
     private readonly ElearningDbContext _context;
     private readonly IEnrollmentService _enrollmentService;
     private readonly IPromoCodeService _promoCodeService;
+    private readonly INotificationService _notificationService;
 
     public PaymentService(
         ElearningDbContext context,
         IEnrollmentService enrollmentService,
-        IPromoCodeService promoCodeService)
+        IPromoCodeService promoCodeService,
+        INotificationService? notificationService = null)
     {
         _context = context;
         _enrollmentService = enrollmentService;
         _promoCodeService = promoCodeService;
+        _notificationService = notificationService ?? new NotificationService(_context);
     }
 
     public async Task<CheckoutResponseDto> CreateCheckoutSessionAsync(Guid userId, CheckoutRequestDto dto, string? clientIpAddress = null)
@@ -154,16 +157,44 @@ public class PaymentService : IPaymentService
             }
 
             // Automatically grant enrollment to user if order is for a specific course
+            string? purchasedCourseTitle = null;
             if (order.CourseId.HasValue)
             {
                 await _enrollmentService.EnrollUserAsync(order.UserId, order.CourseId.Value);
+                purchasedCourseTitle = await _context.Courses
+                    .AsNoTracking()
+                    .Where(c => c.Id == order.CourseId.Value)
+                    .Select(c => c.Title)
+                    .FirstOrDefaultAsync();
             }
             await _context.SaveChangesAsync();
+
+            var paymentMessage = order.CourseId.HasValue
+                ? $"თქვენ წარმატებით შეიძინეთ კურსი «{purchasedCourseTitle ?? "კურსი"}» ({order.Amount:0.##} {order.Currency})."
+                : $"გამოწერის ({order.SubscriptionPlan ?? "Pro"}) გადახდა ({order.Amount:0.##} {order.Currency}) დადასტურდა.";
+
+            await _notificationService.NotifyUserAsync(
+                order.UserId,
+                NotificationType.Payment,
+                "გადახდა წარმატებით შესრულდა",
+                paymentMessage,
+                courseId: order.CourseId,
+                targetPage: order.CourseId.HasValue ? "course-detail" : "membership");
+
             return true;
         }
 
         order.PaymentStatus = PaymentStatus.Failed;
         await _context.SaveChangesAsync();
+
+        await _notificationService.NotifyUserAsync(
+            order.UserId,
+            NotificationType.Payment,
+            "გადახდა ვერ შესრულდა",
+            $"თქვენი გადახდა ({order.Amount:0.##} {order.Currency}) ვერ დასრულდა. გთხოვთ სცადოთ თავიდან.",
+            courseId: order.CourseId,
+            targetPage: order.CourseId.HasValue ? "course-detail" : "membership");
+
         return false;
     }
 }

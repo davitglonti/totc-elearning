@@ -3,8 +3,9 @@ import {
   ArrowLeft, CheckCircle, Award, Lock, Check, BookOpen, 
   HelpCircle, Download, MessageSquare, FileText, Sparkles, 
   Trophy, ArrowRight, Timer, ShieldCheck, Bot, Search, X, Play,
-  LayoutDashboard, GraduationCap, Building2, Tag, Bell, SkipBack, BadgeCheck, Star
+  LayoutDashboard, GraduationCap, Building2, Tag, SkipBack, BadgeCheck, Star
 } from 'lucide-react';
+import NotificationBell from '../components/common/NotificationBell';
 import { api, resolveAuthorizedMediaUrl, getCertificateDownloadUrl } from '../services/api';
 import BunnyPlayer from '../components/BunnyPlayer';
 import { 
@@ -1047,15 +1048,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
               <span>B2B პორტალი</span>
             </button>
 
-            <button
-              type="button"
-              aria-label="Notifications"
-              onClick={() => setActiveTab('qa')}
-              className="p-2 rounded-lg text-[#464555] hover:bg-[#EAEDFF] hover:text-[#131B2E] transition-colors relative cursor-pointer"
-            >
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#006C49]" />
-            </button>
+            <NotificationBell currentUser={resolvedUser} setActivePage={setActivePage} />
 
             <button
               type="button"

@@ -31,11 +31,16 @@ public class RefundService : IRefundService
 
     private readonly ElearningDbContext _context;
     private readonly ISettingsService? _settingsService;
+    private readonly INotificationService _notificationService;
 
-    public RefundService(ElearningDbContext context, ISettingsService? settingsService = null)
+    public RefundService(
+        ElearningDbContext context,
+        ISettingsService? settingsService = null,
+        INotificationService? notificationService = null)
     {
         _context = context;
         _settingsService = settingsService;
+        _notificationService = notificationService ?? new NotificationService(_context);
     }
 
     public async Task<RefundEligibilityDto> EvaluateOrderEligibilityAsync(Order order, int? refundBufferDaysOverride = null)
@@ -528,6 +533,16 @@ public class RefundService : IRefundService
         }
 
         await _context.SaveChangesAsync();
+
+        await _notificationService.NotifyUserAsync(
+            order.UserId,
+            NotificationType.Payment,
+            dto.Approve ? "თანხის დაბრუნება დამტკიცდა" : "თანხის დაბრუნება უარყოფილია",
+            dto.Approve
+                ? $"თქვენი შეკვეთის ({order.Amount:0.##} {order.Currency}) თანხის დაბრუნება დამტკიცდა."
+                : $"თქვენი შეკვეთის ({order.Amount:0.##} {order.Currency}) თანხის დაბრუნების მოთხოვნა უარყოფილია.",
+            courseId: order.CourseId,
+            targetPage: "dashboard");
 
         return new ProcessRefundResponseDto
         {

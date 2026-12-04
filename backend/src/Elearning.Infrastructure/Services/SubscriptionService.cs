@@ -15,11 +15,16 @@ public class SubscriptionService : ISubscriptionService
 {
     private readonly ElearningDbContext _context;
     private readonly ISettingsService? _settingsService;
+    private readonly INotificationService _notificationService;
 
-    public SubscriptionService(ElearningDbContext context, ISettingsService? settingsService = null)
+    public SubscriptionService(
+        ElearningDbContext context,
+        ISettingsService? settingsService = null,
+        INotificationService? notificationService = null)
     {
         _context = context;
         _settingsService = settingsService;
+        _notificationService = notificationService ?? new NotificationService(_context);
     }
 
     private async Task<(decimal Amount, string Currency)> ResolvePlanPriceAsync(string plan, bool isAnnual)
@@ -149,6 +154,13 @@ public class SubscriptionService : ISubscriptionService
             _context.Orders.Add(pendingOrder);
             await _context.SaveChangesAsync();
 
+        await _notificationService.NotifyUserAsync(
+            user.Id,
+            NotificationType.Payment,
+            "გამოწერა გააქტიურდა",
+            $"თქვენი «{plan}» გამოწერა ({(isAnnual ? "წლიური" : "ყოველთვიური")}) წარმატებით გააქტიურდა.",
+            targetPage: "membership");
+
             throw new SubscriptionPaymentRequiredException(
                 "Direct subscription self-activation without payment is prohibited. Please complete payment via checkout session.",
                 pendingOrder.Id,
@@ -216,6 +228,13 @@ public class SubscriptionService : ISubscriptionService
             .CountAsync(c => c.IsPublished);
 
         await _context.SaveChangesAsync();
+
+        await _notificationService.NotifyUserAsync(
+            user.Id,
+            NotificationType.Payment,
+            "გამოწერა გააქტიურდა",
+            $"თქვენი «{plan}» გამოწერა ({(isAnnual ? "წლიური" : "ყოველთვიური")}) წარმატებით გააქტიურდა.",
+            targetPage: "membership");
 
         var hasActiveCourseSub = user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > now);
         var hasActiveAiSub = user.HasAiSubscription && (user.AiSubscriptionExpiresAt == null || user.AiSubscriptionExpiresAt > now);
@@ -302,6 +321,13 @@ public class SubscriptionService : ISubscriptionService
         user.AiSubscriptionExpiresAt = null;
 
         await _context.SaveChangesAsync();
+
+        await _notificationService.NotifyUserAsync(
+            user.Id,
+            NotificationType.Payment,
+            "გამოწერა გაუქმდა",
+            "თქვენი გამოწერა გაუქმდა.",
+            targetPage: "membership");
         return true;
     }
 

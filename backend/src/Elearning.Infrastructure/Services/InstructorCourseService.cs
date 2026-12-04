@@ -15,11 +15,16 @@ public class InstructorCourseService : IInstructorCourseService
 {
     private readonly ElearningDbContext _context;
     private readonly IRefundService _refundService;
+    private readonly INotificationService _notificationService;
 
-    public InstructorCourseService(ElearningDbContext context, IRefundService? refundService = null)
+    public InstructorCourseService(
+        ElearningDbContext context,
+        IRefundService? refundService = null,
+        INotificationService? notificationService = null)
     {
         _context = context;
         _refundService = refundService ?? new RefundService(_context);
+        _notificationService = notificationService ?? new NotificationService(_context);
     }
 
     public async Task<InstructorSummaryDto> GetMyInstructorCoursesAsync(Guid userId, string? userEmail)
@@ -312,6 +317,16 @@ public class InstructorCourseService : IInstructorCourseService
         _context.Courses.Add(course);
         await _context.SaveChangesAsync();
 
+        if (course.IsPublished)
+        {
+            await _notificationService.NotifyAllUsersAsync(
+                NotificationType.CourseAdded,
+                "ახალი კურსი დაემატა",
+                $"პლატფორმაზე დაემატა ახალი კურსი: «{course.Title}».",
+                courseId: course.Id,
+                targetPage: "course-detail");
+        }
+
         return new InstructorCourseItemDto
         {
             Id = course.Id,
@@ -352,6 +367,16 @@ public class InstructorCourseService : IInstructorCourseService
 
         course.IsPublished = !course.IsPublished;
         await _context.SaveChangesAsync();
+
+        if (course.IsPublished)
+        {
+            await _notificationService.NotifyAllUsersAsync(
+                NotificationType.CourseUpdated,
+                "კურსი გამოქვეყნდა",
+                $"კურსი «{course.Title}» ახლა ხელმისაწვდომია სასწავლო კატალოგში.",
+                courseId: course.Id,
+                targetPage: "course-detail");
+        }
 
         var stateText = course.IsPublished ? "Published" : "Draft";
         return (course.IsPublished, $"Course is now {stateText}.");
@@ -691,6 +716,16 @@ public class InstructorCourseService : IInstructorCourseService
         }
 
         await _context.SaveChangesAsync();
+
+        if (course.IsPublished)
+        {
+            await _notificationService.NotifyAllUsersAsync(
+                NotificationType.CourseUpdated,
+                "კურსი განახლდა",
+                $"კურსი «{course.Title}» განახლდა (დაემატა ან შეიცვალა მასალები).",
+                courseId: course.Id,
+                targetPage: "course-detail");
+        }
 
         var totalLessonsCount = await _context.Lessons.CountAsync(l => l.Section != null && l.Section.CourseId == course.Id);
         var totalSectionsCount = await _context.Sections.CountAsync(s => s.CourseId == course.Id);

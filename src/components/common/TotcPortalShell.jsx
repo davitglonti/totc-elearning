@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import {
-  LayoutDashboard, GraduationCap, Building2, Tag, Bell, Search, X,
+  LayoutDashboard, GraduationCap, Building2, Tag, Search, X,
   BadgeCheck, BookOpen, Layers, MessageSquare, DollarSign, Settings,
   Users, BarChart3, CreditCard, ShieldCheck, Plus, Menu, LogOut, Sparkles, Home
 } from 'lucide-react';
+import NotificationBell from './NotificationBell';
 
 /**
  * Shared 1-to-1 TOTC Pro / Hub / Business sidebar + top header shell
@@ -237,14 +238,7 @@ export function TotcPortalShell({
               </button>
             )}
 
-            <button
-              type="button"
-              aria-label="Notifications"
-              className="p-2 rounded-lg text-[#464555] hover:bg-[#EAEDFF] hover:text-[#131B2E] transition-colors relative cursor-pointer"
-            >
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#006C49]" />
-            </button>
+            <NotificationBell currentUser={currentUser} setActivePage={setActivePage} />
 
             <div className="flex items-center gap-2.5 pl-1">
               <div className="w-8 h-8 rounded-full bg-[#4F46E5] text-white flex items-center justify-center font-bold text-xs uppercase shrink-0">

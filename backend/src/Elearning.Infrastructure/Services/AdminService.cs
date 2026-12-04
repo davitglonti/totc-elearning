@@ -14,11 +14,16 @@ public class AdminService : IAdminService
 {
     private readonly ElearningDbContext _context;
     private readonly IRefundService _refundService;
+    private readonly INotificationService _notificationService;
 
-    public AdminService(ElearningDbContext context, IRefundService? refundService = null)
+    public AdminService(
+        ElearningDbContext context,
+        IRefundService? refundService = null,
+        INotificationService? notificationService = null)
     {
         _context = context;
         _refundService = refundService ?? new RefundService(_context);
+        _notificationService = notificationService ?? new NotificationService(_context);
     }
 
     public async Task<AdminStatsDto> GetStatsAsync()
@@ -360,12 +365,23 @@ public class AdminService : IAdminService
         var course = await _context.Courses.FindAsync(courseId);
         if (course == null) throw new KeyNotFoundException("Course not found.");
 
+        var isFirstApproval = !course.ApprovedAt.HasValue;
         course.ApprovalStatus = "Approved";
         course.IsPublished = true;
         course.ApprovedAt = DateTime.UtcNow;
         course.RejectionReason = null;
 
         await _context.SaveChangesAsync();
+
+        await _notificationService.NotifyAllUsersAsync(
+            isFirstApproval ? NotificationType.CourseAdded : NotificationType.CourseUpdated,
+            isFirstApproval ? "ახალი კურსი დაემატა" : "კურსი განახლდა",
+            isFirstApproval
+                ? $"პლატფორმაზე დაემატა ახალი კურსი: «{course.Title}»."
+                : $"კურსი «{course.Title}» განახლდა და ხელმისაწვდომია.",
+            courseId: course.Id,
+            targetPage: "course-detail");
+
         return true;
     }
 
@@ -391,6 +407,17 @@ public class AdminService : IAdminService
 
         course.IsPublished = !course.IsPublished;
         await _context.SaveChangesAsync();
+
+        if (course.IsPublished)
+        {
+            await _notificationService.NotifyAllUsersAsync(
+                NotificationType.CourseUpdated,
+                "კურსი გამოქვეყნდა",
+                $"კურსი «{course.Title}» ახლა ხელმისაწვდომია სასწავლო კატალოგში.",
+                courseId: course.Id,
+                targetPage: "course-detail");
+        }
+
         return course.IsPublished;
     }
 

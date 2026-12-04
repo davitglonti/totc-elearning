@@ -1,6 +1,7 @@
 using Elearning.Application.DTOs;
 using Elearning.Application.Interfaces;
 using Elearning.Domain.Entities;
+using Elearning.Domain.Enums;
 using Elearning.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
@@ -17,15 +18,18 @@ public class CourseService : ICourseService
     private readonly ElearningDbContext _context;
     private readonly IMemoryCache? _cache;
     private readonly ICourseAccessService _courseAccessService;
+    private readonly INotificationService _notificationService;
 
     public CourseService(
         ElearningDbContext context,
         IMemoryCache? cache = null,
-        ICourseAccessService? courseAccessService = null)
+        ICourseAccessService? courseAccessService = null,
+        INotificationService? notificationService = null)
     {
         _context = context;
         _cache = cache;
         _courseAccessService = courseAccessService ?? new CourseAccessService(_context);
+        _notificationService = notificationService ?? new NotificationService(_context);
     }
 
     public async Task<PagedResult<CourseDto>> GetCoursesAsync(CourseFilterParams filter)
@@ -438,6 +442,16 @@ public class CourseService : ICourseService
 
         await _context.SaveChangesAsync();
 
+        if (course.IsPublished)
+        {
+            await _notificationService.NotifyAllUsersAsync(
+                NotificationType.CourseUpdated,
+                "კურსი განახლდა",
+                $"კურსი «{course.Title}» განახლდა.",
+                courseId: course.Id,
+                targetPage: "course-detail");
+        }
+
         var lessonRatings = await _context.LessonRatings
             .AsNoTracking()
             .Where(lr => lr.CourseId == course.Id)
@@ -468,6 +482,16 @@ public class CourseService : ICourseService
 
         _context.Sections.Add(section);
         await _context.SaveChangesAsync();
+
+        if (course.IsPublished)
+        {
+            await _notificationService.NotifyAllUsersAsync(
+                NotificationType.CourseUpdated,
+                "კურსი განახლდა",
+                $"კურსს «{course.Title}» დაემატა ახალი მოდული: «{section.Title}».",
+                courseId: course.Id,
+                targetPage: "course-detail");
+        }
 
         return new SectionDto
         {
@@ -500,6 +524,16 @@ public class CourseService : ICourseService
 
         _context.Lessons.Add(lesson);
         await _context.SaveChangesAsync();
+
+        if (section.Course != null && section.Course.IsPublished)
+        {
+            await _notificationService.NotifyAllUsersAsync(
+                NotificationType.CourseUpdated,
+                "კურსი განახლდა",
+                $"კურსს «{section.Course.Title}» დაემატა ახალი გაკვეთილი: «{lesson.Title}».",
+                courseId: section.Course.Id,
+                targetPage: "course-detail");
+        }
 
         return new LessonDto
         {
