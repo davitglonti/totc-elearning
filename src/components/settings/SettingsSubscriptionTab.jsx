@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Crown, Sparkles, Bot, Building2, Calendar, Copy, Check,
-  Gift, AlertTriangle, ArrowUpRight, Loader2, X, CheckCircle2
+  Gift, AlertTriangle, ArrowUpRight, Loader2, X, CheckCircle2, ShieldCheck
 } from 'lucide-react';
 import { api } from '../../services/api';
 
@@ -184,18 +184,38 @@ export default function SettingsSubscriptionTab({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setActivePage('membership');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="px-4 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>{isSubscribed ? 'პაკეტის შეცვლა' : 'Pro პაკეტზე გადასვლა'}</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </button>
+            {isSubscribed ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setActivePage('membership');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="px-4 py-2.5 rounded-xl bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] border border-[#E2E8F0] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>პაკეტის შეცვლა</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            ) : hasOrgAccess ? (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-50 text-[#006C49] border border-emerald-200 text-xs font-bold">
+                <ShieldCheck className="w-4 h-4" />
+                <span>ყველა კურსი გახსნილია</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setActivePage('membership');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="px-4 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Pro პაკეტზე გადასვლა</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            )}
 
             {hasAnyActiveSub && (
               <button
