@@ -141,6 +141,10 @@ builder.Services.AddHttpClient<IAiAssistantService, AiAssistantService>(client =
 {
     client.Timeout = TimeSpan.FromSeconds(150);
 });
+builder.Services.AddHttpClient<IStudentLearningInsightsService, StudentLearningInsightsService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(45);
+});
 
 // Health Checks & Observability
 builder.Services.AddHealthChecks()

@@ -20,17 +20,20 @@ public class QuizService : IQuizService
     private readonly IEnrollmentService _enrollmentService;
     private readonly ICourseAccessService _courseAccessService;
     private readonly IAiAssistantService? _aiAssistantService;
+    private readonly IStudentLearningInsightsService? _insightsService;
 
     public QuizService(
         ElearningDbContext context,
         IEnrollmentService enrollmentService,
         ICourseAccessService? courseAccessService = null,
-        IAiAssistantService? aiAssistantService = null)
+        IAiAssistantService? aiAssistantService = null,
+        IStudentLearningInsightsService? insightsService = null)
     {
         _context = context;
         _enrollmentService = enrollmentService;
         _courseAccessService = courseAccessService ?? new CourseAccessService(_context);
         _aiAssistantService = aiAssistantService;
+        _insightsService = insightsService;
     }
 
     public async Task<QuizDto?> GetQuizByLessonIdAsync(Guid lessonId, Guid userId)
@@ -313,6 +316,42 @@ public class QuizService : IQuizService
         };
         _context.QuizAttempts.Add(attempt);
         await _context.SaveChangesAsync();
+
+        // Automatically convert any missed quiz questions into SM-2 spaced-repetition flashcards
+        if (_insightsService != null && quiz.LessonId.HasValue && quiz.Lesson?.Section != null)
+        {
+            var missedFlashcards = evaluatedQuestions
+                .Where(item => !item.IsCorrect && item.CorrectOptionId.HasValue)
+                .Select(item =>
+                {
+                    var correctText = item.Question.Options.FirstOrDefault(o => o.Id == item.CorrectOptionId)?.OptionText ?? string.Empty;
+                    return (
+                        QuestionId: item.Question.Id,
+                        QuestionText: item.Question.QuestionText,
+                        CorrectAnswer: correctText,
+                        Explanation: (string?)item.Question.Explanation,
+                        TopicTag: (string?)quiz.Lesson.Section.Title
+                    );
+                })
+                .Where(x => !string.IsNullOrWhiteSpace(x.CorrectAnswer))
+                .ToList();
+
+            if (missedFlashcards.Count > 0)
+            {
+                try
+                {
+                    await _insightsService.SyncQuizMistakesToFlashcardsAsync(
+                        userId,
+                        quiz.Lesson.Section.CourseId,
+                        quiz.LessonId.Value,
+                        missedFlashcards);
+                }
+                catch
+                {
+                    // Never block quiz grading if flashcard sync encounters an error
+                }
+            }
+        }
 
         if (passed && quiz.LessonId.HasValue)
         {

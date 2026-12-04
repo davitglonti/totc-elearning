@@ -37,6 +37,8 @@ public class ElearningDbContext : DbContext
     public DbSet<PromoCode> PromoCodes => Set<PromoCode>();
     public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
     public DbSet<QuizSession> QuizSessions => Set<QuizSession>();
+    public DbSet<StudentFlashcard> StudentFlashcards => Set<StudentFlashcard>();
+    public DbSet<StudentSkillSnapshot> StudentSkillSnapshots => Set<StudentSkillSnapshot>();
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
     public DbSet<CorporateInquiry> CorporateInquiries => Set<CorporateInquiry>();
     public DbSet<WatchTimeRecord> WatchTimeRecords => Set<WatchTimeRecord>();
@@ -400,6 +402,48 @@ public class ElearningDbContext : DbContext
             entity.HasOne(qs => qs.User)
                   .WithMany()
                   .HasForeignKey(qs => qs.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // StudentFlashcard entity configuration
+        modelBuilder.Entity<StudentFlashcard>(entity =>
+        {
+            entity.Property(f => f.Question).IsRequired().HasMaxLength(1000);
+            entity.Property(f => f.Answer).IsRequired().HasMaxLength(2000);
+            entity.Property(f => f.SourceType).IsRequired().HasMaxLength(32);
+            entity.HasIndex(f => new { f.UserId, f.NextReviewAt });
+            entity.HasIndex(f => new { f.UserId, f.LessonId });
+
+            entity.HasOne(f => f.User)
+                  .WithMany()
+                  .HasForeignKey(f => f.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(f => f.Course)
+                  .WithMany()
+                  .HasForeignKey(f => f.CourseId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(f => f.Lesson)
+                  .WithMany()
+                  .HasForeignKey(f => f.LessonId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // StudentSkillSnapshot entity configuration
+        modelBuilder.Entity<StudentSkillSnapshot>(entity =>
+        {
+            entity.Property(s => s.DataHash).IsRequired().HasMaxLength(128);
+            entity.HasIndex(s => new { s.UserId, s.CourseId });
+
+            entity.HasOne(s => s.User)
+                  .WithMany()
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(s => s.Course)
+                  .WithMany()
+                  .HasForeignKey(s => s.CourseId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
 

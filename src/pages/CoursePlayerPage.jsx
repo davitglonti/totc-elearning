@@ -632,6 +632,11 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
             }
 
             if (targetLesson) {
+              const requestedSeconds = Number(activeCourse?.targetSeconds || 0);
+              if (requestedSeconds > 0 && activeCourse?.targetLessonId === targetLesson.id) {
+                targetLesson = { ...targetLesson, lastWatchedPositionSeconds: requestedSeconds };
+                setSeekRequest({ time: requestedSeconds, id: Date.now() });
+              }
               setActiveLesson(targetLesson);
               const localBackup = readLocalExamSession(targetLesson.id);
               const hasActiveBackup = Boolean(localBackup && localBackup.expiresAtMs && localBackup.expiresAtMs > Date.now());

@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import { api, getCertificateDownloadUrl } from '../services/api';
 import TotcPortalShell from '../components/common/TotcPortalShell';
+import DailyFlashcardsWidget from '../components/dashboard/DailyFlashcardsWidget';
+import SkillGapRadarWidget from '../components/dashboard/SkillGapRadarWidget';
 
 function formatWatchedTime(seconds) {
   const sec = Math.max(0, Math.round(Number(seconds || 0)));
@@ -35,6 +37,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
   const [refundReasonText, setRefundReasonText] = useState('');
   const [refundSubmitting, setRefundSubmitting] = useState(false);
   const [refundNotice, setRefundNotice] = useState(null);
+  const [skillRadarRefreshTick, setSkillRadarRefreshTick] = useState(0);
 
   const loadWatchStats = async () => {
     try {
@@ -380,6 +383,36 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             <div className="absolute -top-16 -right-16 w-64 h-64 bg-totc-teal/20 rounded-full blur-3xl pointer-events-none" />
           </div>
         )}
+
+        {/* AI Learning Insights: Daily 5 SM-2 Flashcards + Skill Gap Radar */}
+        <div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 mb-6">
+          <DailyFlashcardsWidget
+            setActivePage={setActivePage}
+            onReviewedAny={() => setSkillRadarRefreshTick((n) => n + 1)}
+            onJumpToLesson={(courseId, courseTitle, lessonId, timestampSeconds) => {
+              handleStartLearning({
+                id: courseId,
+                courseId,
+                title: courseTitle || 'კურსი',
+                targetLessonId: lessonId,
+                targetSeconds: timestampSeconds || 0,
+              });
+            }}
+          />
+          <SkillGapRadarWidget
+            setActivePage={setActivePage}
+            refreshTrigger={skillRadarRefreshTick}
+            onJumpToLesson={(courseId, courseTitle, lessonId, timestampSeconds) => {
+              handleStartLearning({
+                id: courseId,
+                courseId,
+                title: courseTitle || 'კურსი',
+                targetLessonId: lessonId,
+                targetSeconds: timestampSeconds || 0,
+              });
+            }}
+          />
+        </div>
 
         {/* Course Catalog Filter & Search Bar */}
         <div id="dashboard-tabs-section" className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E2E8F0] shadow-xs mb-6 space-y-3.5">

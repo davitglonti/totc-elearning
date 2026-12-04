@@ -136,6 +136,31 @@ export const aiApi = {
     });
   },
 
+  async getDueFlashcards(limit = 5) {
+    return request(`/ai/flashcards/due?limit=${encodeURIComponent(limit)}`);
+  },
+
+  async reviewFlashcard(flashcardId, quality) {
+    return request(`/ai/flashcards/${flashcardId}/review`, {
+      method: 'POST',
+      body: JSON.stringify({ quality }),
+    });
+  },
+
+  async generateLessonFlashcards(lessonId) {
+    return request(`/ai/lessons/${lessonId}/flashcards/generate`, {
+      method: 'POST',
+    });
+  },
+
+  async getSkillGapRadar(courseId = null, forceRefresh = false) {
+    const params = new URLSearchParams();
+    if (courseId) params.set('courseId', courseId);
+    if (forceRefresh) params.set('forceRefresh', 'true');
+    const qs = params.toString();
+    return request(`/ai/skill-gap${qs ? `?${qs}` : ''}`);
+  },
+
   async getAdminSettings() {
     return request('/ai/admin/settings');
   },

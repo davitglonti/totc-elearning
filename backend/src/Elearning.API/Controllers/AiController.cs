@@ -12,10 +12,12 @@ namespace Elearning.API.Controllers;
 public class AiController : BaseApiController
 {
     private readonly IAiAssistantService _aiService;
+    private readonly IStudentLearningInsightsService _insightsService;
 
-    public AiController(IAiAssistantService aiService)
+    public AiController(IAiAssistantService aiService, IStudentLearningInsightsService insightsService)
     {
         _aiService = aiService;
+        _insightsService = insightsService;
     }
 
     /// <summary>
@@ -191,6 +193,38 @@ public class AiController : BaseApiController
     [ProducesResponseType(typeof(List<CourseSearchResultDto>), StatusCodes.Status200OK)]
     public Task<IActionResult> SearchCourseContent(Guid courseId, [FromQuery] string? q)
         => ExecuteAiActionAsync(() => _aiService.SearchCourseContentAsync(CurrentUserId!.Value, courseId, q ?? string.Empty));
+
+    /// <summary>
+    /// Returns today's due SM-2 spaced-repetition flashcards (default 5 cards) and daily review stats.
+    /// </summary>
+    [HttpGet("flashcards/due")]
+    [ProducesResponseType(typeof(DailyFlashcardsResponseDto), StatusCodes.Status200OK)]
+    public Task<IActionResult> GetDueFlashcards([FromQuery] int limit = 5)
+        => ExecuteAiActionAsync(() => _insightsService.GetDueFlashcardsAsync(CurrentUserId!.Value, limit));
+
+    /// <summary>
+    /// Records a student's SM-2 flashcard review quality ('again', 'hard', or 'easy') and reschedules NextReviewAt.
+    /// </summary>
+    [HttpPost("flashcards/{flashcardId:guid}/review")]
+    [ProducesResponseType(typeof(ReviewFlashcardResultDto), StatusCodes.Status200OK)]
+    public Task<IActionResult> ReviewFlashcard(Guid flashcardId, [FromBody] ReviewFlashcardRequestDto dto)
+        => ExecuteAiActionAsync(() => _insightsService.ReviewFlashcardAsync(CurrentUserId!.Value, flashcardId, dto?.Quality ?? "easy"));
+
+    /// <summary>
+    /// Generates AI spaced-repetition flashcards from a lesson's cached video analysis / quiz bank.
+    /// </summary>
+    [HttpPost("lessons/{lessonId:guid}/flashcards/generate")]
+    [ProducesResponseType(typeof(List<FlashcardDto>), StatusCodes.Status200OK)]
+    public Task<IActionResult> GenerateLessonFlashcards(Guid lessonId)
+        => ExecuteAiActionAsync(() => _insightsService.GenerateFlashcardsForLessonAsync(CurrentUserId!.Value, lessonId));
+
+    /// <summary>
+    /// Returns the student's Skill Gap Radar (strong & weak topics) with direct lesson + video timestamp links.
+    /// </summary>
+    [HttpGet("skill-gap")]
+    [ProducesResponseType(typeof(SkillGapRadarResponseDto), StatusCodes.Status200OK)]
+    public Task<IActionResult> GetSkillGapRadar([FromQuery] Guid? courseId = null, [FromQuery] bool forceRefresh = false)
+        => ExecuteAiActionAsync(() => _insightsService.GetSkillGapRadarAsync(CurrentUserId!.Value, courseId, forceRefresh));
 
     /// <summary>
     /// Admin-only endpoint to update Gemini model, API key, daily limits, and subscription gating.
