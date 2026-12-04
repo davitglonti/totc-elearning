@@ -167,6 +167,24 @@ export const usersApi = {
     if (data?.newToken) {
       localStorage.setItem('totc_token', data.newToken);
     }
+    if (data && data.id) {
+      const { newToken, ...cleanProfile } = data;
+      localStorage.setItem('totc_user', JSON.stringify(cleanProfile));
+      notifyAuthChanged();
+    }
+    return data;
+  },
+  async uploadAvatar(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const data = await request('/users/avatar', {
+      method: 'POST',
+      body: formData,
+    });
+    if (data && data.id) {
+      localStorage.setItem('totc_user', JSON.stringify(data));
+      notifyAuthChanged();
+    }
     return data;
   },
   async getInstructorProfile(idOrName) {

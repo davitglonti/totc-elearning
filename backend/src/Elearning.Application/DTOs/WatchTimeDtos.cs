@@ -40,6 +40,26 @@ public class StudentWatchStatsDto
     public string? MostWatchedCourseTitle { get; set; }
     public int MostWatchedCourseSeconds { get; set; }
     public List<StudentCourseWatchStatDto> CourseStats { get; set; } = new();
+
+    // Weekly Study Goal & Day-by-Day Breakdown for the Current Week (Mon–Sun)
+    public int WeeklyGoalMinutes { get; set; } = 300;
+    public int WeeklyWatchSeconds { get; set; }
+    public double WeeklyWatchHours { get; set; }
+    public int WeeklyProgressPercent { get; set; }
+    public int WeeklyRemainingSeconds { get; set; }
+    public string WeekStartDate { get; set; } = string.Empty;
+    public string WeekEndDate { get; set; } = string.Empty;
+    public List<DailyWatchStatDto> WeeklyBreakdown { get; set; } = new();
+}
+
+public class DailyWatchStatDto
+{
+    public string Date { get; set; } = string.Empty;
+    public int DayOfWeekIndex { get; set; } // 0 = Monday .. 6 = Sunday
+    public string DayLabel { get; set; } = string.Empty;
+    public int WatchedSeconds { get; set; }
+    public double WatchedMinutes { get; set; }
+    public bool IsToday { get; set; }
 }
 
 public class StudentCourseWatchStatDto

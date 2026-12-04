@@ -3,12 +3,10 @@ import {
   Play, CheckCircle, Clock, BookOpen, Award, ArrowRight, 
   Search, Filter, Sparkles, TrendingUp, AlertCircle, Compass,
   Trophy, GraduationCap, Printer, Copy, CheckCheck, X,
-  Receipt, ShieldCheck, FileDown, CheckSquare, XCircle
+  Receipt, ShieldCheck, FileDown, CheckSquare, XCircle, Settings
 } from 'lucide-react';
 import { api, getCertificateDownloadUrl } from '../services/api';
 import TotcPortalShell from '../components/common/TotcPortalShell';
-import DailyFlashcardsWidget from '../components/dashboard/DailyFlashcardsWidget';
-import SkillGapRadarWidget from '../components/dashboard/SkillGapRadarWidget';
 
 function formatWatchedTime(seconds) {
   const sec = Math.max(0, Math.round(Number(seconds || 0)));
@@ -37,7 +35,6 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
   const [refundReasonText, setRefundReasonText] = useState('');
   const [refundSubmitting, setRefundSubmitting] = useState(false);
   const [refundNotice, setRefundNotice] = useState(null);
-  const [skillRadarRefreshTick, setSkillRadarRefreshTick] = useState(0);
 
   const loadWatchStats = async () => {
     try {
@@ -291,18 +288,9 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             <div className="min-w-0">
               <p className="text-[11px] sm:text-xs font-semibold text-[#777587] uppercase tracking-wider truncate">სასწავლო დრო</p>
               <h3 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] mt-0.5 whitespace-nowrap">
-                {(() => {
-                  const sec = Number(watchStats?.totalWatchSeconds ?? watchStats?.TotalWatchSeconds ?? 0);
-                  if (sec > 0) {
-                    if (sec >= 3600) return `${(sec / 3600).toFixed(1)} სთ`;
-                    const mins = Math.floor(sec / 60);
-                    const remSec = sec % 60;
-                    if (mins > 0) return remSec > 0 ? `${mins} წთ ${remSec} წმ` : `${mins} წთ`;
-                    return `${sec} წმ`;
-                  }
-                  const hrs = watchStats?.totalWatchHours ?? watchStats?.TotalWatchHours;
-                  return hrs != null ? `${Number(hrs).toFixed(1)} სთ` : `${estimatedHours} სთ`;
-                })()}
+                {watchStats
+                  ? formatWatchedTime(watchStats.totalWatchSeconds ?? watchStats.TotalWatchSeconds ?? 0)
+                  : `${estimatedHours} სთ`}
               </h3>
             </div>
           </div>
@@ -383,36 +371,6 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             <div className="absolute -top-16 -right-16 w-64 h-64 bg-totc-teal/20 rounded-full blur-3xl pointer-events-none" />
           </div>
         )}
-
-        {/* AI Learning Insights: Daily 5 SM-2 Flashcards + Skill Gap Radar */}
-        <div className="grid grid-cols-1 2xl:grid-cols-2 gap-5 mb-6">
-          <DailyFlashcardsWidget
-            setActivePage={setActivePage}
-            onReviewedAny={() => setSkillRadarRefreshTick((n) => n + 1)}
-            onJumpToLesson={(courseId, courseTitle, lessonId, timestampSeconds) => {
-              handleStartLearning({
-                id: courseId,
-                courseId,
-                title: courseTitle || 'კურსი',
-                targetLessonId: lessonId,
-                targetSeconds: timestampSeconds || 0,
-              });
-            }}
-          />
-          <SkillGapRadarWidget
-            setActivePage={setActivePage}
-            refreshTrigger={skillRadarRefreshTick}
-            onJumpToLesson={(courseId, courseTitle, lessonId, timestampSeconds) => {
-              handleStartLearning({
-                id: courseId,
-                courseId,
-                title: courseTitle || 'კურსი',
-                targetLessonId: lessonId,
-                targetSeconds: timestampSeconds || 0,
-              });
-            }}
-          />
-        </div>
 
         {/* Course Catalog Filter & Search Bar */}
         <div id="dashboard-tabs-section" className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E2E8F0] shadow-xs mb-6 space-y-3.5">
@@ -1087,38 +1045,107 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
 
           {/* Right Column: Stitch Student Sidebar Widgets */}
           <div className="lg:col-span-4 space-y-6">
-            {/* Weekly Study Goal Chart */}
-            <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-[#131B2E]">კვირის მიზანი</span>
-                <span className="text-xs font-semibold text-[#006C49]">3.5 / 5.0 სთ</span>
-              </div>
-              <div className="grid grid-cols-7 gap-2 items-end h-24 pt-2">
-                {[
-                  { day: 'ორშ', h: 35, active: false },
-                  { day: 'სამ', h: 65, active: true },
-                  { day: 'ოთხ', h: 45, active: false },
-                  { day: 'ხუთ', h: 90, active: true },
-                  { day: 'პარ', h: 55, active: false },
-                  { day: 'შაბ', h: 20, active: false },
-                  { day: 'კვი', h: 15, active: false },
-                ].map((bar) => (
-                  <div key={bar.day} className="flex flex-col items-center gap-1.5 h-full justify-end">
-                    <div
-                      className={`w-full rounded-t-lg transition-all ${
-                        bar.active ? 'bg-[#006C49]' : 'bg-[#4F46E5]/80'
-                      }`}
-                      style={{ height: `${bar.h}%` }}
-                    />
-                    <span className="text-[10px] text-[#464555] font-medium">{bar.day}</span>
+            {/* Weekly Study Goal Chart (Real Backend Per-Day Telemetry) */}
+            {(() => {
+              const goalMinutes = Number(
+                watchStats?.weeklyGoalMinutes ??
+                watchStats?.WeeklyGoalMinutes ??
+                currentUser?.weeklyGoalMinutes ??
+                300
+              );
+              const goalHours = Math.max(0.5, goalMinutes / 60);
+              const weeklySec = Number(watchStats?.weeklyWatchSeconds ?? watchStats?.WeeklyWatchSeconds ?? 0);
+              const goalSec = Math.max(1, goalMinutes * 60);
+              const pct = Number(
+                watchStats?.weeklyProgressPercent ??
+                watchStats?.WeeklyProgressPercent ??
+                Math.min(100, Math.round((weeklySec / goalSec) * 100))
+              );
+              const remainingSec = Math.max(
+                0,
+                Number(watchStats?.weeklyRemainingSeconds ?? watchStats?.WeeklyRemainingSeconds ?? (goalSec - weeklySec))
+              );
+              const defaultDays = ['ორშ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ', 'კვი'].map((label, idx) => ({
+                dayLabel: label,
+                dayOfWeekIndex: idx,
+                watchedSeconds: 0,
+                date: '',
+                isToday: false,
+              }));
+              const rawDays = watchStats?.weeklyBreakdown ?? watchStats?.WeeklyBreakdown;
+              const days = Array.isArray(rawDays) && rawDays.length === 7 ? rawDays : defaultDays;
+              const dailyTargetSec = goalSec / 7;
+              const maxDaySec = Math.max(...days.map((d) => Number(d.watchedSeconds ?? d.WatchedSeconds ?? 0)), 0);
+              const scaleDenom = Math.max(dailyTargetSec, maxDaySec, 60);
+
+              return (
+                <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-[#131B2E]">კვირის მიზანი</span>
+                      <button
+                        type="button"
+                        onClick={() => setActivePage('settings')}
+                        title="კვირის მიზნის შეცვლა სეთინგებში"
+                        className="p-1 rounded-lg bg-[#F2F3FF] text-[#4F46E5] hover:bg-[#E2E7FF] transition-colors cursor-pointer"
+                      >
+                        <Settings className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <span className="text-xs font-semibold text-[#006C49] whitespace-nowrap">
+                      {formatWatchedTime(weeklySec)} / {goalHours.toFixed(1)} სთ
+                    </span>
                   </div>
-                ))}
-              </div>
-              <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#E2E8F0]">
-                <span className="text-[#464555]">70% მიღწეულია</span>
-                <span className="font-semibold text-[#4F46E5]">დარჩენილია 1.5 სთ</span>
-              </div>
-            </div>
+
+                  <div className="grid grid-cols-7 gap-2 items-end h-24 pt-2">
+                    {days.map((d, idx) => {
+                      const sec = Number(d.watchedSeconds ?? d.WatchedSeconds ?? 0);
+                      const label = d.dayLabel ?? d.DayLabel ?? ['ორშ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ', 'კვი'][idx];
+                      const isToday = Boolean(d.isToday ?? d.IsToday);
+                      const barHeight = sec > 0
+                        ? Math.min(100, Math.max(14, Math.round((sec / scaleDenom) * 100)))
+                        : 6;
+                      const metDailyGoal = sec >= dailyTargetSec;
+
+                      return (
+                        <div
+                          key={label + idx}
+                          title={`${label}${d.date ? ` (${d.date})` : ''}: ${formatWatchedTime(sec)}`}
+                          className="flex flex-col items-center gap-1.5 h-full justify-end"
+                        >
+                          <div
+                            className={`w-full rounded-t-lg transition-all duration-300 ${
+                              sec === 0
+                                ? 'bg-[#E2E7FF]'
+                                : metDailyGoal || isToday
+                                ? 'bg-[#006C49]'
+                                : 'bg-[#4F46E5]/85'
+                            }`}
+                            style={{ height: `${barHeight}%` }}
+                          />
+                          <span
+                            className={`text-[10px] font-medium ${
+                              isToday ? 'text-[#006C49] font-bold' : 'text-[#464555]'
+                            }`}
+                          >
+                            {label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#E2E8F0]">
+                    <span className="text-[#464555]">{pct}% მიღწეულია</span>
+                    <span className="font-semibold text-[#4F46E5]">
+                      {remainingSec === 0
+                        ? 'მიზანი შესრულებულია! 🎉'
+                        : `დარჩენილია ${formatWatchedTime(remainingSec)}`}
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Live Q&A Card */}
             <div className="bg-gradient-to-br from-[#3525CD] to-[#4F46E5] rounded-2xl p-5 text-white shadow-sm space-y-3">

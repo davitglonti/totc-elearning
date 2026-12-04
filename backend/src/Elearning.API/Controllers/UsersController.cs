@@ -12,10 +12,12 @@ namespace Elearning.API.Controllers;
 public class UsersController : BaseApiController
 {
     private readonly IAuthService _authService;
+    private readonly IMediaService? _mediaService;
 
-    public UsersController(IAuthService authService)
+    public UsersController(IAuthService authService, IMediaService? mediaService = null)
     {
         _authService = authService;
+        _mediaService = mediaService;
     }
 
     /// <summary>
@@ -32,7 +34,7 @@ public class UsersController : BaseApiController
     }
 
     /// <summary>
-    /// Update profile bio, avatar image URL, or password.
+    /// Update profile bio, avatar image URL, learning goals/preferences, or password.
     /// </summary>
     [HttpPut("profile")]
     [ProducesResponseType(typeof(UserProfileDto), StatusCodes.Status200OK)]
@@ -44,6 +46,51 @@ public class UsersController : BaseApiController
         try
         {
             var updated = await _authService.UpdateProfileAsync(CurrentUserId.Value, dto);
+            return Ok(updated);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Upload a new profile avatar image (JPG, PNG, WEBP, GIF, max 5 MB).
+    /// </summary>
+    [HttpPost("avatar")]
+    [RequestSizeLimit(5 * 1024 * 1024)]
+    [ProducesResponseType(typeof(UserProfileDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> UploadAvatar(IFormFile file)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (_mediaService == null) return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "Media service is unavailable." });
+
+        if (file == null || file.Length == 0)
+        {
+            return BadRequest(new { message = "გთხოვთ აირჩიოთ სურათი." });
+        }
+
+        if (file.Length > 5 * 1024 * 1024)
+        {
+            return BadRequest(new { message = "სურათის ზომა არ უნდა აღემატებოდეს 5 MB-ს." });
+        }
+
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
+        if (string.IsNullOrWhiteSpace(ext) || !allowed.Contains(ext))
+        {
+            return BadRequest(new { message = "დაშვებულია მხოლოდ JPG, PNG, WEBP ან GIF ფორმატი." });
+        }
+
+        try
+        {
+            using var stream = file.OpenReadStream();
+            var url = await _mediaService.UploadFileAsync(stream, file.FileName, file.ContentType, isPublic: true);
+            var updated = await _authService.UpdateProfileAsync(CurrentUserId.Value, new UpdateProfileDto
+            {
+                AvatarUrl = url
+            });
             return Ok(updated);
         }
         catch (Exception ex)

@@ -37,6 +37,15 @@ public class User : BaseEntity
     public DateTime? PasswordResetTokenExpiresAt { get; set; }
     public int TokenVersion { get; set; } = 1;
 
+    // Learning Goals & Personal Preferences
+    public int WeeklyGoalMinutes { get; set; } = 300; // Default 5.0 hours / week
+    public int TimezoneOffsetMinutes { get; set; } = 240; // Default UTC+4 (Asia/Tbilisi)
+    public double DefaultPlaybackSpeed { get; set; } = 1.0;
+    public bool AutoPlayNextLesson { get; set; } = false;
+    public bool EmailNotificationsEnabled { get; set; } = true;
+    public bool WeeklyGoalReminderEnabled { get; set; } = true;
+    public bool CourseUpdatesEnabled { get; set; } = true;
+
     // Navigation properties
     public ICollection<Course> AuthoredCourses { get; set; } = new List<Course>();
     public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();

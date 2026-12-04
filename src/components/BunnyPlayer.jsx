@@ -48,7 +48,11 @@ export default function BunnyPlayer({
   const [bufferedTime, setBufferedTime] = useState(0);
   const [volume, setVolume] = useState(1);
   const [isMuted, setIsMuted] = useState(false);
-  const [playbackSpeed, setPlaybackSpeed] = useState(1);
+  const defaultSpeed = (() => {
+    const s = Number(activeUser?.defaultPlaybackSpeed);
+    return Number.isFinite(s) && s >= 0.5 && s <= 2 ? s : 1;
+  })();
+  const [playbackSpeed, setPlaybackSpeed] = useState(defaultSpeed);
   const [selectedQuality, setSelectedQuality] = useState('1080p');
   const [isBuffering, setIsBuffering] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -392,6 +396,7 @@ export default function BunnyPlayer({
 
   const handleLoadedMetadata = () => {
     if (!videoRef.current) return;
+    videoRef.current.playbackRate = playbackSpeed;
     const videoDuration = videoRef.current.duration || 0;
     setDuration(videoDuration);
     if (initialTime > 0) {

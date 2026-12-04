@@ -42,6 +42,7 @@ public class ElearningDbContext : DbContext
     public DbSet<SiteSetting> SiteSettings => Set<SiteSetting>();
     public DbSet<CorporateInquiry> CorporateInquiries => Set<CorporateInquiry>();
     public DbSet<WatchTimeRecord> WatchTimeRecords => Set<WatchTimeRecord>();
+    public DbSet<UserDailyWatchTime> UserDailyWatchTimes => Set<UserDailyWatchTime>();
     public DbSet<Organization> Organizations => Set<Organization>();
     public DbSet<OrganizationCourse> OrganizationCourses => Set<OrganizationCourse>();
     public DbSet<OrganizationCategory> OrganizationCategories => Set<OrganizationCategory>();
@@ -78,6 +79,13 @@ public class ElearningDbContext : DbContext
             entity.HasIndex(u => u.PasswordResetTokenHash);
             entity.Property(u => u.EmailVerificationTokenHash).HasMaxLength(128);
             entity.HasIndex(u => u.EmailVerificationTokenHash);
+            entity.Property(u => u.WeeklyGoalMinutes).HasDefaultValue(300);
+            entity.Property(u => u.TimezoneOffsetMinutes).HasDefaultValue(240);
+            entity.Property(u => u.DefaultPlaybackSpeed).HasDefaultValue(1.0);
+            entity.Property(u => u.AutoPlayNextLesson).HasDefaultValue(false);
+            entity.Property(u => u.EmailNotificationsEnabled).HasDefaultValue(true);
+            entity.Property(u => u.WeeklyGoalReminderEnabled).HasDefaultValue(true);
+            entity.Property(u => u.CourseUpdatesEnabled).HasDefaultValue(true);
         });
 
         // Category
@@ -481,6 +489,18 @@ public class ElearningDbContext : DbContext
                   .WithMany()
                   .HasForeignKey(w => w.InstructorId)
                   .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // UserDailyWatchTime per-day student learning telemetry
+        modelBuilder.Entity<UserDailyWatchTime>(entity =>
+        {
+            entity.Property(d => d.DateKey).IsRequired().HasMaxLength(10);
+            entity.HasIndex(d => new { d.UserId, d.DateKey }).IsUnique();
+
+            entity.HasOne(d => d.User)
+                  .WithMany()
+                  .HasForeignKey(d => d.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
 
         // Organization (B2B Corporate Licensing) configuration

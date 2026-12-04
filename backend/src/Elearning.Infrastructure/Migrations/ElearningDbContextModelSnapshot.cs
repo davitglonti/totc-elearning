@@ -1868,6 +1868,11 @@ namespace Elearning.Infrastructure.Migrations
                     b.Property<string>("AiSubscriptionPlan")
                         .HasColumnType("text");
 
+                    b.Property<bool>("AutoPlayNextLesson")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("AvatarUrl")
                         .HasColumnType("text");
 
@@ -1880,8 +1885,18 @@ namespace Elearning.Infrastructure.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<bool>("CourseUpdatesEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<double>("DefaultPlaybackSpeed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(1.0);
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1893,6 +1908,11 @@ namespace Elearning.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
+
+                    b.Property<bool>("EmailNotificationsEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
 
                     b.Property<DateTime?>("EmailVerificationTokenExpiresAt")
                         .HasColumnType("timestamp with time zone");
@@ -1944,6 +1964,11 @@ namespace Elearning.Infrastructure.Migrations
                     b.Property<string>("SubscriptionPlan")
                         .HasColumnType("text");
 
+                    b.Property<int>("TimezoneOffsetMinutes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(240);
+
                     b.Property<int>("TokenVersion")
                         .HasColumnType("integer");
 
@@ -1952,6 +1977,16 @@ namespace Elearning.Infrastructure.Migrations
 
                     b.Property<string>("Website")
                         .HasColumnType("text");
+
+                    b.Property<int>("WeeklyGoalMinutes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(300);
+
+                    b.Property<bool>("WeeklyGoalReminderEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
 
                     b.HasKey("Id");
 
@@ -1963,6 +1998,47 @@ namespace Elearning.Infrastructure.Migrations
                     b.HasIndex("PasswordResetTokenHash");
 
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Elearning.Domain.Entities.UserDailyWatchTime", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DateKey")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("WatchedSeconds")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "DateKey")
+                        .IsUnique();
+
+                    b.ToTable("UserDailyWatchTimes");
                 });
 
             modelBuilder.Entity("Elearning.Domain.Entities.WatchTimeRecord", b =>
@@ -2471,6 +2547,17 @@ namespace Elearning.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Course");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Elearning.Domain.Entities.UserDailyWatchTime", b =>
+                {
+                    b.HasOne("Elearning.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });

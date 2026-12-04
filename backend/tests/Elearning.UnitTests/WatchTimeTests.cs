@@ -331,5 +331,76 @@ public class WatchTimeTests
         // Payout pools remain untouched
         var analytics = await watchService.GetAdminWatchTimeAnalyticsAsync(customPoolAmount: 1000m);
         analytics.TotalPlatformWatchSeconds.Should().Be(0);
+
+        // Weekly breakdown tracks today's 30s accurately for admin without polluting WatchTimeRecords
+        stats.WeeklyWatchSeconds.Should().Be(30);
+        stats.WeeklyBreakdown.Should().HaveCount(7);
+        stats.WeeklyBreakdown.Single(d => d.IsToday).WatchedSeconds.Should().Be(30);
+    }
+
+    [Fact]
+    public async Task GetStudentWatchStatsAsync_WeeklyBreakdownDistributesByDayAndExcludesPriorWeeks()
+    {
+        using var context = CreateInMemoryDbContext();
+        var watchService = new WatchTimeService(context);
+
+        var instructor = new User { Id = Guid.NewGuid(), FullName = "Inst", Email = "inst-wk@totc.com", Role = UserRole.Instructor };
+        var student = new User
+        {
+            Id = Guid.NewGuid(),
+            FullName = "Weekly Learner",
+            Email = "weekly@totc.com",
+            Role = UserRole.Student,
+            WeeklyGoalMinutes = 120, // 2 hours
+            TimezoneOffsetMinutes = 240 // UTC+4 Tbilisi
+        };
+        var course = new Course { Id = Guid.NewGuid(), Title = "Weekly Course", InstructorId = instructor.Id };
+        var section = new Section { Id = Guid.NewGuid(), Title = "S1", CourseId = course.Id };
+        var lesson = new Lesson { Id = Guid.NewGuid(), Title = "L1", SectionId = section.Id };
+
+        var localNow = DateTime.UtcNow.AddMinutes(240);
+        var localToday = localNow.Date;
+        var daysSinceMonday = ((int)localToday.DayOfWeek + 6) % 7;
+        var weekStartLocal = localToday.AddDays(-daysSinceMonday);
+        var mondayKey = weekStartLocal.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var wednesdayKey = weekStartLocal.AddDays(2).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var lastWeekUtc = DateTime.SpecifyKind(weekStartLocal.AddDays(-3).AddHours(12).AddMinutes(-240), DateTimeKind.Utc);
+
+        context.Users.AddRange(instructor, student);
+        context.Courses.Add(course);
+        context.Sections.Add(section);
+        context.Lessons.Add(lesson);
+
+        // Prior week record: 3600s (1 hour) — MUST count in TotalWatchSeconds, MUST NOT appear in WeeklyWatchSeconds!
+        context.WatchTimeRecords.Add(new WatchTimeRecord
+        {
+            Id = Guid.NewGuid(),
+            UserId = student.Id,
+            CourseId = course.Id,
+            LessonId = lesson.Id,
+            InstructorId = instructor.Id,
+            WatchedSeconds = 3600,
+            CreatedAt = lastWeekUtc
+        });
+
+        // Current week per-day logs: Monday 900s (15 min), Wednesday 1800s (30 min)
+        context.UserDailyWatchTimes.AddRange(
+            new UserDailyWatchTime { Id = Guid.NewGuid(), UserId = student.Id, DateKey = mondayKey, WatchedSeconds = 900 },
+            new UserDailyWatchTime { Id = Guid.NewGuid(), UserId = student.Id, DateKey = wednesdayKey, WatchedSeconds = 1800 }
+        );
+        await context.SaveChangesAsync();
+
+        var stats = await watchService.GetStudentWatchStatsAsync(student.Id);
+
+        stats.WeeklyGoalMinutes.Should().Be(120);
+        stats.WeeklyBreakdown.Should().HaveCount(7);
+        stats.WeeklyBreakdown[0].DayLabel.Should().Be("ორშ");
+        stats.WeeklyBreakdown[0].WatchedSeconds.Should().Be(900);
+        stats.WeeklyBreakdown[1].WatchedSeconds.Should().Be(0);
+        stats.WeeklyBreakdown[2].DayLabel.Should().Be("ოთხ");
+        stats.WeeklyBreakdown[2].WatchedSeconds.Should().Be(1800);
+        stats.WeeklyWatchSeconds.Should().Be(2700); // 45 min, NOT 3600s from last week!
+        stats.WeeklyProgressPercent.Should().Be(38); // 2700 / 7200 = 37.5% -> 38%
+        stats.WeeklyRemainingSeconds.Should().Be(4500);
     }
 }

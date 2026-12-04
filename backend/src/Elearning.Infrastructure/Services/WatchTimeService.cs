@@ -1,3 +1,4 @@
+using System.Globalization;
 using Elearning.Application.DTOs;
 using Elearning.Application.Interfaces;
 using Elearning.Domain.Entities;
@@ -105,7 +106,8 @@ public class WatchTimeService : IWatchTimeService
         var instructorId = course.InstructorId;
 
         // 5. Update LessonProgress position for all authorized viewers;
-        //    exclude Admin, course Author, and non-enrolled/unsubscribed Free Preview viewers from WatchTimeRecords & payout pools.
+        //    record per-day watch activity for weekly goals for every authorized course viewer (including Admin/Instructor),
+        //    while excluding Admin, course Author, and non-enrolled/unsubscribed Free Preview viewers from WatchTimeRecords & payout pools.
         var now = DateTime.UtcNow;
         var lastWatchedPositionSeconds = await UpsertLessonProgressPositionAsync(
             userId,
@@ -114,6 +116,13 @@ public class WatchTimeService : IWatchTimeService
             currentPositionSeconds,
             trackPersonalSeconds: isInstructorOrAdmin,
             now);
+
+        if (hasAccess)
+        {
+            var offsetMinutes = NormalizeTimezoneOffset(user.TimezoneOffsetMinutes);
+            var localDateKey = now.AddMinutes(offsetMinutes).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            await UpsertUserDailyWatchTimeAsync(userId, localDateKey, watchedSeconds, now);
+        }
 
         if (isInstructorOrAdmin || !hasCourseAccess)
         {
@@ -306,6 +315,70 @@ public class WatchTimeService : IWatchTimeService
         return createdPos;
     }
 
+    private async Task UpsertUserDailyWatchTimeAsync(
+        Guid userId,
+        string dateKey,
+        int watchedSeconds,
+        DateTime now)
+    {
+        if (_context.Database.IsRelational())
+        {
+            var dailyQuery = _context.UserDailyWatchTimes
+                .Where(d => d.UserId == userId && d.DateKey == dateKey);
+
+            var updatedRows = await dailyQuery.ExecuteUpdateAsync(s => s
+                .SetProperty(d => d.WatchedSeconds, d => d.WatchedSeconds + watchedSeconds)
+                .SetProperty(d => d.UpdatedAt, (DateTime?)now));
+
+            if (updatedRows == 0)
+            {
+                _context.UserDailyWatchTimes.Add(new UserDailyWatchTime
+                {
+                    UserId = userId,
+                    DateKey = dateKey,
+                    WatchedSeconds = watchedSeconds,
+                    CreatedAt = now
+                });
+            }
+            return;
+        }
+
+        var existingDaily = await _context.UserDailyWatchTimes
+            .FirstOrDefaultAsync(d => d.UserId == userId && d.DateKey == dateKey);
+
+        if (existingDaily != null)
+        {
+            existingDaily.WatchedSeconds += watchedSeconds;
+            existingDaily.UpdatedAt = now;
+        }
+        else
+        {
+            _context.UserDailyWatchTimes.Add(new UserDailyWatchTime
+            {
+                UserId = userId,
+                DateKey = dateKey,
+                WatchedSeconds = watchedSeconds,
+                CreatedAt = now
+            });
+        }
+    }
+
+    private static int NormalizeTimezoneOffset(int offsetMinutes) =>
+        Math.Clamp(offsetMinutes, -720, 840);
+
+    private static DateTime EnsureUtc(DateTime value) =>
+        value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+        };
+
+    private static readonly string[] GeorgianDayLabels =
+    {
+        "ორშ", "სამ", "ოთხ", "ხუთ", "პარ", "შაბ", "კვი"
+    };
+
     private static void ValidateRecordWatchTimeInput(
         Guid userId,
         Guid courseId,
@@ -447,13 +520,94 @@ public class WatchTimeService : IWatchTimeService
             };
         }).ToList();
 
+        // Compute accurate day-by-day breakdown for the CURRENT week (Mon–Sun) in the user's timezone.
+        // Never leak cumulative all-time PersonalWatchedSeconds or prior weeks' records into this week's chart.
+        var userPrefs = await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => new { u.WeeklyGoalMinutes, u.TimezoneOffsetMinutes })
+            .FirstOrDefaultAsync();
+
+        var weeklyGoalMinutes = userPrefs != null && userPrefs.WeeklyGoalMinutes >= 30
+            ? userPrefs.WeeklyGoalMinutes
+            : 300;
+        var offsetMinutes = userPrefs != null
+            ? NormalizeTimezoneOffset(userPrefs.TimezoneOffsetMinutes)
+            : 240;
+
+        var localNow = DateTime.UtcNow.AddMinutes(offsetMinutes);
+        var localToday = localNow.Date;
+        var daysSinceMonday = ((int)localToday.DayOfWeek + 6) % 7;
+        var weekStartLocal = localToday.AddDays(-daysSinceMonday);
+        var weekEndLocalExclusive = weekStartLocal.AddDays(7);
+        var weekStartUtc = DateTime.SpecifyKind(weekStartLocal.AddMinutes(-offsetMinutes), DateTimeKind.Utc);
+        var weekEndUtc = DateTime.SpecifyKind(weekEndLocalExclusive.AddMinutes(-offsetMinutes), DateTimeKind.Utc);
+
+        var weekDateKeys = Enumerable.Range(0, 7)
+            .Select(i => weekStartLocal.AddDays(i).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
+            .ToList();
+
+        var dailyLogMap = await _context.UserDailyWatchTimes
+            .AsNoTracking()
+            .Where(d => d.UserId == userId && weekDateKeys.Contains(d.DateKey))
+            .ToDictionaryAsync(d => d.DateKey, d => d.WatchedSeconds);
+
+        // Also map current-week WatchTimeRecords by local date so historical student watch records
+        // from earlier days of the current week appear accurately by day without double-counting.
+        var recordDayMap = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var r in records)
+        {
+            var createdUtc = EnsureUtc(r.CreatedAt);
+            if (createdUtc >= weekStartUtc && createdUtc < weekEndUtc)
+            {
+                var key = createdUtc.AddMinutes(offsetMinutes).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                recordDayMap[key] = recordDayMap.GetValueOrDefault(key) + r.WatchedSeconds;
+            }
+        }
+
+        var weeklyBreakdown = new List<DailyWatchStatDto>(7);
+        for (int i = 0; i < 7; i++)
+        {
+            var dayDate = weekStartLocal.AddDays(i);
+            var key = weekDateKeys[i];
+            var fromDailyLog = dailyLogMap.GetValueOrDefault(key);
+            var fromRecords = recordDayMap.GetValueOrDefault(key);
+            var daySeconds = Math.Max(fromDailyLog, fromRecords);
+
+            weeklyBreakdown.Add(new DailyWatchStatDto
+            {
+                Date = key,
+                DayOfWeekIndex = i,
+                DayLabel = GeorgianDayLabels[i],
+                WatchedSeconds = daySeconds,
+                WatchedMinutes = Math.Round(daySeconds / 60.0, 1),
+                IsToday = dayDate == localToday
+            });
+        }
+
+        var weeklyWatchSeconds = weeklyBreakdown.Sum(d => d.WatchedSeconds);
+        var weeklyWatchHours = Math.Round(weeklyWatchSeconds / 3600.0, 2);
+        var weeklyGoalSeconds = weeklyGoalMinutes * 60;
+        var weeklyProgressPercent = weeklyGoalSeconds > 0
+            ? Math.Min(100, (int)Math.Round((double)weeklyWatchSeconds / weeklyGoalSeconds * 100.0))
+            : 0;
+        var weeklyRemainingSeconds = Math.Max(0, weeklyGoalSeconds - weeklyWatchSeconds);
+
         return new StudentWatchStatsDto
         {
             TotalWatchSeconds = totalSeconds,
             TotalWatchHours = totalHours,
             MostWatchedCourseTitle = mostWatchedTitle,
             MostWatchedCourseSeconds = mostWatchedSeconds,
-            CourseStats = courseStats
+            CourseStats = courseStats,
+            WeeklyGoalMinutes = weeklyGoalMinutes,
+            WeeklyWatchSeconds = weeklyWatchSeconds,
+            WeeklyWatchHours = weeklyWatchHours,
+            WeeklyProgressPercent = weeklyProgressPercent,
+            WeeklyRemainingSeconds = weeklyRemainingSeconds,
+            WeekStartDate = weekDateKeys[0],
+            WeekEndDate = weekDateKeys[6],
+            WeeklyBreakdown = weeklyBreakdown
         };
     }
 

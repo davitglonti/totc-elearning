@@ -161,6 +161,21 @@ export function TotcPortalShell({
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
+                  if (setActivePage) setActivePage('settings');
+                }}
+                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
+                  activeNavId === 'settings'
+                    ? 'bg-[#4F46E5] text-white font-semibold shadow-sm'
+                    : 'text-[#464555] hover:bg-[#E2E7FF] hover:text-[#131B2E] font-medium'
+                }`}
+              >
+                <Settings className="w-4 h-4 shrink-0" />
+                <span>სეთინგები</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
                   if (setActivePage) setActivePage('home');
                 }}
                 className="flex items-center gap-3 px-3 py-2 rounded-lg text-[#464555] hover:bg-[#E2E7FF] hover:text-[#131B2E] font-medium text-xs transition-colors cursor-pointer"

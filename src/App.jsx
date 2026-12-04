@@ -27,6 +27,7 @@ const CertificateDetailPage = lazy(() => import('./pages/CertificateDetailPage')
 const CorporateInquiryPage = lazy(() => import('./pages/CorporateInquiryPage'));
 const CompanyDashboardPage = lazy(() => import('./pages/CompanyDashboardPage'));
 const InvitePage = lazy(() => import('./pages/InvitePage'));
+const UserSettingsPage = lazy(() => import('./pages/UserSettingsPage'));
 
 function PageLoadingFallback() {
   return (
@@ -98,6 +99,8 @@ const getPathForPage = (page, course, playCourse, instructor, extraToken) => {
     }
     case 'dashboard':
       return '/my-courses';
+    case 'settings':
+      return '/settings';
     case 'instructor-dashboard':
       return '/instructor/studio';
     case 'create-course':
@@ -131,7 +134,7 @@ const getPathForPage = (page, course, playCourse, instructor, extraToken) => {
  * Pure authorization resolver for protected routes
  */
 const resolveAuthorizedRoute = (targetPage, user) => {
-  if (targetPage === 'dashboard' || targetPage === 'course-player') {
+  if (targetPage === 'dashboard' || targetPage === 'course-player' || targetPage === 'settings') {
     if (!user) {
       return {
         allowed: false,
@@ -420,6 +423,8 @@ export default function App() {
         setActivePage('courses');
       } else if (cleanPath === '/my-courses' || cleanPath === '/dashboard') {
         navigateGuardedFromUrl('dashboard');
+      } else if (cleanPath === '/settings') {
+        navigateGuardedFromUrl('settings');
       } else if (cleanPath === '/admin' || cleanPath.startsWith('/admin/')) {
         navigateGuardedFromUrl('admin-dashboard');
       } else if (cleanPath === '/membership') {
@@ -618,7 +623,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col font-poppins text-totc-navy bg-white selection:bg-totc-teal selection:text-white">
       {/* Sticky/Floating Responsive Navbar with User Dropdown (hidden on portal pages using TotcPortalShell) */}
-      {!['course-player', 'dashboard', 'instructor-dashboard', 'create-course', 'edit-course', 'company-dashboard'].includes(activePage) && (
+      {!['course-player', 'dashboard', 'instructor-dashboard', 'create-course', 'edit-course', 'company-dashboard', 'settings'].includes(activePage) && (
         <Navbar
           activePage={activePage}
           setActivePage={handleSafePageTransition}
@@ -657,6 +662,22 @@ export default function App() {
               onSelectCourseToPlay={(course) => {
                 setActiveCourseToPlay(course);
                 handleSafePageTransition('course-player', course);
+              }}
+            />
+          )}
+
+          {/* User Settings & Learning Goals (Protected) */}
+          {activePage === 'settings' && renderAuthDecision.allowed && (
+            <UserSettingsPage
+              currentUser={currentUser}
+              setActivePage={handleSafePageTransition}
+              onLogout={handleLogout}
+              onUserUpdated={(updatedUser) => {
+                if (updatedUser) {
+                  const { newToken, ...clean } = updatedUser;
+                  setCurrentUser(clean);
+                  localStorage.setItem('totc_user', JSON.stringify(clean));
+                }
               }}
             />
           )}

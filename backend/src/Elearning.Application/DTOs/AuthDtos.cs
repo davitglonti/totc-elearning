@@ -96,6 +96,13 @@ public class UserProfileDto
     public bool HasActiveOrganizationAccess { get; set; }
     public string? ActiveOrganizationName { get; set; }
     public List<ManagedOrganizationSummaryDto> ManagedOrganizations { get; set; } = new();
+    public int WeeklyGoalMinutes { get; set; } = 300;
+    public int TimezoneOffsetMinutes { get; set; } = 240;
+    public double DefaultPlaybackSpeed { get; set; } = 1.0;
+    public bool AutoPlayNextLesson { get; set; } = false;
+    public bool EmailNotificationsEnabled { get; set; } = true;
+    public bool WeeklyGoalReminderEnabled { get; set; } = true;
+    public bool CourseUpdatesEnabled { get; set; } = true;
     public string? NewToken { get; set; }
 }
 
@@ -108,6 +115,13 @@ public class UpdateProfileDto
     public string? Education { get; set; }
     public string? Experience { get; set; }
     public string? Website { get; set; }
+    public int? WeeklyGoalMinutes { get; set; }
+    public int? TimezoneOffsetMinutes { get; set; }
+    public double? DefaultPlaybackSpeed { get; set; }
+    public bool? AutoPlayNextLesson { get; set; }
+    public bool? EmailNotificationsEnabled { get; set; }
+    public bool? WeeklyGoalReminderEnabled { get; set; }
+    public bool? CourseUpdatesEnabled { get; set; }
     public string? CurrentPassword { get; set; }
     public string? NewPassword { get; set; }
 }

@@ -1839,7 +1839,10 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                       }}
                       onEnded={() => {
                         if (activeLesson?.id) {
-                          handleCompleteCurrentLesson({ autoAdvance: false, showRatingPrompt: true });
+                          handleCompleteCurrentLesson({
+                            autoAdvance: Boolean(currentUser?.autoPlayNextLesson),
+                            showRatingPrompt: !currentUser?.autoPlayNextLesson,
+                          });
                         }
                       }}
                     />

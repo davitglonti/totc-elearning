@@ -345,8 +345,8 @@ public class AuthService : IAuthService
         if (!string.IsNullOrWhiteSpace(dto.FullName))
             user.FullName = dto.FullName.Trim();
 
-        if (!string.IsNullOrWhiteSpace(dto.AvatarUrl))
-            user.AvatarUrl = dto.AvatarUrl.Trim();
+        if (dto.AvatarUrl != null)
+            user.AvatarUrl = string.IsNullOrWhiteSpace(dto.AvatarUrl) ? null : dto.AvatarUrl.Trim();
 
         if (dto.Headline != null)
             user.Headline = dto.Headline.Trim();
@@ -363,12 +363,55 @@ public class AuthService : IAuthService
         if (dto.Website != null)
             user.Website = dto.Website.Trim();
 
+        if (dto.WeeklyGoalMinutes.HasValue)
+        {
+            if (dto.WeeklyGoalMinutes.Value < 30 || dto.WeeklyGoalMinutes.Value > 4200)
+            {
+                throw new ArgumentOutOfRangeException(nameof(dto.WeeklyGoalMinutes), "კვირის მიზანი უნდა იყოს 0.5-დან 70 საათამდე (30–4200 წუთი).");
+            }
+            user.WeeklyGoalMinutes = dto.WeeklyGoalMinutes.Value;
+        }
+
+        if (dto.TimezoneOffsetMinutes.HasValue)
+        {
+            if (dto.TimezoneOffsetMinutes.Value < -720 || dto.TimezoneOffsetMinutes.Value > 840)
+            {
+                throw new ArgumentOutOfRangeException(nameof(dto.TimezoneOffsetMinutes), "დროის სარტყელის მნიშვნელობა არასწორია.");
+            }
+            user.TimezoneOffsetMinutes = dto.TimezoneOffsetMinutes.Value;
+        }
+
+        if (dto.DefaultPlaybackSpeed.HasValue)
+        {
+            if (dto.DefaultPlaybackSpeed.Value < 0.5 || dto.DefaultPlaybackSpeed.Value > 2.0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(dto.DefaultPlaybackSpeed), "ვიდეოს სიჩქარე უნდა იყოს 0.5x-დან 2.0x-მდე.");
+            }
+            user.DefaultPlaybackSpeed = Math.Round(dto.DefaultPlaybackSpeed.Value, 2);
+        }
+
+        if (dto.AutoPlayNextLesson.HasValue)
+            user.AutoPlayNextLesson = dto.AutoPlayNextLesson.Value;
+
+        if (dto.EmailNotificationsEnabled.HasValue)
+            user.EmailNotificationsEnabled = dto.EmailNotificationsEnabled.Value;
+
+        if (dto.WeeklyGoalReminderEnabled.HasValue)
+            user.WeeklyGoalReminderEnabled = dto.WeeklyGoalReminderEnabled.Value;
+
+        if (dto.CourseUpdatesEnabled.HasValue)
+            user.CourseUpdatesEnabled = dto.CourseUpdatesEnabled.Value;
+
         var passwordChanged = false;
         if (!string.IsNullOrWhiteSpace(dto.NewPassword))
         {
+            if (dto.NewPassword.Length < 6)
+            {
+                throw new InvalidOperationException("ახალი პაროლი უნდა შედგებოდეს მინიმუმ 6 სიმბოლოსგან.");
+            }
             if (string.IsNullOrWhiteSpace(dto.CurrentPassword) || !BCrypt.Net.BCrypt.Verify(dto.CurrentPassword, user.PasswordHash))
             {
-                throw new InvalidOperationException("Current password is incorrect.");
+                throw new InvalidOperationException("მიმდინარე პაროლი არასწორია.");
             }
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
             user.TokenVersion++;
@@ -765,7 +808,14 @@ public class AuthService : IAuthService
             IsOrgAdmin = managedOrganizations.Count > 0,
             HasActiveOrganizationAccess = activeCourseOrg != null,
             ActiveOrganizationName = activeCourseOrg?.Name,
-            ManagedOrganizations = managedOrganizations
+            ManagedOrganizations = managedOrganizations,
+            WeeklyGoalMinutes = user.WeeklyGoalMinutes > 0 ? user.WeeklyGoalMinutes : 300,
+            TimezoneOffsetMinutes = user.TimezoneOffsetMinutes,
+            DefaultPlaybackSpeed = user.DefaultPlaybackSpeed >= 0.5 && user.DefaultPlaybackSpeed <= 2.0 ? user.DefaultPlaybackSpeed : 1.0,
+            AutoPlayNextLesson = user.AutoPlayNextLesson,
+            EmailNotificationsEnabled = user.EmailNotificationsEnabled,
+            WeeklyGoalReminderEnabled = user.WeeklyGoalReminderEnabled,
+            CourseUpdatesEnabled = user.CourseUpdatesEnabled
         };
     }
 
