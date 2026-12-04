@@ -74,47 +74,16 @@ public class EnrollmentService : IEnrollmentService
             });
         }
 
-        // Dynamically include published+approved courses unlocked via personal Pro subscription or B2B organization license (without creating Enrollment rows)
-        if (isSubscribed || hasAllOrgCourses || selectedOrgCourseIds.Count > 0 || selectedOrgCategoryIds.Count > 0)
-        {
-            var dynamicCoursesQuery = _context.Courses
-                .Include(c => c.Instructor)
-                .Include(c => c.Sections).ThenInclude(s => s.Lessons)
-                .Where(c => !c.IsDeleted && c.IsPublished && c.ApprovalStatus == "Approved" && !enrolledCourseIds.Contains(c.Id));
+        // Include courses where the user has explicitly started (Pro/B2B) or has active progress, watch time, quizzes, certificates, or course projects
+        var startedCourseEntries = await _context.UserCourseStarts
+            .AsNoTracking()
+            .Where(s => s.UserId == userId)
+            .Select(s => new { s.CourseId, s.StartedAt })
+            .ToListAsync();
+        var startedDateByCourse = startedCourseEntries
+            .GroupBy(x => x.CourseId)
+            .ToDictionary(g => g.Key, g => g.Max(x => x.StartedAt));
 
-            if (!isSubscribed && !hasAllOrgCourses)
-            {
-                dynamicCoursesQuery = dynamicCoursesQuery.Where(c =>
-                    selectedOrgCourseIds.Contains(c.Id) || selectedOrgCategoryIds.Contains(c.CategoryId));
-            }
-
-            var otherCourses = await dynamicCoursesQuery.ToListAsync();
-
-            foreach (var c in otherCourses)
-            {
-                enrolledCourseIds.Add(c.Id);
-                var allLessonIds = c.Sections.SelectMany(s => s.Lessons).Select(l => l.Id).ToList();
-                var totalLessons = allLessonIds.Count;
-                var completedCount = allLessonIds.Count(id => userLessonProgresses.Contains(id));
-                var percentage = totalLessons > 0 ? (int)Math.Round((double)completedCount / totalLessons * 100) : 0;
-
-                result.Add(new MyCourseDto
-                {
-                    CourseId = c.Id,
-                    Title = c.Title,
-                    ThumbnailUrl = c.ThumbnailUrl,
-                    InstructorName = c.Instructor?.FullName ?? string.Empty,
-                    EnrolledAt = DateTime.UtcNow,
-                    CompletedLessonsCount = completedCount,
-                    TotalLessonsCount = totalLessons,
-                    ProgressPercentage = percentage,
-                    IsCompleted = totalLessons > 0 && completedCount == totalLessons,
-                    IsProAccess = true
-                });
-            }
-        }
-
-        // Also include courses where the user has active progress, watch time, certificates, or course projects (e.g. Admin/Author learning without an explicit Enrollment row)
         var progressCourseIds = await _context.LessonProgresses
             .AsNoTracking()
             .Where(lp => lp.UserId == userId && lp.Lesson != null && lp.Lesson.Section != null)
@@ -139,12 +108,33 @@ public class EnrollmentService : IEnrollmentService
             .Select(p => p.CourseId)
             .Distinct()
             .ToListAsync();
+        var quizAttemptCourseIds = await _context.QuizAttempts
+            .AsNoTracking()
+            .Where(qa => qa.UserId == userId && qa.Quiz != null)
+            .Select(qa => qa.Quiz!.Lesson != null && qa.Quiz.Lesson.Section != null
+                ? qa.Quiz.Lesson.Section.CourseId
+                : (qa.Quiz.Section != null ? qa.Quiz.Section.CourseId : Guid.Empty))
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToListAsync();
+        var quizSessionCourseIds = await _context.QuizSessions
+            .AsNoTracking()
+            .Where(qs => qs.UserId == userId && qs.Quiz != null)
+            .Select(qs => qs.Quiz!.Lesson != null && qs.Quiz.Lesson.Section != null
+                ? qs.Quiz.Lesson.Section.CourseId
+                : (qs.Quiz.Section != null ? qs.Quiz.Section.CourseId : Guid.Empty))
+            .Where(id => id != Guid.Empty)
+            .Distinct()
+            .ToListAsync();
 
-        var activeCourseIds = progressCourseIds
+        var activeCourseIds = startedDateByCourse.Keys
+            .Concat(progressCourseIds)
             .Concat(watchCourseIds)
             .Concat(certCourseIds)
             .Concat(projectCourseIds)
-            .Where(id => !enrolledCourseIds.Contains(id))
+            .Concat(quizAttemptCourseIds)
+            .Concat(quizSessionCourseIds)
+            .Where(id => id != Guid.Empty && !enrolledCourseIds.Contains(id))
             .Distinct()
             .ToList();
 
@@ -176,17 +166,17 @@ public class EnrollmentService : IEnrollmentService
                     Title = c.Title,
                     ThumbnailUrl = c.ThumbnailUrl,
                     InstructorName = c.Instructor?.FullName ?? string.Empty,
-                    EnrolledAt = DateTime.UtcNow,
+                    EnrolledAt = startedDateByCourse.TryGetValue(c.Id, out var startedAt) ? startedAt : DateTime.UtcNow,
                     CompletedLessonsCount = completedCount,
                     TotalLessonsCount = totalLessons,
                     ProgressPercentage = percentage,
                     IsCompleted = totalLessons > 0 && completedCount == totalLessons,
-                    IsProAccess = isAdminUser || isSubscribed || hasAllOrgCourses || selectedOrgCourseIds.Contains(c.Id)
+                    IsProAccess = isAdminUser || isSubscribed || hasAllOrgCourses || selectedOrgCourseIds.Contains(c.Id) || selectedOrgCategoryIds.Contains(c.CategoryId)
                 });
             }
         }
 
-        return result;
+        return result.OrderByDescending(c => c.EnrolledAt).ToList();
     }
 
     public async Task<CourseLearnDto> GetCourseLearningContentAsync(Guid courseId, Guid userId, string? userEmail = null)
@@ -323,24 +313,7 @@ public class EnrollmentService : IEnrollmentService
 
         var courseId = lesson.Section!.CourseId;
 
-        // Auto-enroll active personal Pro subscriber only (NEVER create Enrollment rows for B2B org access)
-        var isSubscribed = user != null && user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > DateTime.UtcNow);
-        var isEnrolled = await _context.Enrollments.AnyAsync(e => e.CourseId == courseId && e.UserId == userId);
-
-        if (!isEnrolled && isSubscribed)
-        {
-            _context.Enrollments.Add(new Enrollment
-            {
-                UserId = userId,
-                CourseId = courseId,
-                EnrolledAt = DateTime.UtcNow,
-                IsCompleted = false
-            });
-            await _context.SaveChangesAsync();
-            isEnrolled = true;
-        }
-
-        var hasAccess = isEnrolled || await _courseAccessService.HasCourseAccessAsync(userId, courseId);
+        var hasAccess = isInstructorOrAdmin || await _courseAccessService.HasCourseAccessAsync(userId, courseId);
 
         if (!hasAccess && !lesson.IsFreePreview)
         {
@@ -518,7 +491,8 @@ public class EnrollmentService : IEnrollmentService
         if (alreadyEnrolled)
             return true; // Already active
 
-        // If the course is paid (Price > 0), forbid direct enrollment unless user has active Pro subscription, is instructor/admin, or has a verified paid Order
+        // If the course is paid (Price > 0), distinguish permanent paid-order purchases from dynamic Pro/B2B/Admin/Author access.
+        // Pro and B2B users explicitly start a course via UserCourseStart without creating a permanent lifetime Enrollment row.
         if (course.Price > 0)
         {
             var user = await _context.Users.FindAsync(userId);
@@ -528,15 +502,16 @@ public class EnrollmentService : IEnrollmentService
             var hasPaidOrder = _context.Orders.Local.Any(o => o.UserId == userId && o.CourseId == courseId && o.PaymentStatus == PaymentStatus.Paid)
                 || await _context.Orders.AnyAsync(o => o.UserId == userId && o.CourseId == courseId && o.PaymentStatus == PaymentStatus.Paid);
 
-            if (!isSubscribed && !isInstructorOrAdmin && !hasPaidOrder)
+            if (!hasPaidOrder)
             {
-                if (await _courseAccessService.HasCourseAccessAsync(userId, courseId))
+                var hasDynamicAccess = isSubscribed || isInstructorOrAdmin || await _courseAccessService.HasCourseAccessAsync(userId, courseId);
+                if (!hasDynamicAccess)
                 {
-                    // B2B organization access is evaluated dynamically; never persist a permanent Enrollment row
-                    return true;
+                    throw new UnauthorizedAccessException("This is a paid course. Enrollment requires an active Pro subscription or a completed paid order.");
                 }
 
-                throw new UnauthorizedAccessException("This is a paid course. Enrollment requires an active Pro subscription or a completed paid order.");
+                await RecordUserCourseStartAsync(userId, courseId);
+                return true;
             }
         }
 
@@ -550,6 +525,23 @@ public class EnrollmentService : IEnrollmentService
 
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    private async Task RecordUserCourseStartAsync(Guid userId, Guid courseId)
+    {
+        var alreadyStarted = await _context.UserCourseStarts
+            .AnyAsync(s => s.UserId == userId && s.CourseId == courseId);
+
+        if (!alreadyStarted)
+        {
+            _context.UserCourseStarts.Add(new UserCourseStart
+            {
+                UserId = userId,
+                CourseId = courseId,
+                StartedAt = DateTime.UtcNow
+            });
+            await _context.SaveChangesAsync();
+        }
     }
 
     public async Task<List<ReviewDto>> GetCourseReviewsAsync(Guid courseId)

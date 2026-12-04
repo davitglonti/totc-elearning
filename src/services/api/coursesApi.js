@@ -6,6 +6,17 @@ export const coursesApi = {
     if (params.search) query.append('search', params.search);
     if (params.category && params.category !== 'All') query.append('category', params.category);
     if (params.level) query.append('level', params.level);
+    if (params.minPrice !== '' && params.minPrice !== null && params.minPrice !== undefined) {
+      query.append('minPrice', params.minPrice);
+    }
+    if (params.maxPrice !== '' && params.maxPrice !== null && params.maxPrice !== undefined) {
+      query.append('maxPrice', params.maxPrice);
+    }
+    if (params.minRating && Number(params.minRating) > 0) {
+      query.append('minRating', params.minRating);
+    }
+    if (params.duration) query.append('duration', params.duration);
+    if (params.popularOnly) query.append('popularOnly', 'true');
     if (params.sortBy) query.append('sortBy', params.sortBy);
     if (params.page) query.append('page', params.page);
     if (params.pageSize) query.append('pageSize', params.pageSize);

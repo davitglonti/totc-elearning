@@ -37,6 +37,17 @@ public class AuthController : BaseApiController
     }
 
     /// <summary>
+    /// Validate a referral code and return public validation metadata without exposing PII.
+    /// </summary>
+    [HttpGet("referral/{code}")]
+    [ProducesResponseType(typeof(ReferralValidationDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ValidateReferralCode(string code)
+    {
+        var result = await _authService.ValidateReferralCodeAsync(code);
+        return Ok(result);
+    }
+
+    /// <summary>
     /// Register a new student or instructor account.
     /// </summary>
     [HttpPost("register")]

@@ -26,8 +26,15 @@ public class User : BaseEntity
 
     // AI Assistant Subscription
     public bool HasAiSubscription { get; set; } = false;
-    public string? AiSubscriptionPlan { get; set; } // "AiAddon", "ProAI"
+    public string? AiSubscriptionPlan { get; set; } // "AiAddon", "ProAI", "ReferralAI"
     public DateTime? AiSubscriptionExpiresAt { get; set; }
+
+    // Referral Program
+    public string? ReferralCode { get; set; }
+    public Guid? ReferredByUserId { get; set; }
+    public string? ReferredByCode { get; set; }
+    public bool ReferralRewardClaimed { get; set; } = false;
+    public DateTime? ReferralRewardGrantedAt { get; set; }
 
     // Password Reset, Email Verification & Session Token Revocation
     public bool IsEmailVerified { get; set; } = true;

@@ -47,6 +47,7 @@ public class CourseDto
     public int StudentsCount { get; set; }
     public bool IsPopular { get; set; }
     public bool IsOpenAccess { get; set; }
+    public bool HasAccess { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 
@@ -87,6 +88,9 @@ public class CourseFilterParams
     public CourseLevel? Level { get; set; }
     public decimal? MinPrice { get; set; }
     public decimal? MaxPrice { get; set; }
+    public double? MinRating { get; set; }
+    public string? Duration { get; set; } // "short", "medium", "long"
+    public bool? PopularOnly { get; set; }
     public string? SortBy { get; set; } // "popular", "newest", "price_asc", "price_desc", "rating"
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 9;

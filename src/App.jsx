@@ -237,22 +237,28 @@ export default function App() {
     setVideoModalData(null);
   };
 
-  // Synchronize enrolled courses set for direct classroom routing
+  // Synchronize enrolled / started courses set for direct classroom routing
   useEffect(() => {
-    const user = currentUser || api.auth.getCurrentUser();
-    if (!user) {
-      setEnrolledCourseIds(new Set());
-      return;
-    }
+    const syncEnrolledCourses = () => {
+      const user = currentUser || api.auth.getCurrentUser();
+      if (!user) {
+        setEnrolledCourseIds(new Set());
+        return;
+      }
 
-    api.enrollments.getMyCourses()
-      .then(courses => {
-        if (Array.isArray(courses)) {
-          const ids = new Set(courses.map(c => String(c.id || c.courseId).toLowerCase()));
-          setEnrolledCourseIds(ids);
-        }
-      })
-      .catch(err => console.warn('Could not sync enrolled course IDs:', err.message));
+      api.enrollments.getMyCourses()
+        .then(courses => {
+          if (Array.isArray(courses)) {
+            const ids = new Set(courses.map(c => String(c.id || c.courseId).toLowerCase()));
+            setEnrolledCourseIds(ids);
+          }
+        })
+        .catch(err => console.warn('Could not sync enrolled course IDs:', err.message));
+    };
+
+    syncEnrolledCourses();
+    window.addEventListener('totc-course-enrolled', syncEnrolledCourses);
+    return () => window.removeEventListener('totc-course-enrolled', syncEnrolledCourses);
   }, [currentUser]);
 
   useEffect(() => {
@@ -284,6 +290,36 @@ export default function App() {
     const syncRouteFromUrl = async () => {
       const path = window.location.pathname.toLowerCase();
       const cleanPath = path.length > 1 ? path.replace(/\/+$/, '') : path;
+      const rawUrlParams = new URLSearchParams(window.location.search);
+      const queryRefCode = (rawUrlParams.get('ref') || '').trim().toUpperCase();
+      if (queryRefCode) {
+        try {
+          localStorage.setItem('totc_referral_code', queryRefCode);
+        } catch {}
+      }
+
+      if (cleanPath.startsWith('/ref/')) {
+        const pathRefCode = decodeURIComponent(cleanPath.replace('/ref/', '').replace(/\/$/, '')).trim().toUpperCase();
+        if (pathRefCode) {
+          try {
+            localStorage.setItem('totc_referral_code', pathRefCode);
+          } catch {}
+        }
+        const activeUser = api.auth.getCurrentUser();
+        if (!activeUser) {
+          const regUrl = pathRefCode ? `/register?ref=${encodeURIComponent(pathRefCode)}` : '/register';
+          window.history.replaceState({ page: 'register', path: regUrl }, '', regUrl);
+          setSecurityNotice('');
+          setActivePage('register');
+          return;
+        }
+        const target = activeUser.isSubscribed ? 'dashboard' : 'membership';
+        const targetUrl = getPathForPage(target);
+        window.history.replaceState({ page: target, path: targetUrl }, '', targetUrl);
+        setSecurityNotice('');
+        setActivePage(target);
+        return;
+      }
 
       const navigateGuardedFromUrl = (targetPage) => {
         const activeUser = api.auth.getCurrentUser();
@@ -340,7 +376,7 @@ export default function App() {
                 setActiveCourseToPlay(matched);
               }
               const activeUser = api.auth.getCurrentUser();
-              if (activeUser && (activeUser.isSubscribed || activeUser.role === 'Admin')) {
+              if (activeUser && activeUser.role === 'Admin') {
                 navigateGuardedFromUrl('course-player');
                 return;
               }
@@ -514,22 +550,19 @@ export default function App() {
     }
 
     // Direct Learning Classroom Routing:
-    // If user has active subscription, is enrolled in this course, is author, or admin,
-    // skip the sales/overview landing page and launch the classroom player directly!
+    // Skip the overview page ONLY when the user has already started/enrolled in this course,
+    // or is the course author / admin. Pro/B2B users who haven't started the course yet
+    // visit CourseDetailPage first and explicitly click "Start Learning" to add it to My Courses.
     if (targetPage === 'course-detail' && effectiveUser) {
-      const isSubscribed = Boolean(effectiveUser.isSubscribed);
       const courseIdStr = String(extraData?.id || extraData?.courseId || selectedCourse?.id || selectedCourse?.courseId || '').toLowerCase();
-      const isEnrolled = Boolean(
-        extraData?.isEnrolled || 
-        (courseIdStr && enrolledCourseIds.has(courseIdStr))
-      );
+      const isAlreadyInMyCourses = Boolean(courseIdStr && enrolledCourseIds.has(courseIdStr));
       const isAdmin = effectiveUser.role === 'Admin';
       const isAuthor = Boolean(
         (extraData?.instructorId && String(extraData.instructorId) === String(effectiveUser.id)) ||
         (extraData?.instructorEmail && effectiveUser.email && extraData.instructorEmail.toLowerCase() === effectiveUser.email.toLowerCase())
       );
 
-      if (isSubscribed || isEnrolled || isAuthor || isAdmin) {
+      if (isAlreadyInMyCourses || isAuthor || isAdmin) {
         targetPage = 'course-player';
       }
     }
@@ -863,6 +896,15 @@ export default function App() {
               setActivePage={handleSafePageTransition}
               openVideoModal={handleOpenVideoModal}
               currentUser={currentUser}
+              enrolledCourseIds={enrolledCourseIds}
+              onCourseEnrolled={(cId) => {
+                if (!cId) return;
+                setEnrolledCourseIds(prev => {
+                  const next = new Set(prev);
+                  next.add(String(cId).toLowerCase());
+                  return next;
+                });
+              }}
               onSelectCourseToPlay={(course) => {
                 setActiveCourseToPlay(course);
                 handleSafePageTransition('course-player', course);

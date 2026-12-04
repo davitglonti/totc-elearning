@@ -62,6 +62,10 @@ public class SubscriptionsController : BaseApiController
         {
             return NotFound(new { message = ex.Message });
         }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     /// <summary>
@@ -82,6 +86,10 @@ public class SubscriptionsController : BaseApiController
         {
             return NotFound(new { message = ex.Message });
         }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     /// <summary>
@@ -101,6 +109,10 @@ public class SubscriptionsController : BaseApiController
         catch (KeyNotFoundException ex)
         {
             return NotFound(new { message = ex.Message });
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            return BadRequest(new { message = ex.Message });
         }
     }
 }

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   Check, Star, ArrowRight, HelpCircle, Sparkles, ShieldCheck, 
   Zap, X, CreditCard, Calendar, Clock, AlertTriangle, Download, 
-  BookOpen, ExternalLink, RefreshCw, Lock, User, Shield, CheckCircle2, Bot
+  BookOpen, ExternalLink, RefreshCw, Lock, User, Shield, CheckCircle2, Bot, Gift
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useSettings, defaultMembershipContent } from '../context/SettingsContext';
@@ -21,6 +21,13 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
   const [isCancelling, setIsCancelling] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [viewOtherPlans, setViewOtherPlans] = useState(false);
+  const [checkoutReferralCode, setCheckoutReferralCode] = useState(() => {
+    try {
+      return (localStorage.getItem('totc_referral_code') || '').trim().toUpperCase();
+    } catch {
+      return '';
+    }
+  });
 
   // Real Payment / Checkout form state
   const [paymentMethod, setPaymentMethod] = useState('card'); // 'card', 'paypal', 'googlepay'
@@ -204,14 +211,17 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
 
     try {
       const billingCycle = annualBilling ? 'annual' : 'monthly';
+      const activeReferral = (checkoutReferralCode || '').trim() || undefined;
       const res = await api.subscriptions.subscribe(selectedPlanModal.planId, billingCycle, {
         paymentMethod,
         cardNumber: cardData.cardNumber,
         cardholderName: cardData.cardholderName,
         cardExpiry: cardData.cardExpiry,
         cardCvc: cardData.cardCvc,
-        postalCode: cardData.postalCode
+        postalCode: cardData.postalCode,
+        ...(activeReferral ? { referralCode: activeReferral } : {})
       });
+      try { localStorage.removeItem('totc_referral_code'); } catch {}
 
       if (onSubscriptionUpdated && res.user) {
         onSubscriptionUpdated({ ...currentUser, ...res.user });
@@ -811,6 +821,11 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                   <p className="text-totc-gray text-xs sm:text-sm max-w-md mx-auto pt-1">
                     {subscriptionSuccess.message || 'გილოცავთ! თქვენ მიიღეთ ულიმიტო წვდომა ყველა კურსზე, ვიდეო ლექციაზე და ოფიციალურ სერტიფიკატებზე.'}
                   </p>
+                  {subscriptionSuccess.referralBonusMessage && (
+                    <div className="mt-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#006C49] max-w-md mx-auto">
+                      {subscriptionSuccess.referralBonusMessage}
+                    </div>
+                  )}
                 </div>
 
                 {subscriptionSuccess.order && (
@@ -881,6 +896,38 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                     </div>
                   </div>
                 </div>
+
+                {/* Referral Bonus Callout / Optional Code Input for Pro Packages */}
+                {(selectedPlanModal.planId === 'Pro' || selectedPlanModal.planId === 'ProAI') && (
+                  currentUser?.hasPendingReferralBonus ? (
+                    <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-xs text-emerald-950">
+                      <Gift className="w-4 h-4 text-[#006C49] shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-bold block">რეფერალური ბონუსი გააქტიურდება!</span>
+                        <span className="text-[11px] text-emerald-800">
+                          Pro პაკეტის შეძენისას თქვენც და თქვენი მომწვევიც მიიღებთ 1-თვიან უფასო AI გამოწერას.
+                        </span>
+                      </div>
+                    </div>
+                  ) : !currentUser?.referralRewardClaimed ? (
+                    <div className="p-3.5 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] space-y-2">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#131B2E]">
+                        <Gift className="w-4 h-4 text-[#4F46E5]" />
+                        <span>გაქვთ რეფერალური კოდი? (არასავალდებულო)</span>
+                      </div>
+                      <input
+                        type="text"
+                        value={checkoutReferralCode}
+                        onChange={(e) => setCheckoutReferralCode(e.target.value.toUpperCase())}
+                        placeholder="შეიყვანეთ მეგობრის კოდი (მაგ. 09901C5F)"
+                        className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] text-xs font-mono uppercase text-[#131B2E] focus:outline-none focus:border-[#4F46E5]"
+                      />
+                      <p className="text-[11px] text-[#464555]">
+                        Pro პაკეტის შეძენისას ორივეს დაგერიცხებათ <strong>1-თვიანი უფასო AI გამოწერა</strong>.
+                      </p>
+                    </div>
+                  ) : null
+                )}
 
                 {/* Payment Method Selector */}
                 <div className="space-y-2">

@@ -28,6 +28,7 @@ export const authApi = {
   async register(fullName, email, password, role = 'Student', extra = {}) {
     const roleEnum = role === 'Instructor' || role === 1 ? 1 : 0;
     const inviteToken = extra?.inviteToken?.trim() || undefined;
+    const referralCode = extra?.referralCode?.trim() || undefined;
     const result = await request('/auth/register', {
       method: 'POST',
       body: JSON.stringify({
@@ -42,6 +43,7 @@ export const authApi = {
         website: extra?.website,
         avatarUrl: extra?.avatarUrl,
         ...(inviteToken ? { inviteToken } : {}),
+        ...(referralCode ? { referralCode } : {}),
       }),
     });
     if (result.token) {
@@ -52,9 +54,10 @@ export const authApi = {
     return result;
   },
 
-  async googleLogin({ idToken, role = 'Student', headline, education, experience, inviteToken } = {}) {
+  async googleLogin({ idToken, role = 'Student', headline, education, experience, inviteToken, referralCode } = {}) {
     const roleEnum = role === 'Instructor' || role === 1 ? 1 : 0;
     const cleanInviteToken = inviteToken?.trim() || undefined;
+    const cleanReferralCode = referralCode?.trim() || undefined;
     const result = await request('/auth/google', {
       method: 'POST',
       body: JSON.stringify({
@@ -64,6 +67,7 @@ export const authApi = {
         education,
         experience,
         ...(cleanInviteToken ? { inviteToken: cleanInviteToken } : {}),
+        ...(cleanReferralCode ? { referralCode: cleanReferralCode } : {}),
       }),
     });
     if (result.token) {
@@ -152,6 +156,11 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ email }),
     });
+  },
+
+  async validateReferralCode(code) {
+    if (!code || !String(code).trim()) return { valid: false, code: '' };
+    return request(`/auth/referral/${encodeURIComponent(String(code).trim())}`);
   },
 };
 

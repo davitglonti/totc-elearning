@@ -248,17 +248,29 @@ public class CriticalAccessControlTests
     }
 
     [Fact]
-    public async Task C04_GetUserCoursesAsync_ProSubscriber_ExcludesDraftPendingAndRejectedCourses()
+    public async Task C04_GetUserCoursesAsync_ProSubscriber_DoesNotAutoAddUnstartedCourses_AndExcludesDraftPendingAndRejectedCourses()
     {
         await using var context = CreateDbContext();
         var (instructor, _, _, proSubscriber, category) = SeedStandardActors(context);
-        var (publishedCourse, _, _) = SeedCourseWithFreePreviewLesson(context, instructor.Id, category.Id, true, "Approved");
-        var (draftCourse, _, _) = SeedCourseWithFreePreviewLesson(context, instructor.Id, category.Id, false, "Approved");
-        var (pendingCourse, _, _) = SeedCourseWithFreePreviewLesson(context, instructor.Id, category.Id, true, "PendingApproval");
-        var (rejectedCourse, _, _) = SeedCourseWithFreePreviewLesson(context, instructor.Id, category.Id, true, "Rejected");
+        var (publishedCourse, _, publishedLesson) = SeedCourseWithFreePreviewLesson(context, instructor.Id, category.Id, true, "Approved");
+        var (draftCourse, _, draftLesson) = SeedCourseWithFreePreviewLesson(context, instructor.Id, category.Id, false, "Approved");
+        var (pendingCourse, _, pendingLesson) = SeedCourseWithFreePreviewLesson(context, instructor.Id, category.Id, true, "PendingApproval");
+        var (rejectedCourse, _, rejectedLesson) = SeedCourseWithFreePreviewLesson(context, instructor.Id, category.Id, true, "Rejected");
         await context.SaveChangesAsync();
 
         var service = new EnrollmentService(context);
+
+        // Newly added/published courses must NOT automatically appear in My Courses before the student starts them
+        var initialCourses = await service.GetUserCoursesAsync(proSubscriber.Id);
+        initialCourses.Should().BeEmpty();
+
+        // Start the published course and simulate stale progress rows on draft/pending/rejected
+        await service.EnrollUserAsync(proSubscriber.Id, publishedCourse.Id);
+        context.LessonProgresses.AddRange(
+            new LessonProgress { UserId = proSubscriber.Id, LessonId = draftLesson.Id, IsCompleted = true },
+            new LessonProgress { UserId = proSubscriber.Id, LessonId = pendingLesson.Id, IsCompleted = true },
+            new LessonProgress { UserId = proSubscriber.Id, LessonId = rejectedLesson.Id, IsCompleted = true });
+        await context.SaveChangesAsync();
 
         var myCourses = await service.GetUserCoursesAsync(proSubscriber.Id);
 

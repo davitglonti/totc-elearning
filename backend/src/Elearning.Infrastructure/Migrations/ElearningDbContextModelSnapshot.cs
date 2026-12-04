@@ -774,6 +774,9 @@ namespace Elearning.Infrastructure.Migrations
                     b.Property<double?>("ProgressPercentAtRefundCheck")
                         .HasColumnType("double precision");
 
+                    b.Property<string>("ReferralCode")
+                        .HasColumnType("text");
+
                     b.Property<string>("RefundAdminNote")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
@@ -1955,6 +1958,23 @@ namespace Elearning.Infrastructure.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<string>("ReferralCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<bool>("ReferralRewardClaimed")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("ReferralRewardGrantedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReferredByCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<Guid?>("ReferredByUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Role")
                         .HasColumnType("integer");
 
@@ -1997,7 +2017,53 @@ namespace Elearning.Infrastructure.Migrations
 
                     b.HasIndex("PasswordResetTokenHash");
 
+                    b.HasIndex("ReferralCode")
+                        .IsUnique();
+
+                    b.HasIndex("ReferredByUserId");
+
                     b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("Elearning.Domain.Entities.UserCourseStart", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("UserId", "CourseId")
+                        .IsUnique();
+
+                    b.ToTable("UserCourseStarts");
                 });
 
             modelBuilder.Entity("Elearning.Domain.Entities.UserDailyWatchTime", b =>
@@ -2539,6 +2605,25 @@ namespace Elearning.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Elearning.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Elearning.Domain.Entities.UserCourseStart", b =>
+                {
+                    b.HasOne("Elearning.Domain.Entities.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Elearning.Domain.Entities.User", "User")
                         .WithMany()

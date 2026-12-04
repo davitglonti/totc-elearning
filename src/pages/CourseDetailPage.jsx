@@ -12,10 +12,13 @@ export default function CourseDetailPage({
   setActivePage, 
   openVideoModal, 
   currentUser, 
+  enrolledCourseIds,
+  onCourseEnrolled,
   onSelectCourseToPlay 
 }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [loadingDetails, setLoadingDetails] = useState(false);
+  const [startingCourse, setStartingCourse] = useState(false);
 
   // Initialize course data with fallback
   const defaultFallback = {
@@ -112,7 +115,11 @@ export default function CourseDetailPage({
 
   const isAdmin = currentUser?.role === 'Admin';
   const isSubscribed = Boolean(currentUser?.isSubscribed);
-  const isEnrolled = Boolean(courseData.isEnrolled || isAuthor || isAdmin || isSubscribed);
+  const hasOrgAccess = Boolean(currentUser?.hasActiveOrganizationAccess);
+  const isStartedInMyCourses = Boolean(
+    courseId && enrolledCourseIds && enrolledCourseIds.has(String(courseId).toLowerCase())
+  );
+  const isEnrolled = Boolean(courseData.isEnrolled || isAuthor || isAdmin || isSubscribed || isStartedInMyCourses);
 
   const { ratingsByLesson: liveRatingsByLesson, sseStatus: ratingSseStatus } = useLessonRatingsLive({
     courseId,
@@ -142,8 +149,21 @@ export default function CourseDetailPage({
     };
   })();
 
-  // Transition to the interactive video classroom player
-  const handleStartClassroom = (targetLesson = null) => {
+  // Transition to the interactive video classroom player (recording course start for Pro/B2B users)
+  const handleStartClassroom = async (targetLesson = null) => {
+    if (currentUser && courseId && isGuidValue(String(courseId)) && !isStartedInMyCourses && !isAuthor && !isAdmin && isEnrolled) {
+      setStartingCourse(true);
+      try {
+        await api.enrollments.enroll(courseId);
+        onCourseEnrolled?.(courseId);
+        window.dispatchEvent(new CustomEvent('totc-course-enrolled', { detail: { courseId } }));
+      } catch (err) {
+        console.warn('Could not register course start:', err?.message);
+      } finally {
+        setStartingCourse(false);
+      }
+    }
+
     const courseObj = {
       courseId: courseId,
       id: courseId,
@@ -159,13 +179,6 @@ export default function CourseDetailPage({
     setActivePage('course-player', courseObj);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
-  // Auto-redirect enrolled or subscribed students directly to the course classroom player
-  useEffect(() => {
-    if (isEnrolled && (courseData.id || selectedCourse?.id || selectedCourse?.courseId)) {
-      handleStartClassroom();
-    }
-  }, [isEnrolled, courseData.id, selectedCourse]);
 
   const handleBuyNow = () => {
     setActivePage('checkout', courseData);
@@ -215,20 +228,6 @@ export default function CourseDetailPage({
   ];
 
   const hasRealSections = courseData.sections && courseData.sections.length > 0;
-
-  // If user has subscription, has purchased the course, or is enrolled, do NOT show the sales/overview page!
-  // Instead, render smooth direct transition into the learning environment
-  if (isEnrolled) {
-    return (
-      <div className="min-h-screen bg-[#FAF8FF] flex flex-col items-center justify-center text-[#131B2E] p-6">
-        <div className="w-14 h-14 rounded-2xl bg-[#EEF2FF] text-[#4F46E5] border border-[#4F46E5]/30 flex items-center justify-center animate-pulse mb-4 shadow-sm">
-          <Play className="w-7 h-7 fill-current" />
-        </div>
-        <p className="font-bold text-xl text-[#131B2E]">გადამისამართება სასწავლო გარემოში...</p>
-        <p className="text-xs text-[#464555] mt-2">თქვენ გაქვთ სრული წვდომა ამ კურსზე. იხსნება სასწავლო ოთახი.</p>
-      </div>
-    );
-  }
 
   return (
     <div className="pt-24 pb-24 bg-[#FAF8FF] min-h-screen">
@@ -613,27 +612,44 @@ export default function CourseDetailPage({
                   </button>
                 </div>
               )
-              /* 3. PRO SUBSCRIBER OR ENROLLED STUDENT */
+              /* 3. PRO SUBSCRIBER, B2B MEMBER, OR ENROLLED STUDENT */
               : isEnrolled ? (
                 <div className="space-y-4">
                   <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 space-y-1.5">
                     <div className="flex items-center gap-2 text-emerald-900 text-xs font-bold uppercase tracking-wider">
                       <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>{isSubscribed ? 'Pro გამოწერა აქტიურია' : 'კურსი შეძენილია'}</span>
+                      <span>
+                        {isSubscribed
+                          ? 'Pro გამოწერა აქტიურია'
+                          : hasOrgAccess && !isStartedInMyCourses
+                            ? 'კორპორატიული B2B წვდომა'
+                            : isStartedInMyCourses
+                              ? 'კურსი თქვენს პროგრამაშია'
+                              : 'წვდომა გახსნილია'}
+                      </span>
                     </div>
                     <p className="text-xs text-emerald-800 leading-relaxed font-medium">
-                      {isSubscribed 
-                        ? `ხელმისაწვდომია თქვენი ${currentUser?.subscriptionPlan || 'Pro'} გამოწერით.` 
-                        : 'თქვენ ჩარიცხული ხართ ამ კურსზე. გააგრძელეთ სწავლა!'}
+                      {isSubscribed
+                        ? `ხელმისაწვდომია თქვენი ${currentUser?.subscriptionPlan || 'Pro'} გამოწერით.`
+                        : hasOrgAccess
+                          ? `ხელმისაწვდომია ${currentUser?.activeOrganizationName || 'კორპორატიული'} პაკეტით.`
+                          : 'თქვენ გაქვთ სრული წვდომა ამ კურსზე.'}
                     </p>
                   </div>
 
                   <button
+                    disabled={startingCourse}
                     onClick={() => handleStartClassroom()}
-                    className="w-full py-4 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-base sm:text-lg transition-all shadow-lg shadow-totc-teal/20 flex items-center justify-center gap-2 group active:scale-98"
+                    className="w-full py-4 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-base sm:text-lg transition-all shadow-lg shadow-totc-teal/20 flex items-center justify-center gap-2 group active:scale-98 disabled:opacity-60 cursor-pointer"
                   >
                     <Play className="w-5 h-5 fill-white group-hover:scale-110 transition-transform" />
-                    <span>სწავლის გაგრძელება</span>
+                    <span>
+                      {startingCourse
+                        ? 'იხსნება...'
+                        : isStartedInMyCourses
+                          ? 'სწავლის გაგრძელება'
+                          : 'სწავლის დაწყება'}
+                    </span>
                   </button>
                 </div>
               )

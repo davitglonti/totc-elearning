@@ -553,8 +553,8 @@ public class OrganizationLicensingTests
         // While active: verify access across all services and zero Enrollment / IsSubscribed mutations
         (await courseAccessService.HasCourseAccessAsync(employee.Id, bundle.Course.Id)).Should().BeTrue();
 
-        var myCoursesWhileActive = await enrollmentService.GetUserCoursesAsync(employee.Id);
-        myCoursesWhileActive.Should().ContainSingle(c => c.CourseId == bundle.Course.Id && c.IsProAccess);
+        // Unstarted catalog courses should NOT auto-appear in My Courses until employee starts/enrolls
+        (await enrollmentService.GetUserCoursesAsync(employee.Id)).Should().BeEmpty();
 
         var learnContentWhileActive = await enrollmentService.GetCourseLearningContentAsync(bundle.Course.Id, employee.Id, employee.Email);
         learnContentWhileActive.Sections.SelectMany(s => s.Lessons)
@@ -562,6 +562,9 @@ public class OrganizationLicensingTests
 
         (await enrollmentService.EnrollUserAsync(employee.Id, bundle.Course.Id)).Should().BeTrue();
         (await context.Enrollments.CountAsync()).Should().Be(0);
+
+        var myCoursesWhileActive = await enrollmentService.GetUserCoursesAsync(employee.Id);
+        myCoursesWhileActive.Should().ContainSingle(c => c.CourseId == bundle.Course.Id && c.IsProAccess);
 
         var playbackWhileActive = await videoService.GetAuthorizedPlaybackAsync(employee.Id, bundle.VideoId);
         playbackWhileActive.VideoId.Should().Be(bundle.VideoId);
@@ -797,10 +800,15 @@ public class OrganizationLicensingTests
         await orgService.AddMemberAsync(hrSelected.Id, new AddOrganizationMemberDto { OrganizationId = selectedOrg.Id, Email = empSelected.Email });
         await orgService.AddMemberAsync(hrAll.Id, new AddOrganizationMemberDto { OrganizationId = allOrg.Id, Email = empAll.Email });
 
-        // SelectedCourses employee: ONLY Course A
+        // SelectedCourses employee: ONLY Course A (once started; never auto-added before starting)
         (await courseAccessService.HasCourseAccessAsync(empSelected.Id, courseA.Course.Id)).Should().BeTrue();
         (await courseAccessService.HasCourseAccessAsync(empSelected.Id, courseB.Course.Id)).Should().BeFalse();
         (await courseAccessService.HasCourseAccessAsync(empSelected.Id, courseDraft.Course.Id)).Should().BeFalse();
+
+        (await enrollmentService.GetUserCoursesAsync(empSelected.Id)).Should().BeEmpty();
+        (await enrollmentService.EnrollUserAsync(empSelected.Id, courseA.Course.Id)).Should().BeTrue();
+        await FluentActions.Invoking(() => enrollmentService.EnrollUserAsync(empSelected.Id, courseB.Course.Id))
+            .Should().ThrowAsync<UnauthorizedAccessException>();
 
         var selectedCoursesList = await enrollmentService.GetUserCoursesAsync(empSelected.Id);
         selectedCoursesList.Select(c => c.CourseId).Should().BeEquivalentTo(new[] { courseA.Course.Id });
@@ -810,9 +818,13 @@ public class OrganizationLicensingTests
         await FluentActions.Invoking(() => quizService.GetQuizByLessonIdAsync(courseB.Lesson.Id, empSelected.Id))
             .Should().ThrowAsync<UnauthorizedAccessException>();
 
-        // AllCourses employee: all published & approved courses (A & B), never draft C
+        // AllCourses employee: can start published & approved courses (A & B), never draft C, and unstarted courses don't auto-appear
         (await courseAccessService.HasCourseAccessAsync(empAll.Id, courseA.Course.Id)).Should().BeTrue();
         (await courseAccessService.HasCourseAccessAsync(empAll.Id, courseB.Course.Id)).Should().BeTrue();
+
+        (await enrollmentService.GetUserCoursesAsync(empAll.Id)).Should().BeEmpty();
+        (await enrollmentService.EnrollUserAsync(empAll.Id, courseA.Course.Id)).Should().BeTrue();
+        (await enrollmentService.EnrollUserAsync(empAll.Id, courseB.Course.Id)).Should().BeTrue();
 
         var allCoursesList = await enrollmentService.GetUserCoursesAsync(empAll.Id);
         allCoursesList.Select(c => c.CourseId).Should().BeEquivalentTo(new[] { courseA.Course.Id, courseB.Course.Id });

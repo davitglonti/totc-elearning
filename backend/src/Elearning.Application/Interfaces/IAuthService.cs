@@ -17,4 +17,5 @@ public interface IAuthService
     Task ResetPasswordAsync(ResetPasswordDto dto);
     Task<AuthResponseDto> VerifyEmailAsync(VerifyEmailDto dto);
     Task ResendVerificationEmailAsync(ResendVerificationEmailDto dto);
+    Task<ReferralValidationDto> ValidateReferralCodeAsync(string code);
 }

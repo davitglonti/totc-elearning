@@ -21,6 +21,7 @@ public class ElearningDbContext : DbContext
     public DbSet<Section> Sections => Set<Section>();
     public DbSet<Lesson> Lessons => Set<Lesson>();
     public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+    public DbSet<UserCourseStart> UserCourseStarts => Set<UserCourseStart>();
     public DbSet<LessonProgress> LessonProgresses => Set<LessonProgress>();
     public DbSet<LessonRating> LessonRatings => Set<LessonRating>();
     public DbSet<LessonNote> LessonNotes => Set<LessonNote>();
@@ -79,6 +80,10 @@ public class ElearningDbContext : DbContext
             entity.HasIndex(u => u.PasswordResetTokenHash);
             entity.Property(u => u.EmailVerificationTokenHash).HasMaxLength(128);
             entity.HasIndex(u => u.EmailVerificationTokenHash);
+            entity.Property(u => u.ReferralCode).HasMaxLength(32);
+            entity.HasIndex(u => u.ReferralCode).IsUnique();
+            entity.Property(u => u.ReferredByCode).HasMaxLength(32);
+            entity.HasIndex(u => u.ReferredByUserId);
             entity.Property(u => u.WeeklyGoalMinutes).HasDefaultValue(300);
             entity.Property(u => u.TimezoneOffsetMinutes).HasDefaultValue(240);
             entity.Property(u => u.DefaultPlaybackSpeed).HasDefaultValue(1.0);
@@ -154,6 +159,22 @@ public class ElearningDbContext : DbContext
             entity.HasOne(e => e.Course)
                   .WithMany(c => c.Enrollments)
                   .HasForeignKey(e => e.CourseId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // UserCourseStart relationships (tracks Pro/B2B explicitly started courses without granting permanent access)
+        modelBuilder.Entity<UserCourseStart>(entity =>
+        {
+            entity.HasIndex(s => new { s.UserId, s.CourseId }).IsUnique();
+
+            entity.HasOne(s => s.User)
+                  .WithMany()
+                  .HasForeignKey(s => s.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(s => s.Course)
+                  .WithMany()
+                  .HasForeignKey(s => s.CourseId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
 

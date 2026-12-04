@@ -123,6 +123,8 @@ public static class SeedData
             await context.SaveChangesAsync();
         }
 
+        await BackfillReferralCodesAsync(context);
+
         // 3. Demo instructor and student accounts (Lina, Marcus, Sophia, Gloria, Davit) and demo courses are ONLY seeded in Development
         if (!isDev)
         {
@@ -738,6 +740,37 @@ public static class SeedData
         };
 
         context.SiteSettings.AddRange(settings);
+        await context.SaveChangesAsync();
+    }
+
+    public static async Task BackfillReferralCodesAsync(ElearningDbContext context)
+    {
+        var usersWithoutCode = await context.Users
+            .IgnoreQueryFilters()
+            .Where(u => u.ReferralCode == null || u.ReferralCode == string.Empty)
+            .ToListAsync();
+
+        if (usersWithoutCode.Count == 0) return;
+
+        var existingCodes = new HashSet<string>(
+            await context.Users
+                .IgnoreQueryFilters()
+                .Where(u => u.ReferralCode != null && u.ReferralCode != string.Empty)
+                .Select(u => u.ReferralCode!)
+                .ToListAsync(),
+            StringComparer.OrdinalIgnoreCase);
+
+        foreach (var user in usersWithoutCode)
+        {
+            var candidate = user.Id.ToString("N")[..8].ToUpperInvariant();
+            while (existingCodes.Contains(candidate))
+            {
+                candidate = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+            }
+            user.ReferralCode = candidate;
+            existingCodes.Add(candidate);
+        }
+
         await context.SaveChangesAsync();
     }
 }

@@ -3,7 +3,8 @@ import {
   Play, CheckCircle, Clock, BookOpen, Award, ArrowRight, 
   Search, Filter, Sparkles, TrendingUp, AlertCircle, Compass,
   Trophy, GraduationCap, Printer, Copy, CheckCheck, X,
-  Receipt, ShieldCheck, FileDown, CheckSquare, XCircle, Settings
+  Receipt, ShieldCheck, FileDown, CheckSquare, XCircle, Settings,
+  Bot, Gift
 } from 'lucide-react';
 import { api, getCertificateDownloadUrl } from '../services/api';
 
@@ -25,6 +26,8 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [copiedCertLink, setCopiedCertLink] = useState(false);
+  const [copiedRefCode, setCopiedRefCode] = useState(false);
+  const [copiedRefLink, setCopiedRefLink] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeTab, setActiveTab] = useState('all'); // 'all', 'in-progress', 'completed', 'certificates', 'orders'
@@ -204,6 +207,18 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                 </div>
               )}
 
+              {currentUser?.hasAiSubscription && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-[#006C49] text-xs font-black tracking-wide uppercase shadow-sm border border-emerald-200">
+                  <Bot className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    AI გამოწერა აქტიურია
+                    {currentUser?.aiSubscriptionExpiresAt
+                      ? ` (${new Date(currentUser.aiSubscriptionExpiresAt).toLocaleDateString('ka-GE', { month: 'short', day: 'numeric' })}-მდე)`
+                      : ''}
+                  </span>
+                </div>
+              )}
+
               {(watchStats?.mostWatchedCourseTitle || watchStats?.MostWatchedCourseTitle || watchStats?.mostActiveCourseTitle || watchStats?.MostActiveCourseTitle) && (
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-totc-teal text-xs font-bold tracking-wide border border-[#C7C4D8]/60 shadow-2xs">
                   <span className="text-totc-gray">ყველაზე აქტიური კურსი:</span>
@@ -241,14 +256,14 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
           </div>
         </div>
 
-        {/* 4 Learning Metrics Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-8">
+        {/* 4 Learning Metrics Cards (1 per row on mobile, 2 on tablet, 4 on desktop) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-8">
           <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5 sm:gap-4">
             <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#EEF2FF] flex items-center justify-center text-[#4F46E5] shrink-0">
               <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold text-[#777587] uppercase tracking-wider truncate">ჩემი კურსები</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-[#777587] uppercase tracking-wider leading-snug">ჩემი კურსები</p>
               <h3 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] mt-0.5">{totalEnrolled}</h3>
             </div>
           </div>
@@ -257,9 +272,9 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500 shrink-0">
               <Clock className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold text-[#777587] uppercase tracking-wider truncate">სასწავლო დრო</p>
-              <h3 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] mt-0.5 whitespace-nowrap">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-[#777587] uppercase tracking-wider leading-snug">სასწავლო დრო</p>
+              <h3 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] mt-0.5">
                 {watchStats
                   ? formatWatchedTime(watchStats.totalWatchSeconds ?? watchStats.TotalWatchSeconds ?? 0)
                   : `${estimatedHours} სთ`}
@@ -271,8 +286,8 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-[#006C49] shrink-0">
               <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold text-[#777587] uppercase tracking-wider truncate">გავლილი ლექციები</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-[#777587] uppercase tracking-wider leading-snug">გავლილი ლექციები</p>
               <h3 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] mt-0.5">{totalCompletedLessons}</h3>
             </div>
           </div>
@@ -289,8 +304,8 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-50 group-hover:bg-purple-100 flex items-center justify-center text-purple-600 shrink-0 transition-colors">
               <Award className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
-            <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold text-[#777587] uppercase tracking-wider truncate">სერტიფიკატები</p>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-[#777587] uppercase tracking-wider leading-snug">სერტიფიკატები</p>
               <h3 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] mt-0.5">{certificates.length || completedCount}</h3>
             </div>
           </div>
@@ -900,7 +915,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                   ) : course.isProAccess ? (
                     <div className="absolute top-4 right-4 px-3 py-1 rounded-full bg-amber-500 text-white font-bold text-[11px] shadow-md flex items-center gap-1">
                       <Sparkles className="w-3 h-3" />
-                      Pro წვდომა
+                      {currentUser?.hasActiveOrganizationAccess && !currentUser?.isSubscribed ? 'B2B წვდომა' : 'Pro წვდომა'}
                     </div>
                   ) : null}
                 </div>
@@ -1168,32 +1183,107 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </div>
 
             {/* Referral Invite Widget */}
-            <div className="bg-[#F2F3FF] rounded-2xl p-5 border border-[#E2E8F0] space-y-3">
-              <h4 className="font-bold text-sm text-[#131B2E]">მოიწვიე კოლეგა ან მეგობარი</h4>
-              <p className="text-xs text-[#464555] leading-relaxed">
-                გაუზიარე რეფერალური ბმული და ორივე მიიღებთ ბონუს წვდომას TOTC Pro-ზე.
-              </p>
-              <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-[#E2E8F0]">
-                <input
-                  type="text"
-                  readOnly
-                  value={`https://totc.ge/ref/${(currentUser?.id || 'pro').toString().slice(0, 8)}`}
-                  className="flex-1 bg-transparent px-2 text-xs text-[#464555] font-mono outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard?.writeText(`https://totc.ge/ref/${(currentUser?.id || 'pro').toString().slice(0, 8)}`);
-                    setCopiedCertLink(true);
-                    setTimeout(() => setCopiedCertLink(false), 2000);
-                  }}
-                  className="p-2 rounded-lg bg-[#4F46E5] text-white hover:bg-[#3525CD] cursor-pointer"
-                  title="კოპირება"
-                >
-                  {copiedCertLink ? <CheckCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
+            {(() => {
+              const referralCode = (
+                currentUser?.referralCode ||
+                (currentUser?.id ? String(currentUser.id).replace(/-/g, '').slice(0, 8).toUpperCase() : 'TOTCPRO1')
+              );
+              const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://totc.ge';
+              const referralLink = `${originUrl}/ref/${referralCode}`;
+              const successfulRefs = Number(currentUser?.successfulReferralsCount || 0);
+
+              return (
+                <div className="bg-[#F2F3FF] rounded-2xl p-5 border border-[#E2E8F0] space-y-3.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-xl bg-[#4F46E5]/10 text-[#4F46E5] flex items-center justify-center shrink-0">
+                        <Gift className="w-4 h-4" />
+                      </div>
+                      <h4 className="font-bold text-sm text-[#131B2E]">მოიწვიე კოლეგა ან მეგობარი</h4>
+                    </div>
+                    {successfulRefs > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-[#006C49] text-[10px] font-bold whitespace-nowrap">
+                        +{successfulRefs} თვე AI
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-xs text-[#464555] leading-relaxed">
+                    გაუზიარე რეფერალური კოდი ან ბმული — თუ მოწვეული მეგობარი <strong className="text-[#131B2E]">Pro პაკეტს</strong> შეიძენს, ორივე მიიღებთ <strong className="text-[#006C49]">1-თვიან უფასო AI გამოწერას</strong>.
+                  </p>
+
+                  {currentUser?.hasPendingReferralBonus && (
+                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-[#006C49] font-semibold space-y-1.5">
+                      <p>🎁 მოწვევის ბონუსი აქტიურია: Pro პაკეტის შეძენისას მიიღებთ 1-თვიან უფასო AI გამოწერას!</p>
+                      <button
+                        type="button"
+                        onClick={() => setActivePage('membership')}
+                        className="text-[#3525CD] font-bold hover:underline cursor-pointer"
+                      >
+                        Pro პაკეტის ნახვა →
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Referral Code Box */}
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-bold text-[#464555] uppercase tracking-wider block">
+                      თქვენი რეფერალური კოდი
+                    </span>
+                    <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-[#E2E8F0]">
+                      <input
+                        type="text"
+                        readOnly
+                        value={referralCode}
+                        aria-label="რეფერალური კოდი"
+                        className="flex-1 min-w-0 bg-transparent px-2.5 text-sm font-bold tracking-widest text-[#3525CD] font-mono outline-none select-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(referralCode);
+                          setCopiedRefCode(true);
+                          setTimeout(() => setCopiedRefCode(false), 2000);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-[#EEF2FF] hover:bg-[#4F46E5] text-[#3525CD] hover:text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+                        title="რეფერალური კოდის კოპირება"
+                      >
+                        {copiedRefCode ? <CheckCheck className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copiedRefCode ? 'დაკოპირდა' : 'კოდი'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Referral Link Box */}
+                  <div className="space-y-1">
+                    <span className="text-[11px] font-bold text-[#464555] uppercase tracking-wider block">
+                      რეფერალური ბმული
+                    </span>
+                    <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-[#E2E8F0]">
+                      <input
+                        type="text"
+                        readOnly
+                        value={referralLink}
+                        aria-label="რეფერალური ბმული"
+                        className="flex-1 min-w-0 bg-transparent px-2 text-xs text-[#464555] font-mono outline-none select-all"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(referralLink);
+                          setCopiedRefLink(true);
+                          setTimeout(() => setCopiedRefLink(false), 2000);
+                        }}
+                        className="p-2 rounded-lg bg-[#4F46E5] text-white hover:bg-[#3525CD] shrink-0 cursor-pointer"
+                        title="ბმულის კოპირება"
+                      >
+                        {copiedRefLink ? <CheckCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
 

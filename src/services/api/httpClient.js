@@ -72,7 +72,7 @@ export async function request(endpoint, options = {}) {
       localStorage.removeItem('totc_user');
       window.dispatchEvent(new Event('totc-auth-changed'));
     }
-    const errorMsg = data.message || data.error || `HTTP ${response.status}: Request failed.`;
+    const errorMsg = data.message || data.detail || data.error || `HTTP ${response.status}: Request failed.`;
     throw new Error(errorMsg);
   }
 

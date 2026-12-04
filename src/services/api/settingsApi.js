@@ -55,6 +55,9 @@ export const subscriptionsApi = {
 
     if (result.user) {
       localStorage.setItem('totc_user', JSON.stringify(result.user));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('totc-auth-changed'));
+      }
     }
     return result;
   },

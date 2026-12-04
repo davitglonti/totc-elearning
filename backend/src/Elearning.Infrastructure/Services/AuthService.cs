@@ -80,6 +80,22 @@ public class AuthService : IAuthService
             throw new InvalidOperationException("A user with this email address already exists.");
         }
 
+        User? referrer = null;
+        string? normalizedRefCode = null;
+        if (!string.IsNullOrWhiteSpace(dto.ReferralCode))
+        {
+            normalizedRefCode = dto.ReferralCode.Trim().ToUpperInvariant();
+            referrer = await FindReferrerByCodeAsync(normalizedRefCode);
+            if (referrer == null)
+            {
+                throw new InvalidOperationException("მითითებული რეფერალური კოდი არასწორია ან ვერ მოიძებნა.");
+            }
+            if (string.Equals(referrer.Email, dto.Email.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("საკუთარი რეფერალური კოდის გამოყენება შეუძლებელია.");
+            }
+        }
+
         var defaultAvatar = "/assets/testimonial_avatar.png";
         var requireVerification = IsEmailVerificationRequired();
 
@@ -93,8 +109,12 @@ public class AuthService : IAuthService
             verificationHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rawVerificationToken))).ToLowerInvariant();
         }
 
+        var userId = Guid.NewGuid();
+        var referralCode = await GenerateUniqueReferralCodeAsync(userId);
+
         var user = new User
         {
+            Id = userId,
             FullName = dto.FullName.Trim(),
             Email = dto.Email.Trim().ToLower(),
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
@@ -105,6 +125,9 @@ public class AuthService : IAuthService
             Education = null,
             Experience = null,
             Website = dto.Website?.Trim(),
+            ReferralCode = referralCode,
+            ReferredByUserId = referrer?.Id,
+            ReferredByCode = referrer?.ReferralCode ?? normalizedRefCode,
             IsEmailVerified = !requireVerification,
             EmailVerificationTokenHash = verificationHash,
             EmailVerificationTokenExpiresAt = requireVerification ? DateTime.UtcNow.AddHours(24) : null
@@ -158,6 +181,7 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException("გთხოვთ ჯერ დაადასტუროთ თქვენი ელ-ფოსტა. შეამოწმეთ შემოსული წერილები ან მოითხოვეთ ახალი ბმული.");
         }
 
+        await EnsureUserReferralCodeAsync(user);
         await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
 
         var token = _tokenService.GenerateToken(user);
@@ -273,8 +297,24 @@ public class AuthService : IAuthService
             // Public registration via Google ALWAYS creates Student accounts
             var defaultAvatar = "/assets/testimonial_avatar.png";
 
+            User? referrer = null;
+            string? normalizedRefCode = null;
+            if (!string.IsNullOrWhiteSpace(dto.ReferralCode))
+            {
+                normalizedRefCode = dto.ReferralCode.Trim().ToUpperInvariant();
+                referrer = await FindReferrerByCodeAsync(normalizedRefCode);
+                if (referrer == null)
+                {
+                    throw new InvalidOperationException("მითითებული რეფერალური კოდი არასწორია ან ვერ მოიძებნა.");
+                }
+            }
+
+            var newUserId = Guid.NewGuid();
+            var referralCode = await GenerateUniqueReferralCodeAsync(newUserId);
+
             user = new User
             {
+                Id = newUserId,
                 FullName = verifiedFullName,
                 Email = verifiedEmail,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString("N")),
@@ -284,6 +324,9 @@ public class AuthService : IAuthService
                 Bio = null,
                 Education = null,
                 Experience = null,
+                ReferralCode = referralCode,
+                ReferredByUserId = referrer?.Id,
+                ReferredByCode = referrer?.ReferralCode ?? normalizedRefCode,
                 IsEmailVerified = true
             };
 
@@ -313,6 +356,7 @@ public class AuthService : IAuthService
             }
         }
 
+        await EnsureUserReferralCodeAsync(user);
         await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
 
         var token = _tokenService.GenerateToken(user);
@@ -331,6 +375,7 @@ public class AuthService : IAuthService
             throw new KeyNotFoundException("User profile not found.");
         }
 
+        await EnsureUserReferralCodeAsync(user);
         return await MapToProfileAsync(user);
     }
 
@@ -638,6 +683,7 @@ public class AuthService : IAuthService
         user.EmailVerificationTokenExpiresAt = null;
         user.UpdatedAt = DateTime.UtcNow;
 
+        await EnsureUserReferralCodeAsync(user, saveImmediately: false);
         await _context.SaveChangesAsync();
         await LinkPendingOrganizationInvitesAsync(user, null);
 
@@ -786,6 +832,10 @@ public class AuthService : IAuthService
             .Select(m => m.Organization!)
             .FirstOrDefault();
 
+        var successfulReferralsCount = await _context.Users
+            .AsNoTracking()
+            .CountAsync(u => u.ReferredByUserId == user.Id && u.ReferralRewardClaimed);
+
         return new UserProfileDto
         {
             Id = user.Id,
@@ -804,6 +854,10 @@ public class AuthService : IAuthService
             HasAiSubscription = user.HasAiSubscription && (user.AiSubscriptionExpiresAt == null || user.AiSubscriptionExpiresAt > now),
             AiSubscriptionPlan = user.AiSubscriptionPlan,
             AiSubscriptionExpiresAt = user.AiSubscriptionExpiresAt,
+            ReferralCode = user.ReferralCode,
+            HasPendingReferralBonus = user.ReferredByUserId.HasValue && !user.ReferralRewardClaimed,
+            ReferralRewardClaimed = user.ReferralRewardClaimed,
+            SuccessfulReferralsCount = successfulReferralsCount,
             CreatedAt = user.CreatedAt,
             IsOrgAdmin = managedOrganizations.Count > 0,
             HasActiveOrganizationAccess = activeCourseOrg != null,
@@ -817,6 +871,79 @@ public class AuthService : IAuthService
             WeeklyGoalReminderEnabled = user.WeeklyGoalReminderEnabled,
             CourseUpdatesEnabled = user.CourseUpdatesEnabled
         };
+    }
+
+    public async Task<ReferralValidationDto> ValidateReferralCodeAsync(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            return new ReferralValidationDto { Valid = false, Code = string.Empty };
+        }
+
+        var normalized = code.Trim().ToUpperInvariant();
+        var referrer = await FindReferrerByCodeAsync(normalized);
+        if (referrer == null)
+        {
+            return new ReferralValidationDto { Valid = false, Code = normalized };
+        }
+
+        var firstName = (referrer.FullName ?? string.Empty).Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        return new ReferralValidationDto
+        {
+            Valid = true,
+            Code = referrer.ReferralCode ?? normalized,
+            ReferrerName = firstName
+        };
+    }
+
+    private async Task<User?> FindReferrerByCodeAsync(string normalizedCode)
+    {
+        var referrer = await _context.Users
+            .FirstOrDefaultAsync(u => u.ReferralCode != null && u.ReferralCode.ToUpper() == normalizedCode);
+
+        if (referrer != null) return referrer;
+
+        // Backward-compatibility fallback for users whose ReferralCode has not yet been backfilled from GUID prefix
+        if (normalizedCode.Length == 8)
+        {
+            var candidates = await _context.Users
+                .Where(u => u.ReferralCode == null || u.ReferralCode == string.Empty)
+                .ToListAsync();
+
+            var matched = candidates
+                .Where(u => u.Id.ToString("N").StartsWith(normalizedCode, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            if (matched.Count == 1)
+            {
+                await EnsureUserReferralCodeAsync(matched[0]);
+                return matched[0];
+            }
+        }
+
+        return null;
+    }
+
+    private async Task<string> GenerateUniqueReferralCodeAsync(Guid userId)
+    {
+        var candidate = userId.ToString("N")[..8].ToUpperInvariant();
+        while (await _context.Users.IgnoreQueryFilters().AnyAsync(u => u.ReferralCode == candidate && u.Id != userId))
+        {
+            candidate = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+        }
+        return candidate;
+    }
+
+    private async Task EnsureUserReferralCodeAsync(User user, bool saveImmediately = true)
+    {
+        if (!string.IsNullOrWhiteSpace(user.ReferralCode))
+            return;
+
+        user.ReferralCode = await GenerateUniqueReferralCodeAsync(user.Id);
+        if (saveImmediately)
+        {
+            await _context.SaveChangesAsync();
+        }
     }
 
     private static DateTime EnsureUtc(DateTime value)

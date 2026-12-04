@@ -137,6 +137,25 @@ public class SubscriptionService : ISubscriptionService
         // Block direct unpaid self-activation: mandate verified payment session
         if (string.IsNullOrWhiteSpace(dto.PaymentSessionId))
         {
+            string? pendingReferralCode = null;
+            if (!string.IsNullOrWhiteSpace(dto.ReferralCode))
+            {
+                pendingReferralCode = dto.ReferralCode.Trim().ToUpperInvariant();
+                var referrerCheck = await FindReferrerByCodeAsync(pendingReferralCode);
+                if (referrerCheck == null)
+                {
+                    throw new InvalidOperationException("მითითებული რეფერალური კოდი არასწორია ან ვერ მოიძებნა.");
+                }
+                if (referrerCheck.Id == user.Id)
+                {
+                    throw new InvalidOperationException("საკუთარი რეფერალური კოდის გამოყენება შეუძლებელია.");
+                }
+                if (user.ReferralRewardClaimed)
+                {
+                    throw new InvalidOperationException("თქვენ უკვე ისარგებლეთ რეფერალური ბონუსით.");
+                }
+            }
+
             var pendingTransactionId = $"sub_{Guid.NewGuid():N}";
             var pendingOrder = new Order
             {
@@ -145,6 +164,7 @@ public class SubscriptionService : ISubscriptionService
                 OrderType = "Subscription",
                 SubscriptionPlan = plan,
                 BillingCycle = normalizedCycle,
+                ReferralCode = pendingReferralCode,
                 Amount = expectedAmount,
                 Currency = currency,
                 PaymentStatus = PaymentStatus.Pending,
@@ -153,13 +173,6 @@ public class SubscriptionService : ISubscriptionService
             };
             _context.Orders.Add(pendingOrder);
             await _context.SaveChangesAsync();
-
-        await _notificationService.NotifyUserAsync(
-            user.Id,
-            NotificationType.Payment,
-            "გამოწერა გააქტიურდა",
-            $"თქვენი «{plan}» გამოწერა ({(isAnnual ? "წლიური" : "ყოველთვიური")}) წარმატებით გააქტიურდა.",
-            targetPage: "membership");
 
             throw new SubscriptionPaymentRequiredException(
                 "Direct subscription self-activation without payment is prohibited. Please complete payment via checkout session.",
@@ -205,6 +218,7 @@ public class SubscriptionService : ISubscriptionService
         var now = DateTime.UtcNow;
         var expiresAt = now.AddMonths(isAnnual ? 12 : 1);
         var isAiAddonOnly = string.Equals(plan, "AiAddon", StringComparison.OrdinalIgnoreCase);
+        var isProPackage = string.Equals(plan, "Pro", StringComparison.OrdinalIgnoreCase) || string.Equals(plan, "ProAI", StringComparison.OrdinalIgnoreCase);
         var includesAi = isAiAddonOnly || string.Equals(plan, "ProAI", StringComparison.OrdinalIgnoreCase);
 
         // 1. Mark order fulfilled atomically and update user subscription state
@@ -218,9 +232,70 @@ public class SubscriptionService : ISubscriptionService
         }
         if (includesAi)
         {
+            var aiBase = (user.HasAiSubscription && user.AiSubscriptionExpiresAt.HasValue && user.AiSubscriptionExpiresAt.Value > now)
+                ? user.AiSubscriptionExpiresAt.Value
+                : now;
             user.HasAiSubscription = true;
             user.AiSubscriptionPlan = plan;
-            user.AiSubscriptionExpiresAt = expiresAt;
+            user.AiSubscriptionExpiresAt = aiBase.AddMonths(isAnnual ? 12 : 1);
+        }
+
+        if (string.IsNullOrWhiteSpace(user.ReferralCode))
+        {
+            user.ReferralCode = await GenerateUniqueReferralCodeAsync(user.Id);
+        }
+
+        // 1b. Referral reward: if user purchases a Pro package (Pro or ProAI) and was referred (via signup or checkout code),
+        // grant BOTH the buyer and the referrer 1 month of AI subscription (one-time per referred user).
+        User? referrerUser = null;
+        var referralBonusGranted = false;
+        string? referralBonusMessage = null;
+
+        if (isProPackage && !user.ReferralRewardClaimed)
+        {
+            if (user.ReferredByUserId.HasValue)
+            {
+                referrerUser = await _context.Users.FindAsync(user.ReferredByUserId.Value);
+            }
+            else
+            {
+                var candidateCode = !string.IsNullOrWhiteSpace(dto.ReferralCode) ? dto.ReferralCode : paidOrder.ReferralCode;
+                if (!string.IsNullOrWhiteSpace(candidateCode))
+                {
+                    var hasPriorProOrder = await _context.Orders.AnyAsync(o =>
+                        o.UserId == user.Id &&
+                        o.Id != paidOrder.Id &&
+                        o.OrderType == "Subscription" &&
+                        o.FulfilledAt != null &&
+                        (o.SubscriptionPlan == "Pro" || o.SubscriptionPlan == "ProAI"));
+
+                    if (!hasPriorProOrder)
+                    {
+                        var foundReferrer = await FindReferrerByCodeAsync(candidateCode.Trim().ToUpperInvariant());
+                        if (foundReferrer != null && foundReferrer.Id != user.Id)
+                        {
+                            referrerUser = foundReferrer;
+                            user.ReferredByUserId = foundReferrer.Id;
+                            user.ReferredByCode = foundReferrer.ReferralCode ?? candidateCode.Trim().ToUpperInvariant();
+                        }
+                    }
+                }
+            }
+
+            if (referrerUser != null && referrerUser.Id != user.Id)
+            {
+                GrantReferralAiMonth(user, now);
+                GrantReferralAiMonth(referrerUser, now);
+                if (string.IsNullOrWhiteSpace(referrerUser.ReferralCode))
+                {
+                    referrerUser.ReferralCode = await GenerateUniqueReferralCodeAsync(referrerUser.Id);
+                }
+
+                user.ReferralRewardClaimed = true;
+                user.ReferralRewardGrantedAt = now;
+                referralBonusGranted = true;
+                referralBonusMessage = "🎁 რეფერალური ბონუსი გააქტიურდა! თქვენც და მომწვევსაც მიიღეთ 1-თვიანი უფასო AI გამოწერა.";
+            }
         }
 
         // 2. Count published courses for feedback
@@ -235,6 +310,23 @@ public class SubscriptionService : ISubscriptionService
             "გამოწერა გააქტიურდა",
             $"თქვენი «{plan}» გამოწერა ({(isAnnual ? "წლიური" : "ყოველთვიური")}) წარმატებით გააქტიურდა.",
             targetPage: "membership");
+
+        if (referralBonusGranted && referrerUser != null)
+        {
+            await _notificationService.NotifyUserAsync(
+                user.Id,
+                NotificationType.Payment,
+                "🎁 რეფერალური 1-თვიანი AI ბონუსი",
+                "რეფერალური პროგრამით გადმოგეცათ 1-თვიანი უფასო AI გამოწერა!",
+                targetPage: "dashboard");
+
+            await _notificationService.NotifyUserAsync(
+                referrerUser.Id,
+                NotificationType.Payment,
+                "🎁 რეფერალური ბონუსი: +1 თვე AI გამოწერა",
+                $"თქვენს მიერ მოწვეულმა მომხმარებელმა ({user.FullName}) შეიძინა Pro პაკეტი — ორივეს გაგიაქტიურდათ 1-თვიანი უფასო AI გამოწერა!",
+                targetPage: "dashboard");
+        }
 
         var hasActiveCourseSub = user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > now);
         var hasActiveAiSub = user.HasAiSubscription && (user.AiSubscriptionExpiresAt == null || user.AiSubscriptionExpiresAt > now);
@@ -274,6 +366,10 @@ public class SubscriptionService : ISubscriptionService
             .Select(m => m.Organization!)
             .FirstOrDefault();
 
+        var successfulReferralsCount = await _context.Users
+            .AsNoTracking()
+            .CountAsync(u => u.ReferredByUserId == user.Id && u.ReferralRewardClaimed);
+
         var userProfile = new UserProfileDto
         {
             Id = user.Id,
@@ -288,6 +384,10 @@ public class SubscriptionService : ISubscriptionService
             HasAiSubscription = hasActiveAiSub,
             AiSubscriptionPlan = user.AiSubscriptionPlan,
             AiSubscriptionExpiresAt = user.AiSubscriptionExpiresAt,
+            ReferralCode = user.ReferralCode,
+            HasPendingReferralBonus = user.ReferredByUserId.HasValue && !user.ReferralRewardClaimed,
+            ReferralRewardClaimed = user.ReferralRewardClaimed,
+            SuccessfulReferralsCount = successfulReferralsCount,
             IsOrgAdmin = managedOrganizations.Count > 0,
             HasActiveOrganizationAccess = activeCourseOrg != null,
             ActiveOrganizationName = activeCourseOrg?.Name,
@@ -304,8 +404,73 @@ public class SubscriptionService : ISubscriptionService
             Plan = plan,
             ExpiresAt = expiresAt,
             User = userProfile,
-            UnlockedCoursesCount = isAiAddonOnly ? 0 : publishedCoursesCount
+            UnlockedCoursesCount = isAiAddonOnly ? 0 : publishedCoursesCount,
+            ReferralBonusGranted = referralBonusGranted,
+            ReferralBonusMessage = referralBonusMessage
         };
+    }
+
+    private static void GrantReferralAiMonth(User targetUser, DateTime now)
+    {
+        var wasAlreadyActive = targetUser.HasAiSubscription
+            && (targetUser.AiSubscriptionExpiresAt == null || targetUser.AiSubscriptionExpiresAt > now);
+
+        if (wasAlreadyActive && targetUser.AiSubscriptionExpiresAt == null)
+        {
+            return;
+        }
+
+        var baseDate = (wasAlreadyActive && targetUser.AiSubscriptionExpiresAt.HasValue)
+            ? targetUser.AiSubscriptionExpiresAt.Value
+            : now;
+
+        targetUser.HasAiSubscription = true;
+        if (string.IsNullOrWhiteSpace(targetUser.AiSubscriptionPlan) ||
+            string.Equals(targetUser.AiSubscriptionPlan, "None", StringComparison.OrdinalIgnoreCase))
+        {
+            targetUser.AiSubscriptionPlan = "ReferralAI";
+        }
+        targetUser.AiSubscriptionExpiresAt = baseDate.AddMonths(1);
+    }
+
+    private async Task<User?> FindReferrerByCodeAsync(string normalizedCode)
+    {
+        var referrer = await _context.Users
+            .FirstOrDefaultAsync(u => u.ReferralCode != null && u.ReferralCode.ToUpper() == normalizedCode);
+
+        if (referrer != null) return referrer;
+
+        if (normalizedCode.Length == 8)
+        {
+            var candidates = await _context.Users
+                .Where(u => u.ReferralCode == null || u.ReferralCode == string.Empty)
+                .ToListAsync();
+
+            var matched = candidates
+                .Where(u => u.Id.ToString("N").StartsWith(normalizedCode, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            if (matched.Count == 1)
+            {
+                if (string.IsNullOrWhiteSpace(matched[0].ReferralCode))
+                {
+                    matched[0].ReferralCode = await GenerateUniqueReferralCodeAsync(matched[0].Id);
+                }
+                return matched[0];
+            }
+        }
+
+        return null;
+    }
+
+    private async Task<string> GenerateUniqueReferralCodeAsync(Guid userId)
+    {
+        var candidate = userId.ToString("N")[..8].ToUpperInvariant();
+        while (await _context.Users.IgnoreQueryFilters().AnyAsync(u => u.ReferralCode == candidate && u.Id != userId))
+        {
+            candidate = Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+        }
+        return candidate;
     }
 
     public async Task<bool> CancelSubscriptionAsync(Guid userId)

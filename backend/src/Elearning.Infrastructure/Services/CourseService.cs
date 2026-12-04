@@ -35,7 +35,7 @@ public class CourseService : ICourseService
     public async Task<PagedResult<CourseDto>> GetCoursesAsync(CourseFilterParams filter)
     {
         var cacheVersion = _cache?.GetOrCreate(CatalogCacheVersionKey, _ => Guid.NewGuid().ToString("N")) ?? "0";
-        var cacheKey = $"catalog_{cacheVersion}_{filter.Category}_{filter.Level}_{filter.SortBy}_{filter.Page}_{filter.PageSize}_{filter.Search}";
+        var cacheKey = $"catalog_{cacheVersion}_{filter.Category}_{filter.Level}_{filter.MinPrice}_{filter.MaxPrice}_{filter.MinRating}_{filter.Duration}_{filter.PopularOnly}_{filter.SortBy}_{filter.Page}_{filter.PageSize}_{filter.Search}";
         if (_cache != null && _cache.TryGetValue(cacheKey, out PagedResult<CourseDto>? cached) && cached != null)
         {
             return cached;
@@ -73,6 +73,36 @@ public class CourseService : ICourseService
         if (filter.MaxPrice.HasValue)
             baseQuery = baseQuery.Where(c => c.Price <= filter.MaxPrice.Value);
 
+        // Rating filter (matches AverageRating calculation: 5.0 default when no reviews)
+        if (filter.MinRating.HasValue && filter.MinRating.Value > 0)
+        {
+            var minRating = filter.MinRating.Value;
+            baseQuery = baseQuery.Where(c =>
+                (!c.Reviews.Any() && 5.0 >= minRating) ||
+                (c.Reviews.Any() && c.Reviews.Average(r => (double)r.Rating) >= minRating));
+        }
+
+        // Duration bucket filter (total duration across sections & lessons in minutes)
+        if (!string.IsNullOrWhiteSpace(filter.Duration))
+        {
+            var durationKey = filter.Duration.Trim().ToLowerInvariant();
+            baseQuery = durationKey switch
+            {
+                "short" => baseQuery.Where(c => (c.Sections.SelectMany(s => s.Lessons).Sum(l => (int?)l.DurationMinutes) ?? 0) <= 300),
+                "medium" => baseQuery.Where(c =>
+                    (c.Sections.SelectMany(s => s.Lessons).Sum(l => (int?)l.DurationMinutes) ?? 0) > 300 &&
+                    (c.Sections.SelectMany(s => s.Lessons).Sum(l => (int?)l.DurationMinutes) ?? 0) <= 1200),
+                "long" => baseQuery.Where(c => (c.Sections.SelectMany(s => s.Lessons).Sum(l => (int?)l.DurationMinutes) ?? 0) > 1200),
+                _ => baseQuery
+            };
+        }
+
+        // Popular / Bestseller filter
+        if (filter.PopularOnly == true)
+        {
+            baseQuery = baseQuery.Where(c => c.IsPopular);
+        }
+
         var totalCount = await baseQuery.CountAsync();
         var page = Math.Max(1, filter.Page);
         var pageSize = Math.Clamp(filter.PageSize, 1, 50);
@@ -83,6 +113,8 @@ public class CourseService : ICourseService
             "newest" => baseQuery.OrderByDescending(c => c.CreatedAt),
             "price_asc" => baseQuery.OrderBy(c => c.Price),
             "price_desc" => baseQuery.OrderByDescending(c => c.Price),
+            "duration_asc" => baseQuery.OrderBy(c => c.Sections.SelectMany(s => s.Lessons).Sum(l => (int?)l.DurationMinutes) ?? 0),
+            "duration_desc" => baseQuery.OrderByDescending(c => c.Sections.SelectMany(s => s.Lessons).Sum(l => (int?)l.DurationMinutes) ?? 0),
             "rating" => baseQuery.OrderByDescending(c => c.Reviews.Any() ? c.Reviews.Average(r => r.Rating) : 0).ThenByDescending(c => c.Enrollments.Count),
             _ => baseQuery.OrderByDescending(c => c.IsPopular)
                           .ThenByDescending(c => c.Enrollments.Count)
@@ -279,7 +311,7 @@ public class CourseService : ICourseService
                 Name = c.Name,
                 Slug = c.Slug,
                 IconUrl = c.IconUrl,
-                CoursesCount = c.Courses.Count(course => course.IsPublished)
+                CoursesCount = c.Courses.Count(course => !course.IsDeleted && course.IsPublished && course.ApprovalStatus == "Approved")
             })
             .ToListAsync();
     }

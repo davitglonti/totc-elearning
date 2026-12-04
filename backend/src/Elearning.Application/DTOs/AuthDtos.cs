@@ -24,6 +24,7 @@ public class RegisterDto
     public string? Website { get; set; }
     public string? AvatarUrl { get; set; }
     public string? InviteToken { get; set; }
+    public string? ReferralCode { get; set; }
 }
 
 public class LoginDto
@@ -50,6 +51,7 @@ public class GoogleAuthDto
     public string? Education { get; set; }
     public string? Experience { get; set; }
     public string? InviteToken { get; set; }
+    public string? ReferralCode { get; set; }
 }
 
 public class AuthResponseDto
@@ -91,6 +93,10 @@ public class UserProfileDto
     public bool HasAiSubscription { get; set; }
     public string? AiSubscriptionPlan { get; set; }
     public DateTime? AiSubscriptionExpiresAt { get; set; }
+    public string? ReferralCode { get; set; }
+    public bool HasPendingReferralBonus { get; set; }
+    public bool ReferralRewardClaimed { get; set; }
+    public int SuccessfulReferralsCount { get; set; }
     public DateTime CreatedAt { get; set; }
     public bool IsOrgAdmin { get; set; }
     public bool HasActiveOrganizationAccess { get; set; }
@@ -161,4 +167,11 @@ public class ResetPasswordDto
     [Required(ErrorMessage = "New password is required.")]
     [MinLength(6, ErrorMessage = "Password must be at least 6 characters long.")]
     public string NewPassword { get; set; } = string.Empty;
+}
+
+public class ReferralValidationDto
+{
+    public bool Valid { get; set; }
+    public string Code { get; set; } = string.Empty;
+    public string? ReferrerName { get; set; }
 }

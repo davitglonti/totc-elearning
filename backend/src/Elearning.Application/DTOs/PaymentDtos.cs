@@ -36,6 +36,7 @@ public class SubscribeRequestDto
     public string? CardExpiry { get; set; }
     public string? CardCvc { get; set; }
     public string? PostalCode { get; set; }
+    public string? ReferralCode { get; set; }
 }
 
 public class SubscribeResponseDto
@@ -46,6 +47,8 @@ public class SubscribeResponseDto
     public DateTime? ExpiresAt { get; set; }
     public UserProfileDto User { get; set; } = null!;
     public int UnlockedCoursesCount { get; set; }
+    public bool ReferralBonusGranted { get; set; }
+    public string? ReferralBonusMessage { get; set; }
 }
 
 public class SubscriptionStatusDto

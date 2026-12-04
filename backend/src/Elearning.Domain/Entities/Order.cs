@@ -17,6 +17,7 @@ public class Order : BaseEntity
     public string? OrderType { get; set; } = "CoursePurchase"; // "CoursePurchase" or "Subscription"
     public string? SubscriptionPlan { get; set; }
     public string? BillingCycle { get; set; }
+    public string? ReferralCode { get; set; }
     public DateTime? FulfilledAt { get; set; }
 
     public decimal Amount { get; set; }
