@@ -255,7 +255,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
             id: `les-${Date.now()}`,
             title: `მოდული ${secIndex + 1} – ფინალური გამოცდა`,
             videoUrl: '',
-            durationMinutes: 20,
+            durationMinutes: 0,
             contentText: 'მოდულის შემაჯამებელი საგამოცდო ტესტი. სტუდენტმა წარმატებით უნდა ჩააბაროს ეს გამოცდა (მინიმუმ 70%), რათა განბლოკოს შემდეგი მოდული.',
             isFreePreview: false,
             lessonType: 'Quiz',

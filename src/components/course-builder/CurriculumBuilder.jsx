@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Layers, Plus, Trash2, Clock, HelpCircle, Save, Sparkles,
+  Layers, Plus, Trash2, HelpCircle, Save, Sparkles,
   ChevronDown, ChevronUp, ArrowUp, ArrowDown, Video, CheckCircle2, Eye
 } from 'lucide-react';
 import { LessonMediaUploader } from './LessonMediaUploader';
@@ -94,6 +94,9 @@ export function CurriculumBuilder({
     handleAddFinalExam(sIdx);
     setCollapsedSections((prev) => ({ ...prev, [sIdx]: false }));
     setExpandedLessons((prev) => ({ ...prev, [`${sIdx}-${nextIdx}`]: true }));
+    if (setExpandedQuizKey) {
+      setExpandedQuizKey(`${sIdx}-${nextIdx}`);
+    }
   };
 
   const query = (searchQuery || '').trim().toLowerCase();
@@ -297,15 +300,17 @@ export function CurriculumBuilder({
                                 ტესტი ({quizCount})
                               </span>
                             )}
-                            {lesson.isFreePreview && (
+                            {lesson.isFreePreview && !isQuizOnly && (
                               <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#3525CD] text-[10px] font-bold">
                                 <Eye className="w-3 h-3" />
                                 <span>უფასო</span>
                               </span>
                             )}
-                            <span className="text-[11px] font-semibold text-[#777587] px-1">
-                              {lesson.durationMinutes || 15} წთ
-                            </span>
+                            {!isQuizOnly && hasVideo && Number(lesson.durationMinutes) > 0 && (
+                              <span className="text-[11px] font-semibold text-[#777587] px-1">
+                                {lesson.durationMinutes} წთ
+                              </span>
+                            )}
 
                             {/* Reorder / Delete / Expand Controls */}
                             {handleMoveLesson && (
@@ -357,21 +362,47 @@ export function CurriculumBuilder({
                           </div>
                         </div>
 
-                        {/* Collapsible Lesson Editor Body */}
+                        {/* Collapsible Lesson Editor Body (Simplified & Clean) */}
                         {isOpen && (
                           <div className="p-4 pt-3 border-t border-[#E2E8F0] space-y-3.5 bg-white">
-                            <div>
-                              <label className="block text-[11px] font-bold text-[#464555] mb-1">
-                                ლექციის სათაური
-                              </label>
+                            {/* Title + Free Preview Toggle on ONE line */}
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                               <input
                                 type="text"
                                 value={lesson.title}
                                 onChange={(e) => handleLessonChange(sIdx, lIdx, 'title', e.target.value)}
-                                placeholder="ლექციის სათაური"
-                                className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] outline-none text-xs sm:text-sm font-semibold text-totc-navy"
+                                placeholder={isQuizOnly ? 'ფინალური გამოცდის სათაური' : 'ლექციის სათაური'}
+                                className="flex-1 px-3.5 py-2 rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] outline-none text-xs sm:text-sm font-semibold text-totc-navy"
                               />
+
+                              {!isQuizOnly && (
+                                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAF8FF] border border-[#E2E8F0] cursor-pointer text-xs text-totc-navy font-semibold shrink-0 select-none">
+                                  <input
+                                    type="checkbox"
+                                    checked={lesson.isFreePreview}
+                                    onChange={(e) =>
+                                      handleLessonChange(sIdx, lIdx, 'isFreePreview', e.target.checked)
+                                    }
+                                    className="w-4 h-4 rounded accent-[#4F46E5]"
+                                  />
+                                  <span>უფასო ნახვა</span>
+                                </label>
+                              )}
                             </div>
+
+                            <input
+                              type="text"
+                              value={lesson.contentText || ''}
+                              onChange={(e) =>
+                                handleLessonChange(sIdx, lIdx, 'contentText', e.target.value)
+                              }
+                              placeholder={
+                                isQuizOnly
+                                  ? 'გამოცდის ინსტრუქცია სტუდენტისთვის...'
+                                  : 'ლექციის მოკლე აღწერა...'
+                              }
+                              className="w-full px-3.5 py-2 rounded-xl border border-[#E2E8F0] bg-[#FAF8FF] focus:bg-white focus:border-[#4F46E5] outline-none text-xs text-totc-gray transition-colors"
+                            />
 
                             <LessonMediaUploader
                               sIdx={sIdx}
@@ -390,55 +421,6 @@ export function CurriculumBuilder({
                               handleResourceUpload={handleResourceUpload}
                               handleRemoveResource={handleRemoveResource}
                             />
-
-                            {/* Duration, Free Preview & Summary */}
-                            <div className="flex flex-wrap items-center justify-between gap-4 pt-1 text-xs">
-                              <div className="flex items-center gap-2">
-                                <span className="text-[11px] font-bold text-totc-gray flex items-center gap-1">
-                                  <Clock className="w-3.5 h-3.5 text-gray-400" />
-                                  ხანგრძლივობა:
-                                </span>
-                                <div className="relative w-24">
-                                  <input
-                                    type="number"
-                                    min="1"
-                                    value={lesson.durationMinutes}
-                                    onChange={(e) =>
-                                      handleLessonChange(sIdx, lIdx, 'durationMinutes', e.target.value)
-                                    }
-                                    placeholder="წთ"
-                                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] focus:border-[#4F46E5] outline-none text-xs font-bold text-totc-navy"
-                                  />
-                                  <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-gray-400 font-semibold">
-                                    წთ
-                                  </span>
-                                </div>
-                              </div>
-
-                              <label className="inline-flex items-center gap-2 cursor-pointer text-xs text-totc-navy font-semibold shrink-0">
-                                <input
-                                  type="checkbox"
-                                  checked={lesson.isFreePreview}
-                                  onChange={(e) =>
-                                    handleLessonChange(sIdx, lIdx, 'isFreePreview', e.target.checked)
-                                  }
-                                  className="w-4 h-4 rounded accent-[#4F46E5]"
-                                />
-                                <span>უფასო ნახვა</span>
-                              </label>
-                            </div>
-
-                            <div>
-                              <input
-                                type="text"
-                                value={lesson.contentText || ''}
-                                onChange={(e) =>
-                                  handleLessonChange(sIdx, lIdx, 'contentText', e.target.value)
-                                }
-                                placeholder="ლექციის მოკლე აღწერა ან ძირითადი თეზისები..."
-                                className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-[#FAF8FF] focus:bg-white focus:border-[#4F46E5] outline-none text-xs text-totc-gray transition-colors"
-                              />
-                            </div>
 
                             <QuizBuilderModal
                               sIdx={sIdx}
