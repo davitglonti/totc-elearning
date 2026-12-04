@@ -17,6 +17,12 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
   const [successMessage, setSuccessMessage] = useState('');
   const [builderStep, setBuilderStep] = useState('details'); // 'details' | 'curriculum'
   const [curriculumSearch, setCurriculumSearch] = useState('');
+  const [validationErrors, setValidationErrors] = useState({});
+  const [validationFocusTarget, setValidationFocusTarget] = useState(null);
+
+  const clearValidationError = (key) => {
+    setValidationErrors((prev) => (prev[key] ? { ...prev, [key]: false } : prev));
+  };
 
   // Course Essentials
   const [title, setTitle] = useState(courseToEdit?.title || '');
@@ -34,30 +40,18 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
   const [sections, setSections] = useState([
     {
       id: 'sec-1',
-      title: 'მოდული 1: დაწყება და ძირითადი საფუძვლები',
+      title: '',
       orderIndex: 1,
       lessons: [
         {
           id: 'les-1',
-          title: 'კურსის შესავალი და გარემოს მომზადება',
+          title: '',
           videoUrl: '',
-          durationMinutes: 12,
-          contentText: 'კეთილი იყოს თქვენი მობრძანება. ამ ლექციაში მოვამზადებთ სამუშაო გარემოს და განვიხილავთ ძირითად კონცეფციებს.',
-          isFreePreview: true,
-          lessonType: 'Video',
-          orderIndex: 1,
-          resources: [],
-          quiz: null
-        },
-        {
-          id: 'les-2',
-          title: 'არქიტექტურული გეგმა და მონაცემთა ნაკადი',
-          videoUrl: '',
-          durationMinutes: 20,
-          contentText: 'სიღრმისეული მიმოხილვა სისტემური არქიტექტურის, მდგრადი პატერნებისა და საუკეთესო პრაქტიკების შესახებ.',
+          durationMinutes: 0,
+          contentText: '',
           isFreePreview: false,
           lessonType: 'Video',
-          orderIndex: 2,
+          orderIndex: 1,
           resources: [],
           quiz: null
         }
@@ -156,15 +150,15 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
         ...prev,
         {
           id: `sec-${Date.now()}`,
-          title: `მოდული ${newSecNum}: პრაქტიკული გამოყენება`,
+          title: '',
           orderIndex: newSecNum,
           lessons: [
             {
               id: `les-${Date.now()}`,
-              title: `ლექცია 1: ძირითადი იმპლემენტაცია`,
+              title: '',
               videoUrl: '',
-              durationMinutes: 15,
-              contentText: 'პრაქტიკული განხილვა, დემონსტრაცია და დავალებები.',
+              durationMinutes: 0,
+              contentText: '',
               isFreePreview: false,
               lessonType: 'Video',
               orderIndex: 1,
@@ -188,6 +182,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
   };
 
   const handleSectionTitleChange = (secIndex, val) => {
+    clearValidationError(`section-${secIndex}-title`);
     setSections(prev => prev.map((s, idx) => idx === secIndex ? { ...s, title: val } : s));
   };
 
@@ -228,10 +223,10 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
           ...(sec.lessons || []),
           {
             id: `les-${Date.now()}`,
-            title: `ლექცია ${newLesNum}: პრაქტიკული ვორქშოპი`,
+            title: '',
             videoUrl: '',
-            durationMinutes: 15,
-            contentText: 'ძირითადი კონცეფციები, ვიდეო გაკვეთილი და ნაბიჯ-ნაბიჯ სავარჯიშოები.',
+            durationMinutes: 0,
+            contentText: '',
             isFreePreview: false,
             lessonType: 'Video',
             orderIndex: newLesNum,
@@ -253,17 +248,17 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
           ...(sec.lessons || []),
           {
             id: `les-${Date.now()}`,
-            title: `მოდული ${secIndex + 1} – ფინალური გამოცდა`,
+            title: '',
             videoUrl: '',
             durationMinutes: 0,
-            contentText: 'მოდულის შემაჯამებელი საგამოცდო ტესტი. სტუდენტმა წარმატებით უნდა ჩააბაროს ეს გამოცდა (მინიმუმ 70%), რათა განბლოკოს შემდეგი მოდული.',
+            contentText: '',
             isFreePreview: false,
             lessonType: 'Quiz',
             orderIndex: newLesNum,
             resources: [],
             quiz: {
-              title: `მოდული ${secIndex + 1} – ფინალური გამოცდა`,
-              description: 'შემაჯამებელი გამოცდა. საგამოცდო მონიტორინგი და ჩანართის კონტროლი ჩართულია.',
+              title: '',
+              description: '',
               passingScorePercentage: 70,
               questions: [
                 {
@@ -300,6 +295,9 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
   };
 
   const handleLessonChange = (secIndex, lesIndex, field, value) => {
+    if (field === 'title') clearValidationError(`lesson-${secIndex}-${lesIndex}-title`);
+    if (field === 'contentText') clearValidationError(`lesson-${secIndex}-${lesIndex}-content`);
+    if (field === 'videoUrl' && value) clearValidationError(`lesson-${secIndex}-${lesIndex}-video`);
     setSections(prev => prev.map((sec, sI) => {
       if (sI !== secIndex) return sec;
       return {
@@ -757,26 +755,137 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
     }
   };
 
+  const validateDetailsStep = () => {
+    const errors = {};
+    let firstMessage = '';
+
+    if (!title.trim()) {
+      errors.title = true;
+      if (!firstMessage) firstMessage = 'გთხოვთ შეიყვანოთ კურსის სათაური.';
+    }
+    if (!description.trim()) {
+      errors.description = true;
+      if (!firstMessage) firstMessage = 'გთხოვთ შეიყვანოთ კურსის მიმოხილვა / აღწერა.';
+    }
+    if (categories.length > 0 && !categoryId) {
+      errors.categoryId = true;
+      if (!firstMessage) firstMessage = 'გთხოვთ აირჩიოთ კურსის კატეგორია.';
+    }
+    if (!level) {
+      errors.level = true;
+      if (!firstMessage) firstMessage = 'გთხოვთ აირჩიოთ სირთულის დონე.';
+    }
+    const trimmedPrice = String(price ?? '').trim();
+    if (trimmedPrice === '' || Number.isNaN(Number(trimmedPrice)) || Number(trimmedPrice) < 0) {
+      errors.price = true;
+      if (!firstMessage) firstMessage = 'გთხოვთ შეიყვანოთ კურსის სწორი ფასი (0 ან მეტი).';
+    }
+    if (!thumbnailUrl.trim()) {
+      errors.thumbnailUrl = true;
+      if (!firstMessage) firstMessage = 'გთხოვთ აირჩიოთ ან ატვირთოთ კურსის გარეკანი.';
+    }
+
+    return { errors, firstMessage };
+  };
+
+  const validateCurriculumStep = (requireVideos) => {
+    const errors = {};
+    let firstMessage = '';
+    let focusTarget = null;
+
+    if (!sections || sections.length === 0) {
+      return {
+        errors,
+        firstMessage: 'კურსი უნდა შეიცავდეს მინიმუმ ერთ მოდულს.',
+        focusTarget: null
+      };
+    }
+
+    sections.forEach((sec, sIdx) => {
+      if (!sec.title?.trim()) {
+        errors[`section-${sIdx}-title`] = true;
+        if (!firstMessage) {
+          firstMessage = `გთხოვთ შეიყვანოთ მოდული ${sIdx + 1}-ის სათაური.`;
+          focusTarget = { sIdx, lIdx: 0, ts: Date.now() };
+        }
+      }
+
+      if (!sec.lessons || sec.lessons.length === 0) {
+        if (!firstMessage) {
+          firstMessage = `მოდული ${sIdx + 1} უნდა შეიცავდეს მინიმუმ ერთ ლექციას.`;
+          focusTarget = { sIdx, lIdx: 0, ts: Date.now() };
+        }
+        return;
+      }
+
+      sec.lessons.forEach((les, lIdx) => {
+        const label = `${sIdx + 1}.${lIdx + 1}`;
+        const isQuizOnly = les.lessonType === 'Quiz';
+
+        if (!les.title?.trim()) {
+          errors[`lesson-${sIdx}-${lIdx}-title`] = true;
+          if (!firstMessage) {
+            firstMessage = `გთხოვთ შეიყვანოთ ${isQuizOnly ? 'გამოცდის' : 'ლექციის'} (${label}) სათაური.`;
+            focusTarget = { sIdx, lIdx, ts: Date.now() };
+          }
+        }
+        if (!les.contentText?.trim()) {
+          errors[`lesson-${sIdx}-${lIdx}-content`] = true;
+          if (!firstMessage) {
+            firstMessage = `გთხოვთ შეიყვანოთ ${isQuizOnly ? 'გამოცდის' : 'ლექციის'} (${label}) აღწერა.`;
+            focusTarget = { sIdx, lIdx, ts: Date.now() };
+          }
+        }
+        if (requireVideos && !isQuizOnly && !les.videoUrl?.trim()) {
+          errors[`lesson-${sIdx}-${lIdx}-video`] = true;
+          if (!firstMessage) {
+            firstMessage = `გამოსაქვეყნებლად ატვირთეთ ვიდეო ლექციაში ${label}.`;
+            focusTarget = { sIdx, lIdx, ts: Date.now() };
+          }
+        }
+      });
+    });
+
+    return { errors, firstMessage, focusTarget };
+  };
+
   // Submit Course to Backend (Create or Update)
   const handleSubmitCourse = async (publishImmediately) => {
-    if (!title.trim()) {
+    const detailsCheck = validateDetailsStep();
+    const curriculumCheck = validateCurriculumStep(Boolean(publishImmediately));
+    const mergedErrors = { ...detailsCheck.errors, ...curriculumCheck.errors };
+
+    if (detailsCheck.firstMessage) {
+      setValidationErrors(mergedErrors);
       setBuilderStep('details');
-      setErrorMessage('გთხოვთ შეიყვანოთ კურსის სათაური.');
+      setErrorMessage(detailsCheck.firstMessage);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
+    if (curriculumCheck.firstMessage) {
+      setValidationErrors(mergedErrors);
+      setBuilderStep('curriculum');
+      if (curriculumCheck.focusTarget) {
+        setValidationFocusTarget(curriculumCheck.focusTarget);
+      }
+      setErrorMessage(curriculumCheck.firstMessage);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    setValidationErrors({});
     setSubmitting(true);
     setErrorMessage('');
 
     try {
       const payload = {
         title: title.trim(),
-        description: description.trim() || 'Comprehensive hands-on curriculum created in Instructor Studio.',
+        description: description.trim(),
         price: parseFloat(price) || 0,
         level: level,
         categoryId: categoryId || (categories[0]?.id) || '10000000-0000-0000-0000-000000000001',
-        thumbnailUrl: thumbnailUrl.trim() || '/assets/explore_row_1.png',
+        thumbnailUrl: thumbnailUrl.trim(),
         isPublished: publishImmediately,
         isOpenAccess: Boolean(isOpenAccess),
         resubmitForReview: true,
@@ -1010,28 +1119,40 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
           <div className="space-y-5">
             <CourseMetadataForm
               title={title}
-              setTitle={setTitle}
+              setTitle={(val) => { clearValidationError('title'); setTitle(val); }}
               description={description}
-              setDescription={setDescription}
+              setDescription={(val) => { clearValidationError('description'); setDescription(val); }}
               categoryId={categoryId}
-              setCategoryId={setCategoryId}
+              setCategoryId={(val) => { clearValidationError('categoryId'); setCategoryId(val); }}
               categories={categories}
               level={level}
-              setLevel={setLevel}
+              setLevel={(val) => { clearValidationError('level'); setLevel(val); }}
               price={price}
-              setPrice={setPrice}
+              setPrice={(val) => { clearValidationError('price'); setPrice(val); }}
               isOpenAccess={isOpenAccess}
               setIsOpenAccess={setIsOpenAccess}
               thumbnailUrl={thumbnailUrl}
-              setThumbnailUrl={setThumbnailUrl}
+              setThumbnailUrl={(val) => { clearValidationError('thumbnailUrl'); setThumbnailUrl(val); }}
               uploadingArtwork={uploadingArtwork}
-              handleArtworkUpload={handleArtworkUpload}
+              handleArtworkUpload={(file) => {
+                clearValidationError('thumbnailUrl');
+                handleArtworkUpload(file);
+              }}
+              validationErrors={validationErrors}
             />
 
             <div className="flex justify-end">
               <button
                 type="button"
                 onClick={() => {
+                  const { errors, firstMessage } = validateDetailsStep();
+                  if (firstMessage) {
+                    setValidationErrors((prev) => ({ ...prev, ...errors }));
+                    setErrorMessage(firstMessage);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    return;
+                  }
+                  setErrorMessage('');
                   setBuilderStep('curriculum');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
@@ -1086,6 +1207,8 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
             isEditing={isEditing}
             currentUser={currentUser}
             searchQuery={curriculumSearch}
+            validationErrors={validationErrors}
+            validationFocusTarget={validationFocusTarget}
           />
         )}
 

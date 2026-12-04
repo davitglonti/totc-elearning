@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Layers, Plus, Trash2, HelpCircle, Save, Sparkles,
   ChevronDown, ChevronUp, ArrowUp, ArrowDown, Video, CheckCircle2, Eye
@@ -49,9 +49,22 @@ export function CurriculumBuilder({
   isEditing,
   currentUser,
   searchQuery = '',
+  validationErrors = {},
+  validationFocusTarget = null,
 }) {
   const [expandedLessons, setExpandedLessons] = useState({ '0-0': true });
   const [collapsedSections, setCollapsedSections] = useState({});
+
+  useEffect(() => {
+    if (!validationFocusTarget) return;
+    const { sIdx, lIdx } = validationFocusTarget;
+    if (sIdx !== undefined) {
+      setCollapsedSections((prev) => ({ ...prev, [sIdx]: false }));
+      if (lIdx !== undefined) {
+        setExpandedLessons((prev) => ({ ...prev, [`${sIdx}-${lIdx}`]: true }));
+      }
+    }
+  }, [validationFocusTarget]);
 
   const toggleLesson = (key) => {
     setExpandedLessons((prev) => ({
@@ -186,8 +199,13 @@ export function CurriculumBuilder({
                     type="text"
                     value={section.title}
                     onChange={(e) => handleSectionTitleChange(sIdx, e.target.value)}
-                    placeholder={`მოდული ${sIdx + 1}-ის სათაური`}
-                    className="flex-1 min-w-0 px-3 py-2 bg-white rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] outline-none text-sm font-bold text-totc-navy transition-all"
+                    placeholder={`მოდული ${sIdx + 1}-ის სათაური *`}
+                    required
+                    className={`flex-1 min-w-0 px-3 py-2 bg-white rounded-xl border focus:border-[#4F46E5] outline-none text-sm font-bold text-totc-navy transition-all ${
+                      validationErrors[`section-${sIdx}-title`]
+                        ? 'border-rose-400 bg-rose-50/40 ring-2 ring-rose-200'
+                        : 'border-[#E2E8F0]'
+                    }`}
                   />
                 </div>
 
@@ -270,8 +288,12 @@ export function CurriculumBuilder({
                                 }`}
                               />
                             )}
-                            <span className="text-xs sm:text-sm font-bold text-[#131B2E] truncate">
-                              {lesson.title || 'უსათაურო ლექცია'}
+                            <span
+                              className={`text-xs sm:text-sm font-bold truncate ${
+                                lesson.title ? 'text-[#131B2E]' : 'text-[#777587] font-semibold'
+                              }`}
+                            >
+                              {lesson.title || (isQuizOnly ? 'უსათაურო გამოცდა *' : 'უსათაურო ლექცია *')}
                             </span>
                           </button>
 
@@ -371,8 +393,13 @@ export function CurriculumBuilder({
                                 type="text"
                                 value={lesson.title}
                                 onChange={(e) => handleLessonChange(sIdx, lIdx, 'title', e.target.value)}
-                                placeholder={isQuizOnly ? 'ფინალური გამოცდის სათაური' : 'ლექციის სათაური'}
-                                className="flex-1 px-3.5 py-2 rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] outline-none text-xs sm:text-sm font-semibold text-totc-navy"
+                                placeholder={isQuizOnly ? 'ფინალური გამოცდის სათაური *' : 'ლექციის სათაური *'}
+                                required
+                                className={`flex-1 px-3.5 py-2 rounded-xl border focus:border-[#4F46E5] outline-none text-xs sm:text-sm font-semibold text-totc-navy ${
+                                  validationErrors[`lesson-${sIdx}-${lIdx}-title`]
+                                    ? 'border-rose-400 bg-rose-50/40 ring-2 ring-rose-200'
+                                    : 'border-[#E2E8F0]'
+                                }`}
                               />
 
                               {!isQuizOnly && (
@@ -398,10 +425,15 @@ export function CurriculumBuilder({
                               }
                               placeholder={
                                 isQuizOnly
-                                  ? 'გამოცდის ინსტრუქცია სტუდენტისთვის...'
-                                  : 'ლექციის მოკლე აღწერა...'
+                                  ? 'გამოცდის ინსტრუქცია სტუდენტისთვის *'
+                                  : 'ლექციის მოკლე აღწერა *'
                               }
-                              className="w-full px-3.5 py-2 rounded-xl border border-[#E2E8F0] bg-[#FAF8FF] focus:bg-white focus:border-[#4F46E5] outline-none text-xs text-totc-gray transition-colors"
+                              required
+                              className={`w-full px-3.5 py-2 rounded-xl border focus:bg-white focus:border-[#4F46E5] outline-none text-xs text-totc-gray transition-colors ${
+                                validationErrors[`lesson-${sIdx}-${lIdx}-content`]
+                                  ? 'border-rose-400 bg-rose-50/40 ring-2 ring-rose-200'
+                                  : 'border-[#E2E8F0] bg-[#FAF8FF]'
+                              }`}
                             />
 
                             <LessonMediaUploader
@@ -420,6 +452,7 @@ export function CurriculumBuilder({
                               uploadingResourceKey={uploadingResourceKey}
                               handleResourceUpload={handleResourceUpload}
                               handleRemoveResource={handleRemoveResource}
+                              videoHasError={Boolean(validationErrors[`lesson-${sIdx}-${lIdx}-video`])}
                             />
 
                             <QuizBuilderModal

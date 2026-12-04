@@ -21,6 +21,7 @@ export function LessonMediaUploader({
   uploadingResourceKey,
   handleResourceUpload,
   handleRemoveResource,
+  videoHasError = false,
 }) {
   const itemKey = `${sIdx}-${lIdx}`;
   const isQuizOnly = lesson.lessonType === 'Quiz';
@@ -56,11 +57,15 @@ export function LessonMediaUploader({
       {/* Side-by-side clean 2-card media row for Video lessons; clean attachments-only card for Quiz exams */}
       <div className={`grid grid-cols-1 ${isQuizOnly ? '' : 'md:grid-cols-2'} gap-3`}>
         {!isQuizOnly && (
-          <div className="p-3.5 rounded-xl bg-[#FAF8FF] border border-[#E2E8F0] flex flex-col justify-between gap-3">
+          <div
+            className={`p-3.5 rounded-xl bg-[#FAF8FF] border flex flex-col justify-between gap-3 ${
+              videoHasError ? 'border-rose-400 ring-2 ring-rose-200' : 'border-[#E2E8F0]'
+            }`}
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-[#131B2E]">
                 <Video className="w-4 h-4 text-[#4F46E5]" />
-                <span>ლექციის ვიდეო</span>
+                <span>ლექციის ვიდეო <span className="text-red-500">*</span></span>
               </div>
               {lesson.videoUrl && !isVideoUploading && (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#006C49] text-[10px] font-bold">
@@ -89,7 +94,11 @@ export function LessonMediaUploader({
             ) : !lesson.videoUrl ? (
               <label
                 htmlFor={`lesson-video-input-${sIdx}-${lIdx}`}
-                className="cursor-pointer flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white border border-dashed border-[#C7C4D8] hover:border-[#4F46E5] hover:bg-[#F2F3FF]/60 transition-colors"
+                className={`cursor-pointer flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white border border-dashed transition-colors ${
+                  videoHasError
+                    ? 'border-rose-400 bg-rose-50/40'
+                    : 'border-[#C7C4D8] hover:border-[#4F46E5] hover:bg-[#F2F3FF]/60'
+                }`}
               >
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-[#131B2E]">აირჩიეთ ვიდეო ფაილი</p>
