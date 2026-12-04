@@ -51,6 +51,7 @@ export default function BunnyPlayer({
   const [selectedQuality, setSelectedQuality] = useState('1080p');
   const [isBuffering, setIsBuffering] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isPiP, setIsPiP] = useState(false);
   const [hasMediaError, setHasMediaError] = useState(false);
 
   // UI & DRM Security state
@@ -714,7 +715,8 @@ export default function BunnyPlayer({
         playsInline
         preload="auto"
         controlsList="nodownload nofullscreen noplaybackrate"
-        disablePictureInPicture
+        onEnterPictureInPicture={() => setIsPiP(true)}
+        onLeavePictureInPicture={() => setIsPiP(false)}
         onContextMenu={handleContextMenu}
         onDragStart={(e) => { e.preventDefault(); return false; }}
         onClick={togglePlay}
@@ -1148,13 +1150,20 @@ export default function BunnyPlayer({
             </div>
 
             {/* Picture in Picture */}
-            <button
-              onClick={togglePiP}
-              className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors hidden sm:inline-flex"
-              title="Picture in Picture"
-            >
-              <Tv className="w-4 h-4" />
-            </button>
+            {typeof document !== 'undefined' && document.pictureInPictureEnabled && (
+              <button
+                type="button"
+                onClick={togglePiP}
+                className={`p-2 rounded-xl transition-colors hidden sm:inline-flex cursor-pointer ${
+                  isPiP
+                    ? 'text-[#00CBB8] bg-white/15'
+                    : 'text-white/80 hover:text-white hover:bg-white/10'
+                }`}
+                title="Picture in Picture (მცურავი ფანჯარა)"
+              >
+                <Tv className="w-4 h-4" />
+              </button>
+            )}
 
             {/* Fullscreen */}
             <button
