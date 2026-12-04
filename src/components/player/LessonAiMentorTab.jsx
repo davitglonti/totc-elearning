@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Bot, Sparkles, Send, FileText, Lock, ArrowRight, BookmarkPlus,
   AlertCircle, Video, Rocket, CheckCircle2, HelpCircle, Play,
-  Edit3, Check, Copy, Cpu, Clock, Upload, X
+  Edit3, Check, Copy, Cpu, Clock, Upload, X, Brain, RotateCw
 } from 'lucide-react';
 import { api } from '../../services/api';
 
@@ -88,6 +88,13 @@ export function LessonAiMentorTab({
   const [quizAnswers, setQuizAnswers] = useState({});
   const [quizChecked, setQuizChecked] = useState(false);
 
+  // Lesson Flashcards (SM-2) state
+  const [lessonFlashcards, setLessonFlashcards] = useState([]);
+  const [generatingFlashcards, setGeneratingFlashcards] = useState(false);
+  const [flippedCardIds, setFlippedCardIds] = useState({});
+  const [reviewingCardId, setReviewingCardId] = useState(null);
+  const [flashcardToast, setFlashcardToast] = useState('');
+
   // Chat state
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -140,6 +147,9 @@ export function LessonAiMentorTab({
     setAiQuiz(null);
     setQuizAnswers({});
     setQuizChecked(false);
+    setLessonFlashcards([]);
+    setFlippedCardIds({});
+    setFlashcardToast('');
     setMessages([]);
     setError('');
 
@@ -148,7 +158,8 @@ export function LessonAiMentorTab({
     Promise.allSettled([
       hasVideo ? api.ai.getLessonAnalysis(lessonId) : Promise.resolve(null),
       api.ai.getLessonTask(lessonId),
-    ]).then(([analysisRes, taskRes]) => {
+      api.ai.getLessonFlashcards(lessonId),
+    ]).then(([analysisRes, taskRes, flashcardsRes]) => {
       if (cancelled) return;
       if (analysisRes.status === 'fulfilled' && analysisRes.value && hasVideo) {
         setAnalysis(analysisRes.value);
@@ -157,6 +168,9 @@ export function LessonAiMentorTab({
       if (taskRes.status === 'fulfilled' && taskRes.value) {
         setTask(taskRes.value);
         setSubmissionText(taskRes.value.studentSubmission || '');
+      }
+      if (flashcardsRes.status === 'fulfilled' && Array.isArray(flashcardsRes.value)) {
+        setLessonFlashcards(flashcardsRes.value);
       }
     });
 
@@ -473,10 +487,11 @@ export function LessonAiMentorTab({
       </div>
 
       {/* Segmented AI Studio Mode Bar */}
-      <div className="p-1.5 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+      <div className="p-1.5 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] grid grid-cols-2 sm:grid-cols-4 gap-1.5">
         {[
           { id: 'video', label: 'ვიდეოს ანალიზი', icon: Video },
           { id: 'project', label: 'პროექტი & დავალება', icon: Rocket },
+          { id: 'flashcards', label: `Flashcards${lessonFlashcards.length > 0 ? ` (${lessonFlashcards.length})` : ''}`, icon: Brain },
           { id: 'chat', label: 'მენტორის ჩატი', icon: Send },
         ].map(item => {
           const Icon = item.icon;
@@ -1144,6 +1159,164 @@ export function LessonAiMentorTab({
               <span>გაგზავნა</span>
             </button>
           </form>
+        </div>
+      )}
+
+      {/* SUB-TAB 4: LESSON FLASHCARDS (SM-2 SPACED REPETITION) */}
+      {subTab === 'flashcards' && (
+        <div className="space-y-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF8FF] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] border border-[#4F46E5]/20 text-[#4F46E5] flex items-center justify-center shrink-0">
+                <Brain className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h5 className="font-bold text-sm text-[#131B2E]">
+                  ლექციის Flashcards (SM-2 გამეორება)
+                </h5>
+                <p className="text-xs text-[#464555] leading-relaxed">
+                  შექმენი ბარათები ამ ლექციიდან — გადატრიალე, შეაფასე ცოდნა და ისინი ავტომატურად აისახება შენს დაშბორდზე.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={generatingFlashcards || !isGuid(lessonId)}
+              onClick={async () => {
+                if (!isGuid(lessonId) || generatingFlashcards) return;
+                setGeneratingFlashcards(true);
+                setError('');
+                try {
+                  const cards = await api.ai.generateLessonFlashcards(lessonId);
+                  setLessonFlashcards(Array.isArray(cards) ? cards : []);
+                  setFlashcardToast('✨ ლექციის Flashcard-ები განახლდა და სინქრონიზდა კაბინეტთან!');
+                  setTimeout(() => setFlashcardToast(''), 3500);
+                } catch (err) {
+                  setError(err.message || 'Flashcard-ების გენერირება ვერ მოხერხდა.');
+                } finally {
+                  setGeneratingFlashcards(false);
+                }
+              }}
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#4F46E5] to-[#3525CD] hover:brightness-110 text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 disabled:opacity-50 shrink-0 cursor-pointer shadow-sm"
+            >
+              <Sparkles className={`w-3.5 h-3.5 ${generatingFlashcards ? 'animate-spin' : ''}`} />
+              <span>{generatingFlashcards ? 'იქმნება...' : lessonFlashcards.length > 0 ? 'ახალი ბარათების დამატება' : 'Flashcard-ების შექმნა'}</span>
+            </button>
+          </div>
+
+          {flashcardToast && (
+            <div className="px-3.5 py-2.5 rounded-xl bg-[#ECFDF5] border border-[#10B981]/30 text-[#006C49] text-xs font-semibold animate-in fade-in">
+              {flashcardToast}
+            </div>
+          )}
+
+          {lessonFlashcards.length === 0 ? (
+            <div className="p-8 rounded-2xl bg-[#F2F3FF]/70 border border-[#E2E8F0] text-center space-y-2.5">
+              <Brain className="w-8 h-8 text-[#4F46E5] mx-auto" />
+              <h6 className="font-bold text-sm text-[#131B2E]">ამ ლექციაზე ბარათები ჯერ არ შექმნილა</h6>
+              <p className="text-xs text-[#464555] max-w-md mx-auto leading-relaxed">
+                დააჭირე ზემოთ ღილაკს „Flashcard-ების შექმნა“ — AI შეადგენს მთავარ საკითხებს ვიდეოს ანალიზიდან და ქვიზიდან.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {lessonFlashcards.map((card) => {
+                const isFlipped = Boolean(flippedCardIds[card.id]);
+                const isReviewing = reviewingCardId === card.id;
+                return (
+                  <div
+                    key={card.id}
+                    className="p-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                          card.sourceType === 'QuizMistake'
+                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                            : 'bg-[#EEF2FF] text-[#4F46E5] border border-[#4F46E5]/20'
+                        }`}>
+                          {card.sourceType === 'QuizMistake' ? 'ქვიზის შეცდომიდან' : 'ლექციიდან'}
+                        </span>
+                        <span className="text-[10px] font-semibold text-[#777587]">
+                          {card.intervalDays > 0 ? `შემდეგი: ${card.intervalDays} დღეში` : 'დღეს გასამეორებელი'}
+                        </span>
+                      </div>
+
+                      <p className="text-xs sm:text-sm font-bold text-[#131B2E] leading-relaxed">
+                        {card.question}
+                      </p>
+
+                      {isFlipped ? (
+                        <div className="pt-2.5 border-t border-[#E2E8F0] space-y-2 animate-in fade-in">
+                          <div className="p-2.5 rounded-xl bg-[#FAF8FF] border border-[#10B981]/30">
+                            <p className="text-[10px] font-extrabold uppercase text-[#006C49] mb-0.5">პასუხი</p>
+                            <p className="text-xs font-semibold text-[#131B2E] leading-relaxed">{card.answer}</p>
+                            {card.explanation && (
+                              <p className="text-[11px] text-[#464555] mt-1">{card.explanation}</p>
+                            )}
+                          </div>
+                          {handleSeekToTime && card.timestampSeconds > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => handleSeekToTime(card.timestampSeconds)}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#3525CD] hover:underline cursor-pointer"
+                            >
+                              <Play className="w-3 h-3 fill-current" />
+                              <span>ვიდეოში ნახვა ({card.timestampLabel || formatSeconds(card.timestampSeconds)})</span>
+                            </button>
+                          )}
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setFlippedCardIds(prev => ({ ...prev, [card.id]: true }))}
+                          className="w-full py-2 px-3 rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#3525CD] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <RotateCw className="w-3.5 h-3.5" />
+                          <span>პასუხის ნახვა</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {isFlipped && (
+                      <div className="grid grid-cols-3 gap-1.5 pt-1">
+                        {[
+                          { q: 'again', label: 'არ მახსოვდა', cls: 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700' },
+                          { q: 'hard', label: 'გამიჭირდა', cls: 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-800' },
+                          { q: 'easy', label: 'მარტივად', cls: 'bg-[#ECFDF5] hover:bg-emerald-100 border-[#10B981]/30 text-[#006C49]' },
+                        ].map((btn) => (
+                          <button
+                            key={btn.q}
+                            type="button"
+                            disabled={isReviewing}
+                            onClick={async () => {
+                              setReviewingCardId(card.id);
+                              try {
+                                const res = await api.ai.reviewFlashcard(card.id, btn.q);
+                                if (res?.card) {
+                                  setLessonFlashcards(prev => prev.map(item => item.id === card.id ? res.card : item));
+                                }
+                                setFlippedCardIds(prev => ({ ...prev, [card.id]: false }));
+                                setFlashcardToast(`შენახულია — შემდეგი გამეორება ${res?.card?.intervalDays || 1} დღეში`);
+                                setTimeout(() => setFlashcardToast(''), 2500);
+                              } catch {
+                              } finally {
+                                setReviewingCardId(null);
+                              }
+                            }}
+                            className={`py-1.5 px-1.5 rounded-lg border text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${btn.cls}`}
+                          >
+                            {btn.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>

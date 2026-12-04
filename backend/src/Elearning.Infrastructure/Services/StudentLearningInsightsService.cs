@@ -82,6 +82,21 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
         };
     }
 
+    public async Task<List<FlashcardDto>> GetLessonFlashcardsAsync(Guid userId, Guid lessonId)
+    {
+        var now = DateTime.UtcNow;
+        var cards = await _context.StudentFlashcards
+            .AsNoTracking()
+            .Include(f => f.Course)
+            .Include(f => f.Lesson)
+            .Where(f => f.UserId == userId && f.LessonId == lessonId)
+            .OrderBy(f => f.NextReviewAt)
+            .ThenByDescending(f => f.CreatedAt)
+            .ToListAsync();
+
+        return cards.Select(c => MapFlashcardDto(c, now)).ToList();
+    }
+
     public async Task<ReviewFlashcardResultDto> ReviewFlashcardAsync(Guid userId, Guid flashcardId, string quality)
     {
         var normalized = (quality ?? "easy").Trim().ToLowerInvariant();

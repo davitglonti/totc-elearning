@@ -211,6 +211,14 @@ public class AiController : BaseApiController
         => ExecuteAiActionAsync(() => _insightsService.ReviewFlashcardAsync(CurrentUserId!.Value, flashcardId, dto?.Quality ?? "easy"));
 
     /// <summary>
+    /// Returns existing spaced-repetition flashcards for a specific lesson.
+    /// </summary>
+    [HttpGet("lessons/{lessonId:guid}/flashcards")]
+    [ProducesResponseType(typeof(List<FlashcardDto>), StatusCodes.Status200OK)]
+    public Task<IActionResult> GetLessonFlashcards(Guid lessonId)
+        => ExecuteAiActionAsync(() => _insightsService.GetLessonFlashcardsAsync(CurrentUserId!.Value, lessonId));
+
+    /// <summary>
     /// Generates AI spaced-repetition flashcards from a lesson's cached video analysis / quiz bank.
     /// </summary>
     [HttpPost("lessons/{lessonId:guid}/flashcards/generate")]

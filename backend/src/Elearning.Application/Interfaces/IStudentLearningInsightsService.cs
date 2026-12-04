@@ -8,6 +8,7 @@ namespace Elearning.Application.Interfaces;
 public interface IStudentLearningInsightsService
 {
     Task<DailyFlashcardsResponseDto> GetDueFlashcardsAsync(Guid userId, int limit = 5);
+    Task<List<FlashcardDto>> GetLessonFlashcardsAsync(Guid userId, Guid lessonId);
     Task<ReviewFlashcardResultDto> ReviewFlashcardAsync(Guid userId, Guid flashcardId, string quality);
     Task<List<FlashcardDto>> GenerateFlashcardsForLessonAsync(Guid userId, Guid lessonId);
     Task SyncQuizMistakesToFlashcardsAsync(

@@ -147,6 +147,10 @@ export const aiApi = {
     });
   },
 
+  async getLessonFlashcards(lessonId) {
+    return request(`/ai/lessons/${lessonId}/flashcards`);
+  },
+
   async generateLessonFlashcards(lessonId) {
     return request(`/ai/lessons/${lessonId}/flashcards/generate`, {
       method: 'POST',
