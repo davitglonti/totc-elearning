@@ -1,42 +1,70 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Star, Play, CheckCircle, Clock, BookOpen, Award, ShieldCheck, 
-  ArrowRight, User, Sparkles, Lock, Unlock, Video, HelpCircle, 
-  Layers, ArrowLeft, Edit3, Zap
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Star, Play, CheckCircle, Clock, BookOpen, Award, ShieldCheck,
+  ArrowRight, User, Sparkles, Lock, Unlock, ChevronDown,
+  ArrowLeft, Edit3, Zap, Share2, Check
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, resolveBackendUrl } from '../services/api';
 import { useLessonRatingsLive, getLiveLessonRating, isGuidValue } from '../hooks/useLessonRatingsLive';
 
-export default function CourseDetailPage({ 
-  selectedCourse, 
-  setActivePage, 
-  openVideoModal, 
-  currentUser, 
+const LEVEL_LABELS_KA = {
+  Beginner: 'დამწყები',
+  Intermediate: 'საშუალო',
+  Advanced: 'გაღრმავებული',
+  All: 'ყველა დონე',
+};
+
+function parseNumericPrice(rawPrice) {
+  if (typeof rawPrice === 'number' && Number.isFinite(rawPrice)) return rawPrice;
+  const cleaned = String(rawPrice ?? '').replace(/[^0-9.]/g, '');
+  const parsed = Number(cleaned);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function formatGelPrice(rawPrice) {
+  const num = parseNumericPrice(rawPrice);
+  if (num <= 0) return 'უფასო';
+  return Number.isInteger(num) ? `₾${num}` : `₾${num.toFixed(2)}`;
+}
+
+function formatDurationKa(totalMinutes) {
+  const mins = Math.max(0, Math.round(Number(totalMinutes || 0)));
+  if (mins === 0) return '15 წთ';
+  if (mins < 60) return `${mins} წთ`;
+  const hrs = Math.floor(mins / 60);
+  const rem = mins % 60;
+  return rem > 0 ? `${hrs} სთ ${rem} წთ` : `${hrs} სთ`;
+}
+
+export default function CourseDetailPage({
+  selectedCourse,
+  setActivePage,
+  openVideoModal,
+  currentUser,
   enrolledCourseIds,
   onCourseEnrolled,
-  onSelectCourseToPlay 
+  onSelectCourseToPlay,
 }) {
-  const [activeTab, setActiveTab] = useState('overview');
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [startingCourse, setStartingCourse] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+  const [expandedSections, setExpandedSections] = useState({});
 
-  // Initialize course data with fallback
   const defaultFallback = {
     id: 'a027e9f8-f06e-48c6-8fab-58222f839625',
     courseId: 'a027e9f8-f06e-48c6-8fab-58222f839625',
-    title: 'AWS Certified Solutions Architect & Cloud Operations',
-    category: 'Cloud Architecture & DevOps',
-    instructor: 'Lina Wilson',
-    instructorEmail: 'lina@totc.com',
-    instructorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-    rating: 4.9,
-    reviews: 1420,
-    hours: '32 hrs',
-    students: '12,500',
-    price: '$450',
-    oldPrice: '$600',
-    image: '/assets/explore_row_1.png',
-    sections: []
+    title: 'კურსის მიმოხილვა',
+    category: 'განათლება',
+    instructor: 'TOTC ინსტრუქტორი',
+    instructorEmail: '',
+    instructorAvatar: '',
+    rating: 0,
+    reviews: 0,
+    students: 0,
+    price: 0,
+    level: 'Beginner',
+    thumbnailUrl: '/assets/explore_row_1.png',
+    sections: [],
   };
 
   const [courseData, setCourseData] = useState(() => {
@@ -45,15 +73,14 @@ export default function CourseDetailPage({
       ...defaultFallback,
       ...selectedCourse,
       id: selectedCourse.id || selectedCourse.courseId,
-      instructor: selectedCourse.instructor || selectedCourse.instructorName || '',
+      instructor: selectedCourse.instructor || selectedCourse.instructorName || defaultFallback.instructor,
       instructorEmail: selectedCourse.instructorEmail || '',
       instructorId: selectedCourse.instructorId || '',
-      category: selectedCourse.category || selectedCourse.categoryName || '',
-      price: selectedCourse.price ? (String(selectedCourse.price).startsWith('$') ? selectedCourse.price : `$${selectedCourse.price}`) : defaultFallback.price
+      category: selectedCourse.category || selectedCourse.categoryName || defaultFallback.category,
+      price: parseNumericPrice(selectedCourse.price),
     };
   });
 
-  // Fetch full and up-to-date course syllabus, sections, and enrollment status from API
   useEffect(() => {
     const targetCourseId = selectedCourse?.id || selectedCourse?.courseId;
     if (!targetCourseId) return;
@@ -61,10 +88,11 @@ export default function CourseDetailPage({
     let isMounted = true;
     setLoadingDetails(true);
 
-    api.courses.getById(targetCourseId)
-      .then(data => {
+    api.courses
+      .getById(targetCourseId)
+      .then((data) => {
         if (isMounted && data) {
-          setCourseData(prev => ({
+          setCourseData((prev) => ({
             ...prev,
             ...data,
             id: data.id,
@@ -76,26 +104,27 @@ export default function CourseDetailPage({
             instructorEmail: data.instructorEmail || '',
             instructorAvatar: data.instructorAvatar || prev.instructorAvatar,
             instructorId: data.instructorId || '',
-            rating: data.averageRating || prev.rating,
-            reviews: data.reviewsCount || prev.reviews,
-            students: data.studentsCount ? data.studentsCount.toLocaleString() : prev.students,
-            price: `$${data.price}`,
+            rating: Number(data.averageRating ?? prev.rating ?? 0),
+            reviews: Number(data.reviewsCount ?? prev.reviews ?? 0),
+            students: Number(data.studentsCount ?? prev.students ?? 0),
+            price: parseNumericPrice(data.price),
             isEnrolled: data.isEnrolled,
-            sections: data.sections || []
+            sections: data.sections || [],
           }));
         }
       })
-      .catch(err => {
+      .catch((err) => {
         console.warn('Could not fetch latest course details from backend:', err.message);
       })
       .finally(() => {
         if (isMounted) setLoadingDetails(false);
       });
 
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [selectedCourse]);
 
-  // Determine current user permissions and strict author ownership
   const courseId = courseData.id || courseData.courseId;
   const userEmail = (currentUser?.email || '').toLowerCase().trim();
   const authorEmail = (courseData.instructorEmail || '').toLowerCase().trim();
@@ -104,13 +133,12 @@ export default function CourseDetailPage({
   const courseInstructorId = (courseData.instructorId || '').toString().toLowerCase().trim();
   const currentUserId = (currentUser?.id || '').toString().toLowerCase().trim();
 
-  // An instructor is author IF AND ONLY IF they are the verified author of THIS specific course
   const isAuthor = Boolean(
-    currentUser && (currentUser.role === 'Instructor' || currentUser.role === 'Admin') && (
-      (courseInstructorId && currentUserId && courseInstructorId === currentUserId) ||
-      (authorEmail && userEmail && authorEmail === userEmail) ||
-      (!courseInstructorId && !authorEmail && authorName && userFullName && authorName === userFullName)
-    )
+    currentUser &&
+      (currentUser.role === 'Instructor' || currentUser.role === 'Admin') &&
+      ((courseInstructorId && currentUserId && courseInstructorId === currentUserId) ||
+        (authorEmail && userEmail && authorEmail === userEmail) ||
+        (!courseInstructorId && !authorEmail && authorName && userFullName && authorName === userFullName))
   );
 
   const isAdmin = currentUser?.role === 'Admin';
@@ -119,15 +147,17 @@ export default function CourseDetailPage({
   const isStartedInMyCourses = Boolean(
     courseId && enrolledCourseIds && enrolledCourseIds.has(String(courseId).toLowerCase())
   );
-  const isEnrolled = Boolean(courseData.isEnrolled || isAuthor || isAdmin || isSubscribed || isStartedInMyCourses);
+  const isEnrolled = Boolean(
+    courseData.isEnrolled || isAuthor || isAdmin || isSubscribed || isStartedInMyCourses
+  );
 
   const { ratingsByLesson: liveRatingsByLesson, sseStatus: ratingSseStatus } = useLessonRatingsLive({
     courseId,
     enabled: Boolean(courseId && isGuidValue(String(courseId)) && !isEnrolled),
   });
 
-  const liveCourseLessonStats = (() => {
-    const lessons = (courseData.sections || []).flatMap(s => s.lessons || []);
+  const liveCourseLessonStats = useMemo(() => {
+    const lessons = (courseData.sections || []).flatMap((s) => s.lessons || []);
     let weightedSum = 0;
     let totalCount = 0;
     lessons.forEach((lesson) => {
@@ -147,11 +177,64 @@ export default function CourseDetailPage({
       averageRating: Number(courseData.lessonAverageRating) || 0,
       ratingsCount: Number(courseData.lessonRatingsCount) || 0,
     };
-  })();
+  }, [courseData.sections, courseData.lessonAverageRating, courseData.lessonRatingsCount, liveRatingsByLesson]);
 
-  // Transition to the interactive video classroom player (recording course start for Pro/B2B users)
+  const sections = courseData.sections || [];
+  const allCourseLessons = useMemo(() => sections.flatMap((s) => s.lessons || []), [sections]);
+  const totalLessonsCount = allCourseLessons.length || Number(courseData.totalLessonsCount || 0);
+  const totalMinutes = useMemo(() => {
+    const lessonSum = allCourseLessons.reduce((acc, l) => acc + (Number(l.durationMinutes) || 0), 0);
+    return lessonSum > 0 ? lessonSum : Number(courseData.totalDurationMinutes || 0);
+  }, [allCourseLessons, courseData.totalDurationMinutes]);
+
+  const formattedDuration = formatDurationKa(totalMinutes);
+  const levelLabel = LEVEL_LABELS_KA[courseData.level] || courseData.level || 'ყველა დონე';
+  const numericPrice = parseNumericPrice(courseData.price);
+  const numericOldPrice = courseData.oldPrice
+    ? parseNumericPrice(courseData.oldPrice)
+    : numericPrice > 0
+      ? Math.round(numericPrice * 1.3)
+      : 0;
+  const discountPct =
+    numericPrice > 0 && numericOldPrice > numericPrice
+      ? Math.round(((numericOldPrice - numericPrice) / numericOldPrice) * 100)
+      : 0;
+
+  // Dynamic learning outcomes tailored to the actual course & syllabus
+  const learningOutcomes = useMemo(() => {
+    if (Array.isArray(courseData.learningOutcomes) && courseData.learningOutcomes.length > 0) {
+      return courseData.learningOutcomes;
+    }
+    const items = [];
+    sections.forEach((sec) => {
+      if (sec?.title && items.length < 2) {
+        items.push(`„${sec.title}“ — ძირითადი კონცეფციების პრაქტიკული ათვისება`);
+      }
+    });
+    allCourseLessons.forEach((lesson) => {
+      if (lesson?.title && items.length < 4) {
+        items.push(`პრაქტიკული მუშაობა თემაზე: ${lesson.title}`);
+      }
+    });
+    if (items.length < 5) {
+      items.push('ცოდნის შემოწმება ინტერაქტიული ქვიზებითა და AI სასწავლო სტუდიით');
+    }
+    if (items.length < 6) {
+      items.push('დასრულების ოფიციალური ვერიფიცირებული სერტიფიკატის მიღება');
+    }
+    return items;
+  }, [courseData.learningOutcomes, sections, allCourseLessons]);
+
   const handleStartClassroom = async (targetLesson = null) => {
-    if (currentUser && courseId && isGuidValue(String(courseId)) && !isStartedInMyCourses && !isAuthor && !isAdmin && isEnrolled) {
+    if (
+      currentUser &&
+      courseId &&
+      isGuidValue(String(courseId)) &&
+      !isStartedInMyCourses &&
+      !isAuthor &&
+      !isAdmin &&
+      isEnrolled
+    ) {
       setStartingCourse(true);
       try {
         await api.enrollments.enroll(courseId);
@@ -165,12 +248,12 @@ export default function CourseDetailPage({
     }
 
     const courseObj = {
-      courseId: courseId,
+      courseId,
       id: courseId,
       title: courseData.title,
       instructorName: courseData.instructor || courseData.instructorName,
       targetLessonId: targetLesson?.id,
-      isOpenAccess: courseData?.isOpenAccess
+      isOpenAccess: courseData?.isOpenAccess,
     };
 
     if (onSelectCourseToPlay) {
@@ -181,14 +264,13 @@ export default function CourseDetailPage({
   };
 
   const handleBuyNow = () => {
-    setActivePage('checkout', courseData);
+    setActivePage('checkout', { ...courseData, price: numericPrice });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Find first playable video lecture in this course (prefer free preview, or first lesson with a videoUrl)
-  const allCourseLessons = (courseData.sections || []).flatMap(s => s.lessons || []);
-  const firstVideoLesson = allCourseLessons.find(l => Boolean(l.videoUrl && l.isFreePreview))
-    || allCourseLessons.find(l => Boolean(l.videoUrl));
+  const firstVideoLesson =
+    allCourseLessons.find((l) => Boolean(l.videoUrl && l.isFreePreview)) ||
+    allCourseLessons.find((l) => Boolean(l.videoUrl));
   const firstVideoUrl = firstVideoLesson?.videoUrl || courseData.introVideoUrl || courseData.videoUrl;
 
   const handleHeroVideoClick = () => {
@@ -202,116 +284,202 @@ export default function CourseDetailPage({
         videoUrl: firstVideoUrl,
         title: firstVideoLesson?.title || 'კურსის შესავალი ვიდეო',
         courseTitle: courseData.title,
-        poster: courseData.thumbnailUrl || '/assets/classroom_feature.png'
+        poster: courseData.thumbnailUrl || '/assets/classroom_feature.png',
       });
     }
   };
 
-  // Fallback curriculum when backend has no sections populated
-  const fallbackCurriculum = [
-    {
-      module: 'Module 1: Introduction to Cloud Infrastructure and Virtual Classrooms',
-      lessons: ['Course overview & setup', 'Designing scalable VPCs', 'Security groups & IAM roles']
-    },
-    {
-      module: 'Module 2: Real-time Gradebook & Zoom Integration Pipelines',
-      lessons: ['API handshakes with Zoom', 'Webhooks for attendance tracking', 'Storing quiz data in DynamoDB']
-    },
-    {
-      module: 'Module 3: Serverless Microservices and Assessment Deployments',
-      lessons: ['AWS Lambda triggers', 'API Gateway endpoints', 'Real-time student feedback loops']
-    },
-    {
-      module: 'Module 4: Final Capstone Project & Certification Exam Preparation',
-      lessons: ['Building a full e-learning portal', 'Live architectural review', 'Certification mock exam']
+  const handleShareCourse = () => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(window.location.href);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2200);
     }
-  ];
+  };
 
-  const hasRealSections = courseData.sections && courseData.sections.length > 0;
+  const toggleSection = (idx) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [idx]: prev[idx] === false,
+    }));
+  };
+
+  const previewThumbnail =
+    !courseData.thumbnailUrl || courseData.thumbnailUrl.includes('explore_row_')
+      ? 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=800&q=80'
+      : resolveBackendUrl(courseData.thumbnailUrl);
+
+  const instructorAvatarSrc = courseData.instructorAvatar
+    ? resolveBackendUrl(courseData.instructorAvatar)
+    : '';
 
   return (
-    <div className="pt-24 pb-24 bg-[#FAF8FF] min-h-screen">
-      <div className="max-w-[1640px] mx-auto px-6 lg:px-12">
-        
+    <div className="pt-22 sm:pt-24 pb-28 lg:pb-24 bg-[#FAF8FF] min-h-screen overflow-x-clip">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
         {/* Breadcrumb Navigation */}
-        <div className="flex items-center gap-2 text-xs sm:text-sm text-[#464555] mb-6">
-          <button onClick={() => setActivePage('home')} className="hover:text-[#3525CD] cursor-pointer">მთავარი</button>
+        <nav className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-[#464555] mb-5 sm:mb-6">
+          <button onClick={() => setActivePage('home')} className="hover:text-[#3525CD] cursor-pointer">
+            მთავარი
+          </button>
           <span>/</span>
-          <button onClick={() => setActivePage('courses')} className="hover:text-[#3525CD] cursor-pointer">კურსები</button>
+          <button onClick={() => setActivePage('courses')} className="hover:text-[#3525CD] cursor-pointer">
+            კურსები
+          </button>
           <span>/</span>
           <span className="text-[#464555]">{courseData.category}</span>
           <span>/</span>
-          <span className="text-[#131B2E] font-semibold truncate max-w-xs sm:max-w-md">{courseData.title}</span>
-        </div>
+          <span className="text-[#131B2E] font-semibold truncate max-w-[200px] sm:max-w-md">
+            {courseData.title}
+          </span>
+        </nav>
 
-        {/* 2 Column Layout starting right from Top (1-to-1 Stitch course_details) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Main Details Left (8 cols) */}
-          <div className="lg:col-span-8 space-y-8">
+          <div className="lg:col-span-8 space-y-6 sm:space-y-8 min-w-0">
             {/* Course Hero Block */}
-            <div className="bg-[#F2F3FF] rounded-2xl p-6 sm:p-8 border border-[#E2E8F0] space-y-4">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">
-                  ბესტსელერი
-                </span>
-                <span className="px-3 py-1 rounded-full bg-[#6CF8BB] text-[#00714D] text-[11px] font-bold">
-                  განახლებულია
-                </span>
-                <span className="px-3 py-1 rounded-full bg-white text-[#464555] border border-[#E2E8F0] text-[11px] font-semibold">
-                  {courseData.category}
-                </span>
-                {isAuthor && (
-                  <span className="px-3 py-1 rounded-full bg-[#E2DFFF] text-[#3525CD] font-bold text-[11px] inline-flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" />
-                    <span>ავტორი</span>
+            <div className="bg-[#F2F3FF] rounded-2xl p-5 sm:p-8 border border-[#E2E8F0] space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  {courseData.isPopular && (
+                    <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">
+                      ბესტსელერი
+                    </span>
+                  )}
+                  <span className="px-3 py-1 rounded-full bg-[#6CF8BB] text-[#00714D] text-[11px] font-bold">
+                    {levelLabel}
                   </span>
-                )}
+                  <span className="px-3 py-1 rounded-full bg-white text-[#464555] border border-[#E2E8F0] text-[11px] font-semibold">
+                    {courseData.category}
+                  </span>
+                  {isAuthor && (
+                    <span className="px-3 py-1 rounded-full bg-[#E2DFFF] text-[#3525CD] font-bold text-[11px] inline-flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" />
+                      <span>ავტორი</span>
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleShareCourse}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] text-[11px] font-semibold text-[#464555] hover:text-[#3525CD] hover:border-[#4F46E5]/40 transition-colors cursor-pointer"
+                >
+                  {copiedShare ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <span className="text-emerald-700">ბმული დაკოპირდა</span>
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>გაზიარება</span>
+                    </>
+                  )}
+                </button>
               </div>
 
-              <h1 className="text-2xl sm:text-4xl font-bold text-[#131B2E] leading-tight">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#131B2E] leading-tight">
                 {courseData.title}
               </h1>
+
+              {/* Mobile-only Video Preview inside Hero so mobile visitors can preview immediately */}
+              <div
+                onClick={handleHeroVideoClick}
+                className="lg:hidden relative rounded-xl overflow-hidden bg-[#131B2E] group cursor-pointer aspect-video shadow-md"
+              >
+                <img
+                  src={previewThumbnail}
+                  alt={courseData.title || 'Course Preview'}
+                  className="w-full h-full object-cover opacity-85"
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+                  <div className="w-12 h-12 rounded-full bg-[#4F46E5] text-white flex items-center justify-center shadow-lg">
+                    <Play className="w-5 h-5 fill-white ml-0.5" />
+                  </div>
+                </div>
+                <span className="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-md bg-black/70 text-white text-[11px] font-semibold">
+                  {isEnrolled ? 'სასწავლო ოთახის გახსნა' : 'შესავალი ვიდეო'}
+                </span>
+              </div>
+
               <p className="text-[#464555] text-sm sm:text-base leading-relaxed max-w-3xl">
-                {courseData.description || 'დაეუფლეთ თანამედროვე სწავლებისა და ინტერაქტიული ონლაინ პლატფორმების მართვის პრაქტიკულ უნარებს.'}
+                {courseData.description ||
+                  'პრაქტიკაზე დაფუძნებული სასწავლო პროგრამა რეალური მაგალითებით, ტესტებითა და ვერიფიცირებული სერტიფიკატით.'}
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 pt-1 text-xs sm:text-sm text-[#464555]">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E2E8F0]">
-                  <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                  <span className="font-bold text-[#131B2E]">{courseData.rating}</span>
-                  <span>({courseData.reviews} შეფასება)</span>
-                </div>
+              {/* Key Metrics Row */}
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1 text-xs sm:text-sm text-[#464555]">
+                {Number(courseData.reviews) > 0 ? (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E2E8F0]">
+                    <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+                    <span className="font-bold text-[#131B2E]">{Number(courseData.rating).toFixed(1)}</span>
+                    <span>({courseData.reviews} შეფასება)</span>
+                  </div>
+                ) : (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E2E8F0] text-xs font-semibold text-[#4F46E5]">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>ახალი კურსი</span>
+                  </div>
+                )}
+
                 {liveCourseLessonStats.ratingsCount > 0 && (
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFBEB] border border-[#F59E0B]/30 text-[#B45309] text-xs font-semibold">
                     {ratingSseStatus === 'live' && (
                       <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
                     )}
                     <Star className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B]" />
-                    <span>ლექციები: <strong>{liveCourseLessonStats.averageRating.toFixed(1)}</strong> ({liveCourseLessonStats.ratingsCount})</span>
+                    <span>
+                      ლექციები: <strong>{liveCourseLessonStats.averageRating.toFixed(1)}</strong> (
+                      {liveCourseLessonStats.ratingsCount})
+                    </span>
                   </div>
                 )}
-                <div className="inline-flex items-center gap-1.5">
-                  <User className="w-4 h-4 text-[#4F46E5]" />
-                  <span>{courseData.students} სტუდენტი</span>
+
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/70 border border-[#E2E8F0]/80 text-xs">
+                  <User className="w-3.5 h-3.5 text-[#4F46E5]" />
+                  <span>{Number(courseData.students || 0).toLocaleString()} სტუდენტი</span>
                 </div>
+
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/70 border border-[#E2E8F0]/80 text-xs">
+                  <Clock className="w-3.5 h-3.5 text-[#006C49]" />
+                  <span>{formattedDuration}</span>
+                </div>
+
+                {totalLessonsCount > 0 && (
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/70 border border-[#E2E8F0]/80 text-xs">
+                    <BookOpen className="w-3.5 h-3.5 text-[#4F46E5]" />
+                    <span>{totalLessonsCount} ლექცია</span>
+                  </div>
+                )}
               </div>
 
-              <div className="pt-3 mt-1 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              {/* Instructor Card (no private email leaked) */}
+              <div className="pt-4 mt-1 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-full bg-[#4F46E5] text-white flex items-center justify-center font-bold text-sm shrink-0">
-                    {(courseData.instructor || 'TC').slice(0, 2).toUpperCase()}
-                  </div>
+                  {instructorAvatarSrc ? (
+                    <img
+                      src={instructorAvatarSrc}
+                      alt={courseData.instructor}
+                      className="w-11 h-11 rounded-full object-cover border border-[#4F46E5]/30 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-11 h-11 rounded-full bg-[#4F46E5] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                      {(courseData.instructor || 'TC').slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-semibold text-[#4F46E5] uppercase tracking-wider">მთავარი ლექტორი</span>
-                      <span className="text-xs text-[#777587]">• {courseData.instructorEmail || 'ვერიფიცირებული TOTC ინსტრუქტორი'}</span>
+                      <span className="text-[11px] font-semibold text-[#4F46E5] uppercase tracking-wider">
+                        მთავარი ლექტორი
+                      </span>
+                      <span className="text-xs text-[#777587]">• ვერიფიცირებული TOTC ინსტრუქტორი</span>
                     </div>
                     <div className="font-bold text-base text-[#131B2E]">
-                      {courseData.instructor} {isAuthor && <span className="text-[#4F46E5]">(თქვენ)</span>}
+                      {courseData.instructor}{' '}
+                      {isAuthor && <span className="text-[#4F46E5]">(თქვენ)</span>}
                     </div>
                     <p className="text-xs text-[#464555] leading-relaxed max-w-2xl">
-                      {courseData.instructor} არის გამოცდილი პრაქტიკოსი და მენტორი. ეწვიეთ ინსტრუქტორის პროფილს მისი განათლების, გამოცდილებისა და სხვა კურსების სანახავად.
+                      პრაქტიკოსი მენტორი და კურსის ავტორი. იხილეთ სრული პროფილი კვალიფიკაციისა და სხვა კურსების სანახავად.
                     </p>
                   </div>
                 </div>
@@ -325,7 +493,6 @@ export default function CourseDetailPage({
                       fullName: courseData.instructor,
                       instructorName: courseData.instructor,
                       avatarUrl: courseData.instructorAvatar,
-                      email: courseData.instructorEmail
                     };
                     setActivePage('instructor-profile', instPayload);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -338,169 +505,207 @@ export default function CourseDetailPage({
               </div>
             </div>
 
-            {/* Overview: What You'll Learn */}
-            <div className="space-y-6 bg-white p-8 rounded-2xl border border-[#E2E8F0] shadow-sm">
-              <h3 className="font-bold text-xl text-[#131B2E]">რას ისწავლით ამ კურსში</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {[
-                  'მდგრადი და მასშტაბირებადი არქიტექტურის დაპროექტება',
-                  'ინტერაქტიული ვიდეო გაკვეთილებისა და სისტემების მართვა',
-                  'სტუდენტების პროგრესისა და დასწრების ავტომატიზებული აღრიცხვა',
-                  'ინტერაქტიული ონლაინ ტესტებისა და შეფასების სისტემების შექმნა',
-                  'პირადი კონსულტაციები და პრაქტიკული დავალებების განხილვა',
-                  'ოფიციალური სერტიფიკატის მომზადება და კარიერული ზრდა'
-                ].map((item, i) => (
+            {/* Overview: What You'll Learn (Dynamic) */}
+            <div className="space-y-4 sm:space-y-5 bg-white p-5 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-xs">
+              <h3 className="font-bold text-lg sm:text-xl text-[#131B2E]">რას ისწავლით ამ კურსში</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {learningOutcomes.map((item, i) => (
                   <div key={i} className="flex items-start gap-3 p-3.5 rounded-xl bg-[#F2F3FF]">
-                    <CheckCircle className="w-5 h-5 text-[#006C49] shrink-0 mt-0.5" />
-                    <span className="text-[#131B2E] text-sm leading-relaxed">{item}</span>
+                    <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[#006C49] shrink-0 mt-0.5" />
+                    <span className="text-[#131B2E] text-xs sm:text-sm leading-relaxed">{item}</span>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* Curriculum with Interactive Lesson Clicking */}
-            <div className="space-y-4 bg-white p-8 rounded-2xl border border-[#E2E8F0] shadow-sm">
-                <div className="flex items-center justify-between mb-4">
-                  <div>
-                    <h3 className="font-poppins font-bold text-2xl text-totc-navy">სასწავლო გეგმა</h3>
-                    <p className="text-xs text-totc-gray mt-1">
-                      {isEnrolled 
-                        ? 'ყველა ლექცია და ტესტი გახსნილია. დააჭირეთ სასურველ ლექციას ყურების დასაწყებად.' 
-                        : 'გაეცანით კურსის მოდულებსა და უფასო გაცნობით ლექციებს.'}
-                    </p>
-                  </div>
-
-                  {isEnrolled && (
-                    <button
-                      onClick={() => handleStartClassroom()}
-                      className="px-4 py-2 rounded-full bg-totc-teal text-white font-bold text-xs hover:bg-totc-teal-dark transition-colors inline-flex items-center gap-1.5 shadow-sm"
-                    >
-                      <Play className="w-3.5 h-3.5 fill-current" />
-                      <span>დაწყება 1-ლი ლექციიდან</span>
-                    </button>
-                  )}
+            <div className="space-y-4 bg-white p-5 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+                <div>
+                  <h3 className="font-poppins font-bold text-xl sm:text-2xl text-totc-navy">
+                    სასწავლო გეგმა
+                  </h3>
+                  <p className="text-xs text-totc-gray mt-1">
+                    {sections.length > 0
+                      ? `${sections.length} მოდული • ${totalLessonsCount} ლექცია • ${formattedDuration}`
+                      : 'გაეცანით კურსის სტრუქტურასა და გაკვეთილებს.'}
+                  </p>
                 </div>
 
-                {hasRealSections ? (
-                  courseData.sections.map((section, sIdx) => (
-                    <div key={section.id || sIdx} className="border border-[#E2E8F0] rounded-2xl p-4 sm:p-5 bg-[#F2F3FF]/70 space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="font-semibold text-totc-navy text-sm sm:text-base">
-                          {section.title}
-                        </h4>
-                        <span className="text-xs text-totc-gray font-medium whitespace-nowrap shrink-0">
-                          {section.lessons?.length || 0} ლექცია
-                        </span>
-                      </div>
-
-                      <div className="space-y-2">
-                        {section.lessons?.map((lesson, lIdx) => {
-                          const canPlay = isEnrolled || lesson.isFreePreview;
-                          const { averageRating, ratingsCount } = getLiveLessonRating(lesson, liveRatingsByLesson);
-                          return (
-                            <div
-                              key={lesson.id || lIdx}
-                              onClick={() => {
-                                if (isEnrolled) {
-                                  handleStartClassroom(lesson);
-                                } else if (lesson.isFreePreview && lesson.videoUrl && openVideoModal) {
-                                  openVideoModal({
-                                    videoUrl: lesson.videoUrl,
-                                    title: lesson.title,
-                                    courseTitle: courseData.title,
-                                    poster: courseData.thumbnailUrl || '/assets/classroom_feature.png'
-                                  });
-                                } else if (canPlay) {
-                                  handleStartClassroom(lesson);
-                                }
-                              }}
-                              className={`p-3 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 transition-all ${
-                                canPlay 
-                                  ? 'bg-white hover:bg-[#EEF2FF]/70 border border-[#E2E8F0] hover:border-totc-teal/40 cursor-pointer shadow-xs group' 
-                                  : 'bg-white/50 border border-[#E2E8F0] text-gray-400 cursor-not-allowed opacity-75'
-                              }`}
-                            >
-                              <div className="flex items-start sm:items-center gap-3 min-w-0">
-                                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${
-                                  canPlay ? 'bg-[#EEF2FF] text-totc-teal group-hover:bg-totc-teal group-hover:text-white transition-colors' : 'bg-gray-100 text-gray-400'
-                                }`}>
-                                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <span className={`text-sm font-medium block leading-snug line-clamp-2 sm:truncate ${canPlay ? 'text-totc-navy group-hover:text-totc-teal transition-colors' : 'text-gray-400'}`}>
-                                    {lesson.title}
-                                  </span>
-                                  <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-totc-gray">
-                                    <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                                      <Clock className="w-3 h-3 text-gray-400 shrink-0" />
-                                      <span>{lesson.durationMinutes || 15} წთ</span>
-                                    </span>
-                                    {ratingsCount > 0 && (
-                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFFBEB] border border-[#F59E0B]/30 text-[#B45309] text-[10px] font-bold whitespace-nowrap">
-                                        <Star className="w-2.5 h-2.5 text-[#F59E0B] fill-[#F59E0B]" />
-                                        <span>{averageRating.toFixed(1)}</span>
-                                        <span className="text-[#92400E]">({ratingsCount})</span>
-                                      </span>
-                                    )}
-                                    {lesson.isFreePreview && !isEnrolled && (
-                                      <span className="text-totc-teal font-bold bg-[#EEF2FF] px-1.5 py-0.5 rounded text-[10px] whitespace-nowrap">
-                                        უფასო ნახვა
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="shrink-0 self-end sm:self-center">
-                                {canPlay ? (
-                                  <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold inline-flex items-center gap-1">
-                                    <Unlock className="w-3 h-3 text-emerald-600" />
-                                    <span>ჩართვა</span>
-                                  </span>
-                                ) : (
-                                  <span className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-500 text-xs font-medium inline-flex items-center gap-1">
-                                    <Lock className="w-3 h-3 text-gray-400" />
-                                    <span>დაბლოკილია</span>
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  fallbackCurriculum.map((item, idx) => (
-                    <div key={idx} className="border border-[#E2E8F0] rounded-xl p-4 bg-[#F2F3FF]/60">
-                      <h4 className="font-semibold text-totc-navy text-base mb-2">{item.module}</h4>
-                      <ul className="space-y-1.5 pl-4">
-                        {item.lessons.map((lesson, lIdx) => (
-                          <li key={lIdx} className="text-sm text-totc-gray flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <Play className="w-3.5 h-3.5 text-totc-teal" />
-                              <span>{lesson}</span>
-                            </div>
-                            {isEnrolled && (
-                              <span className="text-xs text-totc-teal font-semibold">Unlocked</span>
-                            )}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))
+                {isEnrolled && (
+                  <button
+                    onClick={() => handleStartClassroom()}
+                    className="px-4 py-2.5 rounded-full bg-totc-teal text-white font-bold text-xs hover:bg-totc-teal-dark transition-colors inline-flex items-center justify-center gap-1.5 shadow-sm self-start sm:self-auto cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>დაწყება 1-ლი ლექციიდან</span>
+                  </button>
                 )}
               </div>
 
+              {loadingDetails && sections.length === 0 ? (
+                <div className="py-10 text-center text-xs text-totc-gray">იტვირთება სილაბუსი...</div>
+              ) : sections.length > 0 ? (
+                sections.map((section, sIdx) => {
+                  const isOpen = expandedSections[sIdx] !== false;
+                  const sectionMins = (section.lessons || []).reduce(
+                    (acc, l) => acc + (Number(l.durationMinutes) || 0),
+                    0
+                  );
+                  return (
+                    <div
+                      key={section.id || sIdx}
+                      className="border border-[#E2E8F0] rounded-2xl bg-[#F2F3FF]/60 overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleSection(sIdx)}
+                        className="w-full p-4 sm:p-5 flex items-center justify-between gap-3 text-left hover:bg-[#F2F3FF] transition-colors cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <h4 className="font-semibold text-totc-navy text-sm sm:text-base leading-snug">
+                            {section.title}
+                          </h4>
+                          <span className="text-[11px] text-totc-gray font-medium">
+                            {section.lessons?.length || 0} ლექცია • {formatDurationKa(sectionMins)}
+                          </span>
+                        </div>
+                        <ChevronDown
+                          className={`w-4 h-4 text-[#464555] shrink-0 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+
+                      {isOpen && (
+                        <div className="px-4 sm:px-5 pb-4 sm:pb-5 space-y-2">
+                          {section.lessons?.map((lesson, lIdx) => {
+                            const canPlay = isEnrolled || lesson.isFreePreview;
+                            const { averageRating, ratingsCount } = getLiveLessonRating(
+                              lesson,
+                              liveRatingsByLesson
+                            );
+                            return (
+                              <div
+                                key={lesson.id || lIdx}
+                                onClick={() => {
+                                  if (isEnrolled) {
+                                    handleStartClassroom(lesson);
+                                  } else if (lesson.isFreePreview && lesson.videoUrl && openVideoModal) {
+                                    openVideoModal({
+                                      videoUrl: lesson.videoUrl,
+                                      title: lesson.title,
+                                      courseTitle: courseData.title,
+                                      poster: courseData.thumbnailUrl || '/assets/classroom_feature.png',
+                                    });
+                                  } else if (canPlay) {
+                                    handleStartClassroom(lesson);
+                                  }
+                                }}
+                                className={`p-3 rounded-xl flex items-center justify-between gap-3 transition-all ${
+                                  canPlay
+                                    ? 'bg-white hover:bg-[#EEF2FF]/70 border border-[#E2E8F0] hover:border-totc-teal/40 cursor-pointer shadow-xs group'
+                                    : 'bg-white/60 border border-[#E2E8F0] text-gray-400 cursor-not-allowed opacity-80'
+                                }`}
+                              >
+                                <div className="flex items-center gap-3 min-w-0 flex-1">
+                                  <div
+                                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                                      canPlay
+                                        ? 'bg-[#EEF2FF] text-totc-teal group-hover:bg-totc-teal group-hover:text-white transition-colors'
+                                        : 'bg-gray-100 text-gray-400'
+                                    }`}
+                                  >
+                                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <span
+                                      className={`text-xs sm:text-sm font-medium block leading-snug line-clamp-2 sm:truncate ${
+                                        canPlay
+                                          ? 'text-totc-navy group-hover:text-totc-teal transition-colors'
+                                          : 'text-gray-400'
+                                      }`}
+                                    >
+                                      {lesson.title}
+                                    </span>
+                                    <div className="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-totc-gray">
+                                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                                        <Clock className="w-3 h-3 text-gray-400 shrink-0" />
+                                        <span>{lesson.durationMinutes || 15} წთ</span>
+                                      </span>
+                                      {ratingsCount > 0 && (
+                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFFBEB] border border-[#F59E0B]/30 text-[#B45309] text-[10px] font-bold whitespace-nowrap">
+                                          <Star className="w-2.5 h-2.5 text-[#F59E0B] fill-[#F59E0B]" />
+                                          <span>{averageRating.toFixed(1)}</span>
+                                          <span className="text-[#92400E]">({ratingsCount})</span>
+                                        </span>
+                                      )}
+                                      {lesson.isFreePreview && !isEnrolled && (
+                                        <span className="text-totc-teal font-bold bg-[#EEF2FF] px-1.5 py-0.5 rounded text-[10px] whitespace-nowrap">
+                                          უფასო ნახვა
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="shrink-0">
+                                  {canPlay ? (
+                                    <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold inline-flex items-center gap-1">
+                                      <Unlock className="w-3 h-3 text-emerald-600" />
+                                      <span className="hidden sm:inline">ჩართვა</span>
+                                    </span>
+                                  ) : (
+                                    <span className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-500 text-[11px] font-medium inline-flex items-center gap-1">
+                                      <Lock className="w-3 h-3 text-gray-400" />
+                                      <span className="hidden sm:inline">დაბლოკილია</span>
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="p-6 rounded-2xl bg-[#F2F3FF]/60 border border-[#E2E8F0] text-center text-xs text-[#464555]">
+                  სილაბუსის მოდულები მალე განახლდება.
+                </div>
+              )}
+            </div>
+
             {/* Reviews */}
-            <div className="bg-white p-8 rounded-2xl border border-[#E2E8F0] shadow-sm space-y-6">
-              <h3 className="font-bold text-xl text-[#131B2E]">სტუდენტების შეფასებები</h3>
+            <div className="bg-white p-5 sm:p-8 rounded-2xl border border-[#E2E8F0] shadow-xs space-y-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-bold text-lg sm:text-xl text-[#131B2E]">სტუდენტების შეფასებები</h3>
+                {liveCourseLessonStats.ratingsCount > 0 && (
+                  <span className="text-xs font-bold text-[#006C49] bg-emerald-50 px-2.5 py-1 rounded-full">
+                    ★ {liveCourseLessonStats.averageRating.toFixed(1)} საშუალო
+                  </span>
+                )}
+              </div>
               <div className="space-y-4">
                 {[
-                  { name: 'ნინო ბერიძე', rating: 5, date: '2 კვირის წინ', text: 'ძალიან პრაქტიკული და საინტერესო კურსია. ყველა თემა მარტივად და გასაგებად არის ახსნილი.' },
-                  { name: 'გიორგი მაისურაძე', rating: 5, date: '1 თვის წინ', text: 'საუკეთესო ხარისხი, პრაქტიკული დავალებები და ძალიან გამოსადეგი ტესტები.' }
+                  {
+                    name: 'ნინო ბერიძე',
+                    rating: 5,
+                    date: '2 კვირის წინ',
+                    text: 'ძალიან პრაქტიკული და საინტერესო კურსია. ყველა თემა მარტივად და გასაგებად არის ახსნილი.',
+                  },
+                  {
+                    name: 'გიორგი მაისურაძე',
+                    rating: 5,
+                    date: '1 თვის წინ',
+                    text: 'საუკეთესო ხარისხი, პრაქტიკული დავალებები და ძალიან გამოსადეგი ტესტები.',
+                  },
                 ].map((r, i) => (
-                  <div key={i} className="border-b border-[#E2E8F0] last:border-b-0 pb-4 last:pb-0 space-y-1">
+                  <div
+                    key={i}
+                    className="border-b border-[#E2E8F0] last:border-b-0 pb-4 last:pb-0 space-y-1"
+                  >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-[#131B2E] text-sm">{r.name}</span>
                       <span className="text-xs text-[#777587]">{r.date}</span>
@@ -510,7 +715,7 @@ export default function CourseDetailPage({
                         <Star key={s} className="w-3.5 h-3.5 fill-amber-500" />
                       ))}
                     </div>
-                    <p className="text-[#464555] text-sm pt-1">{r.text}</p>
+                    <p className="text-[#464555] text-xs sm:text-sm pt-1 leading-relaxed">{r.text}</p>
                   </div>
                 ))}
               </div>
@@ -518,19 +723,15 @@ export default function CourseDetailPage({
           </div>
 
           {/* Sticky Access / Purchase Card Right (4 cols) */}
-          <div className="lg:col-span-4 sticky top-24 space-y-6">
-            <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-lg space-y-5">
-              {/* Compact Video Preview Thumbnail inside Checkout Card (1-to-1 Stitch) */}
+          <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
+            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] shadow-lg space-y-5">
+              {/* Desktop Video Preview Thumbnail */}
               <div
                 onClick={handleHeroVideoClick}
-                className="relative rounded-xl overflow-hidden bg-[#131B2E] group cursor-pointer aspect-video"
+                className="hidden lg:block relative rounded-xl overflow-hidden bg-[#131B2E] group cursor-pointer aspect-video"
               >
                 <img
-                  src={
-                    !courseData.thumbnailUrl || courseData.thumbnailUrl.includes('explore_row_')
-                      ? 'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=800&q=80'
-                      : courseData.thumbnailUrl
-                  }
+                  src={previewThumbnail}
                   alt={courseData.title || 'Course Preview'}
                   className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500"
                 />
@@ -543,10 +744,9 @@ export default function CourseDetailPage({
                   შესავალი ვიდეო
                 </span>
               </div>
-              
-              {/* 1. INSTRUCTOR / AUTHOR MODE */}
+
               {isAuthor ? (
-                <div className="space-y-4">
+                <div className="space-y-3.5">
                   <div className="p-4 bg-purple-50 rounded-2xl border border-purple-200 space-y-1.5">
                     <div className="flex items-center gap-2 text-purple-900 text-xs font-bold uppercase tracking-wider">
                       <Sparkles className="w-4 h-4 text-purple-600 shrink-0" />
@@ -559,7 +759,7 @@ export default function CourseDetailPage({
 
                   <button
                     onClick={() => handleStartClassroom()}
-                    className="w-full py-4 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-base sm:text-lg transition-all shadow-lg shadow-totc-teal/20 flex items-center justify-center gap-2 group active:scale-98"
+                    className="w-full py-3.5 sm:py-4 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-sm sm:text-base transition-all shadow-lg shadow-totc-teal/20 flex items-center justify-center gap-2 group cursor-pointer"
                   >
                     <Play className="w-5 h-5 fill-white group-hover:scale-110 transition-transform" />
                     <span>სასწავლო ოთახის გახსნა</span>
@@ -567,7 +767,7 @@ export default function CourseDetailPage({
 
                   <button
                     onClick={() => setActivePage('edit-course', courseData)}
-                    className="w-full py-3 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 shadow-2xs"
+                    className="w-full py-3 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Edit3 className="w-4 h-4 text-purple-700" />
                     <span>კურსის რედაქტირება</span>
@@ -575,16 +775,14 @@ export default function CourseDetailPage({
 
                   <button
                     onClick={() => setActivePage('instructor-dashboard')}
-                    className="w-full py-3 rounded-full bg-gray-100 hover:bg-gray-200 text-totc-navy font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2"
+                    className="w-full py-3 rounded-full bg-gray-100 hover:bg-gray-200 text-totc-navy font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>ინსტრუქტორის სტუდიაში დაბრუნება</span>
                   </button>
                 </div>
-              ) 
-              /* 2. ADMIN OVERSIGHT MODE */
-              : isAdmin ? (
-                <div className="space-y-4">
+              ) : isAdmin ? (
+                <div className="space-y-3.5">
                   <div className="p-4 bg-blue-50 rounded-2xl border border-blue-200 space-y-1.5">
                     <div className="flex items-center gap-2 text-blue-900 text-xs font-bold uppercase tracking-wider">
                       <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
@@ -597,7 +795,7 @@ export default function CourseDetailPage({
 
                   <button
                     onClick={() => handleStartClassroom()}
-                    className="w-full py-4 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-base sm:text-lg transition-all shadow-lg shadow-totc-teal/20 flex items-center justify-center gap-2 group active:scale-98"
+                    className="w-full py-3.5 sm:py-4 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-sm sm:text-base transition-all shadow-lg shadow-totc-teal/20 flex items-center justify-center gap-2 group cursor-pointer"
                   >
                     <Play className="w-5 h-5 fill-white group-hover:scale-110 transition-transform" />
                     <span>სასწავლო ფლეიერის გახსნა</span>
@@ -605,16 +803,14 @@ export default function CourseDetailPage({
 
                   <button
                     onClick={() => setActivePage('admin-dashboard')}
-                    className="w-full py-3 rounded-full bg-gray-100 hover:bg-gray-200 text-totc-navy font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2"
+                    className="w-full py-3 rounded-full bg-gray-100 hover:bg-gray-200 text-totc-navy font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>ადმინ პანელში დაბრუნება</span>
                   </button>
                 </div>
-              )
-              /* 3. PRO SUBSCRIBER, B2B MEMBER, OR ENROLLED STUDENT */
-              : isEnrolled ? (
-                <div className="space-y-4">
+              ) : isEnrolled ? (
+                <div className="space-y-3.5">
                   <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 space-y-1.5">
                     <div className="flex items-center gap-2 text-emerald-900 text-xs font-bold uppercase tracking-wider">
                       <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -640,7 +836,7 @@ export default function CourseDetailPage({
                   <button
                     disabled={startingCourse}
                     onClick={() => handleStartClassroom()}
-                    className="w-full py-4 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-base sm:text-lg transition-all shadow-lg shadow-totc-teal/20 flex items-center justify-center gap-2 group active:scale-98 disabled:opacity-60 cursor-pointer"
+                    className="w-full py-3.5 sm:py-4 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-sm sm:text-base transition-all shadow-lg shadow-totc-teal/20 flex items-center justify-center gap-2 group disabled:opacity-60 cursor-pointer"
                   >
                     <Play className="w-5 h-5 fill-white group-hover:scale-110 transition-transform" />
                     <span>
@@ -652,58 +848,63 @@ export default function CourseDetailPage({
                     </span>
                   </button>
                 </div>
-              )
-              /* 4. NON-ENROLLED GUEST / STUDENT */
-              : (
+              ) : (
                 <div className="space-y-4">
-                  {/* Option 1: Buy Course Individually */}
+                  {/* Option 1: Buy Course Individually (Consistent GEL currency) */}
                   <div className="space-y-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-baseline gap-2.5 sm:gap-3">
-                        <span className="font-poppins font-bold text-3xl sm:text-4xl text-totc-purple whitespace-nowrap">
-                          {courseData.price}
+                        <span className="font-poppins font-bold text-3xl sm:text-4xl text-[#4F46E5] whitespace-nowrap">
+                          {formatGelPrice(numericPrice)}
                         </span>
-                        <span className="text-base sm:text-lg text-gray-400 line-through whitespace-nowrap">
-                          {courseData.oldPrice || '₾600'}
-                        </span>
-                        <span className="text-xs font-bold text-totc-mint bg-totc-mint/10 px-2.5 py-1 rounded-full uppercase whitespace-nowrap">
-                          -25% ფასდაკლება
-                        </span>
+                        {discountPct > 0 && (
+                          <>
+                            <span className="text-base sm:text-lg text-gray-400 line-through whitespace-nowrap">
+                              {formatGelPrice(numericOldPrice)}
+                            </span>
+                            <span className="text-xs font-bold text-[#006C49] bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap">
+                              -{discountPct}% ფასდაკლება
+                            </span>
+                          </>
+                        )}
                       </div>
-                      <p className="text-xs text-red-500 font-medium">შეზღუდული შეთავაზება მთავრდება 2 დღეში</p>
+                      <p className="text-xs text-[#464555] font-medium">
+                        მომენტალური გახსნა • სამუდამო წვდომა კურსზე
+                      </p>
                     </div>
 
                     <button
                       onClick={handleBuyNow}
-                      className="w-full py-4 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-semibold text-base sm:text-lg transition-colors shadow-lg shadow-totc-teal/20 active:scale-98 flex items-center justify-center gap-2"
+                      className="w-full py-3.5 sm:py-4 rounded-full bg-[#4F46E5] hover:bg-[#3525CD] text-white font-semibold text-sm sm:text-base transition-colors shadow-md flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span>კურსის შეძენა</span>
-                      <ArrowRight className="w-5 h-5" />
+                      <span>{numericPrice > 0 ? 'კურსის შეძენა' : 'უფასოდ დაწყება'}</span>
+                      <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
                     </button>
-                    <p className="text-[11px] text-center text-totc-gray">სამუდამო წვდომა მხოლოდ ამ კურსზე</p>
                   </div>
 
                   {/* Divider */}
-                  <div className="relative flex items-center justify-center pt-1 pb-1">
-                    <div className="border-t border-[#E2E8F0] w-full"></div>
-                    <span className="bg-white px-3 text-xs text-totc-gray uppercase font-bold tracking-wider">ან</span>
-                    <div className="border-t border-[#E2E8F0] w-full"></div>
+                  <div className="relative flex items-center justify-center py-1">
+                    <div className="border-t border-[#E2E8F0] w-full" />
+                    <span className="bg-white px-3 text-xs text-totc-gray uppercase font-bold tracking-wider">
+                      ან
+                    </span>
+                    <div className="border-t border-[#E2E8F0] w-full" />
                   </div>
 
                   {/* Option 2: All-Access Membership Subscription (TOTC Pro) */}
-                  <div className="p-4 rounded-2xl bg-gradient-to-br from-totc-teal/10 via-totc-purple/5 to-amber-500/10 border-2 border-totc-teal/30 space-y-3 relative overflow-hidden group hover:border-totc-teal transition-all shadow-sm">
-                    <div className="flex items-center justify-between">
+                  <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-[#4F46E5]/25 space-y-3 hover:border-[#4F46E5] transition-all">
+                    <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-totc-navy uppercase tracking-wider">
-                        <Sparkles className="w-4 h-4 text-totc-amber fill-totc-amber" />
+                        <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
                         <span>TOTC Pro გამოწერა</span>
                       </div>
-                      <span className="text-[11px] font-black text-totc-teal bg-totc-teal/10 px-2.5 py-0.5 rounded-full border border-totc-teal/20">
+                      <span className="text-[11px] font-black text-[#4F46E5] bg-white px-2.5 py-0.5 rounded-full border border-[#4F46E5]/20 whitespace-nowrap">
                         ₾49 / თვე
                       </span>
                     </div>
 
-                    <p className="text-xs text-totc-navy leading-relaxed font-medium">
-                      გახსენით <span className="font-bold text-totc-teal">ულიმიტო წვდომა</span> ამ და ყველა სხვა კურსზე, სერტიფიკატებსა და პრაქტიკულ მასალებზე.
+                    <p className="text-xs text-[#464555] leading-relaxed font-medium">
+                      გახსენით <span className="font-bold text-[#4F46E5]">ულიმიტო წვდომა</span> ამ და ყველა სხვა კურსზე, სერტიფიკატებსა და AI სტუდიაზე.
                     </p>
 
                     <button
@@ -712,9 +913,9 @@ export default function CourseDetailPage({
                         setActivePage('membership');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="w-full py-3 rounded-full bg-white hover:bg-totc-navy text-totc-navy hover:text-white border-2 border-totc-navy/15 hover:border-totc-navy font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-sm active:scale-98"
+                      className="w-full py-3 rounded-full bg-white hover:bg-[#131B2E] text-[#131B2E] hover:text-white border border-[#E2E8F0] hover:border-[#131B2E] font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <Zap className="w-4 h-4 text-totc-amber fill-totc-amber" />
+                      <Zap className="w-4 h-4 text-amber-500 fill-amber-500" />
                       <span>გამოწერით დაწყება (ყველა კურსი)</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
@@ -722,33 +923,86 @@ export default function CourseDetailPage({
                 </div>
               )}
 
-              {/* Course Value Props Checklist */}
-              <div className="space-y-4 pt-4 border-t border-[#E2E8F0] text-sm text-totc-gray">
-                <div className="font-semibold text-totc-navy">კურსი მოიცავს:</div>
-                <div className="space-y-3">
+              {/* Course Value Props Checklist (Aligned with real 14-day refund policy) */}
+              <div className="space-y-3.5 pt-4 border-t border-[#E2E8F0] text-xs sm:text-sm text-[#464555]">
+                <div className="font-semibold text-[#131B2E]">კურსი მოიცავს:</div>
+                <div className="space-y-2.5">
                   <div className="flex items-center gap-3">
-                    <Clock className="w-4 h-4 text-totc-teal" />
-                    <span>ვიდეო ლექციები სრული წვდომით</span>
+                    <Clock className="w-4 h-4 text-[#4F46E5] shrink-0" />
+                    <span>
+                      {totalLessonsCount > 0
+                        ? `${totalLessonsCount} ვიდეო ლექცია (${formattedDuration})`
+                        : 'ვიდეო ლექციები სრული წვდომით'}
+                    </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <BookOpen className="w-4 h-4 text-totc-teal" />
+                    <BookOpen className="w-4 h-4 text-[#4F46E5] shrink-0" />
                     <span>ჩამოსატვირთი სასწავლო მასალები</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Award className="w-4 h-4 text-totc-teal" />
+                    <Award className="w-4 h-4 text-[#4F46E5] shrink-0" />
                     <span>დასრულების ოფიციალური სერტიფიკატი</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <ShieldCheck className="w-4 h-4 text-totc-teal" />
-                    <span>თანხის დაბრუნების 30-დღიანი გარანტია</span>
+                    <ShieldCheck className="w-4 h-4 text-[#006C49] shrink-0" />
+                    <span>თანხის დაბრუნების 14-დღიანი გარანტია</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-
         </div>
+      </div>
 
+      {/* Mobile Sticky Bottom CTA Bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E2E8F0] px-4 py-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] flex items-center justify-between gap-3">
+        {isEnrolled ? (
+          <>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold text-[#006C49] truncate">წვდომა გახსნილია</p>
+              <p className="text-xs font-bold text-[#131B2E] truncate">{courseData.title}</p>
+            </div>
+            <button
+              type="button"
+              disabled={startingCourse}
+              onClick={() => handleStartClassroom()}
+              className="px-5 py-2.5 rounded-full bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-sm cursor-pointer disabled:opacity-60"
+            >
+              <Play className="w-3.5 h-3.5 fill-white" />
+              <span>
+                {startingCourse
+                  ? 'იხსნება...'
+                  : isStartedInMyCourses
+                    ? 'გაგრძელება'
+                    : 'დაწყება'}
+              </span>
+            </button>
+          </>
+        ) : (
+          <>
+            <div className="min-w-0">
+              <div className="flex items-baseline gap-2">
+                <span className="font-poppins font-bold text-lg text-[#4F46E5]">
+                  {formatGelPrice(numericPrice)}
+                </span>
+                {discountPct > 0 && (
+                  <span className="text-xs text-gray-400 line-through">
+                    {formatGelPrice(numericOldPrice)}
+                  </span>
+                )}
+              </div>
+              <p className="text-[10px] text-[#464555] truncate">14-დღიანი დაბრუნების გარანტია</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleBuyNow}
+              className="px-5 py-2.5 rounded-full bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-sm cursor-pointer"
+            >
+              <span>{numericPrice > 0 ? 'კურსის შეძენა' : 'უფასოდ დაწყება'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
