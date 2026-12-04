@@ -5,6 +5,7 @@ import {
   Edit3, Check, Copy, Cpu, Clock, Upload, X, Brain, RotateCw
 } from 'lucide-react';
 import { api } from '../../services/api';
+import FlipFlashcardDeck from '../common/FlipFlashcardDeck';
 
 const QUICK_PROMPTS = [
   'ამიხსენი ეს ვიდეო მარტივი სიტყვებით',
@@ -1220,102 +1221,23 @@ export function LessonAiMentorTab({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {lessonFlashcards.map((card) => {
-                const isFlipped = Boolean(flippedCardIds[card.id]);
-                const isReviewing = reviewingCardId === card.id;
-                return (
-                  <div
-                    key={card.id}
-                    className="p-4 rounded-2xl bg-white border border-[#E2E8F0] shadow-xs flex flex-col justify-between gap-3"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                          card.sourceType === 'QuizMistake'
-                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                            : 'bg-[#EEF2FF] text-[#4F46E5] border border-[#4F46E5]/20'
-                        }`}>
-                          {card.sourceType === 'QuizMistake' ? 'ქვიზის შეცდომიდან' : 'ლექციიდან'}
-                        </span>
-                        <span className="text-[10px] font-semibold text-[#777587]">
-                          {card.intervalDays > 0 ? `შემდეგი: ${card.intervalDays} დღეში` : 'დღეს გასამეორებელი'}
-                        </span>
-                      </div>
-
-                      <p className="text-xs sm:text-sm font-bold text-[#131B2E] leading-relaxed">
-                        {card.question}
-                      </p>
-
-                      {isFlipped ? (
-                        <div className="pt-2.5 border-t border-[#E2E8F0] space-y-2 animate-in fade-in">
-                          <div className="p-2.5 rounded-xl bg-[#FAF8FF] border border-[#10B981]/30">
-                            <p className="text-[10px] font-extrabold uppercase text-[#006C49] mb-0.5">პასუხი</p>
-                            <p className="text-xs font-semibold text-[#131B2E] leading-relaxed">{card.answer}</p>
-                            {card.explanation && (
-                              <p className="text-[11px] text-[#464555] mt-1">{card.explanation}</p>
-                            )}
-                          </div>
-                          {handleSeekToTime && card.timestampSeconds > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => handleSeekToTime(card.timestampSeconds)}
-                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#3525CD] hover:underline cursor-pointer"
-                            >
-                              <Play className="w-3 h-3 fill-current" />
-                              <span>ვიდეოში ნახვა ({card.timestampLabel || formatSeconds(card.timestampSeconds)})</span>
-                            </button>
-                          )}
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setFlippedCardIds(prev => ({ ...prev, [card.id]: true }))}
-                          className="w-full py-2 px-3 rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#3525CD] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                        >
-                          <RotateCw className="w-3.5 h-3.5" />
-                          <span>პასუხის ნახვა</span>
-                        </button>
-                      )}
-                    </div>
-
-                    {isFlipped && (
-                      <div className="grid grid-cols-3 gap-1.5 pt-1">
-                        {[
-                          { q: 'again', label: 'არ მახსოვდა', cls: 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-700' },
-                          { q: 'hard', label: 'გამიჭირდა', cls: 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-800' },
-                          { q: 'easy', label: 'მარტივად', cls: 'bg-[#ECFDF5] hover:bg-emerald-100 border-[#10B981]/30 text-[#006C49]' },
-                        ].map((btn) => (
-                          <button
-                            key={btn.q}
-                            type="button"
-                            disabled={isReviewing}
-                            onClick={async () => {
-                              setReviewingCardId(card.id);
-                              try {
-                                const res = await api.ai.reviewFlashcard(card.id, btn.q);
-                                if (res?.card) {
-                                  setLessonFlashcards(prev => prev.map(item => item.id === card.id ? res.card : item));
-                                }
-                                setFlippedCardIds(prev => ({ ...prev, [card.id]: false }));
-                                setFlashcardToast(`შენახულია — შემდეგი გამეორება ${res?.card?.intervalDays || 1} დღეში`);
-                                setTimeout(() => setFlashcardToast(''), 2500);
-                              } catch {
-                              } finally {
-                                setReviewingCardId(null);
-                              }
-                            }}
-                            className={`py-1.5 px-1.5 rounded-lg border text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${btn.cls}`}
-                          >
-                            {btn.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+            <FlipFlashcardDeck
+              cards={lessonFlashcards}
+              formatSeconds={formatSeconds}
+              onJumpToTimestamp={(card) => {
+                if (handleSeekToTime && card.timestampSeconds > 0) {
+                  handleSeekToTime(card.timestampSeconds);
+                }
+              }}
+              onReviewCard={async (card, quality) => {
+                const res = await api.ai.reviewFlashcard(card.id, quality);
+                if (res?.card) {
+                  setLessonFlashcards(prev => prev.map(item => item.id === card.id ? res.card : item));
+                }
+                setFlashcardToast(`შენახულია — შემდეგი გამეორება ${res?.card?.intervalDays || 1} დღეში`);
+                setTimeout(() => setFlashcardToast(''), 2500);
+              }}
+            />
           )}
         </div>
       )}

@@ -3,6 +3,7 @@ import {
   Sparkles, RotateCw, Play, Flame, CheckCircle2, Lock, ArrowRight, Brain, Loader2
 } from 'lucide-react';
 import { api } from '../../services/api';
+import FlipFlashcardDeck from '../common/FlipFlashcardDeck';
 
 export function DailyFlashcardsWidget({ onJumpToLesson, setActivePage, onReviewedAny }) {
   const [data, setData] = useState(null);
@@ -133,102 +134,49 @@ export function DailyFlashcardsWidget({ onJumpToLesson, setActivePage, onReviewe
       {/* Active Flashcard OR Empty/Completed State */}
       {activeCard ? (
         <div className="flex-1 flex flex-col justify-between gap-3">
-          <div className="rounded-2xl bg-[#FAF8FF] border border-[#C7C4D8]/60 p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#E2E8F0] text-[#464555] text-[10px] font-bold truncate max-w-[200px]">
-                {activeCard.courseTitle || activeCard.topicTag || 'კურსი'}
-              </span>
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                activeCard.sourceType === 'QuizMistake'
-                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                  : 'bg-[#EEF2FF] text-[#4F46E5] border border-[#4F46E5]/20'
-              }`}>
-                {activeCard.sourceType === 'QuizMistake' ? 'ქვიზის შეცდომიდან' : 'ლექციიდან'}
-              </span>
-            </div>
+          <FlipFlashcardDeck
+            cards={cards}
+            compact={true}
+            onReviewCard={async (card, quality) => {
+              try {
+                const res = await api.ai.reviewFlashcard(card.id, quality);
+                const nextDays = res?.card?.intervalDays || 1;
+                setFeedbackToast(
+                  quality === 'again'
+                    ? 'ხვალ ისევ შეგახსენებთ (1 დღეში)'
+                    : quality === 'hard'
+                      ? `შენახულია — შემდეგი გამეორება ${nextDays} დღეში`
+                      : `შესანიშნავია! შემდეგი გამეორება ${nextDays} დღეში`
+                );
+                setTimeout(() => setFeedbackToast(''), 3000);
 
-            <p className="text-sm font-bold text-[#131B2E] leading-relaxed">
-              {activeCard.question}
-            </p>
-
-            {flipped ? (
-              <div className="pt-3 border-t border-[#E2E8F0] space-y-2.5 animate-in fade-in">
-                <div className="p-3 rounded-xl bg-white border border-[#10B981]/30">
-                  <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#006C49] mb-1">
-                    სწორი პასუხი
-                  </p>
-                  <p className="text-xs sm:text-sm font-semibold text-[#131B2E] leading-relaxed">
-                    {activeCard.answer}
-                  </p>
-                  {activeCard.explanation && (
-                    <p className="text-[11px] text-[#464555] mt-1.5 leading-relaxed">
-                      {activeCard.explanation}
-                    </p>
-                  )}
-                </div>
-
-                {onJumpToLesson && activeCard.lessonId && (
-                  <button
-                    type="button"
-                    onClick={() => onJumpToLesson(
-                      activeCard.courseId,
-                      activeCard.courseTitle,
-                      activeCard.lessonId,
-                      activeCard.timestampSeconds || 0
-                    )}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#3525CD] hover:text-[#4F46E5] cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>
-                      ვიდეოში ნახვა: {activeCard.lessonTitle}
-                      {activeCard.timestampLabel ? ` (${activeCard.timestampLabel})` : ''}
-                    </span>
-                  </button>
-                )}
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setFlipped(true)}
-                className="w-full py-2.5 px-4 rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#3525CD] font-bold text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              >
-                <RotateCw className="w-3.5 h-3.5" />
-                <span>პასუხის ნახვა</span>
-              </button>
-            )}
-          </div>
-
-          {flipped && (
-            <div className="grid grid-cols-3 gap-2 animate-in fade-in">
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => handleReview('again')}
-                className="py-2.5 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
-              >
-                არ მახსოვდა
-                <span className="block text-[9px] font-medium text-rose-500 mt-0.5">1 დღე</span>
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => handleReview('hard')}
-                className="py-2.5 px-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
-              >
-                გამიჭირდა
-                <span className="block text-[9px] font-medium text-amber-600 mt-0.5">2–3 დღე</span>
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => handleReview('easy')}
-                className="py-2.5 px-2 rounded-xl bg-[#ECFDF5] hover:bg-emerald-100 border border-[#10B981]/30 text-[#006C49] text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
-              >
-                მარტივად
-                <span className="block text-[9px] font-medium text-emerald-600 mt-0.5">3–7+ დღე</span>
-              </button>
-            </div>
-          )}
+                setData((prev) => {
+                  if (!prev) return prev;
+                  return {
+                    ...prev,
+                    cards: (prev.cards || []).filter((c) => c.id !== card.id),
+                    dueTodayCount: res?.remainingDueCount ?? Math.max(0, (prev.dueTodayCount || 1) - 1),
+                    reviewedTodayCount: res?.reviewedTodayCount ?? (prev.reviewedTodayCount || 0) + 1,
+                    streakDays: res?.streakDays ?? prev.streakDays,
+                  };
+                });
+                if (onReviewedAny) onReviewedAny();
+              } catch {
+                setFeedbackToast('შეფასების შენახვა ვერ მოხერხდა.');
+                setTimeout(() => setFeedbackToast(''), 3000);
+              }
+            }}
+            onJumpToTimestamp={(card) => {
+              if (onJumpToLesson && card.lessonId) {
+                onJumpToLesson(
+                  card.courseId,
+                  card.courseTitle,
+                  card.lessonId,
+                  card.timestampSeconds || 0
+                );
+              }
+            }}
+          />
 
           {isTeaserOnly && (
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0]">
