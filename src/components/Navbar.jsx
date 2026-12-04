@@ -4,6 +4,8 @@ import {
   LogOut, LayoutDashboard, Shield, Sparkles, Building2, Settings 
 } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
+import { resolveBackendUrl } from '../services/api';
+import NotificationBell from './common/NotificationBell';
 
 export default function Navbar({ 
   activePage, 
@@ -34,14 +36,16 @@ export default function Navbar({
   if (currentUser?.role === 'Admin') {
     navLinks = [
       { name: 'ადმინ პანელი', id: 'admin-dashboard' },
-      { name: 'კურსების კატალოგი', id: 'courses' },
+      { name: 'ჩემი სწავლა', id: 'dashboard' },
+      { name: 'კურსები', id: 'courses' },
       { name: 'მთავარი', id: 'home' },
       { name: 'ბლოგი', id: 'blog' },
     ];
   } else if (currentUser?.role === 'Instructor') {
     navLinks = [
       { name: 'ინსტრუქტორის სტუდია', id: 'instructor-dashboard' },
-      { name: 'კურსების კატალოგი', id: 'courses' },
+      { name: 'ჩემი სწავლა', id: 'dashboard' },
+      { name: 'კურსები', id: 'courses' },
       { name: 'მთავარი', id: 'home' },
       { name: 'ბლოგი', id: 'blog' },
     ];
@@ -114,19 +118,23 @@ export default function Navbar({
         </nav>
 
         {/* Desktop Action Buttons / User Menu */}
-        <div className="hidden lg:flex items-center gap-4">
+        <div className="hidden lg:flex items-center gap-3">
+          {currentUser && (
+            <NotificationBell currentUser={currentUser} setActivePage={setActivePage} />
+          )}
+
           {currentUser ? (
             <div className="relative" ref={dropdownRef}>
               {/* Avatar Dropdown Trigger */}
               <button
                 onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                className="flex items-center gap-3 p-1.5 pr-3 rounded-full bg-white/90 border border-gray-200/90 hover:border-totc-teal shadow-sm hover:shadow transition-all focus:outline-none group"
+                className="flex items-center gap-3 p-1.5 pr-3 rounded-full bg-white/90 border border-gray-200/90 hover:border-[#4F46E5]/50 shadow-sm hover:shadow transition-all focus:outline-none group cursor-pointer"
               >
                 <div className="relative">
                   <img
-                    src={currentUser.avatarUrl || '/assets/testimonial_avatar.png'}
+                    src={currentUser.avatarUrl ? resolveBackendUrl(currentUser.avatarUrl) : '/assets/testimonial_avatar.png'}
                     alt={currentUser.fullName}
-                    className="w-8 h-8 rounded-full object-cover border border-totc-teal"
+                    className="w-8 h-8 rounded-full object-cover border border-[#4F46E5]/30"
                   />
                   <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
                 </div>
@@ -200,6 +208,16 @@ export default function Navbar({
                         </button>
 
                         <button
+                          onClick={() => handleNavClick('dashboard')}
+                          className={`w-full px-4 py-2 text-left text-sm flex items-center gap-3 transition-colors ${
+                            activePage === 'dashboard' ? 'bg-totc-teal-light text-totc-teal font-semibold' : 'text-totc-navy hover:bg-gray-50'
+                          }`}
+                        >
+                          <LayoutDashboard className="w-4 h-4 text-totc-teal" />
+                          <span>ჩემი სწავლა</span>
+                        </button>
+
+                        <button
                           onClick={() => handleNavClick('courses')}
                           className="w-full px-4 py-2 text-left text-sm text-totc-navy hover:bg-gray-50 flex items-center gap-3 transition-colors"
                         >
@@ -229,6 +247,16 @@ export default function Navbar({
                         >
                           <Sparkles className="w-4 h-4 text-purple-600" />
                           <span>ინსტრუქტორის სტუდია</span>
+                        </button>
+
+                        <button
+                          onClick={() => handleNavClick('dashboard')}
+                          className={`w-full px-4 py-2 text-left text-sm flex items-center gap-3 transition-colors ${
+                            activePage === 'dashboard' ? 'bg-totc-teal-light text-totc-teal font-semibold' : 'text-totc-navy hover:bg-gray-50'
+                          }`}
+                        >
+                          <LayoutDashboard className="w-4 h-4 text-totc-teal" />
+                          <span>ჩემი სწავლა</span>
                         </button>
 
                         <button
@@ -344,16 +372,21 @@ export default function Navbar({
           )}
         </div>
 
-        {/* Mobile Menu Toggle Button */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className={`lg:hidden p-2 rounded-lg transition-colors ${
-            isLightNav ? 'text-totc-navy hover:bg-gray-100' : 'text-white hover:bg-white/20'
-          }`}
-          aria-label="მენიუ"
-        >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+        {/* Mobile Notification + Menu Toggle */}
+        <div className="lg:hidden flex items-center gap-2">
+          {currentUser && (
+            <NotificationBell currentUser={currentUser} setActivePage={setActivePage} />
+          )}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className={`p-2 rounded-lg transition-colors ${
+              isLightNav ? 'text-totc-navy hover:bg-gray-100' : 'text-white hover:bg-white/20'
+            }`}
+            aria-label="მენიუ"
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer Backdrop */}
@@ -370,7 +403,7 @@ export default function Navbar({
           {currentUser && (
             <div className="p-3 bg-[#F2F3FF] border border-[#E2E8F0] rounded-xl flex items-center gap-3 mb-2">
               <img
-                src={currentUser.avatarUrl || '/assets/testimonial_avatar.png'}
+                src={currentUser.avatarUrl ? resolveBackendUrl(currentUser.avatarUrl) : '/assets/testimonial_avatar.png'}
                 alt={currentUser.fullName}
                 className="w-10 h-10 rounded-full object-cover border border-[#4F46E5]"
               />

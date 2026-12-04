@@ -622,8 +622,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col font-poppins text-totc-navy bg-white selection:bg-totc-teal selection:text-white">
-      {/* Sticky/Floating Responsive Navbar with User Dropdown (hidden on portal pages using TotcPortalShell) */}
-      {!['course-player', 'dashboard', 'instructor-dashboard', 'create-course', 'edit-course', 'company-dashboard', 'settings'].includes(activePage) && (
+      {/* Sticky/Floating Responsive Navbar with User Dropdown (hidden on dedicated classroom, instructor studio & B2B console) */}
+      {!['course-player', 'instructor-dashboard', 'create-course', 'edit-course', 'company-dashboard'].includes(activePage) && (
         <Navbar
           activePage={activePage}
           setActivePage={handleSafePageTransition}
@@ -913,8 +913,8 @@ export default function App() {
         </Suspense>
       </main>
 
-      {/* Global Footer (hidden on portal pages, login & register for distraction-free view) */}
-      {!['course-player', 'dashboard', 'instructor-dashboard', 'create-course', 'edit-course', 'company-dashboard', 'login', 'register'].includes(activePage) && (
+      {/* Global Footer (hidden on portal workspaces, login & register for distraction-free view) */}
+      {!['course-player', 'dashboard', 'settings', 'instructor-dashboard', 'create-course', 'edit-course', 'company-dashboard', 'login', 'register'].includes(activePage) && (
         <Footer setActivePage={handleSafePageTransition} />
       )}
 

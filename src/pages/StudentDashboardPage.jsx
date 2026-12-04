@@ -6,7 +6,6 @@ import {
   Receipt, ShieldCheck, FileDown, CheckSquare, XCircle, Settings
 } from 'lucide-react';
 import { api, getCertificateDownloadUrl } from '../services/api';
-import TotcPortalShell from '../components/common/TotcPortalShell';
 
 function formatWatchedTime(seconds) {
   const sec = Math.max(0, Math.round(Number(seconds || 0)));
@@ -180,35 +179,8 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const overallPercent = totalEnrolled > 0 ? Math.round((completedCount / totalEnrolled) * 100) : 0;
-
   return (
-    <TotcPortalShell
-      variant="student"
-      activeNavId="dashboard"
-      currentUser={currentUser}
-      setActivePage={setActivePage}
-      onLogout={onLogout}
-      searchPlaceholder="სწრაფი ძებნა კურსებში..."
-      searchValue={searchTerm}
-      onSearchChange={setSearchTerm}
-      sidebarFooter={
-        <div className="flex flex-col gap-3 p-3.5 bg-white rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-          <div className="flex items-center justify-between text-[11px] font-semibold">
-            <span className="text-[#006C49] uppercase tracking-wider">
-              {currentUser?.isSubscribed ? 'პრო აქტიურია' : 'სტუდენტის პროფილი'}
-            </span>
-            <span className="text-[#464555]">{overallPercent}%</span>
-          </div>
-          <div className="w-full h-1.5 bg-[#E2E7FF] rounded-full overflow-hidden">
-            <div className="bg-[#006C49] h-full rounded-full transition-all duration-500" style={{ width: `${overallPercent}%` }} />
-          </div>
-          <span className="text-[11px] text-[#464555] font-medium">
-            {completedCount} / {totalEnrolled} კურსი დასრულებულია
-          </span>
-        </div>
-      }
-    >
+    <div className="min-h-screen bg-[#FAF8FF] pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-10">
       <div className="max-w-[1440px] mx-auto">
         
         {/* Welcome Header */}
@@ -328,7 +300,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 space-y-8">
         {continueCourse && (
-          <div className="bg-gradient-to-r from-totc-navy to-[#1e2746] rounded-[28px] p-6 sm:p-8 text-white mb-12 shadow-xl relative overflow-hidden">
+          <div className="bg-gradient-to-r from-totc-navy to-[#1e2746] rounded-[28px] p-6 sm:p-8 text-white mb-8 shadow-xl relative overflow-hidden">
             <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="space-y-3 max-w-2xl">
                 <span className="px-3.5 py-1 rounded-full bg-white/20 text-white text-xs font-semibold uppercase tracking-wider">
@@ -907,7 +879,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </div>
           )
         ) : filteredCourses.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {filteredCourses.map((course) => (
               <div
                 key={course.courseId}
@@ -1085,7 +1057,10 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                       <span className="text-sm font-bold text-[#131B2E]">კვირის მიზანი</span>
                       <button
                         type="button"
-                        onClick={() => setActivePage('settings')}
+                        onClick={() => {
+                          sessionStorage.setItem('totc_settings_tab', 'goal');
+                          setActivePage('settings');
+                        }}
                         title="კვირის მიზნის შეცვლა სეთინგებში"
                         className="p-1 rounded-lg bg-[#F2F3FF] text-[#4F46E5] hover:bg-[#E2E7FF] transition-colors cursor-pointer"
                       >
@@ -1223,6 +1198,6 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
         </div>
 
       </div>
-    </TotcPortalShell>
+    </div>
   );
 }
