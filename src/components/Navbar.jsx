@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   Menu, X, ChevronDown, BookOpen, User, CreditCard, 
-  LogOut, LayoutDashboard, Shield, Sparkles, Building2 
+  LogOut, LayoutDashboard, Shield, Sparkles, Building2, Settings 
 } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 
@@ -284,6 +284,16 @@ export default function Navbar({
                         <span>კომპანიის პანელი</span>
                       </button>
                     )}
+
+                    <button
+                      onClick={() => handleNavClick('settings')}
+                      className={`w-full px-4 py-2 text-left text-sm flex items-center gap-3 transition-colors ${
+                        activePage === 'settings' ? 'bg-totc-teal-light text-totc-teal font-semibold' : 'text-totc-navy hover:bg-gray-50'
+                      }`}
+                    >
+                      <Settings className="w-4 h-4 text-[#4F46E5]" />
+                      <span>სეთინგები</span>
+                    </button>
                   </div>
 
                   {/* Sign Out Action */}
@@ -407,6 +417,20 @@ export default function Navbar({
                 }`}
               >
                 ინსტრუქტორის სტუდია
+              </button>
+            )}
+
+            {currentUser && (
+              <button
+                onClick={() => handleNavClick('settings')}
+                className={`text-left text-sm py-3 px-3.5 rounded-xl font-semibold transition-colors flex items-center gap-2.5 ${
+                  activePage === 'settings'
+                    ? 'bg-[#4F46E5] text-white shadow-sm'
+                    : 'text-[#464555] hover:text-[#131B2E] hover:bg-[#F2F3FF]'
+                }`}
+              >
+                <Settings className="w-4 h-4 shrink-0" />
+                <span>სეთინგები</span>
               </button>
             )}
           </div>
