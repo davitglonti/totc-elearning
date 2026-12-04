@@ -46,54 +46,60 @@ export function LessonOverviewTab({ activeLesson, liveRating, showAiPromo = fals
       <div className="space-y-2">
         <h4 className="font-bold text-base text-[#131B2E]">ლექციის შეჯამება და მიზნები</h4>
         <p className="text-[#464555] text-sm leading-relaxed">
-          {activeLesson?.contentText || 'შეისწავლეთ თანამედროვე არქიტექტურა, პრაქტიკული ინსტრუმენტები და სასერთიფიკატო საკითხები.'}
+          {activeLesson?.contentText || 'შეისწავლეთ ლექციის ძირითადი კონცეფციები, პრაქტიკული მაგალითები და გაამყარეთ ცოდნა ქვიზითა და რესურსებით.'}
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-        <div className="p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] flex items-center gap-3">
-          <Clock className="w-5 h-5 text-amber-500 shrink-0" />
-          <div>
-            <p className="text-[11px] text-[#464555] uppercase font-semibold">ხანგრძლივობა</p>
-            <p className="font-bold text-[#131B2E]">{activeLesson?.durationMinutes || 15} წუთი</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5 pt-1">
+        <div className="p-3 sm:p-3.5 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] flex items-center gap-2.5">
+          <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500 shrink-0" />
+          <div className="min-w-0">
+            <p className="text-[10px] text-[#464555] uppercase font-semibold">ხანგრძლივობა</p>
+            <p className="font-bold text-xs sm:text-[13px] text-[#131B2E] leading-tight">{activeLesson?.durationMinutes || 15} წუთი</p>
           </div>
         </div>
 
-        <div className="p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] flex items-center gap-3">
-          <Award className="w-5 h-5 text-[#4F46E5] shrink-0" />
-          <div>
-            <p className="text-[11px] text-[#464555] uppercase font-semibold">სირთულის დონე</p>
-            <p className="font-bold text-[#131B2E]">საშუალო / მაღალი</p>
+        <div className="p-3 sm:p-3.5 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] flex items-center gap-2.5">
+          <Award className="w-4 h-4 sm:w-5 sm:h-5 text-[#4F46E5] shrink-0" />
+          <div className="min-w-0">
+            <p className="text-[10px] text-[#464555] uppercase font-semibold">ტიპი</p>
+            <p className="font-bold text-xs sm:text-[13px] text-[#131B2E] leading-tight">
+              {activeLesson?.lessonType === 'Assignment' ? 'დავალება' : 'ვიდეო ლექცია'}
+            </p>
           </div>
         </div>
 
-        <div className="p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] flex items-center gap-3">
-          <CheckCircle className="w-5 h-5 text-[#10B981] shrink-0" />
-          <div>
-            <p className="text-[11px] text-[#464555] uppercase font-semibold">წინაპირობა</p>
-            <p className="font-bold text-[#131B2E]">საბაზისო ცოდნა</p>
+        <div className="p-3 sm:p-3.5 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] flex items-center gap-2.5">
+          <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-[#10B981] shrink-0" />
+          <div className="min-w-0">
+            <p className="text-[10px] text-[#464555] uppercase font-semibold">მასალები</p>
+            <p className="font-bold text-xs sm:text-[13px] text-[#131B2E] leading-tight">
+              {activeLesson?.resources?.length > 0 ? `${activeLesson.resources.length} ფაილი` : 'ჩაშენებული'}
+            </p>
           </div>
         </div>
 
-        <div className="p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] flex items-center gap-3">
-          <Star className="w-5 h-5 text-[#F59E0B] fill-[#F59E0B] shrink-0" />
-          <div>
-            <p className="text-[11px] text-[#464555] uppercase font-semibold">ლექციის რეიტინგი</p>
-            <p className="font-bold text-[#131B2E]">
-              {ratingsCount > 0 ? `★ ${avgRating.toFixed(1)} (${ratingsCount})` : 'ჯერ არ შეფასებულა'}
+        <div className="p-3 sm:p-3.5 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] flex items-center gap-2.5">
+          <Star className="w-4 h-4 sm:w-5 sm:h-5 text-[#F59E0B] fill-[#F59E0B] shrink-0" />
+          <div className="min-w-0">
+            <p className="text-[10px] text-[#464555] uppercase font-semibold">რეიტინგი</p>
+            <p className="font-bold text-xs sm:text-[13px] text-[#131B2E] leading-tight">
+              {ratingsCount > 0 ? `★ ${avgRating.toFixed(1)} (${ratingsCount})` : 'შეუფასებელი'}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="p-4 bg-[#F2F3FF]/70 rounded-2xl border border-[#E2E8F0] space-y-2">
-        <h5 className="font-bold text-xs uppercase tracking-wider text-[#4F46E5]">მთავარი საკითხები:</h5>
-        <ul className="list-disc pl-5 text-xs text-[#464555] space-y-1.5">
-          <li>მაღალი ხელმისაწვდომობის არქიტექტურის დაპროექტება და დაგეგმვა.</li>
-          <li>პრაქტიკული კონფიგურაციები და ქსელური უსაფრთხოების მართვა.</li>
-          <li>საუკეთესო პრაქტიკების გამოყენება რეალურ სისტემებში.</li>
-        </ul>
-      </div>
+      {Array.isArray(activeLesson?.learningObjectives) && activeLesson.learningObjectives.length > 0 && (
+        <div className="p-4 bg-[#F2F3FF]/70 rounded-2xl border border-[#E2E8F0] space-y-2">
+          <h5 className="font-bold text-xs uppercase tracking-wider text-[#4F46E5]">მთავარი საკითხები:</h5>
+          <ul className="list-disc pl-5 text-xs text-[#464555] space-y-1.5">
+            {activeLesson.learningObjectives.map((obj, i) => (
+              <li key={i}>{obj}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

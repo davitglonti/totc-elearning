@@ -26,6 +26,8 @@ export default function BunnyPlayer({
   seekTo = null,
   courseId = null,
   lessonId = null,
+  hasAiAccess = true,
+  onRequireAiPro = null,
 }) {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
@@ -575,13 +577,9 @@ export default function BunnyPlayer({
     }
 
     return (
-      <div className="relative w-full h-full bg-black rounded-[24px] overflow-hidden shadow-2xl border border-slate-800 group">
-        {/* Top Header Badge with Lesson Title */}
-        <div className="absolute top-4 right-4 z-20 flex items-center gap-2 max-w-md pointer-events-none">
-          <div className="px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-[#00CBB8]/40 text-xs font-bold text-white shadow-lg flex items-center gap-2 truncate">
-            <span className="w-2 h-2 rounded-full bg-[#00CBB8] animate-pulse shrink-0" />
-            <span className="truncate">{title || 'Lecture Video'}</span>
-          </div>
+      <div className="relative w-full h-full bg-black rounded-2xl sm:rounded-[24px] overflow-hidden shadow-2xl border border-slate-800 group">
+        {/* Compact Quality Badge (Desktop Hover Only) */}
+        <div className="hidden sm:flex absolute top-3.5 right-3.5 z-20 items-center gap-2 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200">
           <span className="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/15 text-[10px] font-bold text-[#00CBB8] shrink-0">
             HD 1080p
           </span>
@@ -607,27 +605,71 @@ export default function BunnyPlayer({
         <button
           type="button"
           onClick={handleToggleAiHandRaise}
-          className={`absolute bottom-14 right-4 z-30 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 border shadow-lg cursor-pointer ${
+          className={`absolute bottom-12 sm:bottom-14 right-3 sm:right-4 z-30 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1.5 border shadow-lg cursor-pointer ${
             showAiChat
               ? 'bg-[#4F46E5] text-white border-[#4F46E5]'
               : 'bg-slate-900/85 hover:bg-[#4F46E5] text-white border-white/20 backdrop-blur-md'
           }`}
-          title="ხელის აწევა — ამ მონაკვეთის AI ახსნა"
+          title={hasAiAccess ? 'ხელის აწევა — ამ მონაკვეთის AI ახსნა' : 'AI ახსნა — ხელმისაწვდომია AI Pro პაკეტით'}
         >
-          <Hand className="w-3.5 h-3.5 text-[#00CBB8]" />
+          {hasAiAccess ? (
+            <Hand className="w-3.5 h-3.5 text-[#00CBB8]" />
+          ) : (
+            <Lock className="w-3 h-3 text-amber-300" />
+          )}
           <span>AI ახსნა</span>
+          {!hasAiAccess && (
+            <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30 leading-none">
+              PRO
+            </span>
+          )}
         </button>
 
-        <PlayerAiHandRaiseChat
-          isOpen={showAiChat}
-          onClose={() => setShowAiChat(false)}
-          courseId={courseId}
-          lessonId={lessonId}
-          lessonTitle={title}
-          timestampSeconds={aiChatTimestamp}
-          onRefreshTimestamp={captureCurrentVideoSecond}
-          formatTime={formatTime}
-        />
+        {!hasAiAccess && showAiChat ? (
+          <div className="absolute bottom-24 right-3 sm:right-4 z-30 w-[calc(100%-1.5rem)] sm:w-80 rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-indigo-400/35 p-4 text-white shadow-2xl space-y-3 animate-in fade-in zoom-in-95">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/35 flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4 text-[#00CBB8]" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-white">AI ხელის აწევა • PRO</p>
+                  <p className="text-[11px] text-slate-300">მყისიერი AI ახსნა ვიდეოს ნებისმიერ წამზე</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAiChat(false)}
+                className="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+            {onRequireAiPro && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAiChat(false);
+                  onRequireAiPro();
+                }}
+                className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#00CBB8] to-cyan-400 hover:brightness-110 text-slate-950 font-extrabold text-xs cursor-pointer transition-all"
+              >
+                AI პაკეტის გააქტიურება →
+              </button>
+            )}
+          </div>
+        ) : (
+          <PlayerAiHandRaiseChat
+            isOpen={showAiChat}
+            onClose={() => setShowAiChat(false)}
+            courseId={courseId}
+            lessonId={lessonId}
+            lessonTitle={title}
+            timestampSeconds={aiChatTimestamp}
+            onRefreshTimestamp={captureCurrentVideoSecond}
+            formatTime={formatTime}
+          />
+        )}
       </div>
     );
   }
@@ -708,9 +750,9 @@ export default function BunnyPlayer({
         }}
       />
 
-      {/* Playback Error Overlay */}
+      {/* Playback Error Overlay (leaves bottom control bar clickable) */}
       {hasMediaError && (
-        <div className="absolute inset-0 z-30 bg-slate-950/95 flex flex-col items-center justify-center p-6 text-center space-y-4">
+        <div className="absolute inset-0 bottom-14 sm:bottom-16 z-10 bg-slate-950/90 flex flex-col items-center justify-center p-4 sm:p-6 text-center space-y-3 sm:space-y-4">
           <div className="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
             <ShieldAlert className="w-7 h-7" />
           </div>
@@ -757,24 +799,19 @@ export default function BunnyPlayer({
       )}
 
       {/* Top Header Banner: Specific Lesson Name & Quality Indicator */}
-      <div className={`absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none transition-opacity duration-300 ${showControls || !isPlaying ? 'opacity-100' : 'opacity-0'}`}>
+      <div className={`hidden sm:flex absolute top-3.5 left-4 right-4 z-20 items-center justify-between pointer-events-none transition-opacity duration-300 ${showControls ? 'opacity-100' : 'opacity-0'}`}>
         {/* Left: Module / Section name */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           {moduleTitle && (
-            <span className="px-3.5 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-xs font-medium text-white/90 drop-shadow truncate max-w-xs flex items-center gap-2">
-              <Film className="w-3.5 h-3.5 text-[#00CBB8]" />
+            <span className="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/90 drop-shadow truncate max-w-xs flex items-center gap-1.5">
+              <Film className="w-3 h-3 text-[#00CBB8] shrink-0" />
               <span className="truncate">{moduleTitle}</span>
             </span>
           )}
         </div>
 
-        {/* Right: Specific Lesson / Lecture Title & Resolution Badge */}
-        <div className="flex items-center gap-2 max-w-sm sm:max-w-md">
-          <div className="px-4 py-1.5 rounded-full bg-black/75 backdrop-blur-md border border-[#00CBB8]/40 text-xs font-bold text-white shadow-xl flex items-center gap-2 truncate">
-            <span className="w-2 h-2 rounded-full bg-[#00CBB8] animate-pulse shrink-0" />
-            <span className="truncate">{title || 'Course Lecture'}</span>
-          </div>
-
+        {/* Right: DRM & Quality Badges (Hover-only so paused IDE/code videos remain clear) */}
+        <div className="flex items-center gap-2 shrink-0">
           <div className="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-emerald-500/30 text-[10px] font-bold text-emerald-400 flex items-center gap-1.5 shrink-0" title="DRM Content Protection Active: Anti-Download & Screen Recording Guard">
             <Shield className="w-3 h-3 text-emerald-400" />
             <span className="tracking-wider">DRM SECURE</span>
@@ -803,8 +840,8 @@ export default function BunnyPlayer({
         </div>
       )}
 
-      {/* Large Centered Glowing Play Button (Shows when paused) */}
-      {!isPlaying && (
+      {/* Large Centered Glowing Play Button (Shows when paused without error) */}
+      {!isPlaying && !hasMediaError && (
         <div 
           onClick={togglePlay}
           className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer bg-black/25 group-hover:bg-black/35 transition-colors"
@@ -815,9 +852,9 @@ export default function BunnyPlayer({
             
             <button
               aria-label="Play Video"
-              className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#00CBB8] hover:bg-[#00b5a3] text-white flex items-center justify-center shadow-[0_0_40px_rgba(0,203,184,0.7)] group-hover/play:scale-110 active:scale-95 transition-all duration-300 border-2 border-white/40"
+              className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-[#00CBB8] hover:bg-[#00b5a3] text-white flex items-center justify-center shadow-[0_0_40px_rgba(0,203,184,0.7)] group-hover/play:scale-110 active:scale-95 transition-all duration-300 border-2 border-white/40"
             >
-              <Play className="w-9 h-9 sm:w-11 sm:h-11 fill-white ml-1.5" />
+              <Play className="w-7 h-7 sm:w-11 sm:h-11 fill-white ml-1" />
             </button>
           </div>
         </div>
@@ -832,30 +869,70 @@ export default function BunnyPlayer({
         </div>
       )}
 
-      {/* Floating Hand-Raise AI Mini Chat Overlay */}
-      <PlayerAiHandRaiseChat
-        isOpen={showAiChat}
-        onClose={() => setShowAiChat(false)}
-        courseId={courseId}
-        lessonId={lessonId}
-        lessonTitle={title}
-        timestampSeconds={aiChatTimestamp}
-        onRefreshTimestamp={captureCurrentVideoSecond}
-        formatTime={formatTime}
-      />
+      {/* Floating Hand-Raise AI Mini Chat Overlay or Pro Prompt */}
+      {!hasAiAccess && showAiChat ? (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="absolute bottom-16 sm:bottom-20 right-3 sm:right-6 z-30 w-[calc(100%-1.5rem)] sm:w-80 rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-indigo-400/35 p-4 text-white shadow-2xl space-y-3 animate-in fade-in zoom-in-95"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/35 flex items-center justify-center shrink-0">
+                <Sparkles className="w-4 h-4 text-[#00CBB8]" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-white">AI ხელის აწევა • PRO</p>
+                <p className="text-[11px] text-slate-300 leading-snug">
+                  მყისიერი AI ახსნა ვიდეოს ნებისმიერ წამზე ხელმისაწვდომია AI Pro პაკეტით
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAiChat(false)}
+              className="text-slate-400 hover:text-white text-xs px-1.5 py-0.5 cursor-pointer shrink-0"
+            >
+              ✕
+            </button>
+          </div>
+          {onRequireAiPro && (
+            <button
+              type="button"
+              onClick={() => {
+                setShowAiChat(false);
+                onRequireAiPro();
+              }}
+              className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#00CBB8] to-cyan-400 hover:brightness-110 text-slate-950 font-extrabold text-xs cursor-pointer transition-all"
+            >
+              AI პაკეტის გააქტიურება →
+            </button>
+          )}
+        </div>
+      ) : (
+        <PlayerAiHandRaiseChat
+          isOpen={showAiChat}
+          onClose={() => setShowAiChat(false)}
+          courseId={courseId}
+          lessonId={lessonId}
+          lessonTitle={title}
+          timestampSeconds={aiChatTimestamp}
+          onRefreshTimestamp={captureCurrentVideoSecond}
+          formatTime={formatTime}
+        />
+      )}
 
       {/* =========================================================================
           Bottom Controls Overlay Bar (Bunny Stream Theme)
           ========================================================================= */}
       <div 
-        className={`absolute bottom-0 inset-x-0 z-20 px-4 sm:px-6 pb-4 pt-16 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-all duration-300 ${showControls || !isPlaying || showAiChat ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
+        className={`absolute bottom-0 inset-x-0 z-20 px-2.5 sm:px-6 pb-2.5 sm:pb-4 pt-10 sm:pt-16 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-all duration-300 ${showControls || !isPlaying || showAiChat || hasMediaError ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
       >
         {/* Scrubber Progress Bar */}
         <div 
           onClick={handleScrubberChange}
           onMouseMove={handleScrubberMouseMove}
           onMouseLeave={handleScrubberMouseLeave}
-          className="relative h-2 hover:h-3.5 bg-white/20 rounded-full cursor-pointer mb-3.5 transition-all duration-200 group/bar flex items-center"
+          className="relative h-2 hover:h-3.5 bg-white/20 rounded-full cursor-pointer mb-2 sm:mb-3.5 transition-all duration-200 group/bar flex items-center"
         >
           {/* Buffered Progress */}
           <div 
@@ -884,13 +961,13 @@ export default function BunnyPlayer({
         </div>
 
         {/* Control Buttons Row */}
-        <div className="flex items-center justify-between gap-1 text-white text-sm">
+        <div className="flex items-center justify-between gap-2 text-white text-sm">
           {/* Left Controls: Play/Pause, Rewind, Forward, Volume, Time */}
-          <div className="flex items-center gap-0.5 sm:gap-3 min-w-0">
+          <div className="flex items-center gap-0.5 sm:gap-3 min-w-0 overflow-hidden">
             {/* Play / Pause Toggle */}
             <button
               onClick={togglePlay}
-              className="p-1.5 sm:p-2 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition-colors"
+              className="p-1 sm:p-2 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition-colors shrink-0"
               title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
             >
               {isPlaying ? <Pause className="w-4 h-4 sm:w-5 sm:h-5 fill-current" /> : <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />}
@@ -899,7 +976,7 @@ export default function BunnyPlayer({
             {/* Rewind 10s */}
             <button
               onClick={() => seekRelative(-10)}
-              className="p-1.5 sm:p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn"
+              className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn shrink-0"
               title="Rewind 10s (←)"
             >
               <RotateCcw className="w-4 h-4" />
@@ -909,7 +986,7 @@ export default function BunnyPlayer({
             {/* Fast-Forward 10s */}
             <button
               onClick={() => seekRelative(10)}
-              className="p-1.5 sm:p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn"
+              className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn shrink-0"
               title="Forward 10s (→)"
             >
               <RotateCw className="w-4 h-4" />
@@ -917,10 +994,10 @@ export default function BunnyPlayer({
             </button>
 
             {/* Volume Control + Slider */}
-            <div className="flex items-center gap-1.5 sm:gap-2 group/vol">
+            <div className="flex items-center gap-1 sm:gap-2 group/vol shrink-0">
               <button
                 onClick={toggleMute}
-                className="p-1.5 sm:p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+                className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
                 title={isMuted ? 'Unmute (M)' : 'Mute (M)'}
               >
                 {isMuted || volume === 0 ? (
@@ -944,10 +1021,10 @@ export default function BunnyPlayer({
             </div>
 
             {/* Time Display */}
-            <div className="text-[10px] sm:text-xs text-slate-300 font-mono font-medium tracking-tight pl-0.5 sm:pl-2 whitespace-nowrap">
+            <div className="text-[10px] sm:text-xs text-slate-300 font-mono font-medium tracking-tight pl-0.5 sm:pl-2 whitespace-nowrap truncate">
               <span className="text-white font-semibold">{formatTime(currentTime)}</span>
-              <span className="text-slate-500 mx-1 sm:mx-1.5">/</span>
-              <span>{formatTime(duration)}</span>
+              <span className="hidden sm:inline text-slate-500 mx-1 sm:mx-1.5">/</span>
+              <span className="hidden sm:inline">{formatTime(duration)}</span>
             </div>
           </div>
 
@@ -960,15 +1037,24 @@ export default function BunnyPlayer({
                 e.stopPropagation();
                 handleToggleAiHandRaise();
               }}
-              className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1.5 border cursor-pointer ${
+              className={`px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1 sm:gap-1.5 border cursor-pointer ${
                 showAiChat
                   ? 'bg-[#4F46E5] text-white border-[#4F46E5] shadow-[0_0_16px_rgba(79,70,229,0.55)]'
                   : 'bg-white/10 hover:bg-[#4F46E5]/85 text-white border-white/15 hover:border-[#4F46E5]'
               }`}
-              title="ხელის აწევა — ამ მონაკვეთის AI ახსნა"
+              title={hasAiAccess ? 'ხელის აწევა — ამ მონაკვეთის AI ახსნა' : 'AI ახსნა — ხელმისაწვდომია AI Pro პაკეტით'}
             >
-              <Hand className={`w-3.5 h-3.5 ${showAiChat ? 'text-white' : 'text-[#00CBB8]'}`} />
+              {hasAiAccess ? (
+                <Hand className={`w-3.5 h-3.5 ${showAiChat ? 'text-white' : 'text-[#00CBB8]'}`} />
+              ) : (
+                <Lock className={`w-3 h-3 ${showAiChat ? 'text-white' : 'text-amber-300'}`} />
+              )}
               <span className="hidden sm:inline">AI ახსნა</span>
+              {!hasAiAccess && (
+                <span className="text-[9px] px-1 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30 leading-none">
+                  PRO
+                </span>
+              )}
             </button>
 
             {/* Video Quality / Resolution Selector */}

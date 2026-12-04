@@ -32,15 +32,15 @@ export function PlayerCurriculumSidebar({
   };
 
   return (
-    <div className="lg:col-span-4 flex flex-col gap-4">
+    <aside id="course-syllabus" className="lg:col-span-4 flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
       {/* 1-to-1 Syllabus Container */}
-      <div className="w-full bg-white rounded-2xl shadow-sm p-5 flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-[#3525CD]" />
-            <h2 className="text-xl text-[#131B2E] font-bold">კურსის სილაბუსი</h2>
+      <div className="w-full bg-white rounded-2xl shadow-sm p-4 sm:p-5 flex flex-col gap-3.5 sm:gap-4 border border-[#E2E8F0]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#3525CD] shrink-0" />
+            <h2 className="text-lg sm:text-xl text-[#131B2E] font-bold truncate">კურსის სილაბუსი</h2>
           </div>
-          <span className="text-[11px] text-[#464555] font-semibold">
+          <span className="text-[11px] text-[#464555] font-semibold shrink-0">
             {completedCount} / {allLessons.length} ლექცია
           </span>
         </div>
@@ -84,7 +84,7 @@ export function PlayerCurriculumSidebar({
         </div>
 
         {/* Modules Accordion List */}
-        <div className="flex flex-col gap-3 mt-1 overflow-y-auto max-h-[620px] pr-1">
+        <div className="flex flex-col gap-3 mt-1 overflow-y-auto max-h-[420px] lg:max-h-[calc(100vh-21rem)] pr-1">
           {courseContent?.sections?.map((section, sIdx) => {
             const isSecUnlocked = isSectionUnlocked(sIdx);
             const lessonsInSec = section.lessons || [];
@@ -270,7 +270,7 @@ export function PlayerCurriculumSidebar({
       </div>
 
       {/* 1-to-1 Instructor Support Desk Widget */}
-      <div className="w-full bg-white rounded-2xl shadow-sm p-4 flex items-center justify-between">
+      <div className="w-full bg-white rounded-2xl shadow-sm p-4 flex items-center justify-between border border-[#E2E8F0]">
         <div className="flex items-center gap-3">
           <Headphones className="w-6 h-6 text-[#3525CD]" />
           <div className="flex flex-col">
@@ -286,7 +286,7 @@ export function PlayerCurriculumSidebar({
           ჩათი
         </button>
       </div>
-    </div>
+    </aside>
   );
 }
 export default PlayerCurriculumSidebar;
