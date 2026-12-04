@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   User, Target, PlayCircle, Bell, ShieldCheck, Camera,
-  Save, CheckCircle, AlertCircle, Globe, Lock, Loader2, ArrowLeft, Building2
+  Save, CheckCircle, AlertCircle, Globe, Lock, Loader2, ArrowLeft, Building2, X
 } from 'lucide-react';
 import { api, resolveBackendUrl } from '../services/api';
 
@@ -84,6 +84,12 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [savingPassword, setSavingPassword] = useState(false);
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = window.setTimeout(() => setNotice(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   useEffect(() => {
     let mounted = true;
@@ -257,23 +263,6 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
             <span>ჩემს სწავლაზე დაბრუნება</span>
           </button>
         </div>
-
-        {notice && (
-          <div
-            className={`p-4 rounded-2xl border flex items-center gap-3 text-xs sm:text-sm font-semibold ${
-              notice.type === 'success'
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                : 'bg-rose-50 border-rose-200 text-rose-800'
-            }`}
-          >
-            {notice.type === 'success' ? (
-              <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
-            ) : (
-              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
-            )}
-            <span>{notice.text}</span>
-          </div>
-        )}
 
         {loading ? (
           <div className="bg-white rounded-2xl p-12 border border-[#E2E8F0] flex flex-col items-center justify-center gap-3">
@@ -734,6 +723,42 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
           </div>
         )}
       </div>
+
+      {/* Bottom-Right Floating Toast Notification */}
+      {notice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100vw-2.5rem)] p-4 rounded-2xl border shadow-2xl flex items-start gap-3 text-xs sm:text-sm font-semibold animate-in fade-in slide-in-from-bottom-4 duration-200 ${
+            notice.type === 'success'
+              ? 'bg-white border-emerald-200 text-emerald-900'
+              : 'bg-white border-rose-200 text-rose-900'
+          }`}
+        >
+          <div
+            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+              notice.type === 'success'
+                ? 'bg-emerald-100 text-emerald-600'
+                : 'bg-rose-100 text-rose-600'
+            }`}
+          >
+            {notice.type === 'success' ? (
+              <CheckCircle className="w-4 h-4" />
+            ) : (
+              <AlertCircle className="w-4 h-4" />
+            )}
+          </div>
+          <span className="flex-1 leading-snug pt-0.5">{notice.text}</span>
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            aria-label="დახურვა"
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
