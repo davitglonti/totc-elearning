@@ -721,6 +721,7 @@ export default function App() {
               activeCourse={activeCourseToPlay}
               setActivePage={handleSafePageTransition}
               currentUser={currentUser}
+              onLogout={handleLogout}
             />
           )}
 

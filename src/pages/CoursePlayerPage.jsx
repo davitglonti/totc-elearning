@@ -6,6 +6,7 @@ import {
   LayoutDashboard, GraduationCap, Building2, Tag, SkipBack, BadgeCheck, Star
 } from 'lucide-react';
 import NotificationBell from '../components/common/NotificationBell';
+import UserAccountMenu from '../components/common/UserAccountMenu';
 import { api, resolveAuthorizedMediaUrl, getCertificateDownloadUrl } from '../services/api';
 import BunnyPlayer from '../components/BunnyPlayer';
 import { 
@@ -22,7 +23,7 @@ import {
 } from '../components/player';
 import { useLessonRatingsLive, getLiveLessonRating, isGuidValue } from '../hooks/useLessonRatingsLive';
 
-export default function CoursePlayerPage({ activeCourse, setActivePage, currentUser }) {
+export default function CoursePlayerPage({ activeCourse, setActivePage, currentUser, onLogout }) {
   const [courseContent, setCourseContent] = useState(null);
   const [activeLesson, setActiveLesson] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -1381,35 +1382,15 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
             <span className="text-lg sm:text-xl text-[#3525CD] font-bold tracking-tight">TOTC Pro</span>
           </button>
 
-          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
-            <button
-              type="button"
-              onClick={() => setActivePage(resolvedUser?.isOrgAdmin ? 'company-dashboard' : 'corporate-inquiry')}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAEDFF] text-[11px] font-semibold text-[#464555] hover:bg-[#E2E7FF] transition-colors cursor-pointer"
-            >
-              <BadgeCheck className="w-4 h-4 text-[#006C49]" />
-              <span>B2B პორტალი</span>
-            </button>
-
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <NotificationBell currentUser={resolvedUser} setActivePage={setActivePage} />
 
-            <button
-              type="button"
-              onClick={() => setActivePage('dashboard')}
-              className="flex items-center gap-2.5 pl-0.5 sm:pl-1 cursor-pointer"
-            >
-              <div className="w-8 h-8 rounded-full bg-[#4F46E5] text-white flex items-center justify-center font-bold text-xs uppercase shrink-0">
-                {(resolvedUser?.fullName || 'ს').charAt(0)}
-              </div>
-              <div className="hidden md:flex flex-col text-left">
-                <span className="text-[13px] text-[#131B2E] font-semibold leading-tight">
-                  {resolvedUser?.fullName || 'სტუდენტი'}
-                </span>
-                <span className="text-[11px] text-[#464555] leading-none">
-                  {resolvedUser?.role === 'Admin' ? 'ადმინისტრატორი' : resolvedUser?.role === 'Instructor' ? 'ინსტრუქტორი' : resolvedUser?.isOrgAdmin ? 'კომპანიის წარმომადგენელი' : 'სტუდენტი'}
-                </span>
-              </div>
-            </button>
+            <UserAccountMenu
+              currentUser={resolvedUser}
+              activePage="course-player"
+              setActivePage={setActivePage}
+              onLogout={onLogout}
+            />
           </div>
         </header>
 
