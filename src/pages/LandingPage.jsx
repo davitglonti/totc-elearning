@@ -2,17 +2,28 @@ import React, { useState, useEffect } from 'react';
 import {
   Search, ArrowRight, GraduationCap, Briefcase, ShieldCheck, Star,
   Play, Award, Users, Headphones, CheckCircle, Calendar, Download,
-  Check, X, ChevronDown
+  Check, X, ChevronDown, BookOpen, Sparkles, LayoutDashboard
 } from 'lucide-react';
 import { api, resolveBackendUrl } from '../services/api';
 import { useSettings, defaultMembershipContent } from '../context/SettingsContext';
 
 export default function LandingPage({
+  currentUser,
   openAuthModal,
   openVideoModal,
   openAssessmentModal,
   setActivePage,
 }) {
+  const effectiveUser = currentUser || api.auth.getCurrentUser();
+  const isLoggedIn = Boolean(effectiveUser);
+  const userRole = effectiveUser?.role || 'Guest';
+  const isInstructor = userRole === 'Instructor';
+  const isAdmin = userRole === 'Admin';
+  const hasPro = Boolean(effectiveUser?.isSubscribed);
+  const hasB2B = Boolean(effectiveUser?.hasActiveOrganizationAccess);
+  const isPremiumStudent = isLoggedIn && userRole === 'Student' && (hasPro || hasB2B);
+  const showSalesSections = !isPremiumStudent && !isInstructor && !isAdmin;
+  const showPricingSection = !isPremiumStudent && !isInstructor && !isAdmin;
   const { settings } = useSettings();
   const membershipContent = settings?.membershipContent || defaultMembershipContent;
   const cmsPlans = (membershipContent.plans && membershipContent.plans.length > 0
@@ -166,7 +177,19 @@ export default function LandingPage({
             <div className="lg:col-span-6 flex flex-col gap-6">
               <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-[#E2E7FF] text-[#3525CD] text-[11px] font-semibold tracking-wide shadow-sm">
                 <span className="flex h-2 w-2 shrink-0 rounded-full bg-[#006C49] animate-pulse" />
-                <span>⚡️ განახლებული პროგრამები &amp; AI სასწავლო ინსტრუმენტები</span>
+                <span>
+                  {isLoggedIn
+                    ? hasB2B
+                      ? `🏢 ${effectiveUser.activeOrganizationName || 'B2B'} — კორპორატიული პრემიუმ წვდომა აქტიურია`
+                      : hasPro
+                      ? '👑 TOTC Pro წვდომა აქტიურია — ისწავლე შეზღუდვების გარეშე'
+                      : isInstructor
+                      ? '🎓 ლექტორის რეჟიმი — შექმენით და მართეთ კურსები'
+                      : isAdmin
+                      ? '🛡 ადმინისტრატორის რეჟიმი'
+                      : `👋 გამარჯობა, ${(effectiveUser.fullName || '').split(' ')[0] || 'სტუდენტო'} — აირჩიე შემდეგი კურსი`
+                    : '⚡️ განახლებული პროგრამები & AI სასწავლო ინსტრუმენტები'}
+                </span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-bold text-[#131B2E] leading-[1.2] tracking-tight">
@@ -227,24 +250,104 @@ export default function LandingPage({
                 )}
               </div>
 
-              {/* CTA Buttons */}
+              {/* CTA Buttons adapted by auth & subscription tier */}
               <div className="flex flex-wrap items-center gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={() => openAuthModal('register')}
-                  className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <span>დაიწყე სწავლა უფასოდ</span>
-                  <GraduationCap className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActivePage('corporate-inquiry')}
-                  className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Briefcase className="w-4 h-4 text-[#3525CD]" />
-                  <span>კორპორატიული შეთავაზება (B2B)</span>
-                </button>
+                {!isLoggedIn ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => openAuthModal('register')}
+                      className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <span>დაიწყე სწავლა უფასოდ</span>
+                      <GraduationCap className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActivePage('corporate-inquiry')}
+                      className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Briefcase className="w-4 h-4 text-[#3525CD]" />
+                      <span>კორპორატიული შეთავაზება (B2B)</span>
+                    </button>
+                  </>
+                ) : isInstructor ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setActivePage('instructor-dashboard')}
+                      className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <LayoutDashboard className="w-4 h-4" />
+                      <span>ლექტორის სტუდია</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleOpenCourses}
+                      className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <BookOpen className="w-4 h-4 text-[#3525CD]" />
+                      <span>კურსების კატალოგი</span>
+                    </button>
+                  </>
+                ) : isAdmin ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setActivePage('admin-dashboard')}
+                      className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <LayoutDashboard className="w-4 h-4" />
+                      <span>ადმინისტრირების პანელი</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleOpenCourses}
+                      className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <BookOpen className="w-4 h-4 text-[#3525CD]" />
+                      <span>კურსების კატალოგი</span>
+                    </button>
+                  </>
+                ) : isPremiumStudent ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setActivePage('dashboard')}
+                      className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      <span>ჩემს სწავლაზე გადასვლა</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleOpenCourses}
+                      className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <GraduationCap className="w-4 h-4 text-[#3525CD]" />
+                      <span>ყველა კურსის ნახვა</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setActivePage('dashboard')}
+                      className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <BookOpen className="w-4 h-4" />
+                      <span>ჩემი სწავლა</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActivePage('membership')}
+                      className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#3525CD] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      <span>Pro პაკეტზე გადასვლა</span>
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
@@ -552,7 +655,8 @@ export default function LandingPage({
         </div>
       </section>
 
-      {/* SECTION 4: B2B CORPORATE BANNER */}
+      {/* SECTION 4: B2B CORPORATE BANNER (Shown to Guests & Free B2C Users) */}
+      {showSalesSections && (
       <section className="w-full py-16 lg:py-24 bg-[#FAF8FF] relative overflow-hidden" id="b2b">
         <div className="max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="bg-[#283044] text-[#EEF0FF] rounded-3xl p-5 sm:p-8 lg:p-14 shadow-xl relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
@@ -665,6 +769,7 @@ export default function LandingPage({
           </div>
         </div>
       </section>
+      )}
 
       {/* SECTION 5: STUDENT TESTIMONIALS */}
       <section className="w-full py-16 lg:py-24 bg-[#FAF8FF]">
@@ -748,7 +853,8 @@ export default function LandingPage({
         </div>
       </section>
 
-      {/* SECTION 6: SUBSCRIPTION & PRICING TEASER */}
+      {/* SECTION 6: SUBSCRIPTION & PRICING TEASER (Hidden for Pro, B2B, Instructor & Admin users) */}
+      {showPricingSection && (
       <section className="w-full py-16 lg:py-24 bg-[#F2F3FF]" id="pricing">
         <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-12">
           <div className="text-center max-w-xl mx-auto flex flex-col items-center">
@@ -863,71 +969,146 @@ export default function LandingPage({
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isCorporate) setActivePage('corporate-inquiry');
-                      else if (isFree) openAuthModal('register');
-                      else setActivePage('membership');
-                    }}
-                    className={`w-full mt-8 py-3.5 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer ${
-                      isPopular
-                        ? 'bg-[#4F46E5] hover:bg-[#3525CD] text-white shadow-md'
-                        : 'bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E]'
-                    }`}
-                  >
-                    {plan.buttonText ||
-                      (isCorporate
-                        ? 'მოითხოვე შეთავაზება გუნდისთვის'
-                        : isFree
-                        ? 'უფასოდ დარეგისტრირება'
-                        : 'პაკეტების არჩევა')}
-                  </button>
+                  {isLoggedIn && isFree ? (
+                    <div className="w-full mt-8 py-3.5 rounded-lg text-[13px] font-bold text-center bg-emerald-50 text-[#006C49] border border-emerald-200">
+                      ✓ თქვენი მიმდინარე პაკეტი
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (isCorporate) setActivePage('corporate-inquiry');
+                        else if (isFree) openAuthModal('register');
+                        else setActivePage('membership');
+                      }}
+                      className={`w-full mt-8 py-3.5 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer ${
+                        isPopular
+                          ? 'bg-[#4F46E5] hover:bg-[#3525CD] text-white shadow-md'
+                          : 'bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E]'
+                      }`}
+                    >
+                      {plan.buttonText ||
+                        (isCorporate
+                          ? 'მოითხოვე შეთავაზება გუნდისთვის'
+                          : isFree
+                          ? 'უფასოდ დარეგისტრირება'
+                          : 'პაკეტების არჩევა')}
+                    </button>
+                  )}
                 </div>
               );
             })}
           </div>
         </div>
       </section>
+      )}
 
-      {/* SECTION 7: FINAL CTA BANNER */}
+      {/* SECTION 7: FINAL CTA BANNER (Personalized by Auth & Subscription Tier) */}
       <section className="w-full py-16 lg:py-24 bg-[#FAF8FF]">
         <div className="max-w-[1640px] mx-auto px-6 lg:px-12">
-          <div className="bg-gradient-to-r from-[#3525CD] via-[#4F46E5] to-[#3525CD] text-white rounded-3xl p-10 lg:p-16 shadow-xl relative overflow-hidden text-center flex flex-col items-center gap-6">
-            <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-[#6FFBBE] uppercase tracking-wider font-semibold">
-              კარიერული წინსვლა იწყება აქ
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-bold text-white max-w-3xl leading-tight">
-              მზად ხარ დაიწყო შენი კარიერული ტრანსფორმაცია?
-            </h2>
-            <p className="text-base sm:text-lg text-[#DAD7FF] max-w-2xl">
-              შემოუერთდი 45,000+ სტუდენტსა და პროფესიონალს. გაიარე რეგისტრაცია 30 წამში და მიიღე წვდომა უფასო შესავალ გაკვეთილებზე.
-            </p>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                openAuthModal('register');
-              }}
-              className="w-full max-w-md bg-white rounded-xl p-1.5 shadow-lg flex flex-col sm:flex-row items-center gap-2 mt-2"
-            >
-              <input
-                type="email"
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                placeholder="შეიყვანე ელ-ფოსტის მისამართი..."
-                className="w-full px-4 py-3 bg-transparent border-0 outline-none text-sm text-[#131B2E] placeholder:text-[#777587]"
-              />
-              <button
-                type="submit"
-                className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#006C49] text-white text-[13px] font-semibold hover:bg-[#4EDEA3] hover:text-[#002113] whitespace-nowrap transition-colors shadow-sm cursor-pointer"
+          {!isLoggedIn ? (
+            <div className="bg-gradient-to-r from-[#3525CD] via-[#4F46E5] to-[#3525CD] text-white rounded-3xl p-10 lg:p-16 shadow-xl relative overflow-hidden text-center flex flex-col items-center gap-6">
+              <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-[#6FFBBE] uppercase tracking-wider font-semibold">
+                კარიერული წინსვლა იწყება აქ
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-bold text-white max-w-3xl leading-tight">
+                მზად ხარ დაიწყო შენი კარიერული ტრანსფორმაცია?
+              </h2>
+              <p className="text-base sm:text-lg text-[#DAD7FF] max-w-2xl">
+                შემოუერთდი 45,000+ სტუდენტსა და პროფესიონალს. გაიარე რეგისტრაცია 30 წამში და მიიღე წვდომა უფასო შესავალ გაკვეთილებზე.
+              </p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  openAuthModal('register');
+                }}
+                className="w-full max-w-md bg-white rounded-xl p-1.5 shadow-lg flex flex-col sm:flex-row items-center gap-2 mt-2"
               >
-                რეგისტრაცია
-              </button>
-            </form>
-            <span className="text-xs text-[#DAD7FF]/80">
-              ✓ უფასო 7-დღიანი წვდომა • საბანკო ბარათი არ არის საჭირო
-            </span>
-          </div>
+                <input
+                  type="email"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  placeholder="შეიყვანე ელ-ფოსტის მისამართი..."
+                  className="w-full px-4 py-3 bg-transparent border-0 outline-none text-sm text-[#131B2E] placeholder:text-[#777587]"
+                />
+                <button
+                  type="submit"
+                  className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#006C49] text-white text-[13px] font-semibold hover:bg-[#4EDEA3] hover:text-[#002113] whitespace-nowrap transition-colors shadow-sm cursor-pointer"
+                >
+                  რეგისტრაცია
+                </button>
+              </form>
+              <span className="text-xs text-[#DAD7FF]/80">
+                ✓ უფასო 7-დღიანი წვდომა • საბანკო ბარათი არ არის საჭირო
+              </span>
+            </div>
+          ) : (
+            <div className="bg-gradient-to-r from-[#3525CD] via-[#4F46E5] to-[#3525CD] text-white rounded-3xl p-10 lg:p-16 shadow-xl relative overflow-hidden text-center flex flex-col items-center gap-6">
+              <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-[#6FFBBE] uppercase tracking-wider font-semibold">
+                {isInstructor
+                  ? '🎓 ლექტორის სამუშაო სივრცე'
+                  : isAdmin
+                  ? '🛡 ადმინისტრატორის პანელი'
+                  : hasB2B
+                  ? `🏢 ${effectiveUser.activeOrganizationName || 'B2B'} • კორპორატიული წვდომა`
+                  : hasPro
+                  ? '👑 TOTC Pro • აქტიური გამოწერა'
+                  : '✨ გახსენი 120+ კურსი შეუზღუდავად'}
+              </span>
+              <h2 className="text-3xl sm:text-5xl font-bold text-white max-w-3xl leading-tight">
+                {isInstructor
+                  ? 'მართეთ თქვენი კურსები და სტუდენტების პროგრესი'
+                  : isAdmin
+                  ? 'მართეთ პლატფორმა და ანალიტიკა ერთ სივრცეში'
+                  : isPremiumStudent
+                  ? 'განაგრძე სწავლა — ყველა კურსი უკვე გახსნილია'
+                  : 'გადადი Pro წვდომაზე და აიღე სერტიფიკატები'}
+              </h2>
+              <p className="text-base sm:text-lg text-[#DAD7FF] max-w-2xl">
+                {isInstructor
+                  ? 'შექმენით ახალი ლექციები, ატვირთეთ ვიდეოები და უპასუხეთ სტუდენტების კითხვებს სტუდიიდან.'
+                  : isAdmin
+                  ? 'გამოაქვეყნეთ კურსები, აკონტროლეთ B2B ორგანიზაციები და პლატფორმის ფინანსები.'
+                  : isPremiumStudent
+                  ? 'გადადი შენს კაბინეტში დაწყებული ლექციების გასაგრძელებლად ან შეარჩიე ახალი კურსი კატალოგიდან.'
+                  : 'მიიღე შეუზღუდავი წვდომა ყველა პრაქტიკულ კურსზე, AI სასწავლო ასისტენტზე და სერტიფიკატებზე.'}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActivePage(
+                      isInstructor ? 'instructor-dashboard' : isAdmin ? 'admin-dashboard' : 'dashboard'
+                    )
+                  }
+                  className="px-7 py-3.5 rounded-xl bg-white text-[#3525CD] hover:bg-[#F2F3FF] text-[13px] font-bold shadow-lg transition-colors cursor-pointer"
+                >
+                  {isInstructor
+                    ? 'ლექტორის სტუდია'
+                    : isAdmin
+                    ? 'ადმინ-პანელი'
+                    : 'ჩემს სწავლაზე გადასვლა'}
+                </button>
+                {!isPremiumStudent && !isInstructor && !isAdmin ? (
+                  <button
+                    type="button"
+                    onClick={() => setActivePage('membership')}
+                    className="px-7 py-3.5 rounded-xl bg-[#006C49] hover:bg-[#4EDEA3] hover:text-[#002113] text-white text-[13px] font-bold shadow-lg transition-colors cursor-pointer"
+                  >
+                    Pro პაკეტზე გადასვლა
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleOpenCourses}
+                    className="px-7 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 text-[13px] font-bold transition-colors cursor-pointer"
+                  >
+                    კურსების კატალოგი
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </section>
     </div>

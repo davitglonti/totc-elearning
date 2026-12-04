@@ -696,6 +696,7 @@ export default function App() {
         <Suspense fallback={<PageLoadingFallback />}>
           {activePage === 'home' && (
             <LandingPage
+              currentUser={currentUser}
               openAuthModal={openAuthModal}
               openVideoModal={() => handleOpenVideoModal(null)}
               openAssessmentModal={() => setAssessmentModalOpen(true)}
