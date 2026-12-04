@@ -272,7 +272,7 @@ export function FlipFlashcardDeck({
                 <span />
               )}
 
-              <span className="text-[#777587] font-semibold shrink-0">
+              <span className="hidden sm:inline text-[#777587] font-semibold shrink-0">
                 {activeCard.intervalDays > 0 ? `შემდეგი: ${activeCard.intervalDays} დღეში` : 'დააჭირე კითხვაზე დასაბრუნებლად'}
               </span>
             </div>
