@@ -1001,7 +1001,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                       }`}
                     >
                       <span className="font-black text-blue-600 text-sm">PayPal</span>
-                      <span className="text-[11px]">PayPal Checkout</span>
+                      <span className="text-[11px]">მომენტალური გადახდა</span>
                     </button>
 
                     <button
@@ -1014,7 +1014,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                       }`}
                     >
                       <span className="font-black text-totc-navy text-sm">G Pay</span>
-                      <span className="text-[11px]">Google Pay</span>
+                      <span className="text-[11px]">სწრაფი გადახდა</span>
                     </button>
                   </div>
                 </div>
@@ -1070,14 +1070,14 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                     {/* Cardholder Name */}
                     <div>
                       <label className="block text-xs font-semibold text-totc-navy mb-1">
-                        ბარათის მფლობელი (Cardholder Name)
+                        ბარათის მფლობელი
                       </label>
                       <div className="relative">
                         <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-totc-gray" />
                         <input
                           type="text"
                           required
-                          placeholder="მაგ: Davit Glonti"
+                          placeholder="მაგ: დავით ბერიძე"
                           value={cardData.cardholderName}
                           onChange={(e) => setCardData(prev => ({ ...prev, cardholderName: e.target.value }))}
                           className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-300 rounded-xl text-xs font-medium text-totc-navy placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-totc-teal/30 focus:border-totc-teal"
@@ -1088,7 +1088,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                     {/* Card Number */}
                     <div>
                       <label className="block text-xs font-semibold text-totc-navy mb-1">
-                        ბარათის ნომერი (Card Number)
+                        ბარათის ნომერი
                       </label>
                       <div className="relative">
                         <CreditCard className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-totc-gray" />
@@ -1142,7 +1142,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
 
                       <div>
                         <label className="block text-xs font-semibold text-totc-navy mb-1">
-                          ZIP / საფოსტო
+                          საფოსტო კოდი
                         </label>
                         <input
                           type="text"

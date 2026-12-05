@@ -95,7 +95,7 @@ function PageLoadingFallback() {
     <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 space-y-4 font-poppins">
       <div className="w-12 h-12 border-4 border-totc-teal border-t-transparent rounded-full animate-spin" />
       <p className="text-xs font-semibold text-totc-gray tracking-wide uppercase">
-        Loading view...
+        იტვირთება...
       </p>
     </div>
   );
@@ -208,7 +208,7 @@ const resolveAuthorizedRoute = (targetPage, user) => {
       return {
         allowed: false,
         page: 'login',
-        notice: 'Please log in to access your personal courses and learning dashboard.',
+        notice: 'პირადი კაბინეტისა და კურსების სანახავად გთხოვთ გაიაროთ ავტორიზაცია.',
       };
     }
     return { allowed: true, page: targetPage, notice: '' };
@@ -219,14 +219,14 @@ const resolveAuthorizedRoute = (targetPage, user) => {
       return {
         allowed: false,
         page: 'login',
-        notice: 'Instructor credentials required to access the Instructor Studio.',
+        notice: 'ლექტორის სტუდიაში შესასვლელად საჭიროა ავტორიზაცია.',
       };
     }
     if (user.role !== 'Instructor' && user.role !== 'Admin') {
       return {
         allowed: false,
         page: 'dashboard',
-        notice: 'Access denied: You need an Instructor account to view this page.',
+        notice: 'წვდომა შეზღუდულია: ამ გვერდის სანახავად საჭიროა ლექტორის ანგარიში.',
       };
     }
     return { allowed: true, page: targetPage, notice: '' };
@@ -237,14 +237,14 @@ const resolveAuthorizedRoute = (targetPage, user) => {
       return {
         allowed: false,
         page: 'login',
-        notice: 'Admin credentials required to access the Admin Console.',
+        notice: 'ადმინ-პანელში შესასვლელად საჭიროა ავტორიზაცია.',
       };
     }
     if (user.role !== 'Admin') {
       return {
         allowed: false,
         page: user.role === 'Instructor' ? 'instructor-dashboard' : 'dashboard',
-        notice: 'Access denied: Administrator privileges required.',
+        notice: 'წვდომა შეზღუდულია: საჭიროა ადმინისტრატორის უფლებები.',
       };
     }
     return { allowed: true, page: targetPage, notice: '' };
@@ -255,7 +255,7 @@ const resolveAuthorizedRoute = (targetPage, user) => {
       return {
         allowed: false,
         page: 'login',
-        notice: 'Organization Administrator credentials required to access the Company Dashboard.',
+        notice: 'კომპანიის პანელში შესასვლელად საჭიროა ორგანიზაციის ადმინისტრატორის ანგარიში.',
       };
     }
     if (!user.isOrgAdmin) {
@@ -266,7 +266,7 @@ const resolveAuthorizedRoute = (targetPage, user) => {
           : user.role === 'Instructor'
           ? 'instructor-dashboard'
           : 'dashboard',
-        notice: 'Access denied: Organization Administrator (OrgAdmin) privileges required.',
+        notice: 'წვდომა შეზღუდულია: საჭიროა ორგანიზაციის ადმინისტრატორის უფლებები.',
       };
     }
     return { allowed: true, page: targetPage, notice: '' };
@@ -942,14 +942,14 @@ export default function App() {
             ) : (
               <div className="min-h-[60vh] flex flex-col items-center justify-center p-8 text-center space-y-4">
                 <div className="max-w-md w-full bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-4 shadow-sm">
-                  <h2 className="text-lg font-bold text-totc-navy">Access Denied</h2>
+                  <h2 className="text-lg font-bold text-totc-navy">წვდომა შეზღუდულია</h2>
                   <p className="text-sm text-totc-gray">{renderAuthDecision.notice}</p>
                   <button
                     type="button"
                     onClick={() => handleSafePageTransition(renderAuthDecision.page)}
-                    className="px-5 py-2.5 rounded-full bg-totc-teal text-white text-xs font-bold hover:bg-totc-teal-dark transition-colors"
+                    className="px-5 py-2.5 rounded-full bg-totc-teal text-white text-xs font-bold hover:bg-totc-teal-dark transition-colors cursor-pointer"
                   >
-                    Return to Dashboard
+                    კაბინეტში დაბრუნება
                   </button>
                 </div>
               </div>
