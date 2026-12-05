@@ -170,13 +170,13 @@ export function NotificationBell({ currentUser, setActivePage }) {
           <span
             className="absolute top-1.5 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-[#006C49] text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-xs"
           >
-            {unreadCount > 99 ? '99+' : unreadCount}
+            {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_16px_40px_rgba(19,27,46,0.12)] z-50 overflow-hidden">
+        <div className="fixed left-3 right-3 top-20 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_16px_40px_rgba(19,27,46,0.16)] z-50 overflow-hidden">
           <div className="px-4 py-3 border-b border-[#E2E8F0] bg-[#FAF8FF] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-[#131B2E]">შეტყობინებები</span>
@@ -199,7 +199,7 @@ export function NotificationBell({ currentUser, setActivePage }) {
             )}
           </div>
 
-          <div className="max-h-96 overflow-y-auto divide-y divide-[#F1F5F9]">
+          <div className="max-h-[65vh] sm:max-h-96 overflow-y-auto divide-y divide-[#F1F5F9]">
             {loading && items.length === 0 ? (
               <div className="py-10 px-4 text-center text-xs text-[#777587]">
                 შეტყობინებები იტვირთება...
@@ -215,7 +215,7 @@ export function NotificationBell({ currentUser, setActivePage }) {
                 </p>
               </div>
             ) : (
-              items.map((item) => {
+              items.slice(0, 15).map((item) => {
                 const meta = getTypeMeta(item.type);
                 const Icon = meta.icon;
                 return (

@@ -95,7 +95,6 @@ export default function Navbar({
       { name: 'ადმინ პანელი', id: 'admin-dashboard' },
       { name: 'ჩემი სწავლა', id: 'dashboard' },
       { name: 'კურსები', id: 'courses' },
-      { name: 'მთავარი', id: 'home' },
       { name: 'ბლოგი', id: 'blog' },
     ];
   } else if (currentUser?.role === 'Instructor') {
@@ -103,13 +102,11 @@ export default function Navbar({
       { name: 'ინსტრუქტორის სტუდია', id: 'instructor-dashboard' },
       { name: 'ჩემი სწავლა', id: 'dashboard' },
       { name: 'კურსები', id: 'courses' },
-      { name: 'მთავარი', id: 'home' },
       { name: 'ბლოგი', id: 'blog' },
     ];
   } else {
     // Student or Guest
     navLinks = [
-      { name: 'მთავარი', id: 'home' },
       { name: 'კურსები', id: 'courses' },
       ...(currentUser ? [{ name: 'ჩემი სწავლა', id: 'dashboard' }] : []),
       ...(!currentUser?.hasActiveOrganizationAccess && !currentUser?.isSubscribed

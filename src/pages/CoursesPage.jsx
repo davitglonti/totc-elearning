@@ -689,42 +689,17 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
   return (
     <div className="pt-24 sm:pt-28 pb-24 bg-[#FAF8FF] min-h-screen">
       <div className="max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-12 flex flex-col gap-6 sm:gap-8">
-        {/* Clean Header + Search */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="space-y-2">
-            <span className="text-[11px] text-[#3525CD] uppercase font-bold tracking-widest block">
-              პრაქტიკული განათლება • კურსების კატალოგი
-            </span>
-            <h1 className="text-3xl sm:text-4xl font-bold text-[#131B2E] tracking-tight">
-              ყველა კურსი &amp; სერტიფიკაცია
-            </h1>
-            <p className="text-sm sm:text-base text-[#464555] max-w-2xl">
-              ისწავლე ინდუსტრიის ტოპ ექსპერტებთან ერთად — პრაქტიკული პროექტებით, ტესტებით და ვერიფიცირებული სერტიფიკატებით.
-            </p>
-          </div>
-
-          <div className="w-full lg:w-[440px] bg-white rounded-2xl p-1.5 shadow-sm border border-[#E2E8F0] flex items-center gap-2 focus-within:border-[#4F46E5] transition-colors">
-            <div className="flex items-center gap-2.5 pl-3 flex-1 min-w-0">
-              <Search className="w-4 h-4 text-[#3525CD] shrink-0" />
-              <input
-                type="text"
-                value={searchTerm}
-                onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
-                placeholder="მოძებნეთ კურსი, თემა ან ლექტორი..."
-                className="w-full bg-transparent text-sm text-[#131B2E] placeholder-[#777587] outline-none py-2"
-              />
-            </div>
-            {searchTerm && (
-              <button
-                type="button"
-                onClick={() => { setSearchTerm(''); setPage(1); }}
-                className="p-2 rounded-xl bg-[#F2F3FF] text-[#464555] hover:text-[#131B2E] cursor-pointer"
-                title="ძიების გასუფთავება"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+        {/* Clean Header */}
+        <div className="space-y-2">
+          <span className="text-[11px] text-[#3525CD] uppercase font-bold tracking-widest block">
+            პრაქტიკული განათლება • კურსების კატალოგი
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-bold text-[#131B2E] tracking-tight">
+            ყველა კურსი &amp; სერტიფიკაცია
+          </h1>
+          <p className="text-sm sm:text-base text-[#464555] max-w-2xl">
+            ისწავლე ინდუსტრიის ტოპ ექსპერტებთან ერთად — პრაქტიკული პროექტებით, ტესტებით და ვერიფიცირებული სერტიფიკატებით.
+          </p>
         </div>
 
         {/* Category Quick Strip + Filter/Sort Control Bar */}

@@ -209,39 +209,47 @@ export function ExamEnvironmentView({
 
         {/* Examination Key Metrics Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-          <div className="p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1">
+          <div className="p-3.5 sm:p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
             <span className="text-[11px] text-[#464555] uppercase font-semibold flex items-center gap-1.5">
-              <HelpCircle className="w-3.5 h-3.5 text-totc-cyan" />
-              კითხვები
+              <HelpCircle className="w-3.5 h-3.5 text-totc-cyan shrink-0" />
+              <span className="truncate">კითხვები</span>
             </span>
-            <p className="text-lg font-black text-[#131B2E]">{quizData.questions.length} შეკითხვა</p>
+            <p className="text-sm sm:text-base lg:text-lg font-black text-[#131B2E] leading-tight">
+              {quizData.questions.length} შეკითხვა
+            </p>
             <p className="text-[10px] text-[#464555]">არჩევითი პასუხებით</p>
           </div>
 
-          <div className="p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1">
+          <div className="p-3.5 sm:p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
             <span className="text-[11px] text-[#464555] uppercase font-semibold flex items-center gap-1.5">
-              <Timer className="w-3.5 h-3.5 text-amber-400" />
-              საგამოცდო დრო
+              <Timer className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span className="truncate">საგამოცდო დრო</span>
             </span>
-            <p className="text-lg font-black text-[#131B2E]">{activeLesson?.durationMinutes || 20} წუთი</p>
+            <p className="text-sm sm:text-base lg:text-lg font-black text-[#131B2E] leading-tight">
+              {activeLesson?.durationMinutes || 20} წუთი
+            </p>
             <p className="text-[10px] text-[#464555]">ათვლა დაიწყება სტარტზე</p>
           </div>
 
-          <div className="p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1">
+          <div className="p-3.5 sm:p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
             <span className="text-[11px] text-[#464555] uppercase font-semibold flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              მონიტორინგი
+              <ShieldCheck className="w-3.5 h-3.5 text-[#006C49] shrink-0" />
+              <span className="truncate">მონიტორინგი</span>
             </span>
-            <p className="text-lg font-black text-[#006C49]">პროქტორინგი</p>
+            <p className="text-sm sm:text-base lg:text-lg font-black text-[#006C49] leading-tight break-words">
+              პროქტორინგი
+            </p>
             <p className="text-[10px] text-[#464555]">3 დარღვევის ლიმიტი</p>
           </div>
 
-          <div className="p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1">
+          <div className="p-3.5 sm:p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
             <span className="text-[11px] text-[#464555] uppercase font-semibold flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-indigo-400" />
-              მოდულის გახსნა
+              <Lock className="w-3.5 h-3.5 text-[#4F46E5] shrink-0" />
+              <span className="truncate">მოდულის გახსნა</span>
             </span>
-            <p className="text-lg font-black text-indigo-300">ავტომატური</p>
+            <p className="text-sm sm:text-base lg:text-lg font-black text-[#3525CD] leading-tight break-words">
+              ავტომატური
+            </p>
             <p className="text-[10px] text-[#464555]">70%-ზე მეტისას</p>
           </div>
         </div>
