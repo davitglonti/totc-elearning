@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CreditCard, ShieldCheck, CheckCircle2, Lock, ArrowLeft, ArrowRight, AlertCircle, BookOpen, Sparkles } from 'lucide-react';
 import { api } from '../services/api';
+import SavedCardSelector from '../components/common/SavedCardSelector';
 
 export default function CheckoutPage({ setActivePage, selectedCourse, currentUser }) {
   const [paymentMethod, setPaymentMethod] = useState('card');
@@ -14,6 +15,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
   const [policyError, setPolicyError] = useState(false);
 
   // Form inputs
+  const [selectedSavedCard, setSelectedSavedCard] = useState(null);
   const [cardholderName, setCardholderName] = useState(currentUser?.fullName || '');
   const [cardNumber, setCardNumber] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
@@ -279,67 +281,95 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
 
               {/* Card Form */}
               <form id="checkout-form" onSubmit={handleCompleteOrder} className="space-y-4 pt-2">
-                <div>
-                  <label className="block text-xs font-bold text-totc-navy uppercase mb-1">
-                    ბარათის მფლობელის სახელი
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={cardholderName}
-                    onChange={(e) => setCardholderName(e.target.value)}
-                    placeholder="გიორგი ბერიძე"
-                    className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal"
+                {paymentMethod === 'card' && (
+                  <SavedCardSelector
+                    currentUser={currentUser}
+                    selectedCard={selectedSavedCard}
+                    onSelectCard={setSelectedSavedCard}
                   />
-                </div>
+                )}
 
-                <div>
-                  <label className="block text-xs font-bold text-totc-navy uppercase mb-1">
-                    ბარათის ნომერი
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      required
-                      value={cardNumber}
-                      onChange={(e) => setCardNumber(e.target.value)}
-                      placeholder="4000 1234 5678 9010"
-                      className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal font-mono"
-                    />
-                    <CreditCard className="absolute right-4 top-3.5 w-5 h-5 text-gray-400" />
+                {paymentMethod === 'card' && selectedSavedCard ? (
+                  <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <CheckCircle2 className="w-4 h-4 text-[#006C49] shrink-0" />
+                      <span>
+                        გადახდა შესრულდება შენახული ბარათით: <strong>{selectedSavedCard.brand} •••• {selectedSavedCard.last4}</strong>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSavedCard(null)}
+                      className="text-[11px] font-bold text-[#3525CD] hover:underline shrink-0 cursor-pointer"
+                    >
+                      შეცვლა
+                    </button>
                   </div>
-                </div>
+                ) : (
+                  <>
+                    <div>
+                      <label className="block text-xs font-bold text-totc-navy uppercase mb-1">
+                        ბარათის მფლობელის სახელი
+                      </label>
+                      <input
+                        type="text"
+                        required={paymentMethod === 'card'}
+                        value={cardholderName}
+                        onChange={(e) => setCardholderName(e.target.value)}
+                        placeholder="გიორგი ბერიძე"
+                        className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal"
+                      />
+                    </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-totc-navy uppercase mb-1">
-                      მოქმედების ვადა
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={expiryDate}
-                      onChange={(e) => setExpiryDate(e.target.value)}
-                      placeholder="MM/YY"
-                      maxLength={5}
-                      className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal font-mono"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-totc-navy uppercase mb-1">
-                      CVC / CVV კოდი
-                    </label>
-                    <input
-                      type="password"
-                      required
-                      value={cvc}
-                      onChange={(e) => setCvc(e.target.value)}
-                      maxLength={4}
-                      placeholder="123"
-                      className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal font-mono"
-                    />
-                  </div>
-                </div>
+                    <div>
+                      <label className="block text-xs font-bold text-totc-navy uppercase mb-1">
+                        ბარათის ნომერი
+                      </label>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          required={paymentMethod === 'card'}
+                          value={cardNumber}
+                          onChange={(e) => setCardNumber(e.target.value)}
+                          placeholder="4000 1234 5678 9010"
+                          className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal font-mono"
+                        />
+                        <CreditCard className="absolute right-4 top-3.5 w-5 h-5 text-gray-400" />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-totc-navy uppercase mb-1">
+                          მოქმედების ვადა
+                        </label>
+                        <input
+                          type="text"
+                          required={paymentMethod === 'card'}
+                          value={expiryDate}
+                          onChange={(e) => setExpiryDate(e.target.value)}
+                          placeholder="MM/YY"
+                          maxLength={5}
+                          className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal font-mono"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-totc-navy uppercase mb-1">
+                          CVC / CVV კოდი
+                        </label>
+                        <input
+                          type="password"
+                          required={paymentMethod === 'card'}
+                          value={cvc}
+                          onChange={(e) => setCvc(e.target.value)}
+                          maxLength={4}
+                          placeholder="123"
+                          className="w-full px-4 py-3 rounded-xl border border-[#E2E8F0] text-sm focus:outline-none focus:border-totc-teal font-mono"
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
               </form>
             </div>
 

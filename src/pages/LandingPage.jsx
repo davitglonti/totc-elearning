@@ -31,11 +31,11 @@ export default function LandingPage({
     : defaultMembershipContent.plans
   ).filter((p) => p.isEnabled !== false);
 
-  const [heroSearch, setHeroSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState('ყველა');
   const [billingCycle, setBillingCycle] = useState('annual'); // 'monthly' | 'annual'
   const [emailInput, setEmailInput] = useState('');
   const [liveCourses, setLiveCourses] = useState([]);
+  const [myCourses, setMyCourses] = useState([]);
 
   const modernThumbnails = [
     'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=800&q=80',
@@ -66,7 +66,37 @@ export default function LandingPage({
     };
   }, []);
 
-  const handleOpenCourses = () => {
+  useEffect(() => {
+    if (!isLoggedIn || userRole !== 'Student') {
+      setMyCourses([]);
+      return;
+    }
+    let mounted = true;
+    api.enrollments
+      .getMyCourses()
+      .then((list) => {
+        if (mounted && Array.isArray(list)) {
+          setMyCourses(list);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, [isLoggedIn, userRole]);
+
+  const continueCourse =
+    myCourses.find((c) => !c.isCompleted && (c.progressPercentage || 0) < 100) ||
+    myCourses[0] ||
+    null;
+
+  const handleOpenCourses = (searchQuery = '') => {
+    const clean = typeof searchQuery === 'string' ? searchQuery.trim() : '';
+    try {
+      if (clean) sessionStorage.setItem('totc_courses_initial_search', clean);
+      else sessionStorage.removeItem('totc_courses_initial_search');
+    } catch {}
+    window.dispatchEvent(new CustomEvent('totc-courses-search', { detail: { search: clean } }));
     setActivePage('courses');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -204,45 +234,18 @@ export default function LandingPage({
                 ქართულენოვანი ონლაინ აკადემია B2C სტუდენტებისა და B2B კორპორატიული გუნდებისთვის. 120+ პრაქტიკული კურსი, ვერიფიცირებული საერთაშორისო სერტიფიკატები და კარიერული წინსვლის სრული მხარდაჭერა.
               </p>
 
-              {/* Interactive Search & Filtering Container */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleOpenCourses();
-                }}
-                className="w-full bg-white rounded-xl p-2.5 shadow-md flex flex-col sm:flex-row items-stretch sm:items-center gap-2 mt-1 border border-[#E2E8F0]"
-              >
-                <div className="flex items-center flex-1 px-3 gap-3">
-                  <Search className="w-5 h-5 text-[#3525CD] shrink-0" />
-                  <input
-                    type="text"
-                    value={heroSearch}
-                    onChange={(e) => setHeroSearch(e.target.value)}
-                    placeholder="რისი სწავლა გსურს დღეს? (მაგ. UI/UX, Python, ფინანსები...)"
-                    className="w-full bg-transparent border-0 outline-none text-sm text-[#131B2E] placeholder:text-[#777587]"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="px-6 py-3 rounded-lg bg-[#4F46E5] text-white text-[13px] font-semibold hover:bg-[#3525CD] transition-all flex items-center justify-center gap-2 shadow-sm cursor-pointer"
-                >
-                  <span>ძებნა</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
-
               {/* Category Quick Chips */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <span className="text-[11px] font-semibold text-[#777587] uppercase tracking-wider mr-1">
-                  პოპულარული:
+                  პოპულარული მიმართულებები:
                 </span>
-                {['Full-Stack', 'UI/UX დიზაინი', 'Data Science & AI', 'პროექტების მართვა', 'ციფრული მარკეტინგი'].map(
+                {['Full-Stack', 'UI/UX', 'Data Science', 'პროექტების მართვა', 'მარკეტინგი'].map(
                   (chip) => (
                     <button
                       key={chip}
                       type="button"
-                      onClick={handleOpenCourses}
-                      className="px-3 py-1 rounded-full bg-[#EAEDFF] hover:bg-[#E2E7FF] text-[#464555] text-[11px] font-semibold transition-colors cursor-pointer"
+                      onClick={() => handleOpenCourses(chip)}
+                      className="px-3.5 py-1.5 rounded-full bg-[#EAEDFF] hover:bg-[#E2E7FF] text-[#3525CD] text-xs font-semibold transition-colors cursor-pointer"
                     >
                       {chip}
                     </button>
@@ -351,28 +354,107 @@ export default function LandingPage({
               </div>
             </div>
 
-            {/* Right Visual Showcase / Glass Mosaic */}
+            {/* Right Visual Showcase or Continue Learning Card for Students */}
             <div className="lg:col-span-6 relative">
+              {isLoggedIn && userRole === 'Student' && continueCourse ? (
+                <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-xl border border-[#E2E8F0] space-y-5 max-w-2xl mx-auto">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#3525CD] text-xs font-bold">
+                      <Play className="w-3.5 h-3.5 fill-[#3525CD]" />
+                      <span>განაგრძე სწავლა</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setActivePage('dashboard')}
+                      className="text-xs font-bold text-[#464555] hover:text-[#3525CD] transition-colors cursor-pointer"
+                    >
+                      ყველა ჩემი კურსი ({myCourses.length}) →
+                    </button>
+                  </div>
+
+                  <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-[#EAEDFF] border border-[#E2E8F0]">
+                    <img
+                      src={getCleanThumb(continueCourse.thumbnailUrl, 0)}
+                      alt={continueCourse.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#131B2E]/85 via-[#131B2E]/20 to-transparent" />
+                    <div className="absolute bottom-4 left-4 right-4 text-white space-y-1.5">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#006C49] text-white text-[10px] font-bold">
+                        {continueCourse.progressPercentage >= 100
+                          ? 'დასრულებულია'
+                          : `${Math.round(continueCourse.progressPercentage || 0)}% გავლილია`}
+                      </span>
+                      <h3 className="text-base sm:text-lg font-bold leading-snug line-clamp-2">
+                        {continueCourse.title}
+                      </h3>
+                      <p className="text-xs text-white/80">{continueCourse.instructorName || 'TOTC მენტორი'}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div className="w-full h-2 rounded-full bg-[#EAEDFF] overflow-hidden">
+                      <div
+                        className="h-full bg-[#006C49] rounded-full transition-all"
+                        style={{ width: `${Math.min(100, Math.max(4, Math.round(continueCourse.progressPercentage || 0)))}%` }}
+                      />
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActivePage('course-player', continueCourse);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+                      >
+                        <Play className="w-4 h-4 fill-white" />
+                        <span>ლექციის გაგრძელება</span>
+                      </button>
+
+                      {myCourses.length > 1 && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {myCourses.slice(1, 3).map((c) => (
+                            <button
+                              key={c.id || c.courseId}
+                              type="button"
+                              onClick={() => {
+                                setActivePage('course-player', c);
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#131B2E] text-[11px] font-semibold max-w-[170px] truncate transition-colors cursor-pointer"
+                              title={c.title}
+                            >
+                              {c.title}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ) : (
               <div className="relative w-full aspect-[4/3] max-w-2xl mx-auto">
                 <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-xl bg-[#EAEDFF]">
                   <img
                     src="/assets/hero_student_cards.png"
-                    alt="TOTC Interactive Classroom"
+                    alt="TOTC ინტერაქტიული კლასრუმი"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#131B2E]/85 via-transparent to-transparent" />
                   <div className="absolute bottom-6 left-6 right-6 text-white">
                     <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#006C49] text-white font-semibold">
-                      LIVE MASTERCLASS
+                      ლაივ მასტერკლასი
                     </span>
                     <p className="text-lg font-semibold mt-2">UX არქიტექტურა &amp; AI სისტემები</p>
                     <div className="flex items-center gap-2 mt-1">
                       <div className="flex -space-x-2">
                         <div className="w-6 h-6 rounded-full bg-[#3525CD] flex items-center justify-center text-[10px] text-white font-bold">
-                          NB
+                          ნბ
                         </div>
                         <div className="w-6 h-6 rounded-full bg-[#006C49] flex items-center justify-center text-[10px] text-white font-bold">
-                          GK
+                          გქ
                         </div>
                         <div className="w-6 h-6 rounded-full bg-[#885500] flex items-center justify-center text-[10px] text-[#FFD4A4] font-bold">
                           +42
@@ -405,6 +487,7 @@ export default function LandingPage({
                   </div>
                 </div>
               </div>
+              )}
             </div>
           </div>
 
@@ -664,7 +747,7 @@ export default function LandingPage({
             <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6 relative z-10 min-w-0">
               <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded bg-white/10 backdrop-blur text-[10px] sm:text-[11px] font-semibold text-[#6FFBBE]">
                 <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                <span>ENTERPRISE SOLUTIONS FOR TEAMS</span>
+                <span>კორპორატიული გადაწყვეტილება გუნდებისთვის</span>
               </div>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#EEF0FF] leading-snug sm:leading-tight break-words">
                 გაზარდე შენი გუნდის პროდუქტიულობა TOTC Business-ით
@@ -706,32 +789,32 @@ export default function LandingPage({
             <div className="lg:col-span-5 relative z-10">
               <div className="bg-white text-[#131B2E] rounded-2xl p-6 shadow-2xl flex flex-col gap-5">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#3525CD] text-white flex items-center justify-center font-bold text-xs">
-                      TB
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-[#3525CD] text-white flex items-center justify-center font-bold text-xs">
+                        B2B
+                      </div>
+                      <span className="text-base font-bold">გუნდური სწავლება • ჯგუფი #4</span>
                     </div>
-                    <span className="text-base font-bold">Bank of Georgia Squad #4</span>
+                    <span className="text-[11px] px-2.5 py-1 rounded-full bg-[#6CF8BB] text-[#00714D] font-semibold">
+                      18/20 აქტიური ადგილი
+                    </span>
                   </div>
-                  <span className="text-[11px] px-2.5 py-1 rounded-full bg-[#6CF8BB] text-[#00714D] font-semibold">
-                    18/20 Seats Active
-                  </span>
-                </div>
 
-                <div className="flex flex-col gap-3">
-                  <div>
-                    <div className="flex justify-between text-[11px] text-[#464555] mb-1">
-                      <span>UI/UX Design Track Completion</span>
-                      <span className="font-bold text-[#3525CD]">82%</span>
+                  <div className="flex flex-col gap-3">
+                    <div>
+                      <div className="flex justify-between text-[11px] text-[#464555] mb-1">
+                        <span>UI/UX დიზაინის ტრეკი</span>
+                        <span className="font-bold text-[#3525CD]">82%</span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-[#EAEDFF] overflow-hidden">
+                        <div className="h-full bg-[#3525CD] rounded-full w-[82%]" />
+                      </div>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-[#EAEDFF] overflow-hidden">
-                      <div className="h-full bg-[#3525CD] rounded-full w-[82%]" />
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-[11px] text-[#464555] mb-1">
-                      <span>Backend &amp; Cloud Architecture</span>
-                      <span className="font-bold text-[#006C49]">64%</span>
-                    </div>
+                    <div>
+                      <div className="flex justify-between text-[11px] text-[#464555] mb-1">
+                        <span>Backend და ქლაუდ არქიტექტურა</span>
+                        <span className="font-bold text-[#006C49]">64%</span>
+                      </div>
                     <div className="w-full h-2 rounded-full bg-[#EAEDFF] overflow-hidden">
                       <div className="h-full bg-[#006C49] rounded-full w-[64%]" />
                     </div>
@@ -945,7 +1028,7 @@ export default function LandingPage({
                             : 'bg-[#EAEDFF] text-[#464555]'
                         }`}
                       >
-                        {plan.tag || (isCorporate ? 'TEAMS' : isPopular ? 'ALL-ACCESS' : 'დამწყებთათვის')}
+                        {plan.tag || (isCorporate ? 'გუნდური' : isPopular ? 'სრული წვდომა' : 'დამწყებთათვის')}
                       </span>
                     </div>
                     <p className="text-sm text-[#464555] mt-2">{plan.description}</p>

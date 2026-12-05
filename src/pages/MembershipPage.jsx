@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useSettings, defaultMembershipContent } from '../context/SettingsContext';
+import SavedCardSelector from '../components/common/SavedCardSelector';
 
 export default function MembershipPage({ setActivePage, openAuthModal, currentUser, onSubscriptionUpdated }) {
   const { settings } = useSettings();
@@ -54,6 +55,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
 
   // Real Payment / Checkout form state
   const [paymentMethod, setPaymentMethod] = useState('card'); // 'card', 'paypal', 'googlepay'
+  const [selectedSavedCard, setSelectedSavedCard] = useState(null);
   const [cardData, setCardData] = useState({
     cardholderName: currentUser?.fullName || '',
     cardNumber: '',
@@ -210,7 +212,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
     if (!selectedPlanModal) return;
     setErrorMessage('');
 
-    if (paymentMethod === 'card') {
+    if (paymentMethod === 'card' && !selectedSavedCard) {
       const cleanNum = cardData.cardNumber.replace(/\s+/g, '');
       if (cleanNum.length < 13) {
         setErrorMessage('გთხოვთ შეიყვანოთ ბარათის ვალიდური ნომერი (16 ციფრი).');
@@ -235,13 +237,24 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
     try {
       const billingCycle = annualBilling ? 'annual' : 'monthly';
       const activeReferral = (checkoutReferralCode || '').trim() || undefined;
+      const effectiveCardPayload = selectedSavedCard
+        ? {
+            cardNumber: `**** **** **** ${selectedSavedCard.last4}`,
+            cardholderName: selectedSavedCard.cardholderName,
+            cardExpiry: `${String(selectedSavedCard.expiryMonth).padStart(2, '0')}/${String(selectedSavedCard.expiryYear).slice(-2)}`,
+            cardCvc: '***',
+            postalCode: cardData.postalCode,
+          }
+        : {
+            cardNumber: cardData.cardNumber,
+            cardholderName: cardData.cardholderName,
+            cardExpiry: cardData.cardExpiry,
+            cardCvc: cardData.cardCvc,
+            postalCode: cardData.postalCode,
+          };
       const res = await api.subscriptions.subscribe(selectedPlanModal.planId, billingCycle, {
         paymentMethod,
-        cardNumber: cardData.cardNumber,
-        cardholderName: cardData.cardholderName,
-        cardExpiry: cardData.cardExpiry,
-        cardCvc: cardData.cardCvc,
-        postalCode: cardData.postalCode,
+        ...effectiveCardPayload,
         ...(activeReferral ? { referralCode: activeReferral } : {})
       });
       try { localStorage.removeItem('totc_referral_code'); } catch {}
@@ -1009,7 +1022,27 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                 {/* Card Fields Form */}
                 {paymentMethod === 'card' && (
                   <div className="space-y-3.5 bg-[#F2F3FF]/70 p-4 rounded-2xl border border-[#E2E8F0]/80">
-                    
+                    <SavedCardSelector
+                      currentUser={currentUser}
+                      selectedCard={selectedSavedCard}
+                      onSelectCard={setSelectedSavedCard}
+                    />
+
+                    {selectedSavedCard ? (
+                      <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex items-center justify-between gap-2">
+                        <span>
+                          არჩეული ბარათი: <strong>{selectedSavedCard.brand} •••• {selectedSavedCard.last4}</strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedSavedCard(null)}
+                          className="text-[11px] font-bold text-[#3525CD] hover:underline cursor-pointer"
+                        >
+                          შეცვლა
+                        </button>
+                      </div>
+                    ) : (
+                      <>
                     {/* Fast Fill Demo Button */}
                     <div className="flex items-center justify-between pb-1 border-b border-[#E2E8F0]/60">
                       <span className="text-[11px] font-semibold text-totc-gray flex items-center gap-1">
@@ -1120,6 +1153,8 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                         />
                       </div>
                     </div>
+                      </>
+                    )}
 
                   </div>
                 )}

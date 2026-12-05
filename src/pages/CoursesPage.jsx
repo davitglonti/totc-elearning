@@ -137,8 +137,28 @@ function formatDurationLabel(totalMinutes) {
 }
 
 export default function CoursesPage({ setActivePage, setSelectedCourse, currentUser, enrolledCourseIds }) {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(() => {
+    try {
+      const initial = sessionStorage.getItem('totc_courses_initial_search') || '';
+      if (initial) sessionStorage.removeItem('totc_courses_initial_search');
+      return initial;
+    } catch {
+      return '';
+    }
+  });
   const [activeCategory, setActiveCategory] = useState('All');
+
+  useEffect(() => {
+    const handleExternalSearch = (e) => {
+      const nextSearch = e?.detail?.search;
+      if (typeof nextSearch === 'string') {
+        setSearchTerm(nextSearch);
+        setPage(1);
+      }
+    };
+    window.addEventListener('totc-courses-search', handleExternalSearch);
+    return () => window.removeEventListener('totc-courses-search', handleExternalSearch);
+  }, []);
   const [selectedLevel, setSelectedLevel] = useState('');
   const [pricePreset, setPricePreset] = useState('all');
   const [customMinPrice, setCustomMinPrice] = useState('');

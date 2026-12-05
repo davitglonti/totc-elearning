@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   Menu, X, ChevronDown, BookOpen, User, CreditCard, 
-  LogOut, LayoutDashboard, Shield, Sparkles, Building2, Settings 
+  LogOut, LayoutDashboard, Shield, Sparkles, Building2, Settings, Search, Loader2 
 } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
-import { resolveBackendUrl } from '../services/api';
+import { api, resolveBackendUrl } from '../services/api';
 import NotificationBell from './common/NotificationBell';
 import UserAccountMenu from './common/UserAccountMenu';
 
@@ -18,19 +18,75 @@ export default function Navbar({
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const searchBoxRef = useRef(null);
   const { settings } = useSettings();
 
-  // Close user dropdown when clicking outside
+  // Close dropdowns when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setUserDropdownOpen(false);
       }
+      if (searchBoxRef.current && !searchBoxRef.current.contains(event.target)) {
+        setSearchOpen(false);
+      }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // Debounced live course search
+  useEffect(() => {
+    const q = searchQuery.trim();
+    if (q.length < 2) {
+      setSearchResults([]);
+      setSearching(false);
+      return;
+    }
+    let cancelled = false;
+    setSearching(true);
+    const timer = setTimeout(() => {
+      api.courses
+        .getAll({ search: q, pageSize: 5 })
+        .then((res) => {
+          if (cancelled) return;
+          const items = Array.isArray(res) ? res : (res?.items || []);
+          setSearchResults(items.slice(0, 5));
+          setSearchOpen(true);
+        })
+        .catch(() => {
+          if (!cancelled) setSearchResults([]);
+        })
+        .finally(() => {
+          if (!cancelled) setSearching(false);
+        });
+    }, 220);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [searchQuery]);
+
+  const submitGlobalSearch = (e) => {
+    e?.preventDefault?.();
+    const q = searchQuery.trim();
+    try {
+      if (q) sessionStorage.setItem('totc_courses_initial_search', q);
+      else sessionStorage.removeItem('totc_courses_initial_search');
+    } catch {}
+    window.dispatchEvent(new CustomEvent('totc-courses-search', { detail: { search: q } }));
+    setSearchOpen(false);
+    setMobileSearchOpen(false);
+    setMobileMenuOpen(false);
+    setActivePage('courses');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Role-tailored navigation links
   let navLinks = [];
@@ -56,7 +112,9 @@ export default function Navbar({
       { name: 'მთავარი', id: 'home' },
       { name: 'კურსები', id: 'courses' },
       ...(currentUser ? [{ name: 'ჩემი სწავლა', id: 'dashboard' }] : []),
-      ...(!currentUser?.hasActiveOrganizationAccess ? [{ name: 'გამოწერა', id: 'membership' }] : []),
+      ...(!currentUser?.hasActiveOrganizationAccess && !currentUser?.isSubscribed
+        ? [{ name: 'გამოწერა', id: 'membership' }]
+        : []),
       { name: 'ბლოგი', id: 'blog' },
     ];
   }
@@ -118,6 +176,84 @@ export default function Navbar({
           })}
         </nav>
 
+        {/* Desktop Global Course Search */}
+        <div ref={searchBoxRef} className="hidden lg:block relative flex-1 max-w-[270px] xl:max-w-[320px]">
+          <form onSubmit={submitGlobalSearch} className="relative">
+            <Search className="w-4 h-4 text-[#777587] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onFocus={() => {
+                if (searchResults.length > 0) setSearchOpen(true);
+              }}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="მოძებნე კურსი..."
+              className="w-full pl-9 pr-8 py-2 rounded-full bg-[#F2F3FF] border border-[#E2E8F0] focus:bg-white focus:border-[#4F46E5] text-xs text-[#131B2E] placeholder:text-[#777587] outline-none transition-all"
+            />
+            {searching ? (
+              <Loader2 className="w-3.5 h-3.5 text-[#4F46E5] animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
+            ) : searchQuery ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSearchResults([]);
+                  setSearchOpen(false);
+                }}
+                className="text-[#777587] hover:text-[#131B2E] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+                aria-label="გასუფთავება"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : null}
+          </form>
+
+          {searchOpen && searchQuery.trim().length >= 2 && (
+            <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl border border-[#E2E8F0] shadow-2xl overflow-hidden z-50">
+              {searchResults.length === 0 && !searching ? (
+                <div className="p-4 text-center text-xs text-[#777587]">
+                  კურსი ვერ მოიძებნა — დააჭირეთ Enter სრული ძიებისთვის
+                </div>
+              ) : (
+                <div className="divide-y divide-[#F2F3FF]">
+                  {searchResults.map((course) => (
+                    <button
+                      key={course.id}
+                      type="button"
+                      onClick={() => {
+                        setSearchOpen(false);
+                        setSearchQuery('');
+                        setActivePage('course-detail', course);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="w-full p-2.5 hover:bg-[#FAF8FF] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
+                    >
+                      <img
+                        src={course.thumbnailUrl ? resolveBackendUrl(course.thumbnailUrl) : '/assets/explore_row_1.png'}
+                        alt={course.title}
+                        className="w-10 h-8 rounded-lg object-cover shrink-0 bg-slate-100"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold text-[#131B2E] truncate">{course.title}</p>
+                        <p className="text-[10px] text-[#777587] truncate">
+                          {course.instructorName || 'TOTC'} • {Number(course.price) > 0 ? `₾${course.price}` : 'უფასო'}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={submitGlobalSearch}
+                    className="w-full py-2 px-3 bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] text-[11px] font-bold text-center transition-colors cursor-pointer"
+                  >
+                    ყველა შედეგის ნახვა კატალოგში →
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
         {/* Desktop Action Buttons / User Menu */}
         <div className="hidden lg:flex items-center gap-3">
           {currentUser && (
@@ -163,8 +299,16 @@ export default function Navbar({
           )}
         </div>
 
-        {/* Mobile Notification + Menu Toggle */}
-        <div className="lg:hidden flex items-center gap-2">
+        {/* Mobile Search + Notification + Menu Toggle */}
+        <div className="lg:hidden flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setMobileSearchOpen((v) => !v)}
+            className="p-2 rounded-lg text-totc-navy hover:bg-gray-100 transition-colors cursor-pointer"
+            aria-label="ძებნა"
+          >
+            <Search className="w-5 h-5" />
+          </button>
           {currentUser && (
             <NotificationBell currentUser={currentUser} setActivePage={setActivePage} />
           )}
@@ -179,6 +323,31 @@ export default function Navbar({
           </button>
         </div>
       </div>
+
+      {/* Mobile Search Bar */}
+      {mobileSearchOpen && (
+        <div className="lg:hidden fixed top-20 left-0 right-0 z-50 bg-white border-b border-[#E2E8F0] px-4 py-3 shadow-lg">
+          <form onSubmit={submitGlobalSearch} className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[#777587] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="მოძებნე კურსი..."
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
+              />
+            </div>
+            <button
+              type="submit"
+              className="px-4 py-2.5 rounded-xl bg-[#4F46E5] text-white text-xs font-bold shrink-0 cursor-pointer"
+            >
+              ძებნა
+            </button>
+          </form>
+        </div>
+      )}
 
       {/* Mobile Drawer Backdrop */}
       {mobileMenuOpen && (
