@@ -6,6 +6,66 @@ import ErrorBoundary from './components/common/ErrorBoundary';
 import { AuthProvider } from './context/AuthContext';
 import { AuthModal, VideoModal, AssessmentModal } from './components/Modals';
 import { api } from './services/api';
+import { BLOG_POSTS, findBlogPostBySlug } from './data/blogPosts';
+
+const SESSION_KEYS = {
+  SELECTED_COURSE: 'totc_selected_course',
+  ACTIVE_COURSE: 'totc_active_course',
+  COURSE_TO_EDIT: 'totc_course_to_edit',
+  BLOG_POST: 'totc_selected_blog_post',
+};
+
+const readSessionJson = (key) => {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeSessionJson = (key, value) => {
+  try {
+    if (value) sessionStorage.setItem(key, JSON.stringify(value));
+    else sessionStorage.removeItem(key);
+  } catch {}
+};
+
+const resolveInitialPageHint = () => {
+  if (typeof window === 'undefined') return 'home';
+  const raw = window.location.pathname.toLowerCase();
+  const clean = raw.length > 1 ? raw.replace(/\/+$/, '') : raw;
+  if (clean === '/' || clean === '') return 'home';
+  if (clean === '/login') return 'login';
+  if (clean === '/register') return 'register';
+  if (clean === '/forgot-password') return 'forgot-password';
+  if (clean.startsWith('/reset-password')) return 'reset-password';
+  if (clean.startsWith('/verify-email')) return 'verify-email';
+  if (clean === '/invite' || clean.startsWith('/invite/')) return 'invite';
+  if (clean.startsWith('/ref/')) return 'register';
+  if (clean === '/company-dashboard' || clean.startsWith('/company-dashboard/')) return 'company-dashboard';
+  if (clean === '/instructor/courses/new' || clean === '/create-course') return 'create-course';
+  if (clean === '/instructor/courses/edit') return 'edit-course';
+  if (clean === '/instructor' || clean.startsWith('/instructor/studio') || clean.startsWith('/instructor/courses')) return 'instructor-dashboard';
+  if (clean.startsWith('/instructor/')) return 'instructor-profile';
+  if (clean === '/courses') return 'courses';
+  if (clean.startsWith('/courses/')) return 'course-detail';
+  if (clean === '/learn' || clean.startsWith('/learn/')) return 'course-player';
+  if (clean === '/my-courses' || clean === '/dashboard') return 'dashboard';
+  if (clean === '/settings') return 'settings';
+  if (clean === '/admin' || clean.startsWith('/admin/')) return 'admin-dashboard';
+  if (clean === '/membership') return 'membership';
+  if (clean === '/corporate-inquiry' || clean === '/corporateinquiry' || clean === '/enterprise') return 'corporate-inquiry';
+  if (clean === '/blog') return 'blog';
+  if (clean.startsWith('/blog/')) return 'blog-detail';
+  if (clean === '/checkout') return 'checkout';
+  if (clean === '/faq') return 'faq';
+  if (clean === '/refund-policy') return 'refund-policy';
+  if (clean === '/privacy-policy') return 'privacy-policy';
+  if (clean === '/terms') return 'terms';
+  if (clean.startsWith('/certificates/') || clean.startsWith('/verify/certificate/') || clean.startsWith('/certificate/')) return 'certificate-detail';
+  return 'not-found';
+};
 
 // Route-level code-splitting (TSK-017)
 const CoursesPage = lazy(() => import('./pages/CoursesPage'));
@@ -62,7 +122,7 @@ const slugify = (text, id) => {
 /**
  * Maps page state to the browser's address bar URL path
  */
-const getPathForPage = (page, course, playCourse, instructor, extraToken) => {
+const getPathForPage = (page, course, playCourse, instructor, extraToken, blogPost) => {
   switch (page) {
     case 'home':
       return '/';
@@ -118,7 +178,7 @@ const getPathForPage = (page, course, playCourse, instructor, extraToken) => {
     case 'blog':
       return '/blog';
     case 'blog-detail':
-      return '/blog/edtech-trends-2026';
+      return `/blog/${blogPost?.slug || BLOG_POSTS[0].slug}`;
     case 'checkout':
       return '/checkout';
     case 'faq':
@@ -216,15 +276,16 @@ const resolveAuthorizedRoute = (targetPage, user) => {
 };
 
 export default function App() {
-  const [activePage, setActivePage] = useState('home');
+  const [activePage, setActivePage] = useState(() => resolveInitialPageHint());
   const [isScrolled, setIsScrolled] = useState(false);
-  const [selectedCourse, setSelectedCourse] = useState(null);
-  const [activeCourseToPlay, setActiveCourseToPlay] = useState(null);
+  const [selectedCourse, setSelectedCourse] = useState(() => readSessionJson(SESSION_KEYS.SELECTED_COURSE));
+  const [activeCourseToPlay, setActiveCourseToPlay] = useState(() => readSessionJson(SESSION_KEYS.ACTIVE_COURSE));
   const [selectedInstructor, setSelectedInstructor] = useState(null);
-  const [courseToEdit, setCourseToEdit] = useState(null);
+  const [courseToEdit, setCourseToEdit] = useState(() => readSessionJson(SESSION_KEYS.COURSE_TO_EDIT));
+  const [selectedBlogPost, setSelectedBlogPost] = useState(() => readSessionJson(SESSION_KEYS.BLOG_POST));
   const [selectedCertificateData, setSelectedCertificateData] = useState(null);
   const [certificateIdentifier, setCertificateIdentifier] = useState('');
-  const [currentUser, setCurrentUser] = useState(null);
+  const [currentUser, setCurrentUser] = useState(() => api.auth.getCurrentUser());
   const [resetPasswordToken, setResetPasswordToken] = useState('');
   const [verifyEmailToken, setVerifyEmailToken] = useState('');
   const [inviteToken, setInviteToken] = useState('');
@@ -349,58 +410,77 @@ export default function App() {
       }
 
       if (path.startsWith('/learn/') || cleanPath === '/learn' || path.startsWith('/courses/')) {
-        try {
-          const coursesRes = await api.courses.getAll({ pageSize: 50 });
-          const allAvailableCourses = coursesRes.items || [];
+        const isLearnRoute = path.startsWith('/learn/') || cleanPath === '/learn';
+        const rawSlug = decodeURIComponent(
+          (isLearnRoute ? path.replace(/^\/learn\/?/, '') : path.replace(/^\/courses\/?/, '')).replace(/\/$/, '')
+        );
 
-          // Route: /learn/:courseSlug (Interactive Video Classroom)
-          if (path.startsWith('/learn/') || cleanPath === '/learn') {
-            const rawSlug = decodeURIComponent(path.replace(/^\/learn\/?/, '').replace(/\/$/, ''));
-            const matched = allAvailableCourses.find(c =>
-              (c.id && c.id.toLowerCase() === rawSlug) ||
-              (c.courseId && c.courseId.toLowerCase() === rawSlug) ||
-              slugify(c.title, c.id) === rawSlug ||
-              (c.title && c.title.toLowerCase().startsWith(rawSlug.replace(/-+$/, '')))
-            ) || allAvailableCourses[0];
+        const matchesCourseSlug = (c) =>
+          c &&
+          ((c.id && String(c.id).toLowerCase() === rawSlug) ||
+            (c.courseId && String(c.courseId).toLowerCase() === rawSlug) ||
+            (c.slug && String(c.slug).toLowerCase() === rawSlug) ||
+            slugify(c.title, c.id) === rawSlug ||
+            (c.title && rawSlug.length >= 3 && c.title.toLowerCase().startsWith(rawSlug.replace(/-+$/, ''))));
+
+        try {
+          // 1. Try instant match from sessionStorage (works even for draft/unpublished courses)
+          const cachedCandidates = [
+            readSessionJson(SESSION_KEYS.ACTIVE_COURSE),
+            readSessionJson(SESSION_KEYS.SELECTED_COURSE),
+          ].filter(Boolean);
+          let matched = rawSlug ? cachedCandidates.find(matchesCourseSlug) : cachedCandidates[0];
+
+          // 2. Fetch published courses from API if not cached
+          if (!matched) {
+            const coursesRes = await api.courses.getAll({ pageSize: 100 });
+            const allAvailableCourses = Array.isArray(coursesRes) ? coursesRes : (coursesRes?.items || []);
+            matched = rawSlug ? allAvailableCourses.find(matchesCourseSlug) : allAvailableCourses[0];
+          }
+
+          // 3. Direct GUID fallback via getById
+          if (!matched && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(rawSlug)) {
+            matched = await api.courses.getById(rawSlug).catch(() => null);
+          }
+
+          if (isLearnRoute) {
             if (matched) {
               setActiveCourseToPlay(matched);
               setSelectedCourse(matched);
+              writeSessionJson(SESSION_KEYS.ACTIVE_COURSE, matched);
+              writeSessionJson(SESSION_KEYS.SELECTED_COURSE, matched);
             }
             navigateGuardedFromUrl('course-player');
             return;
           }
 
-          // Route: /courses/:courseSlug (Course Detail Page)
-          if (path.startsWith('/courses/')) {
-            const rawSlug = decodeURIComponent(path.replace('/courses/', '').replace(/\/$/, ''));
-            if (rawSlug && rawSlug !== 'all' && rawSlug !== 'catalog') {
-              const matched = allAvailableCourses.find(c =>
-                (c.id && c.id.toLowerCase() === rawSlug) ||
-                (c.courseId && c.courseId.toLowerCase() === rawSlug) ||
-                slugify(c.title, c.id) === rawSlug ||
-                (c.title && c.title.toLowerCase().startsWith(rawSlug.replace(/-+$/, '')))
-              ) || allAvailableCourses[0];
-              if (matched) {
-                setSelectedCourse(matched);
-                setActiveCourseToPlay(matched);
-              }
-              const activeUser = api.auth.getCurrentUser();
-              if (activeUser && activeUser.role === 'Admin') {
-                navigateGuardedFromUrl('course-player');
-                return;
-              }
+          if (rawSlug && rawSlug !== 'all' && rawSlug !== 'catalog') {
+            if (!matched) {
               setSecurityNotice('');
-              setActivePage('course-detail');
-              return;
-            } else {
-              setSecurityNotice('');
-              setActivePage('courses');
+              setActivePage('not-found');
               return;
             }
+            setSelectedCourse(matched);
+            setActiveCourseToPlay(matched);
+            writeSessionJson(SESSION_KEYS.SELECTED_COURSE, matched);
+            writeSessionJson(SESSION_KEYS.ACTIVE_COURSE, matched);
+
+            const activeUser = api.auth.getCurrentUser();
+            if (activeUser && activeUser.role === 'Admin') {
+              navigateGuardedFromUrl('course-player');
+              return;
+            }
+            setSecurityNotice('');
+            setActivePage('course-detail');
+            return;
           }
+
+          setSecurityNotice('');
+          setActivePage('courses');
+          return;
         } catch (err) {
           console.warn('Could not sync course from URL:', err.message);
-          if (path.startsWith('/learn/') || cleanPath === '/learn') {
+          if (isLearnRoute) {
             navigateGuardedFromUrl('course-player');
             return;
           }
@@ -451,7 +531,17 @@ export default function App() {
       } else if (cleanPath === '/register') {
         setActivePage('register');
       } else if (cleanPath === '/instructor/courses/new' || cleanPath === '/create-course') {
+        setCourseToEdit(null);
+        writeSessionJson(SESSION_KEYS.COURSE_TO_EDIT, null);
         navigateGuardedFromUrl('create-course');
+      } else if (cleanPath === '/instructor/courses/edit') {
+        const cachedEdit = readSessionJson(SESSION_KEYS.COURSE_TO_EDIT);
+        if (cachedEdit) {
+          setCourseToEdit(cachedEdit);
+          navigateGuardedFromUrl('edit-course');
+        } else {
+          navigateGuardedFromUrl('instructor-dashboard');
+        }
       } else if (
         cleanPath === '/instructor' ||
         cleanPath.startsWith('/instructor/studio') ||
@@ -477,6 +567,10 @@ export default function App() {
       } else if (cleanPath === '/corporate-inquiry' || cleanPath === '/corporateinquiry' || cleanPath === '/enterprise') {
         setActivePage('corporate-inquiry');
       } else if (cleanPath.startsWith('/blog/')) {
+        const rawSlug = decodeURIComponent(cleanPath.replace('/blog/', '').replace(/\/$/, ''));
+        const matchedPost = findBlogPostBySlug(rawSlug);
+        setSelectedBlogPost(matchedPost);
+        writeSessionJson(SESSION_KEYS.BLOG_POST, matchedPost);
         setActivePage('blog-detail');
       } else if (cleanPath === '/blog') {
         setActivePage('blog');
@@ -496,8 +590,10 @@ export default function App() {
         setSelectedCertificateData(null);
         setCertificateIdentifier(rawId);
         setActivePage('certificate-detail');
-      } else {
+      } else if (cleanPath === '/' || cleanPath === '') {
         setActivePage('home');
+      } else {
+        setActivePage('not-found');
       }
     };
 
@@ -600,13 +696,21 @@ export default function App() {
       return;
     }
 
-    // Save relevant course payload if provided
+    // Save relevant payload if provided & persist in sessionStorage for safe F5 reloads
+    let nextBlogPost = selectedBlogPost;
     if (extraData) {
       if (targetPage === 'course-detail' || targetPage === 'checkout') {
         setSelectedCourse(extraData);
+        writeSessionJson(SESSION_KEYS.SELECTED_COURSE, extraData);
       } else if (targetPage === 'course-player') {
         setActiveCourseToPlay(extraData);
         setSelectedCourse(extraData);
+        writeSessionJson(SESSION_KEYS.ACTIVE_COURSE, extraData);
+        writeSessionJson(SESSION_KEYS.SELECTED_COURSE, extraData);
+      } else if (targetPage === 'blog-detail') {
+        nextBlogPost = extraData;
+        setSelectedBlogPost(extraData);
+        writeSessionJson(SESSION_KEYS.BLOG_POST, extraData);
       } else if (targetPage === 'instructor-profile') {
         setSelectedInstructor(extraData);
       } else if (targetPage === 'certificate-detail') {
@@ -618,12 +722,17 @@ export default function App() {
       }
     } else if (targetPage === 'course-player' && selectedCourse && !activeCourseToPlay) {
       setActiveCourseToPlay(selectedCourse);
+      writeSessionJson(SESSION_KEYS.ACTIVE_COURSE, selectedCourse);
     }
 
     if (targetPage === 'edit-course') {
-      if (extraData) setCourseToEdit(extraData);
+      if (extraData) {
+        setCourseToEdit(extraData);
+        writeSessionJson(SESSION_KEYS.COURSE_TO_EDIT, extraData);
+      }
     } else if (targetPage === 'create-course' && !extraData) {
       setCourseToEdit(null);
+      writeSessionJson(SESSION_KEYS.COURSE_TO_EDIT, null);
     }
 
     setSecurityNotice('');
@@ -632,7 +741,7 @@ export default function App() {
     // Update Browser Address Bar URL with clean, SEO-friendly path
     const activeC = extraData || (targetPage === 'course-player' ? activeCourseToPlay : selectedCourse);
     const activeTok = targetPage === 'invite' ? (typeof extraData === 'string' ? extraData : inviteToken) : null;
-    const newPath = getPathForPage(targetPage, activeC, activeC, extraData || selectedInstructor, activeTok);
+    const newPath = getPathForPage(targetPage, activeC, activeC, extraData || selectedInstructor, activeTok, nextBlogPost);
     const currentFullUrl = newPath.includes('?') ? (window.location.pathname + window.location.search) : window.location.pathname;
     if (currentFullUrl !== newPath) {
       window.history.pushState({ page: targetPage, path: newPath }, '', newPath);
@@ -661,6 +770,10 @@ export default function App() {
 
   const handleLogout = () => {
     api.auth.logout();
+    writeSessionJson(SESSION_KEYS.ACTIVE_COURSE, null);
+    writeSessionJson(SESSION_KEYS.COURSE_TO_EDIT, null);
+    setActiveCourseToPlay(null);
+    setCourseToEdit(null);
     setCurrentUser(null);
     setSecurityNotice('');
     handleSafePageTransition('home');
@@ -936,7 +1049,42 @@ export default function App() {
           )}
 
           {activePage === 'blog-detail' && (
-            <BlogDetailPage setActivePage={handleSafePageTransition} />
+            <BlogDetailPage
+              setActivePage={handleSafePageTransition}
+              post={selectedBlogPost}
+            />
+          )}
+
+          {activePage === 'not-found' && (
+            <div className="min-h-[70vh] pt-28 pb-20 px-6 flex flex-col items-center justify-center text-center bg-[#FAF8FF]">
+              <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-[#E2E8F0] shadow-sm space-y-5">
+                <span className="inline-block px-3.5 py-1 rounded-full bg-[#EEF2FF] text-[#3525CD] text-xs font-bold uppercase tracking-wider">
+                  404 • გვერდი ვერ მოიძებნა
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-bold text-[#131B2E]">
+                  ეს ბმული აღარ არსებობს
+                </h1>
+                <p className="text-sm text-[#464555] leading-relaxed">
+                  მითითებული მისამართი არასწორია ან გვერდი გადატანილია სხვა მისამართზე.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSafePageTransition('home')}
+                    className="px-5 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    მთავარ გვერდზე დაბრუნება
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSafePageTransition('courses')}
+                    className="px-5 py-2.5 rounded-xl bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#131B2E] text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    კურსების კატალოგი
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
 
           {activePage === 'membership' && (

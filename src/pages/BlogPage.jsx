@@ -1,72 +1,12 @@
 import React from 'react';
-import { Calendar, Clock, ArrowRight, User } from 'lucide-react';
+import { Calendar, Clock, ArrowRight } from 'lucide-react';
+import { BLOG_POSTS } from '../data/blogPosts';
 
 export default function BlogPage({ setActivePage }) {
-  const posts = [
-    {
-      id: 1,
-      title: 'Class-მა Zoom-ზე დაფუძნებული EdTech პლატფორმის განსავითარებლად $30 მილიონი მოიზიდა',
-      category: 'ინვესტიციები და ზრდა',
-      date: '8 ნოემბერი, 2026',
-      readTime: '5 წთ საკითხავი',
-      author: 'მაიკლ ჩეისენი',
-      image: '/assets/news_laptop.png',
-      desc: 'კომპანია Class Technologies Inc.-მა, რომელიც ქმნის სპეციალიზებულ საკლასო ინსტრუმენტებს Zoom-ის ბაზაზე, დახურა მსხვილი საინვესტიციო რაუნდი სასწავლო დაწესებულებებში დანერგვის დასაჩქარებლად.'
-    },
-    {
-      id: 2,
-      title: 'Class Technologies Inc.-მა მაღალი მოთხოვნის დასაკმაყოფილებლად $30M Series A დაფინანსება დახურა',
-      category: 'პრეს-რელიზი',
-      date: '4 ნოემბერი, 2026',
-      readTime: '4 წთ საკითხავი',
-      author: 'სარა ჯენკინსი',
-      image: '/assets/news_thumb_1.png',
-      desc: 'სკოლებისა და უმაღლესი სასწავლებლების მხრიდან გაზრდილი მოთხოვნა აჩქარებს ვირტუალური საკლასო ოთახების მართვის სისტემების განვითარებას.'
-    },
-    {
-      id: 3,
-      title: 'Zoom-ის პირველი ინვესტორები მილიონებს დებენ სკოლებისთვის უკეთესი პლატფორმის შექმნაში',
-      category: 'ვენჩურული კაპიტალი',
-      date: '28 ოქტომბერი, 2026',
-      readTime: '6 წთ საკითხავი',
-      author: 'დეივიდ ვენსი',
-      image: '/assets/news_thumb_2.png',
-      desc: 'დისტანციური კომუნიკაციის პლატფორმების ადრეული ინვესტორები პროგნოზირებენ, რომ ინტერაქტიული შეფასების ჟურნალები და ტესტები განსაზღვრავს EdTech-ის მომავალს.'
-    },
-    {
-      id: 4,
-      title: 'Blackboard-ის ყოფილმა CEO-მ $16M მოიზიდა Zoom-ში LMS ფუნქციების ინტეგრაციისთვის',
-      category: 'EdTech ლიდერობა',
-      date: '20 ოქტომბერი, 2026',
-      readTime: '7 წთ საკითხავი',
-      author: 'ელენა როსტოვა',
-      image: '/assets/news_thumb_3.png',
-      desc: 'ცოცხალი ტესტების, ტრიბუნისა და დასწრების აღრიცხვის ინტეგრაცია ციფრულ შეხვედრებში წყვეტს ჩართულობის პრობლემას ონლაინ სწავლებაში.'
-    },
-    {
-      id: 5,
-      title: 'ჰიბრიდული საკლასო ოთახების მომავალი: 100,000 აქტიური სტუდენტის გამოცდილება',
-      category: 'კვლევა',
-      date: '15 ოქტომბერი, 2026',
-      readTime: '8 წთ საკითხავი',
-      author: 'გლორია როუზი',
-      image: '/assets/classroom_feature.png',
-      desc: 'პედაგოგიური მონაცემები აჩვენებს, რომ პრივატული ინდივიდუალური დისკუსიები აორმაგებს სტუდენტების ჩართულობასა და მასალის ათვისებას.'
-    },
-    {
-      id: 6,
-      title: 'როგორ ზოგავენ მასწავლებლები კვირაში 10+ საათს ავტომატური შეფასებით',
-      category: 'რჩევები ლექტორებს',
-      date: '10 ოქტომბერი, 2026',
-      readTime: '4 წთ საკითხავი',
-      author: 'მარკუს ჩენი',
-      image: '/assets/instructor_card.png',
-      desc: 'გაეცანით პრაქტიკულ მეთოდებს მყისიერი ტესტირებების შესადგენად და შედეგების ავტომატურ სინქრონიზაციას სასწავლო ჟურნალში.'
-    }
-  ];
+  const posts = BLOG_POSTS;
 
-  const handlePostClick = () => {
-    setActivePage('blog-detail');
+  const handlePostClick = (post) => {
+    setActivePage('blog-detail', post);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -89,7 +29,7 @@ export default function BlogPage({ setActivePage }) {
 
         {/* Featured Top Post */}
         <div
-          onClick={handlePostClick}
+          onClick={() => handlePostClick(posts[0])}
           className="bg-white rounded-[28px] overflow-hidden border border-[#E2E8F0] shadow-xl hover:shadow-2xl transition-all duration-300 group cursor-pointer mb-16 grid grid-cols-1 lg:grid-cols-12 items-center"
         >
           <div className="lg:col-span-7 h-[340px] sm:h-[440px] overflow-hidden">
@@ -131,7 +71,7 @@ export default function BlogPage({ setActivePage }) {
           {posts.slice(1).map((p) => (
             <div
               key={p.id}
-              onClick={handlePostClick}
+              onClick={() => handlePostClick(p)}
               className="bg-white rounded-[24px] overflow-hidden border border-[#E2E8F0] shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1.5 cursor-pointer flex flex-col justify-between group"
             >
               <div>
