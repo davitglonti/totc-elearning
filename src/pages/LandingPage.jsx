@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import {
   Search, ArrowRight, GraduationCap, Briefcase, ShieldCheck, Star,
   Play, Award, Users, Headphones, CheckCircle, Calendar, Download,
-  Check, X, ChevronDown, BookOpen, Sparkles, LayoutDashboard
+  Check, X, ChevronDown, BookOpen, Sparkles, LayoutDashboard,
+  Rocket, Shuffle, TrendingUp, Compass
 } from 'lucide-react';
 import { api, resolveBackendUrl } from '../services/api';
 import { useSettings, defaultMembershipContent } from '../context/SettingsContext';
@@ -93,10 +94,20 @@ export default function LandingPage({
   const handleOpenCourses = (searchQuery = '') => {
     const clean = typeof searchQuery === 'string' ? searchQuery.trim() : '';
     try {
+      sessionStorage.removeItem('totc_courses_initial_filter');
       if (clean) sessionStorage.setItem('totc_courses_initial_search', clean);
       else sessionStorage.removeItem('totc_courses_initial_search');
     } catch {}
     window.dispatchEvent(new CustomEvent('totc-courses-search', { detail: { search: clean } }));
+    setActivePage('courses');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleIntentGoal = (preset) => {
+    try {
+      sessionStorage.removeItem('totc_courses_initial_search');
+      sessionStorage.setItem('totc_courses_initial_filter', JSON.stringify(preset || {}));
+    } catch {}
     setActivePage('courses');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -491,8 +502,56 @@ export default function LandingPage({
             </div>
           </div>
 
+          {/* Goal Intent Bar (Coursera-style quick discovery) */}
+          <div className="mt-12 bg-[#EEF2FF]/90 border border-[#E2E8F0] rounded-2xl p-4 sm:px-6 sm:py-5 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <span className="text-sm sm:text-base font-bold text-[#131B2E] whitespace-nowrap">
+              რა მიზნით ეწვიეთ TOTC-ს დღეს?
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
+              {[
+                {
+                  label: 'კარიერის დაწყება',
+                  icon: Rocket,
+                  preset: { level: 'Beginner' },
+                },
+                {
+                  label: 'პროფესიის შეცვლა',
+                  icon: Shuffle,
+                  preset: { popularOnly: true },
+                },
+                {
+                  label: 'კვალიფიკაციის ამაღლება',
+                  icon: TrendingUp,
+                  preset: { level: 'Intermediate' },
+                },
+                {
+                  label: 'ახალი თემების აღმოჩენა',
+                  icon: Compass,
+                  preset: {},
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => handleIntentGoal(item.preset)}
+                    className="bg-white hover:border-[#4F46E5] hover:shadow-md border border-[#E2E8F0] rounded-xl p-2 pr-3.5 flex items-center gap-3 text-left transition-all cursor-pointer group"
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-[#4F46E5] group-hover:bg-[#3525CD] text-white flex items-center justify-center shrink-0 transition-colors">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs sm:text-[13px] font-bold text-[#131B2E] leading-snug">
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Trust Metrics & Corporate Partner Marquee */}
-          <div className="mt-16 pt-8 bg-white/85 backdrop-blur rounded-2xl p-8 shadow-sm border border-[#E2E8F0]">
+          <div className="mt-10 pt-8 bg-white/85 backdrop-blur rounded-2xl p-8 shadow-sm border border-[#E2E8F0]">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x-0 md:divide-x divide-[#C7C4D8]/30 text-center">
               <div className="flex flex-col items-center">
                 <span className="text-3xl font-bold text-[#3525CD]">45,000+</span>

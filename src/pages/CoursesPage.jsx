@@ -137,13 +137,24 @@ function formatDurationLabel(totalMinutes) {
 }
 
 export default function CoursesPage({ setActivePage, setSelectedCourse, currentUser, enrolledCourseIds }) {
+  const initialPreset = useMemo(() => {
+    try {
+      const rawFilter = sessionStorage.getItem('totc_courses_initial_filter');
+      if (rawFilter) {
+        sessionStorage.removeItem('totc_courses_initial_filter');
+        return JSON.parse(rawFilter);
+      }
+    } catch {}
+    return {};
+  }, []);
+
   const [searchTerm, setSearchTerm] = useState(() => {
     try {
-      const initial = sessionStorage.getItem('totc_courses_initial_search') || '';
+      const initial = sessionStorage.getItem('totc_courses_initial_search') || initialPreset.search || '';
       if (initial) sessionStorage.removeItem('totc_courses_initial_search');
       return initial;
     } catch {
-      return '';
+      return initialPreset.search || '';
     }
   });
   const [activeCategory, setActiveCategory] = useState('All');
@@ -159,13 +170,13 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
     window.addEventListener('totc-courses-search', handleExternalSearch);
     return () => window.removeEventListener('totc-courses-search', handleExternalSearch);
   }, []);
-  const [selectedLevel, setSelectedLevel] = useState('');
+  const [selectedLevel, setSelectedLevel] = useState(initialPreset.level || '');
   const [pricePreset, setPricePreset] = useState('all');
   const [customMinPrice, setCustomMinPrice] = useState('');
   const [customMaxPrice, setCustomMaxPrice] = useState('');
   const [minRating, setMinRating] = useState(0);
   const [duration, setDuration] = useState('');
-  const [popularOnly, setPopularOnly] = useState(false);
+  const [popularOnly, setPopularOnly] = useState(Boolean(initialPreset.popularOnly));
   const [sortBy, setSortBy] = useState('popular');
   const [page, setPage] = useState(1);
 
