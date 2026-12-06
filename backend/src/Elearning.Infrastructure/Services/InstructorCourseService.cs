@@ -41,11 +41,8 @@ public class InstructorCourseService : IInstructorCourseService
                 .ThenInclude(s => s.Lessons)
             .AsQueryable();
 
-        // If not Admin, show ONLY courses authored by this specific instructor
-        if (instructor.Role != UserRole.Admin)
-        {
-            query = query.Where(c => c.InstructorId == instructor.Id);
-        }
+        // Show ONLY courses authored by this specific user (even when logged in as Admin)
+        query = query.Where(c => c.InstructorId == instructor.Id);
 
         var courses = await query.OrderByDescending(c => c.CreatedAt).ToListAsync();
         var instructorCourseIds = courses.Select(c => c.Id).ToList();
@@ -356,7 +353,7 @@ public class InstructorCourseService : IInstructorCourseService
         if (course == null)
             throw new KeyNotFoundException("Course not found.");
 
-        if (!isAdmin && course.InstructorId != userId)
+        if (course.InstructorId != userId)
             throw new UnauthorizedAccessException("You are not authorized to modify this course.");
 
         // Enforce moderation approval guard: instructors cannot publish unapproved or rejected courses
@@ -389,7 +386,7 @@ public class InstructorCourseService : IInstructorCourseService
         if (course == null)
             throw new KeyNotFoundException("Course not found.");
 
-        if (instructor.Role != UserRole.Admin && course.InstructorId != instructor.Id)
+        if (course.InstructorId != instructor.Id)
             throw new UnauthorizedAccessException("You are not authorized to request deletion for this course.");
 
         course.DeletionRequested = true;
@@ -436,7 +433,7 @@ public class InstructorCourseService : IInstructorCourseService
         if (course == null)
             throw new KeyNotFoundException("Course not found.");
 
-        if (instructor.Role != UserRole.Admin && !isAdmin && course.InstructorId != instructor.Id)
+        if (course.InstructorId != instructor.Id)
             throw new UnauthorizedAccessException("You are not authorized to edit this course.");
 
         return new InstructorCourseEditDto
@@ -544,7 +541,7 @@ public class InstructorCourseService : IInstructorCourseService
             throw new KeyNotFoundException("Course not found.");
 
         var isUserAdmin = instructor.Role == UserRole.Admin || isAdmin;
-        if (!isUserAdmin && course.InstructorId != instructor.Id)
+        if (course.InstructorId != instructor.Id)
             throw new UnauthorizedAccessException("You are not authorized to update this course.");
 
         // Update Category
