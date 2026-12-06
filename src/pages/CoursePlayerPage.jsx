@@ -1880,6 +1880,9 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                       seekTo={seekRequest}
                       hasAiAccess={hasAiAccess}
                       forcePause={isExamFocusActive}
+                      chapters={lessonChapters}
+                      onGenerateChapters={handleGenerateChapters}
+                      generatingChapters={generatingChapters}
                       onRequireAiPro={() => {
                         setActivePage('membership');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2397,11 +2400,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
           liveRatingsByLesson={liveRatingsByLesson}
           handleLessonSwitch={handleLessonSwitch}
           isExamFocusActive={isExamFocusActive}
-          lessonChapters={lessonChapters}
-          generatingChapters={generatingChapters}
-          onGenerateChapters={handleGenerateChapters}
           currentVideoTime={currentVideoTime}
-          onSeekToTime={handleSeekToTime}
           onQuickBookmark={handleQuickBookmark}
         />
 

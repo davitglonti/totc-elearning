@@ -1,8 +1,9 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { 
   Play, Pause, RotateCcw, RotateCw, Volume2, Volume1, VolumeX, 
   Maximize, Minimize, Settings, Check, Loader2, Hand,
-  Tv, Film, SlidersHorizontal, Sparkles, Shield, ShieldAlert, Lock
+  Tv, Film, SlidersHorizontal, Sparkles, Shield, ShieldAlert, Lock,
+  ChevronRight, ListVideo
 } from 'lucide-react';
 import { api, resolveAuthorizedMediaUrl } from '../services/api';
 import { PlayerAiHandRaiseChat } from './player/PlayerAiHandRaiseChat';
@@ -29,6 +30,9 @@ export default function BunnyPlayer({
   hasAiAccess = true,
   onRequireAiPro = null,
   forcePause = false,
+  chapters = [],
+  onGenerateChapters = null,
+  generatingChapters = false,
 }) {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
@@ -63,6 +67,7 @@ export default function BunnyPlayer({
   const [showControls, setShowControls] = useState(true);
   const [showSpeedMenu, setShowSpeedMenu] = useState(false);
   const [showQualityMenu, setShowQualityMenu] = useState(false);
+  const [showChaptersMenu, setShowChaptersMenu] = useState(false);
   const [hoverTime, setHoverTime] = useState(null);
   const [hoverPosition, setHoverPosition] = useState(0);
   const [pulsePlayIcon, setPulsePlayIcon] = useState(false);
@@ -374,6 +379,7 @@ export default function BunnyPlayer({
         setShowControls(false);
         setShowSpeedMenu(false);
         setShowQualityMenu(false);
+        setShowChaptersMenu(false);
       }, 2500);
     }
   }, [isPlaying]);
@@ -698,6 +704,7 @@ export default function BunnyPlayer({
   useEffect(() => {
     setShowAiChat(false);
     setAiChatTimestamp(0);
+    setShowChaptersMenu(false);
   }, [lessonId]);
 
   const captureCurrentVideoSecond = useCallback(() => {
@@ -709,6 +716,7 @@ export default function BunnyPlayer({
   const handleToggleAiHandRaise = useCallback(() => {
     setShowQualityMenu(false);
     setShowSpeedMenu(false);
+    setShowChaptersMenu(false);
     setShowAiChat((prev) => {
       if (prev) return false;
       captureCurrentVideoSecond();
@@ -723,6 +731,91 @@ export default function BunnyPlayer({
 
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPercent = duration > 0 ? (bufferedTime / duration) * 100 : 0;
+
+  // Normalize & segment YouTube-style chapters along the scrub timeline
+  const normalizedChapters = useMemo(() => {
+    if (!Array.isArray(chapters) || chapters.length === 0) return [];
+    const seen = new Set();
+    return chapters
+      .map((ch, idx) => {
+        const sec = Math.max(0, Math.floor(Number(ch?.seconds ?? 0)));
+        return {
+          id: `${sec}-${idx}`,
+          seconds: sec,
+          timestamp: ch?.timestamp || formatTime(sec),
+          title: (ch?.title || ch?.note || `თავი ${idx + 1}`).trim(),
+        };
+      })
+      .filter((ch) => Number.isFinite(ch.seconds) && (duration <= 0 || ch.seconds < duration))
+      .sort((a, b) => a.seconds - b.seconds)
+      .filter((ch) => {
+        if (seen.has(ch.seconds)) return false;
+        seen.add(ch.seconds);
+        return true;
+      });
+  }, [chapters, duration]);
+
+  const chapterSegments = useMemo(() => {
+    if (!duration || duration <= 0 || normalizedChapters.length === 0) return [];
+    const segments = [];
+    if (normalizedChapters[0].seconds > 2) {
+      segments.push({
+        id: 'intro-0',
+        start: 0,
+        end: normalizedChapters[0].seconds,
+        title: title ? `შესავალი — ${title}` : 'შესავალი',
+        shortTitle: 'შესავალი',
+        isIntro: true,
+      });
+    }
+    normalizedChapters.forEach((ch, idx) => {
+      const next = normalizedChapters[idx + 1];
+      const start = idx === 0 && ch.seconds <= 2 ? 0 : ch.seconds;
+      const end = next ? Math.min(duration, next.seconds) : duration;
+      if (end > start) {
+        segments.push({
+          id: ch.id,
+          start,
+          end,
+          title: ch.title,
+          shortTitle: ch.title,
+          timestamp: ch.timestamp,
+          seconds: ch.seconds,
+          isIntro: false,
+        });
+      }
+    });
+    return segments;
+  }, [duration, normalizedChapters, title]);
+
+  const activeChapter = useMemo(() => {
+    if (normalizedChapters.length === 0) return null;
+    for (let i = normalizedChapters.length - 1; i >= 0; i--) {
+      if (currentTime >= normalizedChapters[i].seconds) {
+        return normalizedChapters[i];
+      }
+    }
+    return null;
+  }, [normalizedChapters, currentTime]);
+
+  const hoveredSegment = useMemo(() => {
+    if (hoverTime === null || chapterSegments.length === 0) return null;
+    return (
+      chapterSegments.find((seg) => hoverTime >= seg.start && hoverTime < seg.end) ||
+      chapterSegments[chapterSegments.length - 1]
+    );
+  }, [hoverTime, chapterSegments]);
+
+  const handleSeekToChapterSeconds = useCallback((targetSeconds) => {
+    flushPendingWatchTime();
+    if (!videoRef.current) return;
+    const maxDur = duration || videoRef.current.duration || targetSeconds;
+    const bounded = Math.max(0, Math.min(maxDur, targetSeconds));
+    videoRef.current.currentTime = bounded;
+    setCurrentTime(bounded);
+    setShowChaptersMenu(false);
+    resetControlsTimeout();
+  }, [duration, flushPendingWatchTime, resetControlsTimeout]);
 
   // Concurrent playback guard: checking or blocked by another active device/tab
   if (playbackLockStatus === 'checking') {
@@ -1134,45 +1227,103 @@ export default function BunnyPlayer({
           Bottom Controls Overlay Bar (Bunny Stream Theme)
           ========================================================================= */}
       <div 
-        className={`absolute bottom-0 inset-x-0 z-20 px-2.5 sm:px-6 pb-2.5 sm:pb-4 pt-10 sm:pt-16 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-all duration-300 ${showControls || !isPlaying || showAiChat || hasMediaError ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
+        className={`absolute bottom-0 inset-x-0 z-20 px-2.5 sm:px-6 pb-2.5 sm:pb-4 pt-10 sm:pt-16 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-all duration-300 ${showControls || !isPlaying || showAiChat || showChaptersMenu || hasMediaError ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
       >
-        {/* Scrubber Progress Bar */}
+        {/* Scrubber Progress Bar (YouTube-style segmented when chapters exist) */}
         <div 
           onClick={handleScrubberChange}
           onMouseMove={handleScrubberMouseMove}
           onMouseLeave={handleScrubberMouseLeave}
-          className="relative h-2 hover:h-3.5 bg-white/20 rounded-full cursor-pointer mb-2 sm:mb-3.5 transition-all duration-200 group/bar flex items-center"
+          className="relative h-4 cursor-pointer mb-1.5 sm:mb-2.5 group/bar flex items-center"
         >
-          {/* Buffered Progress */}
-          <div 
-            className="absolute left-0 top-0 bottom-0 bg-white/35 rounded-full transition-all duration-300"
-            style={{ width: `${bufferedPercent}%` }}
-          />
+          {chapterSegments.length > 0 ? (
+            <>
+              {chapterSegments.map((seg, idx) => {
+                const isLast = idx === chapterSegments.length - 1;
+                const segSpan = Math.max(0.01, seg.end - seg.start);
+                const leftPct = (seg.start / duration) * 100;
+                const widthPct = (segSpan / duration) * 100;
+                const segBuffered = Math.max(0, Math.min(100, ((bufferedTime - seg.start) / segSpan) * 100));
+                const segPlayed = Math.max(0, Math.min(100, ((currentTime - seg.start) / segSpan) * 100));
+                const isHoveredSeg = hoveredSegment?.id === seg.id;
 
-          {/* Played Progress (Bunny Teal) */}
-          <div 
-            className="absolute left-0 top-0 bottom-0 bg-[#00CBB8] rounded-full relative"
-            style={{ width: `${progressPercent}%` }}
-          >
-            {/* Scrubber Thumb */}
-            <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-[0_0_12px_rgba(0,203,184,0.9)] border-2 border-[#00CBB8] scale-0 group-hover/bar:scale-100 transition-transform duration-150" />
-          </div>
+                return (
+                  <div
+                    key={seg.id}
+                    className="absolute inset-y-0 flex items-center"
+                    style={{
+                      left: `${leftPct}%`,
+                      width: `${widthPct}%`,
+                      paddingRight: isLast ? 0 : '3px',
+                    }}
+                  >
+                    <div
+                      className={`relative w-full rounded-full overflow-hidden bg-white/25 transition-all duration-150 ${
+                        isHoveredSeg ? 'h-3' : 'h-1.5 group-hover/bar:h-2'
+                      }`}
+                    >
+                      <div
+                        className="absolute inset-y-0 left-0 bg-white/35 transition-all duration-300"
+                        style={{ width: `${segBuffered}%` }}
+                      />
+                      <div
+                        className="absolute inset-y-0 left-0 bg-[#00CBB8]"
+                        style={{ width: `${segPlayed}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
 
-          {/* Hover Time Tooltip */}
+              {/* Smooth Scrubber Thumb */}
+              <div
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-[0_0_12px_rgba(0,203,184,0.9)] border-2 border-[#00CBB8] scale-0 group-hover/bar:scale-100 transition-transform duration-150 pointer-events-none z-10"
+                style={{ left: `${progressPercent}%` }}
+              />
+            </>
+          ) : (
+            <div className="relative w-full h-1.5 group-hover/bar:h-2.5 bg-white/20 rounded-full transition-all duration-200 flex items-center">
+              {/* Buffered Progress */}
+              <div 
+                className="absolute left-0 top-0 bottom-0 bg-white/35 rounded-full transition-all duration-300"
+                style={{ width: `${bufferedPercent}%` }}
+              />
+
+              {/* Played Progress (Bunny Teal) */}
+              <div 
+                className="relative h-full bg-[#00CBB8] rounded-full"
+                style={{ width: `${progressPercent}%` }}
+              >
+                {/* Scrubber Thumb */}
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-[0_0_12px_rgba(0,203,184,0.9)] border-2 border-[#00CBB8] scale-0 group-hover/bar:scale-100 transition-transform duration-150" />
+              </div>
+            </div>
+          )}
+
+          {/* Hover Time + Chapter Title Tooltip */}
           {hoverTime !== null && (
             <div 
-              className="absolute -top-9 -translate-x-1/2 px-2.5 py-1 rounded-md bg-slate-900 border border-white/20 text-[11px] font-bold text-white shadow-xl pointer-events-none"
-              style={{ left: `${hoverPosition}%` }}
+              className="absolute bottom-full mb-2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg bg-slate-950/95 border border-white/15 shadow-2xl pointer-events-none flex flex-col items-center gap-0.5 max-w-[230px] z-30"
+              style={{
+                left: `${hoveredSegment ? Math.min(88, Math.max(12, hoverPosition)) : Math.min(94, Math.max(6, hoverPosition))}%`,
+              }}
             >
-              {formatTime(hoverTime)}
+              {hoveredSegment && (
+                <span className="text-[11px] font-bold text-white truncate max-w-[205px]">
+                  {hoveredSegment.shortTitle || hoveredSegment.title}
+                </span>
+              )}
+              <span className="text-[10px] font-mono font-bold text-[#00CBB8]">
+                {formatTime(hoverTime)}
+              </span>
             </div>
           )}
         </div>
 
         {/* Control Buttons Row */}
         <div className="flex items-center justify-between gap-2 text-white text-sm">
-          {/* Left Controls: Play/Pause, Rewind, Forward, Volume, Time */}
-          <div className="flex items-center gap-0.5 sm:gap-3 min-w-0 overflow-hidden">
+          {/* Left Controls: Play/Pause, Rewind, Forward, Volume, Time, Active Chapter */}
+          <div className="flex items-center gap-0.5 sm:gap-2.5 min-w-0">
             {/* Play / Pause Toggle */}
             <button
               onClick={togglePlay}
@@ -1230,11 +1381,98 @@ export default function BunnyPlayer({
             </div>
 
             {/* Time Display */}
-            <div className="text-[10px] sm:text-xs text-slate-300 font-mono font-medium tracking-tight pl-0.5 sm:pl-2 whitespace-nowrap truncate">
+            <div className="text-[10px] sm:text-xs text-slate-300 font-mono font-medium tracking-tight pl-0.5 sm:pl-2 whitespace-nowrap shrink-0">
               <span className="text-white font-semibold">{formatTime(currentTime)}</span>
               <span className="hidden sm:inline text-slate-500 mx-1 sm:mx-1.5">/</span>
               <span className="hidden sm:inline">{formatTime(duration)}</span>
             </div>
+
+            {/* Active Chapter Pill + Chapters Popover (YouTube-style) */}
+            {normalizedChapters.length > 0 ? (
+              <div className="relative min-w-0">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowChaptersMenu((prev) => !prev);
+                    setShowQualityMenu(false);
+                    setShowSpeedMenu(false);
+                    resetControlsTimeout();
+                  }}
+                  className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-all max-w-[115px] sm:max-w-[200px] md:max-w-[250px] cursor-pointer ${
+                    showChaptersMenu
+                      ? 'bg-white/20 text-white'
+                      : 'text-slate-200 hover:text-white hover:bg-white/10'
+                  }`}
+                  title={activeChapter ? activeChapter.title : 'ვიდეოს თავები'}
+                >
+                  <span className="text-slate-500 hidden sm:inline">•</span>
+                  <span className="truncate font-semibold">
+                    {activeChapter ? activeChapter.title : normalizedChapters[0].title}
+                  </span>
+                  <ChevronRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${showChaptersMenu ? '-rotate-90 text-[#00CBB8]' : ''}`} />
+                </button>
+
+                {showChaptersMenu && (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute bottom-12 left-0 bg-slate-900/95 backdrop-blur-xl border border-white/15 rounded-xl p-2 shadow-2xl w-[260px] sm:w-[310px] max-h-64 overflow-y-auto z-30 animate-in fade-in zoom-in-95"
+                  >
+                    <div className="text-[10px] uppercase font-bold text-slate-400 px-2.5 py-1.5 tracking-wider border-b border-white/10 mb-1 flex items-center justify-between">
+                      <span className="flex items-center gap-1.5">
+                        <ListVideo className="w-3.5 h-3.5 text-[#00CBB8]" />
+                        ვიდეოს თავები
+                      </span>
+                      <span className="text-[#00CBB8]">{normalizedChapters.length}</span>
+                    </div>
+                    <div className="space-y-1">
+                      {normalizedChapters.map((ch) => {
+                        const isActive = activeChapter?.id === ch.id;
+                        return (
+                          <button
+                            key={ch.id}
+                            type="button"
+                            onClick={() => handleSeekToChapterSeconds(ch.seconds)}
+                            className={`w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer ${
+                              isActive
+                                ? 'bg-[#00CBB8]/20 text-white border border-[#00CBB8]/40'
+                                : 'text-slate-300 hover:bg-white/10 hover:text-white border border-transparent'
+                            }`}
+                          >
+                            <span
+                              className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-bold shrink-0 ${
+                                isActive ? 'bg-[#00CBB8] text-slate-950' : 'bg-white/10 text-[#00CBB8]'
+                              }`}
+                            >
+                              {ch.timestamp}
+                            </span>
+                            <span className="truncate font-medium flex-1">{ch.title}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : onGenerateChapters ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onGenerateChapters();
+                }}
+                disabled={generatingChapters}
+                className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-slate-200 hover:text-white transition-all shrink-0 cursor-pointer disabled:opacity-50"
+                title="AI თავების შექმნა ვიდეოს პროგრეს-ბარზე"
+              >
+                {generatingChapters ? (
+                  <Loader2 className="w-3 h-3 animate-spin text-[#00CBB8]" />
+                ) : (
+                  <Sparkles className="w-3 h-3 text-[#00CBB8]" />
+                )}
+                <span>{generatingChapters ? 'თავები...' : 'AI თავები'}</span>
+              </button>
+            ) : null}
           </div>
 
           {/* Right Controls: Hand-Raise AI, Quality Selector, Speed Selector, PiP, Fullscreen */}
@@ -1272,6 +1510,7 @@ export default function BunnyPlayer({
                 onClick={() => {
                   setShowQualityMenu(!showQualityMenu);
                   setShowSpeedMenu(false);
+                  setShowChaptersMenu(false);
                 }}
                 className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1.5 border ${
                   showQualityMenu 
@@ -1322,6 +1561,7 @@ export default function BunnyPlayer({
                 onClick={() => {
                   setShowSpeedMenu(!showSpeedMenu);
                   setShowQualityMenu(false);
+                  setShowChaptersMenu(false);
                 }}
                 className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1 border ${
                   showSpeedMenu 
