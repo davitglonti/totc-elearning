@@ -52,6 +52,7 @@ const resolveInitialPageHint = () => {
   if (clean.startsWith('/courses/')) return 'course-detail';
   if (clean === '/learn' || clean.startsWith('/learn/')) return 'course-player';
   if (clean === '/my-courses' || clean === '/dashboard') return 'dashboard';
+  if (clean === '/achievements') return 'achievements';
   if (clean === '/settings') return 'settings';
   if (clean === '/admin' || clean.startsWith('/admin/')) return 'admin-dashboard';
   if (clean === '/membership') return 'membership';
@@ -75,6 +76,7 @@ const BlogDetailPage = lazy(() => import('./pages/BlogDetailPage'));
 const MembershipPage = lazy(() => import('./pages/MembershipPage'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage'));
 const StudentDashboardPage = lazy(() => import('./pages/StudentDashboardPage'));
+const AchievementsPage = lazy(() => import('./pages/AchievementsPage'));
 const CoursePlayerPage = lazy(() => import('./pages/CoursePlayerPage'));
 const InstructorDashboardPage = lazy(() => import('./pages/InstructorDashboardPage'));
 const CreateCoursePage = lazy(() => import('./pages/CreateCoursePage'));
@@ -160,6 +162,8 @@ const getPathForPage = (page, course, playCourse, instructor, extraToken, blogPo
     }
     case 'dashboard':
       return '/my-courses';
+    case 'achievements':
+      return '/achievements';
     case 'settings':
       return '/settings';
     case 'instructor-dashboard':
@@ -203,7 +207,7 @@ const getPathForPage = (page, course, playCourse, instructor, extraToken, blogPo
  * Pure authorization resolver for protected routes
  */
 const resolveAuthorizedRoute = (targetPage, user) => {
-  if (targetPage === 'dashboard' || targetPage === 'course-player' || targetPage === 'settings') {
+  if (targetPage === 'dashboard' || targetPage === 'achievements' || targetPage === 'course-player' || targetPage === 'settings') {
     if (!user) {
       return {
         allowed: false,
@@ -558,6 +562,8 @@ export default function App() {
         setActivePage('courses');
       } else if (cleanPath === '/my-courses' || cleanPath === '/dashboard') {
         navigateGuardedFromUrl('dashboard');
+      } else if (cleanPath === '/achievements') {
+        navigateGuardedFromUrl('achievements');
       } else if (cleanPath === '/settings') {
         navigateGuardedFromUrl('settings');
       } else if (cleanPath === '/admin' || cleanPath.startsWith('/admin/')) {
@@ -823,6 +829,18 @@ export default function App() {
               currentUser={currentUser}
               setActivePage={handleSafePageTransition}
               onLogout={handleLogout}
+              onSelectCourseToPlay={(course) => {
+                setActiveCourseToPlay(course);
+                handleSafePageTransition('course-player', course);
+              }}
+            />
+          )}
+
+          {/* Dedicated Achievements & XP Page (Protected) */}
+          {activePage === 'achievements' && renderAuthDecision.allowed && (
+            <AchievementsPage
+              currentUser={currentUser}
+              setActivePage={handleSafePageTransition}
               onSelectCourseToPlay={(course) => {
                 setActiveCourseToPlay(course);
                 handleSafePageTransition('course-player', course);
@@ -1130,7 +1148,7 @@ export default function App() {
       </main>
 
       {/* Global Footer (hidden on portal workspaces, login & register for distraction-free view) */}
-      {!['course-player', 'dashboard', 'settings', 'instructor-dashboard', 'create-course', 'edit-course', 'company-dashboard', 'login', 'register'].includes(activePage) && (
+      {!['course-player', 'dashboard', 'achievements', 'settings', 'instructor-dashboard', 'create-course', 'edit-course', 'company-dashboard', 'login', 'register'].includes(activePage) && (
         <Footer setActivePage={handleSafePageTransition} />
       )}
 

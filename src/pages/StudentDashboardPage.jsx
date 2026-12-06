@@ -1590,32 +1590,18 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               );
             })()}
 
-            {/* Functional Gamification Achievements, XP & Interactive Modal */}
+            {/* Functional Gamification Achievements & XP Preview (links to /achievements page) */}
             <StudentAchievementsSection
               watchStats={watchStats}
-              currentUser={currentUser}
               totalCompletedLessons={totalCompletedLessons}
               certificatesCount={certificates.length || completedCount}
-              onTriggerAction={(actionKey) => {
-                if (actionKey === 'continue-course') {
-                  if (continueCourse) {
-                    handleStartLearning(continueCourse);
-                  } else {
-                    setActivePage('courses');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }
-                } else if (actionKey === 'settings-goal') {
-                  sessionStorage.setItem('totc_settings_tab', 'goal');
-                  setActivePage('settings');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                } else if (actionKey === 'courses') {
-                  setActivePage('courses');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                } else if (actionKey === 'certificates') {
-                  setActiveTab('certificates');
-                  const el = document.getElementById('dashboard-tabs-section');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }
+              onOpenAchievementsPage={(badgeKey) => {
+                try {
+                  if (badgeKey) sessionStorage.setItem('totc_focus_badge_key', badgeKey);
+                  else sessionStorage.removeItem('totc_focus_badge_key');
+                } catch {}
+                setActivePage('achievements');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             />
 
