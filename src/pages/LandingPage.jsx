@@ -681,6 +681,7 @@ export default function LandingPage({
       {/* SECTION 1.5: LEARNING PATHS / CATEGORIES */}
       <LandingCategoriesSection
         categories={liveCategories}
+        cmsConfig={settings?.homeContent?.learningPaths}
         onSelectCategory={(categoryName) => handleIntentGoal({ category: categoryName })}
         onViewAll={() => handleOpenCourses()}
       />
@@ -899,6 +900,7 @@ export default function LandingPage({
       {/* SECTION 3.5: FEATURED MENTORS / TOP INSTRUCTORS */}
       <LandingMentorsSection
         mentors={featuredMentors}
+        cmsConfig={settings?.homeContent?.mentors}
         onSelectMentor={(mentor) => {
           setActivePage('instructor-profile', mentor);
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1258,6 +1260,7 @@ export default function LandingPage({
 
       {/* SECTION 6.5: FAQ ACCORDION */}
       <LandingFaqSection
+        cmsConfig={settings?.homeContent?.faq}
         onNavigateCourses={() => handleOpenCourses()}
         onNavigateMembership={() => {
           setActivePage('membership');

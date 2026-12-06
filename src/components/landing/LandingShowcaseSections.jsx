@@ -93,12 +93,37 @@ const FALLBACK_CATEGORIES = [
   { id: 'mkt', name: 'Marketing', slug: 'marketing', coursesCount: 0 },
 ];
 
-export function LandingCategoriesSection({ categories = [], onSelectCategory, onViewAll }) {
+export function LandingCategoriesSection({ categories = [], cmsConfig = null, onSelectCategory, onViewAll }) {
+  if (cmsConfig?.enabled === false) return null;
+
+  const customCards = Array.isArray(cmsConfig?.customCards) && cmsConfig.customCards.length > 0
+    ? cmsConfig.customCards
+    : null;
+
   const source = categories && categories.length > 0 ? categories : FALLBACK_CATEGORIES;
   // Prioritize categories with active courses first and limit to 4 balanced cards
-  const items = [...source]
+  const autoItems = [...source]
     .sort((a, b) => Number(b.coursesCount || 0) - Number(a.coursesCount || 0))
     .slice(0, 4);
+
+  const items = customCards
+    ? customCards.slice(0, 4).map((c) => {
+        const matchedCat = source.find(
+          (sc) => String(sc.name || '').toLowerCase() === String(c.categoryQuery || '').toLowerCase()
+        );
+        return {
+          id: c.id || c.title,
+          name: c.categoryQuery || c.title,
+          slug: c.colorKey || c.categoryQuery || 'development',
+          customTitle: c.title,
+          customSubtitle: c.subtitle,
+          customTags: typeof c.tagsText === 'string' && c.tagsText.trim()
+            ? c.tagsText.split(',').map((t) => t.trim()).filter(Boolean)
+            : null,
+          coursesCount: matchedCat ? matchedCat.coursesCount : (c.coursesCount ?? 0),
+        };
+      })
+    : autoItems;
 
   return (
     <section className="w-full py-14 lg:py-20 bg-[#FAF8FF]" id="learning-paths">
@@ -106,13 +131,13 @@ export function LandingCategoriesSection({ categories = [], onSelectCategory, on
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <span className="text-[11px] text-[#3525CD] font-bold uppercase tracking-widest">
-              სასწავლო მიმართულებები
+              {cmsConfig?.badge || 'სასწავლო მიმართულებები'}
             </span>
             <h2 className="text-2xl sm:text-4xl font-semibold text-[#131B2E] mt-1">
-              აირჩიე შენი პროფესიული ბილიკი
+              {cmsConfig?.title || 'აირჩიე შენი პროფესიული ბილიკი'}
             </h2>
             <p className="text-sm sm:text-base text-[#464555] mt-1.5 max-w-2xl">
-              თითოეული მიმართულება გაერთიანებულია პრაქტიკულ მოდულებად — დამწყებიდან სენიორ დონემდე.
+              {cmsConfig?.subtitle || 'თითოეული მიმართულება გაერთიანებულია პრაქტიკულ მოდულებად — დამწყებიდან სენიორ დონემდე.'}
             </p>
           </div>
           <button
@@ -120,7 +145,7 @@ export function LandingCategoriesSection({ categories = [], onSelectCategory, on
             onClick={onViewAll}
             className="inline-flex items-center gap-2 self-start md:self-auto px-4 py-2.5 rounded-xl bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] text-xs font-bold transition-colors cursor-pointer"
           >
-            <span>ყველა მიმართულება</span>
+            <span>{cmsConfig?.buttonText || 'ყველა მიმართულება'}</span>
             <ArrowUpRight className="w-4 h-4" />
           </button>
         </div>
@@ -131,6 +156,9 @@ export function LandingCategoriesSection({ categories = [], onSelectCategory, on
             const Icon = visual.icon;
             const count = Number(cat.coursesCount || 0);
             const trackNumber = String(idx + 1).padStart(2, '0');
+            const displayTitle = cat.customTitle || visual.kaTitle;
+            const displaySubtitle = cat.customSubtitle || visual.subtitle;
+            const displayTags = cat.customTags || visual.tags || [];
 
             return (
               <button
@@ -161,15 +189,15 @@ export function LandingCategoriesSection({ categories = [], onSelectCategory, on
 
                   <div>
                     <h3 className="text-lg font-bold text-[#131B2E] group-hover:text-[#3525CD] transition-colors">
-                      {visual.kaTitle}
+                      {displayTitle}
                     </h3>
                     <p className="text-xs text-[#464555] mt-1.5 leading-relaxed">
-                      {visual.subtitle}
+                      {displaySubtitle}
                     </p>
                   </div>
 
                   <div className="flex flex-wrap gap-1.5">
-                    {(visual.tags || []).map((t) => (
+                    {displayTags.map((t) => (
                       <span
                         key={t}
                         className="px-2.5 py-0.5 rounded-lg bg-white border border-[#E2E8F0] text-[10px] font-semibold text-[#464555]"
@@ -228,8 +256,15 @@ const FALLBACK_MENTORS = [
   },
 ];
 
-export function LandingMentorsSection({ mentors = [], onSelectMentor }) {
-  const list = mentors && mentors.length > 0 ? mentors.slice(0, 4) : FALLBACK_MENTORS;
+export function LandingMentorsSection({ mentors = [], cmsConfig = null, onSelectMentor }) {
+  if (cmsConfig?.enabled === false) return null;
+
+  const useCustom = cmsConfig?.mode === 'custom' && Array.isArray(cmsConfig?.customMentors) && cmsConfig.customMentors.length > 0;
+  const list = useCustom
+    ? cmsConfig.customMentors.slice(0, 4)
+    : mentors && mentors.length > 0
+      ? mentors.slice(0, 4)
+      : FALLBACK_MENTORS;
 
   return (
     <section className="w-full py-16 lg:py-24 bg-white border-y border-[#E2E8F0]/70" id="mentors">
@@ -237,18 +272,18 @@ export function LandingMentorsSection({ mentors = [], onSelectMentor }) {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <span className="text-[11px] text-[#006C49] font-bold uppercase tracking-widest">
-              პრაქტიკოსი ექსპერტები
+              {cmsConfig?.badge || 'პრაქტიკოსი ექსპერტები'}
             </span>
             <h2 className="text-3xl sm:text-4xl font-semibold text-[#131B2E] mt-1">
-              გაიცანი TOTC-ის ტოპ ინსტრუქტორები
+              {cmsConfig?.title || 'გაიცანი TOTC-ის ტოპ ინსტრუქტორები'}
             </h2>
             <p className="text-sm sm:text-base text-[#464555] mt-2 max-w-2xl">
-              ისწავლე სპეციალისტებისგან, რომლებიც ყოველდღიურად ქმნიან რეალურ პროდუქტებს წამყვან ტექ-კომპანიებში.
+              {cmsConfig?.subtitle || 'ისწავლე სპეციალისტებისგან, რომლებიც ყოველდღიურად ქმნიან რეალურ პროდუქტებს წამყვან ტექ-კომპანიებში.'}
             </p>
           </div>
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FAF8FF] border border-[#E2E8F0] text-xs font-bold text-[#131B2E] self-start md:self-auto">
             <ShieldCheck className="w-4 h-4 text-[#006C49]" />
-            <span>ყველა ლექტორი გადის ავტორიზაციას</span>
+            <span>{cmsConfig?.verificationText || 'ყველა ლექტორი გადის ავტორიზაციას'}</span>
           </div>
         </div>
 
@@ -368,12 +403,18 @@ const FAQ_ITEMS = [
   },
 ];
 
-export function LandingFaqSection({ onNavigateCourses, onNavigateMembership }) {
-  const [openId, setOpenId] = useState(FAQ_ITEMS[0].id);
+export function LandingFaqSection({ cmsConfig = null, onNavigateCourses, onNavigateMembership }) {
+  if (cmsConfig?.enabled === false) return null;
+
+  const faqItems = Array.isArray(cmsConfig?.items) && cmsConfig.items.length > 0
+    ? cmsConfig.items
+    : FAQ_ITEMS;
+
+  const [openId, setOpenId] = useState(faqItems[0]?.id || null);
   const [selectedCategory, setSelectedCategory] = useState('ყველა');
 
-  const categories = ['ყველა', 'სწავლა & სერტიფიკატი', 'ფასები & Pro', 'B2B გუნდები'];
-  const filteredFaq = FAQ_ITEMS.filter(
+  const categories = ['ყველა', ...Array.from(new Set(faqItems.map((i) => i.category).filter(Boolean)))];
+  const filteredFaq = faqItems.filter(
     (item) => selectedCategory === 'ყველა' || item.category === selectedCategory
   );
 
@@ -385,23 +426,24 @@ export function LandingFaqSection({ onNavigateCourses, onNavigateMembership }) {
           <div className="space-y-3">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#3525CD] text-[11px] font-bold uppercase tracking-widest">
               <HelpCircle className="w-3.5 h-3.5" />
-              <span>ხშირი კითხვები</span>
+              <span>{cmsConfig?.badge || 'ხშირი კითხვები'}</span>
             </span>
             <h2 className="text-3xl sm:text-4xl font-semibold text-[#131B2E] leading-tight">
-              გაქვთ შეკითხვა? <span className="text-[#3525CD]">პასუხები აქვეა</span>
+              {cmsConfig?.title || 'გაქვთ შეკითხვა?'}{' '}
+              <span className="text-[#3525CD]">{cmsConfig?.highlightTitle || 'პასუხები აქვეა'}</span>
             </h2>
             <p className="text-sm sm:text-base text-[#464555] leading-relaxed">
-              შევაგროვეთ ყველაზე გავრცელებული კითხვები სწავლის პროცესზე, სერტიფიკატებზე, გამოწერაზე და კორპორატიულ პაკეტებზე.
+              {cmsConfig?.subtitle || 'შევაგროვეთ ყველაზე გავრცელებული კითხვები სწავლის პროცესზე, სერტიფიკატებზე, გამოწერაზე და კორპორატიულ პაკეტებზე.'}
             </p>
           </div>
 
           <div className="bg-gradient-to-br from-[#131B2E] via-[#1E2746] to-[#3525CD] rounded-3xl p-6 sm:p-7 text-white shadow-xl space-y-4">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[#6FFBBE] text-[11px] font-bold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>დაიწყე დღესვე</span>
+              <span>{cmsConfig?.ctaBadge || 'დაიწყე დღესვე'}</span>
             </div>
             <h3 className="text-lg sm:text-xl font-bold leading-snug">
-              მზად ხარ სასურველი კურსის ან PRO წვდომის ასარჩევად?
+              {cmsConfig?.ctaTitle || 'მზად ხარ სასურველი კურსის ან PRO წვდომის ასარჩევად?'}
             </h3>
             <div className="flex flex-wrap gap-2.5 pt-1">
               <button
@@ -410,14 +452,14 @@ export function LandingFaqSection({ onNavigateCourses, onNavigateMembership }) {
                 className="px-4 py-2.5 rounded-xl bg-white text-[#131B2E] hover:bg-[#6FFBBE] text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Compass className="w-3.5 h-3.5" />
-                <span>კურსების ნახვა</span>
+                <span>{cmsConfig?.ctaPrimaryText || 'კურსების ნახვა'}</span>
               </button>
               <button
                 type="button"
                 onClick={onNavigateMembership}
                 className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <span>ტარიფები & PRO</span>
+                <span>{cmsConfig?.ctaSecondaryText || 'ტარიფები & PRO'}</span>
               </button>
             </div>
           </div>
@@ -432,7 +474,7 @@ export function LandingFaqSection({ onNavigateCourses, onNavigateMembership }) {
                 type="button"
                 onClick={() => {
                   setSelectedCategory(cat);
-                  const first = FAQ_ITEMS.find((i) => cat === 'ყველა' || i.category === cat);
+                  const first = faqItems.find((i) => cat === 'ყველა' || i.category === cat);
                   if (first) setOpenId(first.id);
                 }}
                 className={`px-3.5 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
