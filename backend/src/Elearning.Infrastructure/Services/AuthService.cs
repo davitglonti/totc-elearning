@@ -25,6 +25,7 @@ public class AuthService : IAuthService
     private readonly IEmailService _emailService;
     private readonly ILogger<AuthService> _logger;
     private readonly IHostEnvironment? _hostEnvironment;
+    private readonly IDeviceSecurityService _deviceSecurityService;
 
     public AuthService(
         ElearningDbContext context,
@@ -32,7 +33,8 @@ public class AuthService : IAuthService
         IConfiguration configuration,
         IEmailService emailService,
         ILogger<AuthService> logger,
-        IHostEnvironment? hostEnvironment = null)
+        IHostEnvironment? hostEnvironment = null,
+        IDeviceSecurityService? deviceSecurityService = null)
     {
         _context = context;
         _tokenService = tokenService;
@@ -40,6 +42,7 @@ public class AuthService : IAuthService
         _emailService = emailService;
         _logger = logger;
         _hostEnvironment = hostEnvironment;
+        _deviceSecurityService = deviceSecurityService ?? new DeviceSecurityService(context);
     }
 
     /// <summary>
@@ -60,7 +63,7 @@ public class AuthService : IAuthService
         public Task SendEmailVerificationAsync(string toEmail, string verificationToken, string recipientName) => Task.CompletedTask;
     }
 
-    public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto)
+    public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto, string? deviceId = null, string? userAgent = null, string? ipAddress = null)
     {
         // Enforce role restriction: Only Student (0) is permitted for public self-registration.
         // Direct registration as Instructor or Administrator is strictly prohibited.
@@ -136,6 +139,8 @@ public class AuthService : IAuthService
         _context.Users.Add(user);
         await _context.SaveChangesAsync();
 
+        await _deviceSecurityService.EnsureDeviceAllowedAndBindAsync(user, deviceId, userAgent, ipAddress, "REGISTER");
+
         if (!requireVerification)
         {
             await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
@@ -167,7 +172,7 @@ public class AuthService : IAuthService
         };
     }
 
-    public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
+    public async Task<AuthResponseDto> LoginAsync(LoginDto dto, string? deviceId = null, string? userAgent = null, string? ipAddress = null)
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Email.ToLower() == dto.Email.ToLower());
         if (user == null || !BCrypt.Net.BCrypt.Verify(dto.Password, user.PasswordHash))
@@ -181,6 +186,8 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException("გთხოვთ ჯერ დაადასტუროთ თქვენი ელ-ფოსტა. შეამოწმეთ შემოსული წერილები ან მოითხოვეთ ახალი ბმული.");
         }
 
+        await _deviceSecurityService.EnsureDeviceAllowedAndBindAsync(user, deviceId, userAgent, ipAddress, "LOGIN");
+
         await EnsureUserReferralCodeAsync(user);
         await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
 
@@ -192,7 +199,7 @@ public class AuthService : IAuthService
         };
     }
 
-    public async Task<AuthResponseDto> GoogleAuthAsync(GoogleAuthDto dto)
+    public async Task<AuthResponseDto> GoogleAuthAsync(GoogleAuthDto dto, string? deviceId = null, string? userAgent = null, string? ipAddress = null)
     {
         // 1. Enforce that Administrator and Instructor accounts cannot be self-provisioned via Google
         if (dto.Role == UserRole.Admin || (int)dto.Role > 1 || (int)dto.Role < 0)
@@ -355,6 +362,8 @@ public class AuthService : IAuthService
                 await _context.SaveChangesAsync();
             }
         }
+
+        await _deviceSecurityService.EnsureDeviceAllowedAndBindAsync(user, deviceId, userAgent, ipAddress, "GOOGLE_LOGIN");
 
         await EnsureUserReferralCodeAsync(user);
         await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
@@ -956,7 +965,7 @@ public class AuthService : IAuthService
         };
     }
 
-    public async Task<SessionRevokeResponseDto> LogoutAllDevicesAsync(Guid userId)
+    public async Task<SessionRevokeResponseDto> LogoutAllDevicesAsync(Guid userId, string? keepDeviceId = null, string? ipAddress = null, string? userAgent = null)
     {
         var user = await _context.Users.FindAsync(userId);
         if (user == null)
@@ -965,6 +974,8 @@ public class AuthService : IAuthService
         user.TokenVersion++;
         user.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();
+
+        await _deviceSecurityService.RevokeAllOtherDevicesAsync(userId, keepDeviceId, ipAddress, userAgent);
 
         var freshToken = _tokenService?.GenerateToken(user);
         return new SessionRevokeResponseDto

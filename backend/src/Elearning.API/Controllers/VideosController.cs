@@ -15,11 +15,16 @@ public class VideosController : BaseApiController
 {
     private readonly IVideoService _videoService;
     private readonly IPlaybackSessionService _playbackSessionService;
+    private readonly IDeviceSecurityService? _deviceSecurityService;
 
-    public VideosController(IVideoService videoService, IPlaybackSessionService playbackSessionService)
+    public VideosController(
+        IVideoService videoService,
+        IPlaybackSessionService playbackSessionService,
+        IDeviceSecurityService? deviceSecurityService = null)
     {
         _videoService = videoService;
         _playbackSessionService = playbackSessionService;
+        _deviceSecurityService = deviceSecurityService;
     }
 
     /// <summary>
@@ -61,12 +66,40 @@ public class VideosController : BaseApiController
     [HttpPost("playback-session/heartbeat")]
     [ProducesResponseType(typeof(PlaybackSessionResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public IActionResult HeartbeatPlaybackSession([FromBody] PlaybackHeartbeatRequest request)
+    public async Task<IActionResult> HeartbeatPlaybackSession([FromBody] PlaybackHeartbeatRequest request)
     {
         if (!CurrentUserId.HasValue) return Unauthorized();
         if (request == null) return BadRequest(new { message = "Invalid playback session request." });
 
         var result = _playbackSessionService.Heartbeat(CurrentUserId.Value, request);
+
+        if (_deviceSecurityService != null)
+        {
+            var (deviceId, userAgent, ipAddress) = Elearning.API.Security.HttpRequestContextHelper.Extract(HttpContext);
+            if (!result.Allowed && string.Equals(result.Code, "CONCURRENT_PLAYBACK", StringComparison.Ordinal))
+            {
+                await _deviceSecurityService.LogSecurityEventAsync(
+                    CurrentUserId.Value,
+                    "CONCURRENT_PLAYBACK_BLOCKED",
+                    deviceId,
+                    userAgent,
+                    ipAddress,
+                    $"CourseId={request.CourseId}, LessonId={request.LessonId}",
+                    TimeSpan.FromMinutes(2));
+            }
+            else if (result.Allowed && request.ForceTakeover)
+            {
+                await _deviceSecurityService.LogSecurityEventAsync(
+                    CurrentUserId.Value,
+                    "PLAYBACK_TAKEOVER",
+                    deviceId,
+                    userAgent,
+                    ipAddress,
+                    $"CourseId={request.CourseId}, LessonId={request.LessonId}",
+                    TimeSpan.FromSeconds(15));
+            }
+        }
+
         return Ok(result);
     }
 

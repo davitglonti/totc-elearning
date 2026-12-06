@@ -17,17 +17,20 @@ public class AdminController : BaseApiController
     private readonly IBunnyStreamService _bunnyService;
     private readonly IWatchTimeService _watchTimeService;
     private readonly IRefundService _refundService;
+    private readonly IDeviceSecurityService? _deviceSecurityService;
 
     public AdminController(
         IAdminService adminService,
         IBunnyStreamService bunnyService,
         IWatchTimeService watchTimeService,
-        IRefundService refundService)
+        IRefundService refundService,
+        IDeviceSecurityService? deviceSecurityService = null)
     {
         _adminService = adminService;
         _bunnyService = bunnyService;
         _watchTimeService = watchTimeService;
         _refundService = refundService;
+        _deviceSecurityService = deviceSecurityService;
     }
 
     /// <summary>
@@ -403,5 +406,97 @@ public class AdminController : BaseApiController
             message = result.Message,
             totalVideos = result.TotalVideos
         });
+    }
+
+    /// <summary>
+    /// Anti-account-sharing security risk overview (concurrent playback blocks, device limit hits, unique IPs).
+    /// </summary>
+    [HttpGet("security/overview")]
+    [ProducesResponseType(typeof(AdminSecurityOverviewDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetSecurityOverview()
+    {
+        if (_deviceSecurityService == null)
+            return Ok(new AdminSecurityOverviewDto());
+
+        var overview = await _deviceSecurityService.GetAdminSecurityOverviewAsync();
+        return Ok(overview);
+    }
+
+    /// <summary>
+    /// Inspect bound devices and recent security events for a specific user account.
+    /// </summary>
+    [HttpGet("security/users/{userId:guid}")]
+    [ProducesResponseType(typeof(AdminUserSecurityDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetUserSecurityDetail(Guid userId)
+    {
+        if (_deviceSecurityService == null)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "Security service unavailable." });
+
+        try
+        {
+            var detail = await _deviceSecurityService.GetAdminUserSecurityDetailAsync(userId);
+            return Ok(detail);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Force-revoke all sessions and bound devices for a specific user.
+    /// </summary>
+    [HttpPost("security/users/{userId:guid}/revoke-sessions")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RevokeUserSessions(Guid userId)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (_deviceSecurityService == null)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "Security service unavailable." });
+
+        try
+        {
+            await _deviceSecurityService.RevokeAllUserSessionsByAdminAsync(userId, CurrentUserId.Value);
+            return Ok(new { success = true, message = "მომხმარებლის ყველა სესია და მოწყობილობა გაუქმდა." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Suspend or unsuspend a user account flagged for suspicious account sharing.
+    /// </summary>
+    [HttpPut("security/users/{userId:guid}/suspend")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetUserSuspension(Guid userId, [FromBody] SuspendUserRequestDto dto)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (_deviceSecurityService == null)
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "Security service unavailable." });
+
+        try
+        {
+            await _deviceSecurityService.SetUserSuspensionAsync(userId, dto.Suspend, dto.Reason, CurrentUserId.Value);
+            return Ok(new
+            {
+                success = true,
+                suspended = dto.Suspend,
+                message = dto.Suspend ? "ანგარიში დროებით დაიბლოკა." : "ანგარიში განიბლოკა."
+            });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 }

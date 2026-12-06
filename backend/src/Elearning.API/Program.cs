@@ -111,6 +111,7 @@ if (isMigrateOnly)
 // 2. Register Application and Infrastructure Services
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<IPlaybackSessionService, PlaybackSessionService>();
+builder.Services.AddScoped<IDeviceSecurityService, DeviceSecurityService>();
 builder.Services.AddHttpClient("BunnyClient", client =>
 {
     client.Timeout = TimeSpan.FromMinutes(30);
@@ -198,10 +199,16 @@ builder.Services.AddAuthentication(options =>
         OnTokenValidated = async context =>
         {
             var dbContext = context.HttpContext.RequestServices.GetRequiredService<ElearningDbContext>();
+            var deviceSecurity = context.HttpContext.RequestServices.GetService<IDeviceSecurityService>();
+            var (deviceId, userAgent, ipAddress) = Elearning.API.Security.HttpRequestContextHelper.Extract(context.HttpContext);
             var (isValid, failureReason) = await JwtTokenValidationHelper.ValidateTokenAsync(
                 context.Principal,
                 dbContext,
-                context.HttpContext.RequestAborted);
+                context.HttpContext.RequestAborted,
+                deviceSecurity,
+                deviceId,
+                userAgent,
+                ipAddress);
 
             if (!isValid)
             {

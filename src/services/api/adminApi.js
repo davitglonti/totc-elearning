@@ -123,4 +123,25 @@ export const adminApi = {
   async getWatchTimeOverview() {
     return request('/admin/watch-time/overview');
   },
+
+  async getSecurityOverview() {
+    return request('/admin/security/overview');
+  },
+
+  async getUserSecurityDetail(userId) {
+    return request(`/admin/security/users/${encodeURIComponent(userId)}`);
+  },
+
+  async revokeUserSessions(userId) {
+    return request(`/admin/security/users/${encodeURIComponent(userId)}/revoke-sessions`, {
+      method: 'POST',
+    });
+  },
+
+  async setUserSuspension(userId, suspend, reason = '') {
+    return request(`/admin/security/users/${encodeURIComponent(userId)}/suspend`, {
+      method: 'PUT',
+      body: JSON.stringify({ suspend, reason }),
+    });
+  },
 };

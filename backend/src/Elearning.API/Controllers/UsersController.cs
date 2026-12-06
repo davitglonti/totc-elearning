@@ -13,11 +13,16 @@ public class UsersController : BaseApiController
 {
     private readonly IAuthService _authService;
     private readonly IMediaService? _mediaService;
+    private readonly IDeviceSecurityService? _deviceSecurityService;
 
-    public UsersController(IAuthService authService, IMediaService? mediaService = null)
+    public UsersController(
+        IAuthService authService,
+        IMediaService? mediaService = null,
+        IDeviceSecurityService? deviceSecurityService = null)
     {
         _authService = authService;
         _mediaService = mediaService;
+        _deviceSecurityService = deviceSecurityService;
     }
 
     /// <summary>
@@ -124,6 +129,55 @@ public class UsersController : BaseApiController
     }
 
     /// <summary>
+    /// List active/bound devices for the authenticated user (up to 4 allowed devices).
+    /// </summary>
+    [HttpGet("devices")]
+    [ProducesResponseType(typeof(UserDevicesOverviewDto), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMyDevices()
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (_deviceSecurityService == null)
+        {
+            return Ok(new UserDevicesOverviewDto { MaxDevices = 4, ActiveCount = 0, Devices = new() });
+        }
+
+        var (deviceId, _, _) = Elearning.API.Security.HttpRequestContextHelper.Extract(HttpContext);
+        var overview = await _deviceSecurityService.GetUserDevicesAsync(CurrentUserId.Value, deviceId);
+        return Ok(overview);
+    }
+
+    /// <summary>
+    /// Revoke and unbind a specific device from the user's account, freeing one of the 4 device slots.
+    /// </summary>
+    [HttpDelete("devices/{deviceRecordId:guid}")]
+    [ProducesResponseType(typeof(UserDevicesOverviewDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RevokeDevice(Guid deviceRecordId)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (_deviceSecurityService == null)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = "Device security service is unavailable." });
+        }
+
+        try
+        {
+            var (currentDeviceId, _, _) = Elearning.API.Security.HttpRequestContextHelper.Extract(HttpContext);
+            var updated = await _deviceSecurityService.RevokeUserDeviceAsync(CurrentUserId.Value, deviceRecordId, currentDeviceId);
+            return Ok(updated);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
     /// Revoke all other active sessions by rotating the user's TokenVersion and issuing a fresh token for the current device.
     /// </summary>
     [HttpPost("logout-all")]
@@ -134,7 +188,8 @@ public class UsersController : BaseApiController
 
         try
         {
-            var res = await _authService.LogoutAllDevicesAsync(CurrentUserId.Value);
+            var (deviceId, userAgent, ipAddress) = Elearning.API.Security.HttpRequestContextHelper.Extract(HttpContext);
+            var res = await _authService.LogoutAllDevicesAsync(CurrentUserId.Value, deviceId, ipAddress, userAgent);
             return Ok(res);
         }
         catch (KeyNotFoundException ex)

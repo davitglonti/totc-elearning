@@ -44,13 +44,33 @@ export function getSwaggerUrl() {
   return `${API_ORIGIN}/swagger`;
 }
 
+const DEVICE_ID_KEY = 'totc_device_id';
+
+export function getOrCreateDeviceId() {
+  if (typeof window === 'undefined') return '';
+  try {
+    let existing = window.localStorage.getItem(DEVICE_ID_KEY);
+    if (!existing) {
+      existing = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `dev-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+      window.localStorage.setItem(DEVICE_ID_KEY, existing);
+    }
+    return existing;
+  } catch {
+    return '';
+  }
+}
+
 export async function request(endpoint, options = {}) {
   const token = localStorage.getItem('totc_token');
+  const deviceId = getOrCreateDeviceId();
 
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers = {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(deviceId ? { 'X-Device-Id': deviceId } : {}),
     ...options.headers,
   };
 

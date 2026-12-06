@@ -28,7 +28,7 @@ const SETTINGS_TABS = [
   { id: 'subscription', label: 'გამოწერის მართვა', desc: 'Pro, AI პაკეტი, რეფერალები', icon: Crown },
   { id: 'billing', label: 'გადახდები & ისტორია', desc: 'ბარათები, ჩეკები, დაბრუნება', icon: CreditCard },
   { id: 'notifications', label: 'შეტყობინებები', desc: 'ელ-ფოსტა და შეხსენებები', icon: Bell },
-  { id: 'security', label: 'უსაფრთხოება & ექაუნთი', desc: 'პაროლი, ექსპორტი, წაშლა', icon: ShieldCheck },
+  { id: 'security', label: 'უსაფრთხოება & ექაუნთი', desc: 'პაროლი, მოწყობილობები, ექსპორტი', icon: ShieldCheck },
 ];
 
 export default function UserSettingsPage({ currentUser, setActivePage, onUserUpdated, onLogout }) {

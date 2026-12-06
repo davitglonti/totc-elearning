@@ -62,7 +62,8 @@ public class AuthController : BaseApiController
 
         try
         {
-            var response = await _authService.RegisterAsync(dto);
+            var (deviceId, userAgent, ipAddress) = Elearning.API.Security.HttpRequestContextHelper.Extract(HttpContext);
+            var response = await _authService.RegisterAsync(dto, deviceId, userAgent, ipAddress);
             return Ok(response);
         }
         catch (InvalidOperationException ex)
@@ -81,7 +82,8 @@ public class AuthController : BaseApiController
     {
         try
         {
-            var response = await _authService.LoginAsync(dto);
+            var (deviceId, userAgent, ipAddress) = Elearning.API.Security.HttpRequestContextHelper.Extract(HttpContext);
+            var response = await _authService.LoginAsync(dto, deviceId, userAgent, ipAddress);
             return Ok(response);
         }
         catch (UnauthorizedAccessException ex)
@@ -106,7 +108,8 @@ public class AuthController : BaseApiController
 
         try
         {
-            var response = await _authService.GoogleAuthAsync(dto);
+            var (deviceId, userAgent, ipAddress) = Elearning.API.Security.HttpRequestContextHelper.Extract(HttpContext);
+            var response = await _authService.GoogleAuthAsync(dto, deviceId, userAgent, ipAddress);
             return Ok(response);
         }
         catch (UnauthorizedAccessException ex)

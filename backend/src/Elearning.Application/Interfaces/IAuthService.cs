@@ -7,9 +7,9 @@ namespace Elearning.Application.Interfaces;
 /// </summary>
 public interface IAuthService
 {
-    Task<AuthResponseDto> RegisterAsync(RegisterDto dto);
-    Task<AuthResponseDto> LoginAsync(LoginDto dto);
-    Task<AuthResponseDto> GoogleAuthAsync(GoogleAuthDto dto);
+    Task<AuthResponseDto> RegisterAsync(RegisterDto dto, string? deviceId = null, string? userAgent = null, string? ipAddress = null);
+    Task<AuthResponseDto> LoginAsync(LoginDto dto, string? deviceId = null, string? userAgent = null, string? ipAddress = null);
+    Task<AuthResponseDto> GoogleAuthAsync(GoogleAuthDto dto, string? deviceId = null, string? userAgent = null, string? ipAddress = null);
     Task<UserProfileDto> GetProfileAsync(Guid userId);
     Task<UserProfileDto> UpdateProfileAsync(Guid userId, UpdateProfileDto dto);
     Task<InstructorPublicProfileDto> GetInstructorPublicProfileAsync(string idOrName);
@@ -18,7 +18,7 @@ public interface IAuthService
     Task<AuthResponseDto> VerifyEmailAsync(VerifyEmailDto dto);
     Task ResendVerificationEmailAsync(ResendVerificationEmailDto dto);
     Task<ReferralValidationDto> ValidateReferralCodeAsync(string code);
-    Task<SessionRevokeResponseDto> LogoutAllDevicesAsync(Guid userId);
+    Task<SessionRevokeResponseDto> LogoutAllDevicesAsync(Guid userId, string? keepDeviceId = null, string? ipAddress = null, string? userAgent = null);
     Task<object> ExportUserDataAsync(Guid userId);
     Task DeleteAccountAsync(Guid userId, DeleteAccountDto dto);
 }

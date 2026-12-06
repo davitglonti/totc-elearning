@@ -4,7 +4,7 @@ import {
   CheckCircle, BookOpen, DollarSign, CreditCard, 
   RefreshCw, AlertCircle, X, ArrowUpRight, CheckSquare,
   Video, Layers, Settings as SettingsIcon, Layout, Bell, Sparkles, UserPlus,
-  Menu, ChevronRight, Database, Building2, Bot
+  Menu, ChevronRight, Database, Building2, Bot, ShieldAlert
 } from 'lucide-react';
 import { api, getSwaggerUrl } from '../services/api';
 import { adminApi } from '../services/api/adminApi';
@@ -18,6 +18,7 @@ import {
   AdminOrdersTab,
   AdminBunnyTab,
   AdminSystemTab,
+  AdminSecurityTab,
   AdminCmsSettingsTab,
   AdminMembershipCmsTab,
   AdminAiSettingsTab,
@@ -43,6 +44,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
   const [corporateInquiriesList, setCorporateInquiriesList] = useState([]);
   const [organizationsList, setOrganizationsList] = useState([]);
   const [watchTimeOverview, setWatchTimeOverview] = useState(null);
+  const [securityOverview, setSecurityOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [actionMessage, setActionMessage] = useState(null);
@@ -137,7 +139,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
   const loadAdminData = async () => {
     try {
       setRefreshing(true);
-      const [statsData, usersData, coursesData, ordersData, categoriesData, inquiriesData, organizationsData, watchTimeData] = await Promise.all([
+      const [statsData, usersData, coursesData, ordersData, categoriesData, inquiriesData, organizationsData, watchTimeData, securityData] = await Promise.all([
         api.admin.getStats(),
         api.admin.getUsers(),
         api.admin.getCourses(),
@@ -146,6 +148,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
         api.corporateInquiries.getAll().catch(() => []),
         api.adminOrganizations.getAll().catch(() => []),
         (typeof api.admin?.getWatchTimeOverview === 'function' ? api.admin.getWatchTimeOverview() : Promise.resolve(null)).catch(() => null),
+        (typeof api.admin?.getSecurityOverview === 'function' ? api.admin.getSecurityOverview() : Promise.resolve(null)).catch(() => null),
       ]);
 
       setStats(statsData);
@@ -156,6 +159,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       setCorporateInquiriesList(inquiriesData || []);
       setOrganizationsList(Array.isArray(organizationsData) ? organizationsData : []);
       setWatchTimeOverview(watchTimeData);
+      setSecurityOverview(securityData);
     } catch (err) {
       console.error('Failed to load admin telemetry:', err);
       setActionMessage({ type: 'error', text: 'ადმინის API-სთან დაკავშირების შეცდომა: ' + err.message });
@@ -601,6 +605,13 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       group: 'მომხმარებლები & ორგანიზაციები',
       items: [
         { id: 'users', label: 'მომხმარებლები & როლები', icon: Users, count: usersList.length, alert: false },
+        {
+          id: 'security',
+          label: 'საეჭვო აქტივობა',
+          icon: ShieldAlert,
+          count: securityOverview?.summary?.highRiskUsersCount || 0,
+          alert: (securityOverview?.summary?.highRiskUsersCount || 0) > 0,
+        },
         { id: 'organizations', label: 'ორგანიზაციები / B2B', icon: Building2, count: organizationsList.length, alert: false },
         { 
           id: 'corporate_inquiries', 
@@ -659,6 +670,12 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       category: 'მომხმარებლები',
       description: 'სტუდენტების, ინსტრუქტორებისა და ადმინისტრატორების მართვა, როლების მინიჭება და ახალი ინსტრუქტორის რეგისტრაცია.',
       icon: Users
+    },
+    security: {
+      title: 'საეჭვო აქტივობის დეტექტორი',
+      category: 'უსაფრთხოება & მონიტორინგი',
+      description: 'ექაუნთის გაზიარების, 4-მოწყობილობის ლიმიტის, ერთდროული ვიდეოს ყურებისა და IP ანომალიების მონიტორინგი.',
+      icon: ShieldAlert
     },
     organizations: {
       title: 'ორგანიზაციები / B2B ლიცენზიები',
@@ -1170,6 +1187,15 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
             handleRoleChange={handleRoleChange}
             handleDeleteUser={handleDeleteUser}
             onOpenCreateInstructor={() => setIsCreateInstructorOpen(true)}
+          />
+        )}
+
+        {/* Tab 3.2: Security & Anti-Sharing Detector */}
+        {activeTab === 'security' && (
+          <AdminSecurityTab
+            securityOverview={securityOverview}
+            onReload={loadAdminData}
+            setActionMessage={setActionMessage}
           />
         )}
 

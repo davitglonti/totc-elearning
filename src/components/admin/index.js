@@ -5,6 +5,7 @@ export { AdminCoursesTab } from './AdminCoursesTab';
 export { AdminOrdersTab } from './AdminOrdersTab';
 export { AdminBunnyTab } from './AdminBunnyTab';
 export { AdminSystemTab } from './AdminSystemTab';
+export { AdminSecurityTab } from './AdminSecurityTab';
 export { AdminCmsSettingsTab, AdminCategoriesTab, AdminHomeCmsTab, AdminSettingsTab } from './AdminCmsSettingsTab';
 export { AdminMembershipCmsTab } from './AdminMembershipCmsTab';
 export { AdminAiSettingsTab } from './AdminAiSettingsTab';

@@ -199,6 +199,14 @@ export const usersApi = {
   async getInstructorProfile(idOrName) {
     return request(`/users/instructors/${encodeURIComponent(idOrName)}`);
   },
+  async getDevices() {
+    return request('/users/devices');
+  },
+  async revokeDevice(deviceRecordId) {
+    return request(`/users/devices/${encodeURIComponent(deviceRecordId)}`, {
+      method: 'DELETE',
+    });
+  },
   async logoutAll() {
     const res = await request('/users/logout-all', {
       method: 'POST',

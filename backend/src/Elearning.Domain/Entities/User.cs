@@ -44,6 +44,11 @@ public class User : BaseEntity
     public DateTime? PasswordResetTokenExpiresAt { get; set; }
     public int TokenVersion { get; set; } = 1;
 
+    // Account Sharing & Security Enforcement
+    public bool IsSuspended { get; set; } = false;
+    public string? SuspensionReason { get; set; }
+    public DateTime? SuspendedAt { get; set; }
+
     // Learning Goals & Personal Preferences
     public int WeeklyGoalMinutes { get; set; } = 300; // Default 5.0 hours / week
     public int TimezoneOffsetMinutes { get; set; } = 240; // Default UTC+4 (Asia/Tbilisi)

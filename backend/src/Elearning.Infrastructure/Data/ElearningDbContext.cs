@@ -52,6 +52,8 @@ public class ElearningDbContext : DbContext
     public DbSet<OrganizationInvoice> OrganizationInvoices => Set<OrganizationInvoice>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<UserPaymentMethod> UserPaymentMethods => Set<UserPaymentMethod>();
+    public DbSet<UserDevice> UserDevices => Set<UserDevice>();
+    public DbSet<UserSecurityEvent> UserSecurityEvents => Set<UserSecurityEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -92,6 +94,8 @@ public class ElearningDbContext : DbContext
             entity.Property(u => u.EmailNotificationsEnabled).HasDefaultValue(true);
             entity.Property(u => u.WeeklyGoalReminderEnabled).HasDefaultValue(true);
             entity.Property(u => u.CourseUpdatesEnabled).HasDefaultValue(true);
+            entity.Property(u => u.IsSuspended).HasDefaultValue(false);
+            entity.Property(u => u.SuspensionReason).HasMaxLength(500);
         });
 
         // Category
@@ -681,6 +685,45 @@ public class ElearningDbContext : DbContext
             entity.HasOne(pm => pm.User)
                   .WithMany()
                   .HasForeignKey(pm => pm.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Trusted / Active User Devices (max 4 devices per account)
+        modelBuilder.Entity<UserDevice>(entity =>
+        {
+            entity.Property(d => d.DeviceId).IsRequired().HasMaxLength(128);
+            entity.Property(d => d.DeviceName).IsRequired().HasMaxLength(150);
+            entity.Property(d => d.Browser).HasMaxLength(64);
+            entity.Property(d => d.OsName).HasMaxLength(64);
+            entity.Property(d => d.DeviceType).HasMaxLength(32);
+            entity.Property(d => d.LastIpAddress).HasMaxLength(64);
+            entity.Property(d => d.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(64);
+
+            entity.HasIndex(d => new { d.UserId, d.DeviceId }).IsUnique();
+            entity.HasIndex(d => new { d.UserId, d.IsRevoked, d.LastActiveAt });
+
+            entity.HasOne(d => d.User)
+                  .WithMany()
+                  .HasForeignKey(d => d.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Security & Anti-Sharing Telemetry Events
+        modelBuilder.Entity<UserSecurityEvent>(entity =>
+        {
+            entity.Property(e => e.EventType).IsRequired().HasMaxLength(64);
+            entity.Property(e => e.DeviceId).HasMaxLength(128);
+            entity.Property(e => e.DeviceName).HasMaxLength(150);
+            entity.Property(e => e.IpAddress).HasMaxLength(64);
+            entity.Property(e => e.Details).HasMaxLength(500);
+            entity.Property(e => e.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(64);
+
+            entity.HasIndex(e => new { e.UserId, e.CreatedAt });
+            entity.HasIndex(e => new { e.EventType, e.CreatedAt });
+
+            entity.HasOne(e => e.User)
+                  .WithMany()
+                  .HasForeignKey(e => e.UserId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }
