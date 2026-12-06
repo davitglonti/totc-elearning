@@ -1012,22 +1012,22 @@ export default function LandingPage({
               <span className="text-[11px] text-[#006C49] font-bold uppercase tracking-widest">
                 ისტორიები &amp; წარმატება
               </span>
-              <h2 className="text-3xl sm:text-4xl font-semibold text-[#131B2E] mt-1">
+              <h2 className="text-2xl sm:text-4xl font-semibold text-[#131B2E] mt-1 break-words">
                 რას ამბობენ TOTC-ის კურსდამთავრებულები
               </h2>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               <div className="flex items-center text-amber-400">
                 {[1, 2, 3, 4, 5].map((n) => (
                   <Star key={n} className="w-5 h-5 fill-amber-400" />
                 ))}
               </div>
-              <span className="text-lg font-bold text-[#131B2E]">4.92 / 5.0</span>
-              <span className="text-sm text-[#777587]">(6,800+ შეფასება)</span>
+              <span className="text-base sm:text-lg font-bold text-[#131B2E] whitespace-nowrap">4.92 / 5.0</span>
+              <span className="text-xs sm:text-sm text-[#777587] whitespace-nowrap">(6,800+ შეფასება)</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar -mx-6 px-6 md:mx-0 md:px-0 pb-2 md:pb-0">
             {[
               {
                 quote:
@@ -1056,7 +1056,7 @@ export default function LandingPage({
             ].map((item) => (
               <div
                 key={item.name}
-                className="bg-white p-8 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col justify-between gap-6"
+                className="w-[85vw] max-w-[330px] shrink-0 snap-center md:w-auto md:max-w-none bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col justify-between gap-6"
               >
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
