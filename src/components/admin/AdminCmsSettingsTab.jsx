@@ -1109,6 +1109,114 @@ export function AdminHomeCmsTab({
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
                 />
               </div>
+
+              <div className="pt-3 border-t border-[#E2E8F0] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-totc-navy">
+                    კურსდამთავრებულთა შეფასებები ({(homeCmsForm.testimonials?.items || defaultHomeContent.testimonials.items).length} / 10)
+                  </span>
+                  <button
+                    type="button"
+                    disabled={(homeCmsForm.testimonials?.items || defaultHomeContent.testimonials.items).length >= 10}
+                    onClick={() => {
+                      const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                        ? homeCmsForm.testimonials.items
+                        : defaultHomeContent.testimonials.items;
+                      if (base.length >= 10) return;
+                      updateNestedCms('testimonials', 'items', [
+                        ...base,
+                        {
+                          name: 'ახალი სტუდენტი',
+                          role: 'Developer @ Company',
+                          initials: 'ას',
+                          badge: 'ვერიფიცირებული',
+                          quote: '„შეფასების ტექსტი...“',
+                        },
+                      ]);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-totc-teal text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>შეფასების დამატება</span>
+                  </button>
+                </div>
+
+                {(homeCmsForm.testimonials?.items || defaultHomeContent.testimonials.items).map((rev, idx) => (
+                  <div key={idx} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-extrabold text-totc-navy">შეფასება #{idx + 1}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                            ? homeCmsForm.testimonials.items
+                            : defaultHomeContent.testimonials.items;
+                          updateNestedCms('testimonials', 'items', base.filter((_, i) => i !== idx));
+                        }}
+                        className="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="სახელი და გვარი"
+                        value={rev.name || ''}
+                        onChange={(e) => {
+                          const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                            ? [...homeCmsForm.testimonials.items]
+                            : [...defaultHomeContent.testimonials.items];
+                          const val = e.target.value;
+                          const initials = val.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('');
+                          base[idx] = { ...base[idx], name: val, initials: initials || base[idx].initials };
+                          updateNestedCms('testimonials', 'items', base);
+                        }}
+                        className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                      />
+                      <input
+                        type="text"
+                        placeholder="პოზიცია / კომპანია"
+                        value={rev.role || ''}
+                        onChange={(e) => {
+                          const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                            ? [...homeCmsForm.testimonials.items]
+                            : [...defaultHomeContent.testimonials.items];
+                          base[idx] = { ...base[idx], role: e.target.value };
+                          updateNestedCms('testimonials', 'items', base);
+                        }}
+                        className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="ბეჯი (მაგ. ვერიფიცირებული)"
+                        value={rev.badge || ''}
+                        onChange={(e) => {
+                          const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                            ? [...homeCmsForm.testimonials.items]
+                            : [...defaultHomeContent.testimonials.items];
+                          base[idx] = { ...base[idx], badge: e.target.value };
+                          updateNestedCms('testimonials', 'items', base);
+                        }}
+                        className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                      />
+                    </div>
+                    <textarea
+                      rows={2}
+                      placeholder="შეფასების ტექსტი"
+                      value={rev.quote || ''}
+                      onChange={(e) => {
+                        const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                          ? [...homeCmsForm.testimonials.items]
+                          : [...defaultHomeContent.testimonials.items];
+                        base[idx] = { ...base[idx], quote: e.target.value };
+                        updateNestedCms('testimonials', 'items', base);
+                      }}
+                      className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs text-totc-gray"
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 

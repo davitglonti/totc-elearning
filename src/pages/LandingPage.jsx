@@ -2,11 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Search, ArrowRight, GraduationCap, Briefcase, ShieldCheck, Star,
   Play, Award, Users, Headphones, CheckCircle, Calendar, Download,
-  Check, X, ChevronDown, BookOpen, Sparkles, LayoutDashboard,
+  Check, X, ChevronDown, ChevronLeft, ChevronRight, BookOpen, Sparkles, LayoutDashboard,
   Rocket, Shuffle, TrendingUp, Compass
 } from 'lucide-react';
 import { api, resolveBackendUrl } from '../services/api';
-import { useSettings, defaultMembershipContent } from '../context/SettingsContext';
+import { useSettings, defaultMembershipContent, defaultHomeContent } from '../context/SettingsContext';
 import {
   LandingCategoriesSection,
   LandingMentorsSection,
@@ -45,6 +45,39 @@ export default function LandingPage({
   const [featuredMentors, setFeaturedMentors] = useState([]);
   const [myCourses, setMyCourses] = useState([]);
   const pricingSliderRef = useRef(null);
+  const testimonialsSliderRef = useRef(null);
+  const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
+
+  const testimonialItems = (
+    Array.isArray(settings?.homeContent?.testimonials?.items) &&
+    settings.homeContent.testimonials.items.length > 0
+      ? settings.homeContent.testimonials.items
+      : defaultHomeContent.testimonials.items
+  ).slice(0, 10);
+
+  const scrollTestimonials = (direction) => {
+    const slider = testimonialsSliderRef.current;
+    if (!slider) return;
+    const firstCard = slider.firstElementChild;
+    const step = firstCard ? firstCard.getBoundingClientRect().width + 20 : slider.clientWidth * 0.85;
+    if (direction === 'prev' && slider.scrollLeft <= 10) {
+      slider.scrollTo({ left: slider.scrollWidth, behavior: 'smooth' });
+    } else if (direction === 'next' && slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 10) {
+      slider.scrollTo({ left: 0, behavior: 'smooth' });
+    } else {
+      slider.scrollBy({ left: direction === 'next' ? step : -step, behavior: 'smooth' });
+    }
+  };
+
+  const scrollToTestimonialIndex = (idx) => {
+    const slider = testimonialsSliderRef.current;
+    if (!slider) return;
+    const card = slider.children[idx];
+    if (card) {
+      slider.scrollTo({ left: card.offsetLeft, behavior: 'smooth' });
+      setActiveTestimonialIdx(idx);
+    }
+  };
 
   useEffect(() => {
     if (!showPricingSection) return;
@@ -1025,81 +1058,112 @@ export default function LandingPage({
 
       {/* SECTION 5: STUDENT TESTIMONIALS */}
       <section className="w-full py-16 lg:py-24 bg-[#FAF8FF]">
-        <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-12">
+        <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <span className="text-[11px] text-[#006C49] font-bold uppercase tracking-widest">
-                ისტორიები &amp; წარმატება
+                {settings?.homeContent?.testimonials?.badge || 'ისტორიები & წარმატება'}
               </span>
               <h2 className="text-2xl sm:text-4xl font-semibold text-[#131B2E] mt-1 break-words">
-                რას ამბობენ TOTC-ის კურსდამთავრებულები
+                {settings?.homeContent?.testimonials?.title || 'რას ამბობენ TOTC-ის კურსდამთავრებულები'}
               </h2>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-              <div className="flex items-center text-amber-400">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <Star key={n} className="w-5 h-5 fill-amber-400" />
-                ))}
+
+            <div className="flex flex-wrap items-center justify-between md:justify-end gap-4">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                <div className="flex items-center text-amber-400">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star key={n} className="w-5 h-5 fill-amber-400" />
+                  ))}
+                </div>
+                <span className="text-base sm:text-lg font-bold text-[#131B2E] whitespace-nowrap">4.92 / 5.0</span>
+                <span className="text-xs sm:text-sm text-[#777587] whitespace-nowrap">(6,800+ შეფასება)</span>
               </div>
-              <span className="text-base sm:text-lg font-bold text-[#131B2E] whitespace-nowrap">4.92 / 5.0</span>
-              <span className="text-xs sm:text-sm text-[#777587] whitespace-nowrap">(6,800+ შეფასება)</span>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="წინა შეფასება"
+                  onClick={() => scrollTestimonials('prev')}
+                  className="w-10 h-10 rounded-full bg-white hover:bg-[#3525CD] text-[#131B2E] hover:text-white border border-[#E2E8F0] hover:border-[#3525CD] shadow-xs flex items-center justify-center transition-all cursor-pointer"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <span className="text-xs font-bold text-[#464555] min-w-[44px] text-center tabular-nums">
+                  {activeTestimonialIdx + 1} / {testimonialItems.length}
+                </span>
+                <button
+                  type="button"
+                  aria-label="შემდეგი შეფასება"
+                  onClick={() => scrollTestimonials('next')}
+                  className="w-10 h-10 rounded-full bg-white hover:bg-[#3525CD] text-[#131B2E] hover:text-white border border-[#E2E8F0] hover:border-[#3525CD] shadow-xs flex items-center justify-center transition-all cursor-pointer"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar -mx-6 px-6 md:mx-0 md:px-0 pb-2 md:pb-0">
-            {[
-              {
-                quote:
-                  '„UI/UX კურსის გავლამდე სრულიად სხვა სფეროში ვმუშაობდი. მენტორის 1-on-1 უკუკავშირმა და რეალურმა დავალებებმა მომცა ის თავდაჯერებულობა, რომ სწავლის დასრულებიდან 1 თვეში მიმეღო შეთავაზება საერთაშორისო ფინტექ კომპანიიდან.“',
-                name: 'ნინო ქავთარაძე',
-                role: 'Product Designer @ Space Neobank',
-                initials: 'ნქ',
-                badge: 'ვერიფიცირებული',
-              },
-              {
-                quote:
-                  '„React & Next.js კურსი გამოირჩეოდა წარმოუდგენელი პრაქტიკული სიღრმით. არანაირი მშრალი თეორია — ყველა ლექცია პირდაპირ production-ready კოდის წერა იყო. სერტიფიკატის LinkedIn-ზე გაზიარებამ დამსაქმებლები თავად მომიზიდა.“',
-                name: 'ლევან გოგოლაძე',
-                role: 'Frontend Developer @ EPAM Systems',
-                initials: 'ლგ',
-                badge: 'ვერიფიცირებული',
-              },
-              {
-                quote:
-                  '„ჩვენი 25-კაციანი მარკეტინგის გუნდისთვის გამოვიყენეთ TOTC Business. ანალიტიკის პანელმა საშუალება მოგვცა ზუსტად გვენახა ვინ რა ტემპით პროგრესირებდა. გუნდის კვალიფიკაციის ნახტომი პირველივე კვარტალში აისახა ROI-ზე.“',
-                name: 'მარიამ ჯაფარიძე',
-                role: 'Head of Marketing @ TBC Pay',
-                initials: 'მჯ',
-                badge: 'B2B Team Lead',
-              },
-            ].map((item) => (
+          <div
+            ref={testimonialsSliderRef}
+            onScroll={() => {
+              const slider = testimonialsSliderRef.current;
+              if (!slider) return;
+              const firstCard = slider.firstElementChild;
+              const step = firstCard ? firstCard.getBoundingClientRect().width + 20 : 320;
+              const idx = Math.min(
+                testimonialItems.length - 1,
+                Math.max(0, Math.round(slider.scrollLeft / step))
+              );
+              setActiveTestimonialIdx(idx);
+            }}
+            className="flex gap-4 md:gap-6 overflow-x-auto snap-x snap-mandatory no-scrollbar scroll-smooth -mx-6 px-6 md:mx-0 md:px-0 pb-2"
+          >
+            {testimonialItems.map((item, idx) => (
               <div
-                key={item.name}
-                className="w-[85vw] max-w-[330px] shrink-0 snap-center md:w-auto md:max-w-none bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col justify-between gap-6"
+                key={`${item.name}-${idx}`}
+                className="w-[85vw] max-w-[340px] md:w-[calc((100%-3rem)/3)] md:max-w-none shrink-0 snap-start bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-[#E2E8F0] flex flex-col justify-between gap-6"
               >
                 <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="flex text-amber-400 gap-0.5">
                       {[1, 2, 3, 4, 5].map((n) => (
                         <Star key={n} className="w-4 h-4 fill-amber-400" />
                       ))}
                     </div>
-                    <span className="text-[11px] px-2.5 py-0.5 rounded bg-[#6CF8BB] text-[#00714D] font-semibold">
-                      {item.badge}
+                    <span className="text-[11px] px-2.5 py-0.5 rounded bg-[#6CF8BB] text-[#00714D] font-semibold whitespace-nowrap">
+                      {item.badge || 'ვერიფიცირებული'}
                     </span>
                   </div>
                   <p className="text-sm sm:text-base text-[#131B2E] leading-relaxed">{item.quote}</p>
                 </div>
                 <div className="flex items-center gap-3 pt-2">
-                  <div className="w-11 h-11 rounded-full bg-[#E2DFFF] text-[#3525CD] flex items-center justify-center font-bold text-sm">
-                    {item.initials}
+                  <div className="w-11 h-11 rounded-full bg-[#E2DFFF] text-[#3525CD] flex items-center justify-center font-bold text-sm shrink-0">
+                    {item.initials || (item.name || 'S').slice(0, 2)}
                   </div>
-                  <div className="flex flex-col">
-                    <span className="text-[13px] text-[#131B2E] font-semibold">{item.name}</span>
-                    <span className="text-xs text-[#777587]">{item.role}</span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-[13px] text-[#131B2E] font-semibold truncate">{item.name}</span>
+                    <span className="text-xs text-[#777587] truncate">{item.role}</span>
                   </div>
                 </div>
               </div>
+            ))}
+          </div>
+
+          {/* Dot Navigation */}
+          <div className="flex items-center justify-center gap-2">
+            {testimonialItems.map((_, idx) => (
+              <button
+                key={idx}
+                type="button"
+                aria-label={`შეფასება ${idx + 1}`}
+                onClick={() => scrollToTestimonialIndex(idx)}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  activeTestimonialIdx === idx
+                    ? 'w-7 bg-[#3525CD]'
+                    : 'w-2 bg-[#CBD5E1] hover:bg-[#94A3B8]'
+                }`}
+              />
             ))}
           </div>
         </div>
