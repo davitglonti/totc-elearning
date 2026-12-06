@@ -189,6 +189,7 @@ export function LessonAiMentorTab({
     try {
       const res = await api.ai.analyzeLessonVideo(lessonId, false);
       setAnalysis(res);
+      window.dispatchEvent(new CustomEvent('totc-lesson-analysis-updated', { detail: { lessonId, analysis: res } }));
     } catch (err) {
       setError(err.message || 'ვიდეოს AI ანალიზი ვერ მოხერხდა.');
     } finally {

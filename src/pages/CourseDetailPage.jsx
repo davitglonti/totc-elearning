@@ -49,15 +49,6 @@ export default function CourseDetailPage({
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [startingCourse, setStartingCourse] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
-  const [isWishlisted, setIsWishlisted] = useState(() => isCourseWishlisted(course?.id || course?.courseId, currentUser));
-
-  useEffect(() => {
-    const cid = courseData?.id || course?.id || course?.courseId;
-    setIsWishlisted(isCourseWishlisted(cid, currentUser));
-    return subscribeWishlistChanges(() => {
-      setIsWishlisted(isCourseWishlisted(cid, currentUser));
-    });
-  }, [courseData?.id, course?.id, course?.courseId, currentUser?.id, currentUser?.email]);
   const [expandedSections, setExpandedSections] = useState({});
 
   const defaultFallback = {
@@ -90,6 +81,18 @@ export default function CourseDetailPage({
       price: parseNumericPrice(selectedCourse.price),
     };
   });
+
+  const [isWishlisted, setIsWishlisted] = useState(() =>
+    isCourseWishlisted(courseData?.id || selectedCourse?.id || selectedCourse?.courseId, currentUser)
+  );
+
+  useEffect(() => {
+    const cid = courseData?.id || selectedCourse?.id || selectedCourse?.courseId;
+    setIsWishlisted(isCourseWishlisted(cid, currentUser));
+    return subscribeWishlistChanges(() => {
+      setIsWishlisted(isCourseWishlisted(cid, currentUser));
+    });
+  }, [courseData?.id, selectedCourse?.id, selectedCourse?.courseId, currentUser?.id, currentUser?.email]);
 
   useEffect(() => {
     const targetCourseId = selectedCourse?.id || selectedCourse?.courseId;

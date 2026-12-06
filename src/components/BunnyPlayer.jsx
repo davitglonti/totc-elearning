@@ -1323,7 +1323,7 @@ export default function BunnyPlayer({
         {/* Control Buttons Row */}
         <div className="flex items-center justify-between gap-2 text-white text-sm">
           {/* Left Controls: Play/Pause, Rewind, Forward, Volume, Time, Active Chapter */}
-          <div className="flex items-center gap-0.5 sm:gap-2.5 min-w-0">
+          <div className="flex-1 min-w-0 flex items-center gap-0.5 sm:gap-1.5 md:gap-2">
             {/* Play / Pause Toggle */}
             <button
               onClick={togglePlay}
@@ -1376,7 +1376,7 @@ export default function BunnyPlayer({
                 step="0.05"
                 value={isMuted ? 0 : volume}
                 onChange={(e) => handleVolumeChange(e.target.value)}
-                className="hidden sm:block w-16 sm:w-20 h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-[#00CBB8] transition-all"
+                className="hidden md:block w-14 xl:w-16 h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-[#00CBB8] transition-all"
               />
             </div>
 
@@ -1389,7 +1389,7 @@ export default function BunnyPlayer({
 
             {/* Active Chapter Pill + Chapters Popover (YouTube-style) */}
             {normalizedChapters.length > 0 ? (
-              <div className="relative min-w-0">
+              <div className="relative min-w-0 flex-initial">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -1399,15 +1399,15 @@ export default function BunnyPlayer({
                     setShowSpeedMenu(false);
                     resetControlsTimeout();
                   }}
-                  className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-all max-w-[115px] sm:max-w-[200px] md:max-w-[250px] cursor-pointer ${
+                  className={`flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-all w-full max-w-[160px] lg:max-w-[230px] min-w-0 cursor-pointer ${
                     showChaptersMenu
                       ? 'bg-white/20 text-white'
                       : 'text-slate-200 hover:text-white hover:bg-white/10'
                   }`}
                   title={activeChapter ? activeChapter.title : 'ვიდეოს თავები'}
                 >
-                  <span className="text-slate-500 hidden sm:inline">•</span>
-                  <span className="truncate font-semibold">
+                  <span className="text-slate-500 hidden sm:inline shrink-0">•</span>
+                  <span className="truncate font-semibold min-w-0">
                     {activeChapter ? activeChapter.title : normalizedChapters[0].title}
                   </span>
                   <ChevronRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${showChaptersMenu ? '-rotate-90 text-[#00CBB8]' : ''}`} />
@@ -1454,7 +1454,7 @@ export default function BunnyPlayer({
                   </div>
                 )}
               </div>
-            ) : onGenerateChapters ? (
+            ) : hasAiAccess && onGenerateChapters ? (
               <button
                 type="button"
                 onClick={(e) => {
@@ -1462,15 +1462,14 @@ export default function BunnyPlayer({
                   onGenerateChapters();
                 }}
                 disabled={generatingChapters}
-                className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-slate-200 hover:text-white transition-all shrink-0 cursor-pointer disabled:opacity-50"
+                className="hidden sm:inline-flex items-center gap-1 p-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-slate-200 hover:text-white transition-all shrink-0 cursor-pointer disabled:opacity-50"
                 title="AI თავების შექმნა ვიდეოს პროგრეს-ბარზე"
               >
                 {generatingChapters ? (
-                  <Loader2 className="w-3 h-3 animate-spin text-[#00CBB8]" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00CBB8]" />
                 ) : (
-                  <Sparkles className="w-3 h-3 text-[#00CBB8]" />
+                  <ListVideo className="w-3.5 h-3.5 text-[#00CBB8]" />
                 )}
-                <span>{generatingChapters ? 'თავები...' : 'AI თავები'}</span>
               </button>
             ) : null}
           </div>

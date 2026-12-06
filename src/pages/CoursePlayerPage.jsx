@@ -1360,8 +1360,15 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
       .catch(() => {
         if (mounted) setLessonChapters([]);
       });
+    const handleAnalysisUpdated = (ev) => {
+      if (ev?.detail?.lessonId === lessonId && Array.isArray(ev?.detail?.analysis?.keyTimestamps)) {
+        setLessonChapters(ev.detail.analysis.keyTimestamps);
+      }
+    };
+    window.addEventListener('totc-lesson-analysis-updated', handleAnalysisUpdated);
     return () => {
       mounted = false;
+      window.removeEventListener('totc-lesson-analysis-updated', handleAnalysisUpdated);
     };
   }, [activeLesson?.id, activeLesson?.videoUrl]);
 
