@@ -71,6 +71,25 @@ export default function BunnyPlayer({
   const drmNoticeTimeoutRef = useRef(null);
   const [showAiChat, setShowAiChat] = useState(false);
   const [aiChatTimestamp, setAiChatTimestamp] = useState(0);
+  const [wmIndex, setWmIndex] = useState(() => Math.floor(Math.random() * 8));
+
+  const watermarkPositions = [
+    { top: '12%', left: '5%' },
+    { top: '12%', right: '5%' },
+    { bottom: '18%', left: '5%' },
+    { bottom: '18%', right: '5%' },
+    { top: '10%', left: '40%' },
+    { bottom: '16%', left: '38%' },
+    { top: '44%', left: '4%' },
+    { top: '44%', right: '4%' },
+  ];
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setWmIndex((prev) => (prev + 1 + Math.floor(Math.random() * 3)) % 8);
+    }, 18000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const triggerDrmNotice = useCallback((msg) => {
     setDrmNotice(msg);
@@ -604,14 +623,17 @@ export default function BunnyPlayer({
           src={iframeUrl}
           loading="lazy"
           className="w-full h-full border-0 absolute inset-0"
-          allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+          allow="accelerometer; gyroscope; autoplay; encrypted-media;"
           allowFullScreen={true}
           title={title || 'Lecture Video Stream'}
         />
 
-        {/* Anti-Screen Recording Dynamic Forensic Watermark */}
+        {/* Anti-Screen Recording Subtle Moving Watermark */}
         {activeUser && (
-          <div className="absolute bottom-6 left-6 z-20 pointer-events-none select-none opacity-30 text-[11px] font-mono text-white tracking-widest bg-black/40 px-3 py-1 rounded-md backdrop-blur-sm border border-white/10">
+          <div
+            style={watermarkPositions[wmIndex]}
+            className="absolute z-20 pointer-events-none select-none opacity-25 text-[10px] sm:text-[11px] font-mono text-white/90 tracking-wider bg-black/25 px-2.5 py-0.5 rounded-md backdrop-blur-[1px] border border-white/5 transition-all duration-1000 ease-in-out"
+          >
             {activeUser.email || activeUser.fullName}
           </div>
         )}
@@ -727,10 +749,9 @@ export default function BunnyPlayer({
         src={finalSrc}
         poster={poster}
         playsInline
+        disablePictureInPicture
         preload="auto"
         controlsList="nodownload nofullscreen noplaybackrate"
-        onEnterPictureInPicture={() => setIsPiP(true)}
-        onLeavePictureInPicture={() => setIsPiP(false)}
         onContextMenu={handleContextMenu}
         onDragStart={(e) => { e.preventDefault(); return false; }}
         onClick={togglePlay}
@@ -793,14 +814,17 @@ export default function BunnyPlayer({
         </div>
       )}
 
-      {/* DRM Transparent Protection Shield Overlay & Forensic Watermark */}
+      {/* DRM Transparent Protection Shield Overlay & Subtle Moving Watermark */}
       <div 
         onContextMenu={handleContextMenu}
         onDragStart={(e) => { e.preventDefault(); return false; }}
         className="absolute inset-0 z-5 pointer-events-none"
       >
         {activeUser && (
-          <div className="absolute top-1/4 right-8 select-none opacity-20 text-[11px] font-mono text-white tracking-widest bg-black/30 px-3 py-1 rounded-md pointer-events-none">
+          <div
+            style={watermarkPositions[wmIndex]}
+            className="absolute select-none opacity-25 text-[10px] sm:text-[11px] font-mono text-white/90 tracking-wider bg-black/25 px-2.5 py-0.5 rounded-md backdrop-blur-[1px] border border-white/5 pointer-events-none transition-all duration-1000 ease-in-out"
+          >
             {activeUser.email || activeUser.fullName}
           </div>
         )}
@@ -1162,22 +1186,6 @@ export default function BunnyPlayer({
                 </div>
               )}
             </div>
-
-            {/* Picture in Picture */}
-            {typeof document !== 'undefined' && document.pictureInPictureEnabled && (
-              <button
-                type="button"
-                onClick={togglePiP}
-                className={`p-2 rounded-xl transition-colors hidden sm:inline-flex cursor-pointer ${
-                  isPiP
-                    ? 'text-[#00CBB8] bg-white/15'
-                    : 'text-white/80 hover:text-white hover:bg-white/10'
-                }`}
-                title="Picture in Picture (მცურავი ფანჯარა)"
-              >
-                <Tv className="w-4 h-4" />
-              </button>
-            )}
 
             {/* Fullscreen */}
             <button

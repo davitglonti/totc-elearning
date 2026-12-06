@@ -181,6 +181,11 @@ public class AuthService : IAuthService
             throw new UnauthorizedAccessException("გთხოვთ ჯერ დაადასტუროთ თქვენი ელ-ფოსტა. შეამოწმეთ შემოსული წერილები ან მოითხოვეთ ახალი ბმული.");
         }
 
+        // Single active session per account: invalidate older JWTs on new login
+        user.TokenVersion++;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+
         await EnsureUserReferralCodeAsync(user);
         await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
 
@@ -355,6 +360,11 @@ public class AuthService : IAuthService
                 await _context.SaveChangesAsync();
             }
         }
+
+        // Single active session per account: invalidate older JWTs on new login
+        user.TokenVersion++;
+        user.UpdatedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
 
         await EnsureUserReferralCodeAsync(user);
         await LinkPendingOrganizationInvitesAsync(user, dto.InviteToken);
