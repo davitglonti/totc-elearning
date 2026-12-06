@@ -10,44 +10,62 @@ const CATEGORY_META = {
   development: {
     kaTitle: 'პროგრამირება & IT',
     subtitle: 'Web, Backend, Cloud და სისტემური არქიტექტურა',
+    tags: ['React & Node', 'C# / .NET', 'Cloud'],
     icon: Code2,
-    iconBg: 'bg-[#EEF2FF] text-[#3525CD]',
-    accentBorder: 'hover:border-[#4F46E5]/50',
+    gradient: 'from-[#4F46E5] to-[#3525CD]',
+    softBg: 'from-[#EEF2FF] via-white to-white',
+    pillClass: 'bg-[#EEF2FF] text-[#3525CD] border-[#C7D2FE]',
+    shadowGlow: 'shadow-indigo-500/20',
   },
   design: {
     kaTitle: 'UI/UX დიზაინი',
     subtitle: 'Figma, Design Systems და პროდუქტის ინტერფეისი',
+    tags: ['Figma', 'Design Systems', 'UX Research'],
     icon: Palette,
-    iconBg: 'bg-[#FCE7F3] text-[#BE185D]',
-    accentBorder: 'hover:border-pink-400/50',
+    gradient: 'from-[#EC4899] to-[#BE185D]',
+    softBg: 'from-[#FDF2F8] via-white to-white',
+    pillClass: 'bg-[#FDF2F8] text-[#BE185D] border-[#FBCFE8]',
+    shadowGlow: 'shadow-pink-500/20',
   },
   business: {
     kaTitle: 'ბიზნესი & მართვა',
     subtitle: 'Agile, Scrum, სტრატეგია და ოპერაციები',
+    tags: ['Agile & Scrum', 'Product', 'ლიდერობა'],
     icon: Briefcase,
-    iconBg: 'bg-[#E6FBF3] text-[#006C49]',
-    accentBorder: 'hover:border-emerald-400/50',
+    gradient: 'from-[#059669] to-[#006C49]',
+    softBg: 'from-[#ECFDF5] via-white to-white',
+    pillClass: 'bg-[#ECFDF5] text-[#006C49] border-[#A7F3D0]',
+    shadowGlow: 'shadow-emerald-500/20',
   },
   marketing: {
     kaTitle: 'ციფრული მარკეტინგი',
     subtitle: 'Meta, Google Ads, SEO და Growth ანალიტიკა',
+    tags: ['Meta & Google', 'SEO', 'Analytics'],
     icon: Megaphone,
-    iconBg: 'bg-[#FFF3E0] text-[#B45309]',
-    accentBorder: 'hover:border-amber-400/50',
+    gradient: 'from-[#F59E0B] to-[#D97706]',
+    softBg: 'from-[#FFFBEB] via-white to-white',
+    pillClass: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
+    shadowGlow: 'shadow-amber-500/20',
   },
   photography: {
     kaTitle: 'ფოტო & ვიდეო პროდაქშენი',
     subtitle: 'კომპოზიცია, მონტაჟი და ვიზუალური სთორითელინგი',
+    tags: ['ფოტოგრაფია', 'მონტაჟი', 'Visual'],
     icon: Camera,
-    iconBg: 'bg-[#E0F2FE] text-[#0369A1]',
-    accentBorder: 'hover:border-sky-400/50',
+    gradient: 'from-[#0284C7] to-[#0369A1]',
+    softBg: 'from-[#F0F9FF] via-white to-white',
+    pillClass: 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]',
+    shadowGlow: 'shadow-sky-500/20',
   },
   data: {
     kaTitle: 'მონაცემები & AI',
     subtitle: 'Python, ანალიტიკა და ხელოვნური ინტელექტი',
+    tags: ['Python', 'AI / LLM', 'Data'],
     icon: BarChart3,
-    iconBg: 'bg-[#F3E8FF] text-[#7E22CE]',
-    accentBorder: 'hover:border-purple-400/50',
+    gradient: 'from-[#9333EA] to-[#7E22CE]',
+    softBg: 'from-[#FAF5FF] via-white to-white',
+    pillClass: 'bg-[#FAF5FF] text-[#7E22CE] border-[#E9D5FF]',
+    shadowGlow: 'shadow-purple-500/20',
   },
 };
 
@@ -59,9 +77,12 @@ function getCategoryVisual(cat) {
   return {
     kaTitle: cat?.name || 'მიმართულება',
     subtitle: 'პრაქტიკული კურსები და სერტიფიკაცია ინდუსტრიის ექსპერტებთან',
+    tags: ['პრაქტიკული', 'სერტიფიკატი'],
     icon: Layers,
-    iconBg: 'bg-[#EEF2FF] text-[#3525CD]',
-    accentBorder: 'hover:border-[#4F46E5]/50',
+    gradient: 'from-[#4F46E5] to-[#3525CD]',
+    softBg: 'from-[#EEF2FF] via-white to-white',
+    pillClass: 'bg-[#EEF2FF] text-[#3525CD] border-[#C7D2FE]',
+    shadowGlow: 'shadow-indigo-500/20',
   };
 }
 
@@ -73,7 +94,11 @@ const FALLBACK_CATEGORIES = [
 ];
 
 export function LandingCategoriesSection({ categories = [], onSelectCategory, onViewAll }) {
-  const items = categories && categories.length > 0 ? categories : FALLBACK_CATEGORIES;
+  const source = categories && categories.length > 0 ? categories : FALLBACK_CATEGORIES;
+  // Prioritize categories with active courses first and limit to 4 balanced cards
+  const items = [...source]
+    .sort((a, b) => Number(b.coursesCount || 0) - Number(a.coursesCount || 0))
+    .slice(0, 4);
 
   return (
     <section className="w-full py-14 lg:py-20 bg-[#FAF8FF]" id="learning-paths">
@@ -100,43 +125,66 @@ export function LandingCategoriesSection({ categories = [], onSelectCategory, on
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {items.slice(0, 8).map((cat) => {
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+          {items.map((cat, idx) => {
             const visual = getCategoryVisual(cat);
             const Icon = visual.icon;
-            const iconImgUrl = cat.iconUrl ? resolveBackendUrl(cat.iconUrl) : null;
             const count = Number(cat.coursesCount || 0);
+            const trackNumber = String(idx + 1).padStart(2, '0');
 
             return (
               <button
                 key={cat.id || cat.name}
                 type="button"
                 onClick={() => onSelectCategory?.(cat.name)}
-                className={`group text-left bg-white p-6 rounded-2xl border border-[#E2E8F0] ${visual.accentBorder} shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between gap-5 cursor-pointer`}
+                className={`group relative overflow-hidden text-left bg-gradient-to-br ${visual.softBg} p-6 sm:p-7 rounded-3xl border border-[#E2E8F0] hover:border-[#4F46E5]/35 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between gap-6 cursor-pointer`}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className={`w-12 h-12 rounded-2xl ${visual.iconBg} flex items-center justify-center shrink-0 overflow-hidden group-hover:scale-105 transition-transform`}>
-                    {iconImgUrl ? (
-                      <img src={iconImgUrl} alt={cat.name} className="w-7 h-7 object-contain" />
-                    ) : (
-                      <Icon className="w-6 h-6" />
-                    )}
-                  </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[#FAF8FF] border border-[#E2E8F0] text-[11px] font-bold text-[#464555] shrink-0">
-                    {count > 0 ? `${count} კურსი` : 'მალე'}
-                  </span>
-                </div>
+                {/* Decorative top accent line & subtle background index */}
+                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${visual.gradient} opacity-80 group-hover:opacity-100 transition-opacity`} />
+                <span className="pointer-events-none select-none absolute top-4 right-5 font-poppins font-black text-4xl text-[#131B2E]/[0.04] group-hover:text-[#3525CD]/[0.08] transition-colors">
+                  {trackNumber}
+                </span>
 
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base sm:text-lg font-bold text-[#131B2E] group-hover:text-[#3525CD] transition-colors">
+                <div className="relative z-10 space-y-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className={`w-13 h-13 rounded-2xl bg-gradient-to-br ${visual.gradient} text-white flex items-center justify-center shadow-lg ${visual.shadowGlow} group-hover:scale-105 group-hover:rotate-3 transition-all duration-300 shrink-0`}>
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <span className={`px-3 py-1 rounded-full border text-[11px] font-bold shrink-0 ${
+                      count > 0
+                        ? visual.pillClass
+                        : 'bg-slate-100 text-slate-600 border-slate-200'
+                    }`}>
+                      {count > 0 ? `${count} კურსი` : 'მალე'}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h3 className="text-lg font-bold text-[#131B2E] group-hover:text-[#3525CD] transition-colors">
                       {visual.kaTitle}
                     </h3>
-                    <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#3525CD] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                    <p className="text-xs text-[#464555] mt-1.5 leading-relaxed">
+                      {visual.subtitle}
+                    </p>
                   </div>
-                  <p className="text-xs text-[#777587] mt-1 leading-relaxed">
-                    {cat.name !== visual.kaTitle ? `${cat.name} • ` : ''}{visual.subtitle}
-                  </p>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {(visual.tags || []).map((t) => (
+                      <span
+                        key={t}
+                        className="px-2.5 py-0.5 rounded-lg bg-white border border-[#E2E8F0] text-[10px] font-semibold text-[#464555]"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="relative z-10 pt-4 border-t border-[#E2E8F0]/80 flex items-center justify-between text-xs font-bold text-[#3525CD]">
+                  <span>კურსების ნახვა</span>
+                  <div className="w-7 h-7 rounded-full bg-white border border-[#E2E8F0] group-hover:bg-[#3525CD] group-hover:text-white group-hover:border-[#3525CD] flex items-center justify-center transition-all">
+                    <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </div>
                 </div>
               </button>
             );
