@@ -44,8 +44,10 @@ export default function LandingPage({
   const [liveCategories, setLiveCategories] = useState([]);
   const [featuredMentors, setFeaturedMentors] = useState([]);
   const [myCourses, setMyCourses] = useState([]);
+  const [selectedIntentKey, setSelectedIntentKey] = useState(null);
   const pricingSliderRef = useRef(null);
   const testimonialsSliderRef = useRef(null);
+  const intentPanelRef = useRef(null);
   const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
 
   const testimonialItems = (
@@ -124,7 +126,7 @@ export default function LandingPage({
         ? rawList.filter((c) => c.isPublished !== false)
         : [];
       if (published.length > 0) {
-        setLiveCourses(published.slice(0, 5));
+        setLiveCourses(published.slice(0, 24));
 
         // Aggregate unique instructors from published courses and enrich with public profile metadata
         const map = new Map();
@@ -235,6 +237,127 @@ export default function LandingPage({
     } catch {}
     setActivePage('courses');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const scrollToSection = (sectionId) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const intentGoals = [
+    {
+      key: 'career-start',
+      label: 'კარიერის დაწყება',
+      icon: Rocket,
+      badge: 'დამწყებთათვის • ნულიდან',
+      title: 'პირველი ნაბიჯები ახალ პროფესიაში',
+      description: 'ნულიდან აგებული პრაქტიკული კურსები, მენტორის უკუკავშირი და სერტიფიკატი პირველი სამსახურისთვის.',
+      ctaLabel: 'ყველა დამწყები კურსი',
+      secondaryLabel: 'პროფესიული ბილიკები',
+      secondaryScrollTo: 'learning-paths',
+      preset: { level: 'Beginner' },
+    },
+    {
+      key: 'career-switch',
+      label: 'პროფესიის შეცვლა',
+      icon: Shuffle,
+      badge: 'ბესტსელერები • პორტფოლიო',
+      title: 'სრული გარდაქმნა და დასაქმებისთვის მომზადება',
+      description: 'ყველაზე მოთხოვნადი პროგრამები რეალური პროექტებით, რათა სწრაფად გადახვიდე ახალ სფეროში.',
+      ctaLabel: 'ყველა ბესტსელერის ნახვა',
+      secondaryLabel: 'პროფესიული ბილიკები',
+      secondaryScrollTo: 'learning-paths',
+      preset: { popularOnly: true },
+    },
+    {
+      key: 'upskill',
+      label: 'კვალიფიკაციის ამაღლება',
+      icon: TrendingUp,
+      badge: 'Intermediate & Pro',
+      title: 'გააღრმავე პრაქტიკული ცოდნა და უნარები',
+      description: 'საშუალო და მაღალი დონის კურსები თანამედროვე არქიტექტურაში, ანალიტიკასა და მენეჯმენტში.',
+      ctaLabel: 'კვალიფიკაციის კურსები',
+      secondaryLabel: showPricingSection ? 'TOTC Pro გამოწერა' : 'კურსების კატალოგი',
+      secondaryPage: showPricingSection ? 'membership' : 'courses',
+      preset: { level: 'Intermediate' },
+    },
+    {
+      key: 'discover',
+      label: 'ახალი თემების აღმოჩენა',
+      icon: Compass,
+      badge: 'ტრენდული • ყველა სფერო',
+      title: 'აღმოაჩინე ახალი მიმართულებები და ტექნოლოგიები',
+      description: 'შეარჩიე საინტერესო კურსი AI-ის, დიზაინის, მარკეტინგისა და ბიზნესის მიმართულებით.',
+      ctaLabel: 'სრული კატალოგის გახსნა',
+      secondaryLabel: 'პოპულარული კურსები',
+      secondaryScrollTo: 'courses',
+      preset: {},
+    },
+  ];
+
+  const getRecommendedCoursesForIntent = (goalKey) => {
+    const pool = liveCourses.length > 0 ? liveCourses : fallbackCourses;
+    const scoreOf = (c) => (Number(c.studentsCount || 0) * 2) + (Number(c.averageRating || 4.8) * 10);
+
+    if (goalKey === 'career-start') {
+      const matched = pool.filter((c) => {
+        const lvl = String(c.level || '').toLowerCase();
+        return lvl.includes('beginner') || lvl.includes('დამწყები') || lvl.includes('ყველა') || Number(c.price || 0) === 0;
+      });
+      const rest = pool.filter((c) => !matched.includes(c));
+      return [...matched, ...rest].slice(0, 3);
+    }
+
+    if (goalKey === 'career-switch') {
+      return [...pool]
+        .sort((a, b) => scoreOf(b) - scoreOf(a))
+        .slice(0, 3);
+    }
+
+    if (goalKey === 'upskill') {
+      const matched = pool.filter((c) => {
+        const lvl = String(c.level || '').toLowerCase();
+        return lvl.includes('intermediate') || lvl.includes('advanced') || lvl.includes('საშუალო') || lvl.includes('პრაქტიკული');
+      });
+      const rest = pool.filter((c) => !matched.includes(c));
+      return [...matched, ...rest].slice(0, 3);
+    }
+
+    // 'discover' — prefer distinct categories so the user sees breadth
+    const picked = [];
+    const seenCategories = new Set();
+    for (const c of pool) {
+      const cat = String(c.categoryName || c.category || '').toLowerCase();
+      if (!seenCategories.has(cat)) {
+        seenCategories.add(cat);
+        picked.push(c);
+      }
+      if (picked.length === 3) break;
+    }
+    if (picked.length < 3) {
+      for (const c of pool) {
+        if (!picked.includes(c)) picked.push(c);
+        if (picked.length === 3) break;
+      }
+    }
+    return picked;
+  };
+
+  const activeIntentGoal = intentGoals.find((g) => g.key === selectedIntentKey) || null;
+  const intentCourses = activeIntentGoal ? getRecommendedCoursesForIntent(activeIntentGoal.key) : [];
+
+  const handleToggleIntentGoal = (goalKey) => {
+    setSelectedIntentKey((prev) => {
+      const next = prev === goalKey ? null : goalKey;
+      if (next) {
+        requestAnimationFrame(() => {
+          intentPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+      return next;
+    });
   };
 
   const handleOpenCourse = (course) => {
@@ -627,52 +750,171 @@ export default function LandingPage({
             </div>
           </div>
 
-          {/* Goal Intent Bar (Coursera-style quick discovery) */}
-          <div className="mt-12 bg-[#EEF2FF]/90 border border-[#E2E8F0] rounded-2xl p-4 sm:px-6 sm:py-5 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-            <span className="text-sm sm:text-base font-bold text-[#131B2E] whitespace-nowrap">
-              რა მიზნით ეწვიეთ TOTC-ს დღეს?
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
-              {[
-                {
-                  label: 'კარიერის დაწყება',
-                  icon: Rocket,
-                  preset: { level: 'Beginner' },
-                },
-                {
-                  label: 'პროფესიის შეცვლა',
-                  icon: Shuffle,
-                  preset: { popularOnly: true },
-                },
-                {
-                  label: 'კვალიფიკაციის ამაღლება',
-                  icon: TrendingUp,
-                  preset: { level: 'Intermediate' },
-                },
-                {
-                  label: 'ახალი თემების აღმოჩენა',
-                  icon: Compass,
-                  preset: {},
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={() => handleIntentGoal(item.preset)}
-                    className="bg-white hover:border-[#4F46E5] hover:shadow-md border border-[#E2E8F0] rounded-xl p-2 pr-3.5 flex items-center gap-3 text-left transition-all cursor-pointer group"
-                  >
-                    <div className="w-9 h-9 rounded-lg bg-[#4F46E5] group-hover:bg-[#3525CD] text-white flex items-center justify-center shrink-0 transition-colors">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <span className="text-xs sm:text-[13px] font-bold text-[#131B2E] leading-snug">
-                      {item.label}
-                    </span>
-                  </button>
-                );
-              })}
+          {/* Goal Intent Bar (Interactive quick discovery + inline personalized preview) */}
+          <div className="mt-12 flex flex-col gap-4">
+            <div className="bg-[#EEF2FF]/90 border border-[#E2E8F0] rounded-2xl p-4 sm:px-6 sm:py-5 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+              <div className="flex flex-col">
+                <span className="text-sm sm:text-base font-bold text-[#131B2E] whitespace-nowrap">
+                  რა მიზნით ეწვიეთ TOTC-ს დღეს?
+                </span>
+                <span className="text-[11px] text-[#464555] font-medium mt-0.5">
+                  აირჩიე მიზანი და იხილე შენზე მორგებული კურსები
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1">
+                {intentGoals.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = selectedIntentKey === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      aria-expanded={isActive}
+                      onClick={() => handleToggleIntentGoal(item.key)}
+                      className={`rounded-xl p-2 pr-3 flex items-center justify-between gap-2.5 text-left transition-all cursor-pointer group border ${
+                        isActive
+                          ? 'bg-[#3525CD] border-[#3525CD] text-white shadow-md shadow-[#3525CD]/20 -translate-y-0.5'
+                          : 'bg-white hover:border-[#4F46E5] hover:shadow-md border-[#E2E8F0] text-[#131B2E]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                            isActive
+                              ? 'bg-white/20 text-white'
+                              : 'bg-[#4F46E5] group-hover:bg-[#3525CD] text-white'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <span
+                          className={`text-xs sm:text-[13px] font-bold leading-snug ${
+                            isActive ? 'text-white' : 'text-[#131B2E]'
+                          }`}
+                        >
+                          {item.label}
+                        </span>
+                      </div>
+                      <ChevronDown
+                        className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                          isActive
+                            ? 'rotate-180 text-white/90'
+                            : 'text-[#777587] group-hover:text-[#3525CD]'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
+            {/* Expanded Personalized Recommendation Drawer */}
+            {activeIntentGoal && (
+              <div
+                ref={intentPanelRef}
+                className="bg-white border border-[#C7D2FE] rounded-2xl p-5 sm:p-7 shadow-lg shadow-[#3525CD]/5 animate-in fade-in slide-in-from-top-2 duration-200"
+              >
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#E2E8F0]">
+                  <div className="flex items-start gap-3.5">
+                    <div className="w-11 h-11 rounded-xl bg-[#EEF2FF] text-[#3525CD] flex items-center justify-center shrink-0 mt-0.5">
+                      {React.createElement(activeIntentGoal.icon, { className: 'w-5 h-5' })}
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#3525CD] text-[10px] font-bold uppercase tracking-wider">
+                          {activeIntentGoal.badge}
+                        </span>
+                        <span className="text-[11px] font-semibold text-[#006C49]">
+                          • {intentCourses.length} შერჩეული რეკომენდაცია
+                        </span>
+                      </div>
+                      <h3 className="text-lg sm:text-xl font-bold text-[#131B2E] mt-1">
+                        {activeIntentGoal.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#464555] mt-0.5">
+                        {activeIntentGoal.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (activeIntentGoal.secondaryScrollTo) {
+                          scrollToSection(activeIntentGoal.secondaryScrollTo);
+                        } else if (activeIntentGoal.secondaryPage) {
+                          setActivePage(activeIntentGoal.secondaryPage);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }
+                      }}
+                      className="px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#3525CD] text-xs font-bold transition-colors cursor-pointer"
+                    >
+                      {activeIntentGoal.secondaryLabel}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleIntentGoal(activeIntentGoal.preset)}
+                      className="px-4 py-2.5 rounded-xl bg-[#3525CD] hover:bg-[#4F46E5] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                    >
+                      <span>{activeIntentGoal.ctaLabel}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedIntentKey(null)}
+                      aria-label="დახურვა"
+                      className="w-9 h-9 rounded-xl border border-[#E2E8F0] hover:bg-slate-50 text-[#777587] hover:text-[#131B2E] flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Recommended Course Mini-Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5">
+                  {intentCourses.map((course, idx) => (
+                    <button
+                      key={course.id || `${activeIntentGoal.key}-${idx}`}
+                      type="button"
+                      onClick={() => handleOpenCourse(course)}
+                      className="group w-full text-left rounded-xl border border-[#E2E8F0] hover:border-[#4F46E5] bg-[#FAF8FF] hover:bg-white p-3.5 flex gap-3.5 items-center transition-all cursor-pointer hover:shadow-md"
+                    >
+                      <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden bg-[#EAEDFF] shrink-0 relative">
+                        <img
+                          src={getCleanThumb(course.thumbnailUrl, idx)}
+                          alt={course.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
+                        <div className="flex items-center justify-between gap-2 text-[10px]">
+                          <span className="px-2 py-0.5 rounded bg-[#EEF2FF] text-[#3525CD] font-bold truncate">
+                            {course.categoryName || course.level || 'კურსი'}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-bold text-[#131B2E] shrink-0">
+                            <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
+                            {course.rating || (course.averageRating ? Number(course.averageRating).toFixed(1) : '4.9')}
+                          </span>
+                        </div>
+                        <h4 className="text-xs sm:text-sm font-bold text-[#131B2E] group-hover:text-[#3525CD] transition-colors line-clamp-2 leading-snug">
+                          {course.title}
+                        </h4>
+                        <div className="flex items-center justify-between gap-2 pt-1 text-[11px]">
+                          <span className="font-bold text-[#006C49]">
+                            {Number(course.price || 0) === 0 ? 'უფასო' : `${course.price} ₾`}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-bold text-[#3525CD] group-hover:translate-x-0.5 transition-transform">
+                            <span>ნახვა</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Trust Metrics & Corporate Partner Marquee */}
