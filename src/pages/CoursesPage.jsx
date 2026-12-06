@@ -13,9 +13,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Layers,
-  Flame
+  Flame,
+  Heart
 } from 'lucide-react';
 import { api } from '../services/api';
+import { getWishlistIds, getWishlistCourses, toggleWishlistCourse, subscribeWishlistChanges } from '../utils/wishlist';
 
 const LEVEL_OPTIONS = [
   { value: '', label: 'ყველა დონე' },
@@ -195,6 +197,18 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
 
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [wishlistOnly, setWishlistOnly] = useState(false);
+  const [wishlistIds, setWishlistIds] = useState(() => getWishlistIds(currentUser));
+  const [wishlistItems, setWishlistItems] = useState(() => getWishlistCourses(currentUser));
+
+  useEffect(() => {
+    setWishlistIds(getWishlistIds(currentUser));
+    setWishlistItems(getWishlistCourses(currentUser));
+    return subscribeWishlistChanges(() => {
+      setWishlistIds(getWishlistIds(currentUser));
+      setWishlistItems(getWishlistCourses(currentUser));
+    });
+  }, [currentUser?.id, currentUser?.email]);
 
   // Lock body scroll when mobile filter drawer is open
   useEffect(() => {
@@ -341,6 +355,10 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
 
   // Client-side filter fallback ONLY when offline fallback data is active
   const displayedCourses = useMemo(() => {
+    if (wishlistOnly) {
+      const matched = coursesList.filter((c) => wishlistIds.has(String(c.id).toLowerCase()));
+      return matched.length > 0 ? matched : wishlistItems;
+    }
     if (!isFallbackMode) return coursesList;
     return coursesList.filter((c) => {
       if (activeCategory !== 'All' && c.category !== activeCategory) return false;
@@ -367,7 +385,10 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
     popularOnly,
     effectivePriceBounds,
     duration,
-    searchTerm
+    searchTerm,
+    wishlistOnly,
+    wishlistIds,
+    wishlistItems
   ]);
 
   const activeFilterChips = useMemo(() => {
@@ -781,12 +802,27 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
               </button>
 
               <span className="text-xs font-semibold text-[#464555] whitespace-nowrap">
-                ნაპოვნია <strong className="text-[#131B2E]">{isFallbackMode ? displayedCourses.length : totalCount}</strong> კურსი
+                ნაპოვნია <strong className="text-[#131B2E]">{(isFallbackMode || wishlistOnly) ? displayedCourses.length : totalCount}</strong> კურსი
               </span>
             </div>
 
-            {/* Sort Selector */}
-            <div className="flex items-center gap-2 bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0] ml-auto">
+            <div className="flex flex-wrap items-center gap-2 ml-auto">
+              {/* Wishlist Quick Filter Pill */}
+              <button
+                type="button"
+                onClick={() => { setWishlistOnly((v) => !v); setPage(1); }}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                  wishlistOnly
+                    ? 'bg-rose-50 text-rose-600 border-rose-300 shadow-2xs'
+                    : 'bg-[#FAF8FF] text-[#464555] border-[#E2E8F0] hover:border-rose-300 hover:text-rose-600'
+                }`}
+              >
+                <Heart className={`w-3.5 h-3.5 ${wishlistOnly ? 'fill-rose-500 text-rose-500' : ''}`} />
+                <span>შენახული ({wishlistIds.size})</span>
+              </button>
+
+              {/* Sort Selector */}
+              <div className="flex items-center gap-2 bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
               <TrendingUp className="w-3.5 h-3.5 text-[#4F46E5] shrink-0" />
               <span className="text-[#464555] font-medium text-xs hidden sm:inline">დალაგება:</span>
               <select
@@ -799,6 +835,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
               </select>
+              </div>
             </div>
           </div>
 
@@ -924,7 +961,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                             alt={c.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
-                          <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                          <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 pr-11">
                             <span className="px-2.5 py-1 rounded-full bg-[#006C49] text-white text-[11px] font-semibold shadow-sm">
                               {c.badge || c.category}
                             </span>
@@ -934,6 +971,23 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                               </span>
                             )}
                           </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleWishlistCourse(c, currentUser);
+                            }}
+                            title={wishlistIds.has(String(c.id).toLowerCase()) ? 'სურვილების სიიდან ამოშლა' : 'სურვილების სიაში შენახვა'}
+                            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-white shadow-sm flex items-center justify-center transition-transform hover:scale-110 cursor-pointer"
+                          >
+                            <Heart
+                              className={`w-4 h-4 transition-colors ${
+                                wishlistIds.has(String(c.id).toLowerCase())
+                                  ? 'fill-rose-500 text-rose-500'
+                                  : 'text-[#464555]'
+                              }`}
+                            />
+                          </button>
                           <div className="absolute bottom-3 right-3 bg-white/95 px-2 py-1 rounded-lg text-[#131B2E] text-[11px] flex items-center gap-1 font-semibold shadow-xs">
                             <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                             <span>{c.rating} ({c.reviews})</span>

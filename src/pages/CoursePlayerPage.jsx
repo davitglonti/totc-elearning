@@ -41,6 +41,8 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const [completedLessonIds, setCompletedLessonIds] = useState(new Set());
   const [justFinishedLesson, setJustFinishedLesson] = useState(null);
   const [successNotice, setSuccessNotice] = useState('');
+  const [lessonChapters, setLessonChapters] = useState([]);
+  const [generatingChapters, setGeneratingChapters] = useState(false);
 
   // Course Completion & Certificate State
   const [showCompletionCelebration, setShowCompletionCelebration] = useState(false);
@@ -1340,6 +1342,76 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     setIsPlaying(true);
   };
 
+  useEffect(() => {
+    const lessonId = activeLesson?.id;
+    setCurrentVideoTime(Number(activeLesson?.lastWatchedPositionSeconds || 0));
+    if (!lessonId || !activeLesson?.videoUrl || !isGuid(lessonId) || !api.auth.getToken()) {
+      setLessonChapters([]);
+      return;
+    }
+    let mounted = true;
+    api.ai
+      .getLessonAnalysis(lessonId)
+      .then((res) => {
+        if (mounted) {
+          setLessonChapters(Array.isArray(res?.keyTimestamps) ? res.keyTimestamps : []);
+        }
+      })
+      .catch(() => {
+        if (mounted) setLessonChapters([]);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, [activeLesson?.id, activeLesson?.videoUrl]);
+
+  const handleGenerateChapters = async () => {
+    const lessonId = activeLesson?.id;
+    if (!lessonId || !isGuid(lessonId) || generatingChapters) return;
+    if (!hasAiAccess) {
+      setActiveTab('ai');
+      return;
+    }
+    setGeneratingChapters(true);
+    try {
+      const res = await api.ai.analyzeLessonVideo(lessonId);
+      setLessonChapters(Array.isArray(res?.keyTimestamps) ? res.keyTimestamps : []);
+    } catch {
+      setActiveTab('ai');
+    } finally {
+      setGeneratingChapters(false);
+    }
+  };
+
+  const handleQuickBookmark = async (customText = '') => {
+    const lessonId = activeLesson?.id;
+    const secs = Math.max(0, Math.floor(currentVideoTime || 0));
+    const tsLabel = formatSeconds(secs);
+    const noteText = (customText || '').trim() || `📌 სწრაფი ჩანიშვნა (${tsLabel}-ზე)`;
+
+    if (isGuid(lessonId) && api.auth.getToken()) {
+      const saved = await api.learning.addLessonNote(lessonId, secs, noteText);
+      setNotesList((prev) => [mapNoteDto(saved), ...prev]);
+    } else {
+      const localNote = {
+        id: Date.now(),
+        timestamp: tsLabel,
+        seconds: secs,
+        text: noteText,
+      };
+      setNotesList((prev) => {
+        const next = [localNote, ...prev];
+        if (lessonId) {
+          try {
+            localStorage.setItem(`totc_lesson_notes_${lessonId}`, JSON.stringify(next));
+          } catch {}
+        }
+        return next;
+      });
+    }
+    return true;
+  };
+
   const formatSeconds = (sec) => {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
@@ -2325,6 +2397,12 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
           liveRatingsByLesson={liveRatingsByLesson}
           handleLessonSwitch={handleLessonSwitch}
           isExamFocusActive={isExamFocusActive}
+          lessonChapters={lessonChapters}
+          generatingChapters={generatingChapters}
+          onGenerateChapters={handleGenerateChapters}
+          currentVideoTime={currentVideoTime}
+          onSeekToTime={handleSeekToTime}
+          onQuickBookmark={handleQuickBookmark}
         />
 
       </div>

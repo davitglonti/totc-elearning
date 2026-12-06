@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import {
   Lock, Award, CheckCircle, HelpCircle, Code, Play, Search,
-  ChevronDown, ChevronUp, BookOpen, Check, Upload, Star
+  ChevronDown, ChevronUp, BookOpen, Check, Upload, Star,
+  BookmarkPlus, Sparkles, Clock, Loader2
 } from 'lucide-react';
 import { getLiveLessonRating } from '../../hooks/useLessonRatingsLive';
 
@@ -18,10 +19,40 @@ export function PlayerCurriculumSidebar({
   liveRatingsByLesson = {},
   handleLessonSwitch,
   isExamFocusActive = false,
+  lessonChapters = [],
+  generatingChapters = false,
+  onGenerateChapters,
+  currentVideoTime = 0,
+  onSeekToTime,
+  onQuickBookmark,
 }) {
   const [syllabusQuery, setSyllabusQuery] = useState('');
   const [filterMode, setFilterMode] = useState('all'); // 'all' | 'incomplete'
   const [collapsedSections, setCollapsedSections] = useState({});
+  const [quickNoteText, setQuickNoteText] = useState('');
+  const [savingQuickNote, setSavingQuickNote] = useState(false);
+  const [quickNoteSaved, setQuickNoteSaved] = useState(false);
+
+  const formatTimestampClock = (secs) => {
+    const t = Math.max(0, Math.floor(Number(secs || 0)));
+    const m = Math.floor(t / 60);
+    const s = t % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  };
+
+  const handleQuickSaveSubmit = async (e) => {
+    e.preventDefault();
+    if (!onQuickBookmark || savingQuickNote) return;
+    setSavingQuickNote(true);
+    try {
+      await onQuickBookmark(quickNoteText);
+      setQuickNoteText('');
+      setQuickNoteSaved(true);
+      setTimeout(() => setQuickNoteSaved(false), 2200);
+    } finally {
+      setSavingQuickNote(false);
+    }
+  };
 
   const completedCount = allLessons.filter(l => completedLessonIds.has(l.id)).length;
   const incompleteCount = Math.max(0, allLessons.length - completedCount);
@@ -278,6 +309,118 @@ export function PlayerCurriculumSidebar({
           )}
         </div>
       </div>
+
+      {/* Quick Bookmark at Current Video Timestamp */}
+      {!isExamFocusActive && activeLesson?.videoUrl && onQuickBookmark && (
+        <form
+          onSubmit={handleQuickSaveSubmit}
+          className="w-full bg-white rounded-2xl shadow-sm p-4 border border-[#E2E8F0] space-y-2.5"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#131B2E] flex items-center gap-1.5">
+              <BookmarkPlus className="w-4 h-4 text-[#3525CD]" />
+              <span>სწრაფი ჩანიშვნა</span>
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[#3525CD] font-mono text-[11px] font-bold">
+              {formatTimestampClock(currentVideoTime)}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              value={quickNoteText}
+              onChange={(e) => setQuickNoteText(e.target.value)}
+              placeholder="კომენტარი ამ წამზე (არასავალდებულო)..."
+              className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#FAF8FF] border border-[#E2E8F0] focus:border-[#4F46E5] focus:bg-white text-xs text-[#131B2E] outline-none transition-colors"
+            />
+            <button
+              type="submit"
+              disabled={savingQuickNote}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer disabled:opacity-50 ${
+                quickNoteSaved
+                  ? 'bg-[#006C49] text-white'
+                  : 'bg-[#3525CD] hover:bg-[#4F46E5] text-white'
+              }`}
+            >
+              {savingQuickNote ? '...' : quickNoteSaved ? '✓ შენახულია' : 'ჩანიშვნა'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Clickable AI Video Chapters */}
+      {!isExamFocusActive && activeLesson?.videoUrl && (
+        <div className="w-full bg-white rounded-2xl shadow-sm p-4 border border-[#E2E8F0] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#131B2E] flex items-center gap-1.5">
+              <Clock className="w-4 h-4 text-[#3525CD]" />
+              <span>ვიდეოს თავები (AI Chapters)</span>
+            </span>
+            {lessonChapters.length > 0 && (
+              <span className="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#3525CD] text-[10px] font-extrabold">
+                {lessonChapters.length}
+              </span>
+            )}
+          </div>
+
+          {lessonChapters.length > 0 ? (
+            <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+              {lessonChapters.map((ch, idx) => {
+                const nextSec = lessonChapters[idx + 1]?.seconds ?? Infinity;
+                const isCurrent =
+                  currentVideoTime >= Number(ch.seconds || 0) &&
+                  currentVideoTime < Number(nextSec);
+
+                return (
+                  <button
+                    key={`${ch.seconds}-${idx}`}
+                    type="button"
+                    onClick={() => onSeekToTime && onSeekToTime(Number(ch.seconds || 0))}
+                    className={`w-full text-left px-3 py-2 rounded-xl border transition-all flex items-center gap-2.5 cursor-pointer ${
+                      isCurrent
+                        ? 'bg-[#EEF2FF] border-[#3525CD]/40 text-[#3525CD] shadow-2xs'
+                        : 'bg-[#FAF8FF] hover:bg-white border-[#E2E8F0] text-[#131B2E]'
+                    }`}
+                  >
+                    <span
+                      className={`px-2 py-0.5 rounded-md font-mono text-[10px] font-bold shrink-0 inline-flex items-center gap-1 ${
+                        isCurrent
+                          ? 'bg-[#3525CD] text-white'
+                          : 'bg-white border border-[#E2E8F0] text-[#464555]'
+                      }`}
+                    >
+                      <Play className="w-2.5 h-2.5 fill-current" />
+                      {ch.timestamp || formatTimestampClock(ch.seconds)}
+                    </span>
+                    <span className="text-xs font-semibold truncate flex-1">
+                      {ch.title || ch.note || `თავი ${idx + 1}`}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="p-3 rounded-xl bg-[#FAF8FF] border border-[#E2E8F0] flex items-center justify-between gap-2">
+              <span className="text-[11px] text-[#464555] leading-snug">
+                გამოყავით ვიდეოს მთავარი მომენტები 1 კლიკით
+              </span>
+              <button
+                type="button"
+                onClick={onGenerateChapters}
+                disabled={generatingChapters}
+                className="px-3 py-1.5 rounded-lg bg-[#EEF2FF] hover:bg-[#3525CD] text-[#3525CD] hover:text-white text-[11px] font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                {generatingChapters ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3 h-3" />
+                )}
+                <span>{generatingChapters ? 'მუშავდება...' : 'თავების შექმნა'}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </aside>
   );
 }

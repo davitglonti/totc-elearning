@@ -2,10 +2,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import {
   Star, Play, CheckCircle, Clock, BookOpen, Award, ShieldCheck,
   ArrowRight, User, Sparkles, Lock, Unlock, ChevronDown,
-  ArrowLeft, Edit3, Zap, Share2, Check
+  ArrowLeft, Edit3, Zap, Share2, Check, Heart
 } from 'lucide-react';
 import { api, resolveBackendUrl } from '../services/api';
 import { useLessonRatingsLive, getLiveLessonRating, isGuidValue } from '../hooks/useLessonRatingsLive';
+import { isCourseWishlisted, toggleWishlistCourse, subscribeWishlistChanges } from '../utils/wishlist';
 
 const LEVEL_LABELS_KA = {
   Beginner: 'დამწყები',
@@ -48,6 +49,15 @@ export default function CourseDetailPage({
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [startingCourse, setStartingCourse] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [isWishlisted, setIsWishlisted] = useState(() => isCourseWishlisted(course?.id || course?.courseId, currentUser));
+
+  useEffect(() => {
+    const cid = courseData?.id || course?.id || course?.courseId;
+    setIsWishlisted(isCourseWishlisted(cid, currentUser));
+    return subscribeWishlistChanges(() => {
+      setIsWishlisted(isCourseWishlisted(cid, currentUser));
+    });
+  }, [courseData?.id, course?.id, course?.courseId, currentUser?.id, currentUser?.email]);
   const [expandedSections, setExpandedSections] = useState({});
 
   const defaultFallback = {
@@ -359,23 +369,38 @@ export default function CourseDetailPage({
                   )}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleShareCourse}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] text-[11px] font-semibold text-[#464555] hover:text-[#3525CD] hover:border-[#4F46E5]/40 transition-colors cursor-pointer"
-                >
-                  {copiedShare ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                      <span className="text-emerald-700">ბმული დაკოპირდა</span>
-                    </>
-                  ) : (
-                    <>
-                      <Share2 className="w-3.5 h-3.5" />
-                      <span>გაზიარება</span>
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleWishlistCourse(courseData, currentUser)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold transition-colors cursor-pointer ${
+                      isWishlisted
+                        ? 'bg-rose-50 border-rose-300 text-rose-600'
+                        : 'bg-white border-[#E2E8F0] text-[#464555] hover:text-rose-600 hover:border-rose-300'
+                    }`}
+                  >
+                    <Heart className={`w-3.5 h-3.5 ${isWishlisted ? 'fill-rose-500 text-rose-500' : ''}`} />
+                    <span>{isWishlisted ? 'შენახულია' : 'შენახვა'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleShareCourse}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] text-[11px] font-semibold text-[#464555] hover:text-[#3525CD] hover:border-[#4F46E5]/40 transition-colors cursor-pointer"
+                  >
+                    {copiedShare ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <span className="text-emerald-700">ბმული დაკოპირდა</span>
+                      </>
+                    ) : (
+                      <>
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>გაზიარება</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
 
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#131B2E] leading-tight">
