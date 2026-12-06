@@ -109,9 +109,7 @@ export default function Navbar({
     navLinks = [
       { name: 'კურსები', id: 'courses' },
       ...(currentUser ? [{ name: 'ჩემი სწავლა', id: 'dashboard' }] : []),
-      ...(!currentUser?.hasActiveOrganizationAccess && !currentUser?.isSubscribed
-        ? [{ name: 'გამოწერა', id: 'membership' }]
-        : []),
+      { name: 'გამოწერა', id: 'membership' },
       { name: 'ბლოგი', id: 'blog' },
     ];
   }
