@@ -4,7 +4,7 @@ import {
   Search, Filter, Sparkles, TrendingUp, AlertCircle, Compass,
   Trophy, GraduationCap, Printer, Copy, CheckCheck, X,
   Receipt, ShieldCheck, FileDown, CheckSquare, XCircle, Settings,
-  Bot, Gift, Flame, Video
+  Bot, Gift, Flame, Video, Target, Lock
 } from 'lucide-react';
 import { api, getCertificateDownloadUrl, resolveBackendUrl, resolveAuthorizedMediaUrl } from '../services/api';
 
@@ -335,6 +335,13 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                   <span className="font-extrabold">
                     {watchStats.mostWatchedCourseTitle || watchStats.MostWatchedCourseTitle || watchStats.mostActiveCourseTitle || watchStats.MostActiveCourseTitle}
                   </span>
+                </div>
+              )}
+
+              {Number(watchStats?.currentStreakDays ?? watchStats?.CurrentStreakDays ?? 0) > 0 && (
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-extrabold tracking-wide border border-amber-200 shadow-2xs">
+                  <Flame className="w-3.5 h-3.5 text-orange-500 fill-orange-400 shrink-0" />
+                  <span>{watchStats.currentStreakDays ?? watchStats.CurrentStreakDays}-დღიანი სტრიქი</span>
                 </div>
               )}
             </div>
@@ -1374,6 +1381,109 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
 
           {/* Right Column: Stitch Student Sidebar Widgets */}
           <div className="lg:col-span-4 space-y-6">
+            {/* Daily Study Streak Card (Real Backend Telemetry) */}
+            {(() => {
+              const currentStreak = Number(watchStats?.currentStreakDays ?? watchStats?.CurrentStreakDays ?? 0);
+              const longestStreak = Number(watchStats?.longestStreakDays ?? watchStats?.LongestStreakDays ?? 0);
+              const studiedToday = Boolean(watchStats?.studiedToday ?? watchStats?.StudiedToday);
+              const activeStudyDays = Number(watchStats?.activeStudyDaysCount ?? watchStats?.ActiveStudyDaysCount ?? 0);
+              const defaultStreakDays = ['ორშ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ', 'კვი'].map((label, idx) => ({
+                dayLabel: label,
+                watchedSeconds: 0,
+                isToday: false,
+                idx,
+              }));
+              const rawWeekDays = watchStats?.weeklyBreakdown ?? watchStats?.WeeklyBreakdown;
+              const streakDays = Array.isArray(rawWeekDays) && rawWeekDays.length === 7 ? rawWeekDays : defaultStreakDays;
+
+              return (
+                <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm space-y-4 relative overflow-hidden">
+                  <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-orange-400/10 blur-2xl pointer-events-none" />
+
+                  <div className="flex items-center justify-between gap-3 relative z-10">
+                    <div className="flex items-center gap-3">
+                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm ${
+                        currentStreak > 0
+                          ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white'
+                          : 'bg-[#F2F3FF] text-[#4F46E5]'
+                      }`}>
+                        <Flame className={`w-5 h-5 ${currentStreak > 0 ? 'fill-white/90' : ''}`} />
+                      </div>
+                      <div>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#777587] block">
+                          სწავლის სტრიქი
+                        </span>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-xl font-extrabold text-[#131B2E]">
+                            {currentStreak} დღე
+                          </span>
+                          {longestStreak > 0 && (
+                            <span className="text-[11px] font-semibold text-[#777587]">
+                              • რეკორდი {longestStreak}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <span className="px-2.5 py-1 rounded-full bg-[#F2F3FF] text-[#3525CD] text-[10px] font-bold whitespace-nowrap">
+                      {activeStudyDays} დღე სულ
+                    </span>
+                  </div>
+
+                  {/* 7-Day Activity Dots (Mon–Sun) */}
+                  <div className="grid grid-cols-7 gap-1.5 relative z-10">
+                    {streakDays.map((d, idx) => {
+                      const sec = Number(d.watchedSeconds ?? d.WatchedSeconds ?? 0);
+                      const label = d.dayLabel ?? d.DayLabel ?? ['ორშ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ', 'კვი'][idx];
+                      const isToday = Boolean(d.isToday ?? d.IsToday);
+                      const active = sec > 0;
+                      return (
+                        <div
+                          key={label + idx}
+                          title={`${label}: ${formatWatchedTime(sec)}`}
+                          className="flex flex-col items-center gap-1"
+                        >
+                          <div
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all border ${
+                              active
+                                ? 'bg-gradient-to-br from-amber-400 to-orange-500 border-orange-400 text-white shadow-xs'
+                                : isToday
+                                ? 'bg-amber-50 border-dashed border-amber-400 text-amber-600'
+                                : 'bg-[#FAF8FF] border-[#E2E8F0] text-[#94A3B8]'
+                            }`}
+                          >
+                            {active ? (
+                              <Flame className="w-4 h-4 fill-white" />
+                            ) : (
+                              <span className="w-1.5 h-1.5 rounded-full bg-current opacity-50" />
+                            )}
+                          </div>
+                          <span className={`text-[10px] font-semibold ${isToday ? 'text-orange-600 font-bold' : 'text-[#464555]'}`}>
+                            {label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div className={`px-3 py-2 rounded-xl text-[11px] font-semibold relative z-10 ${
+                    studiedToday
+                      ? 'bg-emerald-50 text-[#006C49] border border-emerald-200/80'
+                      : currentStreak > 0
+                      ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
+                      : 'bg-[#F2F3FF] text-[#464555] border border-[#E2E8F0]'
+                  }`}>
+                    {studiedToday
+                      ? '✅ დღევანდელი სწავლა ჩათვლილია — განაგრძე ამ ტემპში!'
+                      : currentStreak > 0
+                      ? '⏳ ისწავლე დღესაც, რომ სტრიქი არ გაწყდეს!'
+                      : '🚀 ნახე ლექცია დღეს და დაიწყე სწავლის სტრიქი!'}
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* Weekly Study Goal Chart (Real Backend Per-Day Telemetry) */}
             {(() => {
               const goalMinutes = Number(
@@ -1474,6 +1584,115 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                         ? 'მიზანი შესრულებულია! 🎉'
                         : `დარჩენილია ${formatWatchedTime(remainingSec)}`}
                     </span>
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Gamification Achievement Badges Card */}
+            {(() => {
+              const badgeVisualMap = {
+                first_step: { icon: Play, activeBg: 'bg-indigo-100 text-[#3525CD]', ring: 'border-indigo-200 bg-gradient-to-br from-indigo-50/70 to-white' },
+                streak_3: { icon: Flame, activeBg: 'bg-orange-100 text-orange-600', ring: 'border-orange-200 bg-gradient-to-br from-orange-50/70 to-white' },
+                streak_7: { icon: Trophy, activeBg: 'bg-amber-100 text-amber-700', ring: 'border-amber-200 bg-gradient-to-br from-amber-50/70 to-white' },
+                weekly_goal: { icon: Target, activeBg: 'bg-emerald-100 text-[#006C49]', ring: 'border-emerald-200 bg-gradient-to-br from-emerald-50/70 to-white' },
+                quiz_master: { icon: Sparkles, activeBg: 'bg-purple-100 text-purple-700', ring: 'border-purple-200 bg-gradient-to-br from-purple-50/70 to-white' },
+                certified_pro: { icon: Award, activeBg: 'bg-teal-100 text-totc-teal', ring: 'border-teal-200 bg-gradient-to-br from-teal-50/70 to-white' },
+              };
+
+              const rawAchievements = watchStats?.achievements ?? watchStats?.Achievements;
+              const badgeList = Array.isArray(rawAchievements) && rawAchievements.length > 0
+                ? rawAchievements
+                : [
+                    { key: 'first_step', title: 'პირველი ნაბიჯი', description: 'დაიწყეთ სწავლა ან დაასრულეთ პირველი ლექცია', unlocked: totalCompletedLessons >= 1, progressCurrent: totalCompletedLessons >= 1 ? 1 : 0, progressTarget: 1, progressPercent: totalCompletedLessons >= 1 ? 100 : 0 },
+                    { key: 'streak_3', title: '3-დღიანი სტრიქი', description: 'ისწავლეთ ზედიზედ მინიმუმ 3 დღე', unlocked: false, progressCurrent: 0, progressTarget: 3, progressPercent: 0 },
+                    { key: 'streak_7', title: 'კვირის რიტმი', description: 'შეინარჩუნეთ სწავლის სტრიქი 7 დღე', unlocked: false, progressCurrent: 0, progressTarget: 7, progressPercent: 0 },
+                    { key: 'weekly_goal', title: 'კვირის მიზანი', description: 'შეასრულეთ მიმდინარე კვირის სასწავლო მიზანი', unlocked: false, progressCurrent: 0, progressTarget: 100, progressPercent: 0 },
+                    { key: 'quiz_master', title: 'ქვიზების ოსტატი', description: 'წარმატებით ჩააბარეთ 3 განსხვავებული ქვიზი', unlocked: false, progressCurrent: 0, progressTarget: 3, progressPercent: 0 },
+                    { key: 'certified_pro', title: 'სერტიფიცირებული', description: 'მოიპოვეთ პირველი ოფიციალური სერტიფიკატი', unlocked: (certificates.length || completedCount) >= 1, progressCurrent: (certificates.length || completedCount) >= 1 ? 1 : 0, progressTarget: 1, progressPercent: (certificates.length || completedCount) >= 1 ? 100 : 0 },
+                  ];
+
+              const unlockedCount = badgeList.filter((b) => Boolean(b.unlocked ?? b.Unlocked)).length;
+
+              return (
+                <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
+                      <span className="text-sm font-bold text-[#131B2E]">მიღწევების ბეჯები</span>
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+                      {unlockedCount} / {badgeList.length}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {badgeList.map((badge) => {
+                      const key = badge.key ?? badge.Key;
+                      const title = badge.title ?? badge.Title;
+                      const desc = badge.description ?? badge.Description;
+                      const unlocked = Boolean(badge.unlocked ?? badge.Unlocked);
+                      const pCur = Number(badge.progressCurrent ?? badge.ProgressCurrent ?? 0);
+                      const pTgt = Math.max(1, Number(badge.progressTarget ?? badge.ProgressTarget ?? 1));
+                      const pPct = Number(badge.progressPercent ?? badge.ProgressPercent ?? 0);
+                      const visual = badgeVisualMap[key] || badgeVisualMap.first_step;
+                      const BadgeIcon = visual.icon;
+
+                      return (
+                        <div
+                          key={key}
+                          title={desc}
+                          className={`rounded-xl p-3 border transition-all flex flex-col justify-between gap-2 ${
+                            unlocked
+                              ? `${visual.ring} shadow-2xs`
+                              : 'border-[#E2E8F0] bg-[#FAF8FF]/80 opacity-80'
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                              unlocked ? visual.activeBg : 'bg-slate-200/70 text-slate-400'
+                            }`}>
+                              <BadgeIcon className="w-4 h-4" />
+                            </div>
+                            {unlocked ? (
+                              <span className="w-5 h-5 rounded-full bg-[#006C49] text-white flex items-center justify-center shrink-0">
+                                <CheckCircle className="w-3 h-3" />
+                              </span>
+                            ) : (
+                              <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                            )}
+                          </div>
+
+                          <div>
+                            <p className={`text-xs font-bold leading-snug ${unlocked ? 'text-[#131B2E]' : 'text-[#464555]'}`}>
+                              {title}
+                            </p>
+                            <p className="text-[10px] text-[#777587] mt-0.5 line-clamp-2 leading-snug">
+                              {desc}
+                            </p>
+                          </div>
+
+                          {!unlocked ? (
+                            <div className="space-y-1 pt-0.5">
+                              <div className="flex items-center justify-between text-[9px] font-bold text-[#777587]">
+                                <span>პროგრესი</span>
+                                <span>{pCur}/{pTgt}</span>
+                              </div>
+                              <div className="w-full h-1 bg-slate-200 rounded-full overflow-hidden">
+                                <div
+                                  className="h-full bg-[#4F46E5] rounded-full transition-all"
+                                  style={{ width: `${Math.min(100, Math.max(0, pPct))}%` }}
+                                />
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#006C49]">
+                              მიღწეულია ✓
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               );

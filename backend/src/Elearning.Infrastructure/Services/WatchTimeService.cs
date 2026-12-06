@@ -657,6 +657,142 @@ public class WatchTimeService : IWatchTimeService
             : 0;
         var weeklyRemainingSeconds = Math.Max(0, weeklyGoalSeconds - weeklyWatchSeconds);
 
+        // Compute daily study streak (consecutive calendar days with validated watch time or completed lessons/quizzes)
+        var allDailyLogs = await _context.UserDailyWatchTimes
+            .AsNoTracking()
+            .Where(d => d.UserId == userId && d.WatchedSeconds > 0)
+            .Select(d => d.DateKey)
+            .ToListAsync();
+
+        var studyDates = new SortedSet<DateTime>();
+        foreach (var dateKey in allDailyLogs)
+        {
+            if (DateTime.TryParseExact(dateKey, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
+            {
+                studyDates.Add(parsedDate.Date);
+            }
+        }
+        foreach (var r in records.Where(r => r.WatchedSeconds > 0))
+        {
+            studyDates.Add(EnsureUtc(r.CreatedAt).AddMinutes(offsetMinutes).Date);
+        }
+
+        var passedQuizzesCount = await _context.QuizAttempts
+            .AsNoTracking()
+            .Where(qa => qa.UserId == userId && qa.Passed)
+            .Select(qa => qa.QuizId)
+            .Distinct()
+            .CountAsync();
+
+        var certificatesCount = await _context.Certificates
+            .AsNoTracking()
+            .CountAsync(cert => cert.UserId == userId);
+
+        var studiedToday = studyDates.Contains(localToday);
+        var currentStreakDays = 0;
+        var streakAnchor = studiedToday
+            ? localToday
+            : (studyDates.Contains(localToday.AddDays(-1)) ? localToday.AddDays(-1) : (DateTime?)null);
+
+        if (streakAnchor.HasValue)
+        {
+            var cursor = streakAnchor.Value;
+            while (studyDates.Contains(cursor))
+            {
+                currentStreakDays++;
+                cursor = cursor.AddDays(-1);
+            }
+        }
+
+        var longestStreakDays = 0;
+        var runningStreak = 0;
+        DateTime? prevDate = null;
+        foreach (var d in studyDates)
+        {
+            runningStreak = prevDate.HasValue && (d - prevDate.Value).Days == 1
+                ? runningStreak + 1
+                : 1;
+            if (runningStreak > longestStreakDays)
+            {
+                longestStreakDays = runningStreak;
+            }
+            prevDate = d;
+        }
+
+        var totalCompletedLessonsCount = userCompletedLessonIds.Count;
+        var bestStreakMetric = Math.Max(currentStreakDays, longestStreakDays);
+
+        static StudentAchievementBadgeDto BuildAchievement(
+            string key,
+            string title,
+            string description,
+            string category,
+            int current,
+            int target,
+            bool? unlockedOverride = null)
+        {
+            var safeTarget = Math.Max(1, target);
+            var clamped = Math.Min(safeTarget, Math.Max(0, current));
+            var unlocked = unlockedOverride ?? (current >= safeTarget);
+            return new StudentAchievementBadgeDto
+            {
+                Key = key,
+                Title = title,
+                Description = description,
+                Category = category,
+                Unlocked = unlocked,
+                ProgressCurrent = unlocked ? safeTarget : clamped,
+                ProgressTarget = safeTarget,
+                ProgressPercent = unlocked ? 100 : (int)Math.Round((double)clamped / safeTarget * 100.0)
+            };
+        }
+
+        var achievements = new List<StudentAchievementBadgeDto>
+        {
+            BuildAchievement(
+                "first_step",
+                "პირველი ნაბიჯი",
+                "დაიწყეთ სწავლა ან დაასრულეთ პირველი ლექცია",
+                "onboarding",
+                totalSeconds >= 60 || totalCompletedLessonsCount >= 1 ? 1 : 0,
+                1),
+            BuildAchievement(
+                "streak_3",
+                "3-დღიანი სტრიქი",
+                "ისწავლეთ ზედიზედ მინიმუმ 3 დღე",
+                "streak",
+                bestStreakMetric,
+                3),
+            BuildAchievement(
+                "streak_7",
+                "კვირის რიტმი",
+                "შეინარჩუნეთ სწავლის სტრიქი 7 დღე",
+                "streak",
+                bestStreakMetric,
+                7),
+            BuildAchievement(
+                "weekly_goal",
+                "კვირის მიზანი",
+                "შეასრულეთ მიმდინარე კვირის სასწავლო მიზანი",
+                "goal",
+                weeklyProgressPercent,
+                100),
+            BuildAchievement(
+                "quiz_master",
+                "ქვიზების ოსტატი",
+                "წარმატებით ჩააბარეთ 3 განსხვავებული ქვიზი",
+                "mastery",
+                passedQuizzesCount,
+                3),
+            BuildAchievement(
+                "certified_pro",
+                "სერტიფიცირებული",
+                "მოიპოვეთ პირველი ოფიციალური სერტიფიკატი",
+                "certificate",
+                certificatesCount,
+                1)
+        };
+
         return new StudentWatchStatsDto
         {
             TotalWatchSeconds = totalSeconds,
@@ -671,7 +807,12 @@ public class WatchTimeService : IWatchTimeService
             WeeklyRemainingSeconds = weeklyRemainingSeconds,
             WeekStartDate = weekDateKeys[0],
             WeekEndDate = weekDateKeys[6],
-            WeeklyBreakdown = weeklyBreakdown
+            WeeklyBreakdown = weeklyBreakdown,
+            CurrentStreakDays = currentStreakDays,
+            LongestStreakDays = longestStreakDays,
+            StudiedToday = studiedToday,
+            ActiveStudyDaysCount = studyDates.Count,
+            Achievements = achievements
         };
     }
 

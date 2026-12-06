@@ -50,6 +50,25 @@ public class StudentWatchStatsDto
     public string WeekStartDate { get; set; } = string.Empty;
     public string WeekEndDate { get; set; } = string.Empty;
     public List<DailyWatchStatDto> WeeklyBreakdown { get; set; } = new();
+
+    // Daily Study Streak & Gamification Achievements
+    public int CurrentStreakDays { get; set; }
+    public int LongestStreakDays { get; set; }
+    public bool StudiedToday { get; set; }
+    public int ActiveStudyDaysCount { get; set; }
+    public List<StudentAchievementBadgeDto> Achievements { get; set; } = new();
+}
+
+public class StudentAchievementBadgeDto
+{
+    public string Key { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
+    public bool Unlocked { get; set; }
+    public int ProgressCurrent { get; set; }
+    public int ProgressTarget { get; set; }
+    public int ProgressPercent { get; set; }
 }
 
 public class DailyWatchStatDto
