@@ -204,7 +204,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] truncate">
-                  სეთინგები
+                  {fullName || email || 'ჩემი ანგარიში'}
                 </h1>
                 {currentUser?.hasActiveOrganizationAccess && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">
@@ -214,7 +214,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                 )}
               </div>
               <p className="text-xs sm:text-sm text-[#464555] truncate mt-0.5">
-                {fullName || email} • მიზანი: <strong className="text-[#006C49]">{Number(weeklyGoalHours).toFixed(1)} სთ/კვირა</strong>
+                {email ? `${email} • ` : ''}მიზანი: <strong className="text-[#006C49]">{Number(weeklyGoalHours).toFixed(1)} სთ/კვირა</strong>
               </p>
             </div>
           </div>
