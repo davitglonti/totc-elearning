@@ -73,6 +73,128 @@ export default function BunnyPlayer({
   const [aiChatTimestamp, setAiChatTimestamp] = useState(0);
   const [wmIndex, setWmIndex] = useState(() => Math.floor(Math.random() * 8));
 
+  // Single-device concurrent playback lock state
+  const playbackTabSessionIdRef = useRef(null);
+  if (!playbackTabSessionIdRef.current) {
+    try {
+      const storageKey = 'totc_playback_session_id';
+      let existing = window.sessionStorage.getItem(storageKey);
+      if (!existing) {
+        existing = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `tab-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        window.sessionStorage.setItem(storageKey, existing);
+      }
+      playbackTabSessionIdRef.current = existing;
+    } catch {
+      playbackTabSessionIdRef.current = `tab-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    }
+  }
+  const playbackMountIdRef = useRef(
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `mnt-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+  );
+  const hasAuthToken = Boolean(
+    typeof window !== 'undefined' && window.localStorage.getItem('totc_token')
+  );
+  const [playbackLockStatus, setPlaybackLockStatus] = useState(() =>
+    src && hasAuthToken ? 'checking' : 'allowed'
+  );
+  const [playbackBlockMessage, setPlaybackBlockMessage] = useState(
+    'ერთი მოწყობილობით უკვე ხდება ვიდეოს ყურება. ერთდროულად ყურება დაშვებულია მხოლოდ 1 მოწყობილობიდან.'
+  );
+  const [isRetryingLock, setIsRetryingLock] = useState(false);
+
+  const sendPlaybackHeartbeat = useCallback(async (forceTakeover = false) => {
+    if (!src || !window.localStorage.getItem('totc_token')) {
+      setPlaybackLockStatus('allowed');
+      return { allowed: true };
+    }
+    try {
+      const res = await api.learning.heartbeatPlaybackSession({
+        sessionId: playbackTabSessionIdRef.current,
+        mountId: playbackMountIdRef.current,
+        courseId: courseIdRef.current || null,
+        lessonId: lessonIdRef.current || null,
+        forceTakeover,
+      });
+      if (res && res.allowed === false) {
+        if (videoRef.current && !videoRef.current.paused) {
+          videoRef.current.pause();
+        }
+        setIsPlaying(false);
+        setPlaybackBlockMessage(
+          res.message || 'ერთი მოწყობილობით უკვე ხდება ვიდეოს ყურება. ერთდროულად ყურება დაშვებულია მხოლოდ 1 მოწყობილობიდან.'
+        );
+        setPlaybackLockStatus('blocked');
+        return res;
+      }
+      setPlaybackLockStatus('allowed');
+      return res || { allowed: true };
+    } catch {
+      // Fail-open on transient network errors so legitimate playback is not broken
+      setPlaybackLockStatus((prev) => (prev === 'checking' ? 'allowed' : prev));
+      return { allowed: true };
+    }
+  }, [src]);
+
+  useEffect(() => {
+    if (!src || !window.localStorage.getItem('totc_token')) {
+      setPlaybackLockStatus('allowed');
+      return undefined;
+    }
+
+    let cancelled = false;
+
+    (async () => {
+      setPlaybackLockStatus('checking');
+      await sendPlaybackHeartbeat(false);
+    })();
+
+    const releaseLease = () => {
+      if (!window.localStorage.getItem('totc_token')) return;
+      api.learning.releasePlaybackSession(
+        {
+          sessionId: playbackTabSessionIdRef.current,
+          mountId: playbackMountIdRef.current,
+        },
+        { keepalive: true }
+      ).catch(() => {});
+    };
+
+    window.addEventListener('pagehide', releaseLease);
+    window.addEventListener('beforeunload', releaseLease);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('pagehide', releaseLease);
+      window.removeEventListener('beforeunload', releaseLease);
+      releaseLease();
+    };
+  }, [src, sendPlaybackHeartbeat]);
+
+  useEffect(() => {
+    if (playbackLockStatus !== 'allowed' || !src || !window.localStorage.getItem('totc_token')) {
+      return undefined;
+    }
+
+    const intervalId = window.setInterval(() => {
+      sendPlaybackHeartbeat(false);
+    }, 8000);
+
+    return () => window.clearInterval(intervalId);
+  }, [playbackLockStatus, src, sendPlaybackHeartbeat]);
+
+  const handleRetryPlaybackLock = useCallback(async (forceTakeover = false) => {
+    setIsRetryingLock(true);
+    try {
+      await sendPlaybackHeartbeat(forceTakeover);
+    } finally {
+      setIsRetryingLock(false);
+    }
+  }, [sendPlaybackHeartbeat]);
+
   const watermarkPositions = [
     { top: '12%', left: '5%' },
     { top: '12%', right: '5%' },
@@ -601,6 +723,50 @@ export default function BunnyPlayer({
 
   const progressPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
   const bufferedPercent = duration > 0 ? (bufferedTime / duration) * 100 : 0;
+
+  // Concurrent playback guard: checking or blocked by another active device/tab
+  if (playbackLockStatus === 'checking') {
+    return (
+      <div className="relative w-full h-full bg-slate-950 rounded-2xl sm:rounded-[24px] overflow-hidden shadow-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center">
+        <Loader2 className="w-8 h-8 text-[#00CBB8] animate-spin mb-3" />
+        <p className="text-xs sm:text-sm text-slate-300 font-medium">მოწმდება აქტიური სესია...</p>
+      </div>
+    );
+  }
+
+  if (playbackLockStatus === 'blocked') {
+    return (
+      <div className="relative w-full h-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 rounded-2xl sm:rounded-[24px] overflow-hidden shadow-2xl border border-rose-500/30 flex flex-col items-center justify-center p-5 sm:p-8 text-center">
+        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center mb-3 sm:mb-4 shadow-lg">
+          <ShieldAlert className="w-6 h-6 sm:w-7 sm:h-7 text-rose-400" />
+        </div>
+        <h3 className="text-sm sm:text-lg font-extrabold text-white mb-1.5 sm:mb-2 max-w-md">
+          ერთი მოწყობილობით უკვე ხდება ყურება
+        </h3>
+        <p className="text-xs sm:text-sm text-slate-300 max-w-md leading-relaxed mb-4 sm:mb-5">
+          {playbackBlockMessage}
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <button
+            type="button"
+            disabled={isRetryingLock}
+            onClick={() => handleRetryPlaybackLock(false)}
+            className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer disabled:opacity-50"
+          >
+            {isRetryingLock ? 'მოწმდება...' : 'ხელახლა ცდა'}
+          </button>
+          <button
+            type="button"
+            disabled={isRetryingLock}
+            onClick={() => handleRetryPlaybackLock(true)}
+            className="px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-xs sm:text-sm font-semibold shadow-lg transition-all cursor-pointer disabled:opacity-50"
+          >
+            ამ მოწყობილობაზე გადმორთვა
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // Case 1: Official Bunny Stream Embed Iframe
   if (isBunnyIframe) {

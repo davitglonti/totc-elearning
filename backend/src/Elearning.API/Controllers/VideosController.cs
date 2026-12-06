@@ -14,10 +14,12 @@ namespace Elearning.API.Controllers;
 public class VideosController : BaseApiController
 {
     private readonly IVideoService _videoService;
+    private readonly IPlaybackSessionService _playbackSessionService;
 
-    public VideosController(IVideoService videoService)
+    public VideosController(IVideoService videoService, IPlaybackSessionService playbackSessionService)
     {
         _videoService = videoService;
+        _playbackSessionService = playbackSessionService;
     }
 
     /// <summary>
@@ -50,5 +52,38 @@ public class VideosController : BaseApiController
                 message = ex.Message
             });
         }
+    }
+
+    /// <summary>
+    /// Acquires or renews the single active video playback lease for the authenticated user.
+    /// Returns Allowed=false when another device or browser tab is already watching.
+    /// </summary>
+    [HttpPost("playback-session/heartbeat")]
+    [ProducesResponseType(typeof(PlaybackSessionResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public IActionResult HeartbeatPlaybackSession([FromBody] PlaybackHeartbeatRequest request)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (request == null) return BadRequest(new { message = "Invalid playback session request." });
+
+        var result = _playbackSessionService.Heartbeat(CurrentUserId.Value, request);
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Releases the active video playback lease when the player closes or unmounts.
+    /// </summary>
+    [HttpPost("playback-session/release")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public IActionResult ReleasePlaybackSession([FromBody] PlaybackReleaseRequest request)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+        if (request != null)
+        {
+            _playbackSessionService.Release(CurrentUserId.Value, request);
+        }
+
+        return NoContent();
     }
 }

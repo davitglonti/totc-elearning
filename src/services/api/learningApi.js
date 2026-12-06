@@ -80,6 +80,30 @@ export const learningApi = {
       }),
     });
   },
+
+  async heartbeatPlaybackSession({ sessionId, mountId = null, courseId = null, lessonId = null, forceTakeover = false } = {}) {
+    return request('/videos/playback-session/heartbeat', {
+      method: 'POST',
+      body: JSON.stringify({
+        sessionId,
+        mountId,
+        courseId,
+        lessonId,
+        forceTakeover,
+      }),
+    });
+  },
+
+  async releasePlaybackSession({ sessionId, mountId = null } = {}, options = {}) {
+    return request('/videos/playback-session/release', {
+      method: 'POST',
+      body: JSON.stringify({
+        sessionId,
+        mountId,
+      }),
+      ...options,
+    });
+  },
 };
 
 export const quizzesApi = {

@@ -110,6 +110,7 @@ if (isMigrateOnly)
 
 // 2. Register Application and Infrastructure Services
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<IPlaybackSessionService, PlaybackSessionService>();
 builder.Services.AddHttpClient("BunnyClient", client =>
 {
     client.Timeout = TimeSpan.FromMinutes(30);
