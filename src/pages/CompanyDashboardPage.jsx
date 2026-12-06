@@ -466,12 +466,17 @@ export default function CompanyDashboardPage({ currentUser, setActivePage, onLog
     );
   }
 
-  const seatPercent = org?.seatLimit > 0 ? Math.min(100, Math.round(((org.activeSeatsCount || 0) / org.seatLimit) * 100)) : 0;
+  const seatPercent = usagePercentage;
 
   return (
     <TotcPortalShell
       variant="b2b"
-      activeNavId="overview"
+      activeNavId={activeTab === 'billing' ? 'billing' : 'overview'}
+      onSelectNav={(navId) => {
+        if (navId === 'billing') setActiveTab('billing');
+        else if (navId === 'employees' || navId === 'overview') setActiveTab('members');
+        else if (navId === 'analytics') setActiveTab('audit-logs');
+      }}
       currentUser={currentUser}
       setActivePage={setActivePage}
       onLogout={onLogout}
@@ -485,7 +490,7 @@ export default function CompanyDashboardPage({ currentUser, setActivePage, onLog
             <span className="text-[#006C49]">{seatPercent}%</span>
           </div>
           <div className="text-xs font-bold text-[#131B2E]">
-            {org?.activeSeatsCount || 0}/{org?.seatLimit || 0} გამოყენებული
+            {usedSeats}/{seatLimit} გამოყენებული
           </div>
           <div className="w-full h-1.5 bg-[#E2E7FF] rounded-full overflow-hidden">
             <div className="bg-[#006C49] h-full rounded-full transition-all duration-500" style={{ width: `${seatPercent}%` }} />
