@@ -102,7 +102,7 @@ export default function BunnyPlayer({
     src && hasAuthToken ? 'checking' : 'allowed'
   );
   const [playbackBlockMessage, setPlaybackBlockMessage] = useState(
-    'ერთი მოწყობილობით უკვე ხდება ვიდეოს ყურება. ერთდროულად ყურება დაშვებულია მხოლოდ 1 მოწყობილობიდან.'
+    'ერთდროულად ვიდეოს ყურება დაშვებულია მხოლოდ 1 მოწყობილობიდან.'
   );
   const [isRetryingLock, setIsRetryingLock] = useState(false);
 
@@ -125,7 +125,7 @@ export default function BunnyPlayer({
         }
         setIsPlaying(false);
         setPlaybackBlockMessage(
-          res.message || 'ერთი მოწყობილობით უკვე ხდება ვიდეოს ყურება. ერთდროულად ყურება დაშვებულია მხოლოდ 1 მოწყობილობიდან.'
+          res.message || 'ერთდროულად ვიდეოს ყურება დაშვებულია მხოლოდ 1 მოწყობილობიდან.'
         );
         setPlaybackLockStatus('blocked');
         return res;

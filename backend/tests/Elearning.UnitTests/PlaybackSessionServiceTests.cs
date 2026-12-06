@@ -20,7 +20,7 @@ public class PlaybackSessionServiceTests
         var second = service.Heartbeat(userId, new PlaybackHeartbeatRequest("device-2", "mount-2"));
         Assert.False(second.Allowed);
         Assert.Equal("CONCURRENT_PLAYBACK", second.Code);
-        Assert.Contains("ერთი მოწყობილობით უკვე ხდება", second.Message);
+        Assert.Contains("მხოლოდ 1 მოწყობილობიდან", second.Message);
     }
 
     [Fact]

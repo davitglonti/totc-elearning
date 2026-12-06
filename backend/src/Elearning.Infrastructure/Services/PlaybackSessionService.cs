@@ -62,7 +62,7 @@ public class PlaybackSessionService : IPlaybackSessionService
                     return new PlaybackSessionResult(
                         Allowed: false,
                         Code: "CONCURRENT_PLAYBACK",
-                        Message: "ერთი მოწყობილობით უკვე ხდება ვიდეოს ყურება. ერთდროულად ყურება დაშვებულია მხოლოდ 1 მოწყობილობიდან.",
+                        Message: "ერთდროულად ვიდეოს ყურება დაშვებულია მხოლოდ 1 მოწყობილობიდან.",
                         HeartbeatIntervalSeconds: DefaultHeartbeatIntervalSeconds,
                         LeaseSeconds: DefaultLeaseSeconds);
                 }
