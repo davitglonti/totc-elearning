@@ -688,6 +688,10 @@ public class WatchTimeService : IWatchTimeService
             .AsNoTracking()
             .CountAsync(cert => cert.UserId == userId);
 
+        var lessonNotesCount = await _context.LessonNotes
+            .AsNoTracking()
+            .CountAsync(note => note.UserId == userId);
+
         var studiedToday = studyDates.Contains(localToday);
         var currentStreakDays = 0;
         var streakAnchor = studiedToday
@@ -721,12 +725,17 @@ public class WatchTimeService : IWatchTimeService
 
         var totalCompletedLessonsCount = userCompletedLessonIds.Count;
         var bestStreakMetric = Math.Max(currentStreakDays, longestStreakDays);
+        var watchedCoursesCount = courseGroups.Count;
+        var totalWatchMinutes = totalSeconds / 60;
 
         static StudentAchievementBadgeDto BuildAchievement(
             string key,
             string title,
             string description,
             string category,
+            int xpReward,
+            string actionKey,
+            string actionLabel,
             int current,
             int target,
             bool? unlockedOverride = null)
@@ -740,6 +749,9 @@ public class WatchTimeService : IWatchTimeService
                 Title = title,
                 Description = description,
                 Category = category,
+                XpReward = xpReward,
+                ActionKey = actionKey,
+                ActionLabel = actionLabel,
                 Unlocked = unlocked,
                 ProgressCurrent = unlocked ? safeTarget : clamped,
                 ProgressTarget = safeTarget,
@@ -754,6 +766,9 @@ public class WatchTimeService : IWatchTimeService
                 "პირველი ნაბიჯი",
                 "დაიწყეთ სწავლა ან დაასრულეთ პირველი ლექცია",
                 "onboarding",
+                50,
+                "continue-course",
+                "ლექციის გახსნა",
                 totalSeconds >= 60 || totalCompletedLessonsCount >= 1 ? 1 : 0,
                 1),
             BuildAchievement(
@@ -761,6 +776,9 @@ public class WatchTimeService : IWatchTimeService
                 "3-დღიანი სტრიქი",
                 "ისწავლეთ ზედიზედ მინიმუმ 3 დღე",
                 "streak",
+                75,
+                "continue-course",
+                "სწავლის გაგრძელება",
                 bestStreakMetric,
                 3),
             BuildAchievement(
@@ -768,6 +786,9 @@ public class WatchTimeService : IWatchTimeService
                 "კვირის რიტმი",
                 "შეინარჩუნეთ სწავლის სტრიქი 7 დღე",
                 "streak",
+                150,
+                "continue-course",
+                "რიტმის შენარჩუნება",
                 bestStreakMetric,
                 7),
             BuildAchievement(
@@ -775,23 +796,95 @@ public class WatchTimeService : IWatchTimeService
                 "კვირის მიზანი",
                 "შეასრულეთ მიმდინარე კვირის სასწავლო მიზანი",
                 "goal",
+                100,
+                "settings-goal",
+                "მიზნის ნახვა",
                 weeklyProgressPercent,
                 100),
+            BuildAchievement(
+                "watch_hours_5",
+                "5 საათი ცოდნაში",
+                "დააგროვეთ 5+ საათი ვიდეო-ლექციების ყურებაში",
+                "mastery",
+                120,
+                "continue-course",
+                "ყურების გაგრძელება",
+                totalWatchMinutes,
+                300),
+            BuildAchievement(
+                "lessons_10",
+                "10 ლექციის ეტაპი",
+                "წარმატებით დაასრულეთ მინიმუმ 10 ლექცია",
+                "mastery",
+                100,
+                "continue-course",
+                "შემდეგი ლექცია",
+                totalCompletedLessonsCount,
+                10),
             BuildAchievement(
                 "quiz_master",
                 "ქვიზების ოსტატი",
                 "წარმატებით ჩააბარეთ 3 განსხვავებული ქვიზი",
                 "mastery",
+                120,
+                "continue-course",
+                "ქვიზზე გადასვლა",
                 passedQuizzesCount,
+                3),
+            BuildAchievement(
+                "note_taker",
+                "კონსპექტების ავტორი",
+                "შეინახეთ მინიმუმ 3 სასწავლო ჩანიშვნა ლექციებში",
+                "mastery",
+                80,
+                "continue-course",
+                "ჩანიშვნის დამატება",
+                lessonNotesCount,
+                3),
+            BuildAchievement(
+                "multi_explorer",
+                "მრავალმხრივი მკვლევარი",
+                "ისწავლეთ მინიმუმ 3 განსხვავებულ კურსში",
+                "onboarding",
+                90,
+                "courses",
+                "კურსების ნახვა",
+                watchedCoursesCount,
                 3),
             BuildAchievement(
                 "certified_pro",
                 "სერტიფიცირებული",
                 "მოიპოვეთ პირველი ოფიციალური სერტიფიკატი",
                 "certificate",
+                200,
+                "certificates",
+                "სერტიფიკატები",
                 certificatesCount,
                 1)
         };
+
+        // Compute deterministic student XP & career-focused rank level
+        var unlockedBadgeXp = achievements.Where(a => a.Unlocked).Sum(a => a.XpReward);
+        var totalXp = totalWatchMinutes
+            + (totalCompletedLessonsCount * 25)
+            + (passedQuizzesCount * 40)
+            + (certificatesCount * 150)
+            + unlockedBadgeXp;
+
+        var levelTiers = new (int Level, int MinXp, int NextXp, string Title)[]
+        {
+            (1, 0, 200, "დამწყები მკვლევარი"),
+            (2, 200, 500, "აქტიური სტუდენტი"),
+            (3, 500, 1000, "პრაქტიკოსი"),
+            (4, 1000, 2000, "პროფესიონალი"),
+            (5, 2000, 4000, "სენიორ სპეციალისტი"),
+            (6, 4000, 4000, "TOTC ექსპერტი")
+        };
+
+        var currentTier = levelTiers.Last(t => totalXp >= t.MinXp);
+        var levelProgressPercent = currentTier.NextXp > currentTier.MinXp
+            ? Math.Min(100, (int)Math.Round((double)(totalXp - currentTier.MinXp) / (currentTier.NextXp - currentTier.MinXp) * 100.0))
+            : 100;
 
         return new StudentWatchStatsDto
         {
@@ -812,6 +905,12 @@ public class WatchTimeService : IWatchTimeService
             LongestStreakDays = longestStreakDays,
             StudiedToday = studiedToday,
             ActiveStudyDaysCount = studyDates.Count,
+            TotalXp = totalXp,
+            LevelNumber = currentTier.Level,
+            LevelTitle = currentTier.Title,
+            CurrentLevelMinXp = currentTier.MinXp,
+            NextLevelXp = currentTier.NextXp,
+            LevelProgressPercent = levelProgressPercent,
             Achievements = achievements
         };
     }

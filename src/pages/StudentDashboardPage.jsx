@@ -4,9 +4,10 @@ import {
   Search, Filter, Sparkles, TrendingUp, AlertCircle, Compass,
   Trophy, GraduationCap, Printer, Copy, CheckCheck, X,
   Receipt, ShieldCheck, FileDown, CheckSquare, XCircle, Settings,
-  Bot, Gift, Flame, Video, Target, Lock
+  Bot, Gift, Flame, Video
 } from 'lucide-react';
 import { api, getCertificateDownloadUrl, resolveBackendUrl, resolveAuthorizedMediaUrl } from '../services/api';
+import StudentAchievementsSection from '../components/student/StudentAchievementsSection';
 
 function formatWatchedTime(seconds) {
   const sec = Math.max(0, Math.round(Number(seconds || 0)));
@@ -1589,114 +1590,34 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               );
             })()}
 
-            {/* Gamification Achievement Badges Card */}
-            {(() => {
-              const badgeVisualMap = {
-                first_step: { icon: Play, activeBg: 'bg-indigo-100 text-[#3525CD]', ring: 'border-indigo-200 bg-gradient-to-br from-indigo-50/70 to-white' },
-                streak_3: { icon: Flame, activeBg: 'bg-orange-100 text-orange-600', ring: 'border-orange-200 bg-gradient-to-br from-orange-50/70 to-white' },
-                streak_7: { icon: Trophy, activeBg: 'bg-amber-100 text-amber-700', ring: 'border-amber-200 bg-gradient-to-br from-amber-50/70 to-white' },
-                weekly_goal: { icon: Target, activeBg: 'bg-emerald-100 text-[#006C49]', ring: 'border-emerald-200 bg-gradient-to-br from-emerald-50/70 to-white' },
-                quiz_master: { icon: Sparkles, activeBg: 'bg-purple-100 text-purple-700', ring: 'border-purple-200 bg-gradient-to-br from-purple-50/70 to-white' },
-                certified_pro: { icon: Award, activeBg: 'bg-teal-100 text-totc-teal', ring: 'border-teal-200 bg-gradient-to-br from-teal-50/70 to-white' },
-              };
-
-              const rawAchievements = watchStats?.achievements ?? watchStats?.Achievements;
-              const badgeList = Array.isArray(rawAchievements) && rawAchievements.length > 0
-                ? rawAchievements
-                : [
-                    { key: 'first_step', title: 'პირველი ნაბიჯი', description: 'დაიწყეთ სწავლა ან დაასრულეთ პირველი ლექცია', unlocked: totalCompletedLessons >= 1, progressCurrent: totalCompletedLessons >= 1 ? 1 : 0, progressTarget: 1, progressPercent: totalCompletedLessons >= 1 ? 100 : 0 },
-                    { key: 'streak_3', title: '3-დღიანი სტრიქი', description: 'ისწავლეთ ზედიზედ მინიმუმ 3 დღე', unlocked: false, progressCurrent: 0, progressTarget: 3, progressPercent: 0 },
-                    { key: 'streak_7', title: 'კვირის რიტმი', description: 'შეინარჩუნეთ სწავლის სტრიქი 7 დღე', unlocked: false, progressCurrent: 0, progressTarget: 7, progressPercent: 0 },
-                    { key: 'weekly_goal', title: 'კვირის მიზანი', description: 'შეასრულეთ მიმდინარე კვირის სასწავლო მიზანი', unlocked: false, progressCurrent: 0, progressTarget: 100, progressPercent: 0 },
-                    { key: 'quiz_master', title: 'ქვიზების ოსტატი', description: 'წარმატებით ჩააბარეთ 3 განსხვავებული ქვიზი', unlocked: false, progressCurrent: 0, progressTarget: 3, progressPercent: 0 },
-                    { key: 'certified_pro', title: 'სერტიფიცირებული', description: 'მოიპოვეთ პირველი ოფიციალური სერტიფიკატი', unlocked: (certificates.length || completedCount) >= 1, progressCurrent: (certificates.length || completedCount) >= 1 ? 1 : 0, progressTarget: 1, progressPercent: (certificates.length || completedCount) >= 1 ? 100 : 0 },
-                  ];
-
-              const unlockedCount = badgeList.filter((b) => Boolean(b.unlocked ?? b.Unlocked)).length;
-
-              return (
-                <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-                      <span className="text-sm font-bold text-[#131B2E]">მიღწევების ბეჯები</span>
-                    </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
-                      {unlockedCount} / {badgeList.length}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    {badgeList.map((badge) => {
-                      const key = badge.key ?? badge.Key;
-                      const title = badge.title ?? badge.Title;
-                      const desc = badge.description ?? badge.Description;
-                      const unlocked = Boolean(badge.unlocked ?? badge.Unlocked);
-                      const pCur = Number(badge.progressCurrent ?? badge.ProgressCurrent ?? 0);
-                      const pTgt = Math.max(1, Number(badge.progressTarget ?? badge.ProgressTarget ?? 1));
-                      const pPct = Number(badge.progressPercent ?? badge.ProgressPercent ?? 0);
-                      const visual = badgeVisualMap[key] || badgeVisualMap.first_step;
-                      const BadgeIcon = visual.icon;
-
-                      return (
-                        <div
-                          key={key}
-                          title={desc}
-                          className={`rounded-xl p-3 border transition-all flex flex-col justify-between gap-2 ${
-                            unlocked
-                              ? `${visual.ring} shadow-2xs`
-                              : 'border-[#E2E8F0] bg-[#FAF8FF]/80 opacity-80'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                              unlocked ? visual.activeBg : 'bg-slate-200/70 text-slate-400'
-                            }`}>
-                              <BadgeIcon className="w-4 h-4" />
-                            </div>
-                            {unlocked ? (
-                              <span className="w-5 h-5 rounded-full bg-[#006C49] text-white flex items-center justify-center shrink-0">
-                                <CheckCircle className="w-3 h-3" />
-                              </span>
-                            ) : (
-                              <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                            )}
-                          </div>
-
-                          <div>
-                            <p className={`text-xs font-bold leading-snug ${unlocked ? 'text-[#131B2E]' : 'text-[#464555]'}`}>
-                              {title}
-                            </p>
-                            <p className="text-[10px] text-[#777587] mt-0.5 line-clamp-2 leading-snug">
-                              {desc}
-                            </p>
-                          </div>
-
-                          {!unlocked ? (
-                            <div className="space-y-1 pt-0.5">
-                              <div className="flex items-center justify-between text-[9px] font-bold text-[#777587]">
-                                <span>პროგრესი</span>
-                                <span>{pCur}/{pTgt}</span>
-                              </div>
-                              <div className="w-full h-1 bg-slate-200 rounded-full overflow-hidden">
-                                <div
-                                  className="h-full bg-[#4F46E5] rounded-full transition-all"
-                                  style={{ width: `${Math.min(100, Math.max(0, pPct))}%` }}
-                                />
-                              </div>
-                            </div>
-                          ) : (
-                            <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#006C49]">
-                              მიღწეულია ✓
-                            </span>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })()}
+            {/* Functional Gamification Achievements, XP & Interactive Modal */}
+            <StudentAchievementsSection
+              watchStats={watchStats}
+              currentUser={currentUser}
+              totalCompletedLessons={totalCompletedLessons}
+              certificatesCount={certificates.length || completedCount}
+              onTriggerAction={(actionKey) => {
+                if (actionKey === 'continue-course') {
+                  if (continueCourse) {
+                    handleStartLearning(continueCourse);
+                  } else {
+                    setActivePage('courses');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                } else if (actionKey === 'settings-goal') {
+                  sessionStorage.setItem('totc_settings_tab', 'goal');
+                  setActivePage('settings');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else if (actionKey === 'courses') {
+                  setActivePage('courses');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else if (actionKey === 'certificates') {
+                  setActiveTab('certificates');
+                  const el = document.getElementById('dashboard-tabs-section');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }
+              }}
+            />
 
             {/* Live Q&A Card */}
             <div className="bg-gradient-to-br from-[#3525CD] to-[#4F46E5] rounded-2xl p-5 text-white shadow-sm space-y-3">

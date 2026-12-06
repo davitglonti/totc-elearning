@@ -56,6 +56,12 @@ public class StudentWatchStatsDto
     public int LongestStreakDays { get; set; }
     public bool StudiedToday { get; set; }
     public int ActiveStudyDaysCount { get; set; }
+    public int TotalXp { get; set; }
+    public int LevelNumber { get; set; } = 1;
+    public string LevelTitle { get; set; } = "დამწყები მკვლევარი";
+    public int CurrentLevelMinXp { get; set; }
+    public int NextLevelXp { get; set; } = 200;
+    public int LevelProgressPercent { get; set; }
     public List<StudentAchievementBadgeDto> Achievements { get; set; } = new();
 }
 
@@ -65,6 +71,9 @@ public class StudentAchievementBadgeDto
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Category { get; set; } = string.Empty;
+    public int XpReward { get; set; }
+    public string ActionKey { get; set; } = string.Empty;
+    public string ActionLabel { get; set; } = string.Empty;
     public bool Unlocked { get; set; }
     public int ProgressCurrent { get; set; }
     public int ProgressTarget { get; set; }
