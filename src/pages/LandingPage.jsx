@@ -7,6 +7,11 @@ import {
 } from 'lucide-react';
 import { api, resolveBackendUrl } from '../services/api';
 import { useSettings, defaultMembershipContent } from '../context/SettingsContext';
+import {
+  LandingCategoriesSection,
+  LandingMentorsSection,
+  LandingFaqSection,
+} from '../components/landing/LandingShowcaseSections';
 
 export default function LandingPage({
   currentUser,
@@ -36,6 +41,8 @@ export default function LandingPage({
   const [billingCycle, setBillingCycle] = useState('annual'); // 'monthly' | 'annual'
   const [emailInput, setEmailInput] = useState('');
   const [liveCourses, setLiveCourses] = useState([]);
+  const [liveCategories, setLiveCategories] = useState([]);
+  const [featuredMentors, setFeaturedMentors] = useState([]);
   const [myCourses, setMyCourses] = useState([]);
 
   const modernThumbnails = [
@@ -53,15 +60,83 @@ export default function LandingPage({
 
   useEffect(() => {
     let mounted = true;
-    api.courses
-      .getAll()
-      .then((res) => {
-        const list = Array.isArray(res) ? res : res?.items;
-        if (mounted && Array.isArray(list) && list.length > 0) {
-          setLiveCourses(list.filter((c) => c.isPublished !== false).slice(0, 5));
+    Promise.all([
+      api.courses.getAll({ pageSize: 24 }).catch(() => null),
+      api.categories.getAll().catch(() => []),
+    ]).then(async ([coursesRes, categoriesRes]) => {
+      if (!mounted) return;
+      if (Array.isArray(categoriesRes) && categoriesRes.length > 0) {
+        setLiveCategories(categoriesRes);
+      }
+
+      const rawList = Array.isArray(coursesRes) ? coursesRes : coursesRes?.items;
+      const published = Array.isArray(rawList)
+        ? rawList.filter((c) => c.isPublished !== false)
+        : [];
+      if (published.length > 0) {
+        setLiveCourses(published.slice(0, 5));
+
+        // Aggregate unique instructors from published courses and enrich with public profile metadata
+        const map = new Map();
+        for (const c of published) {
+          const key = c.instructorId || c.instructorName;
+          if (!key) continue;
+          const prev = map.get(key) || {
+            id: c.instructorId || c.instructorName,
+            fullName: c.instructorName || 'ინსტრუქტორი',
+            avatarUrl: c.instructorAvatar || null,
+            specialty: c.categoryName || 'პრაქტიკული განათლება',
+            coursesCount: 0,
+            studentsCount: 0,
+            ratingSum: 0,
+            ratingItems: 0,
+          };
+          prev.coursesCount += 1;
+          prev.studentsCount += Number(c.studentsCount || 0);
+          prev.ratingSum += Number(c.averageRating || 5);
+          prev.ratingItems += 1;
+          if (!prev.avatarUrl && c.instructorAvatar) prev.avatarUrl = c.instructorAvatar;
+          map.set(key, prev);
         }
-      })
-      .catch(() => {});
+
+        const baseMentors = Array.from(map.values())
+          .sort((a, b) => b.studentsCount - a.studentsCount || b.coursesCount - a.coursesCount)
+          .slice(0, 4)
+          .map((m) => ({
+            ...m,
+            averageRating: m.ratingItems > 0 ? m.ratingSum / m.ratingItems : 5,
+          }));
+
+        setFeaturedMentors(baseMentors);
+
+        // Best-effort enrich headline & total metrics from public instructor profile endpoint
+        const enriched = await Promise.all(
+          baseMentors.map(async (m) => {
+            try {
+              const prof = await api.users.getInstructorProfile(m.id || m.fullName);
+              if (prof && prof.fullName) {
+                return {
+                  id: prof.id || m.id,
+                  fullName: prof.fullName,
+                  headline: prof.headline || m.specialty,
+                  avatarUrl: prof.avatarUrl || m.avatarUrl,
+                  coursesCount: prof.coursesCount ?? m.coursesCount,
+                  studentsCount: prof.studentsCount ?? m.studentsCount,
+                  averageRating: prof.averageRating || m.averageRating,
+                  specialty: m.specialty,
+                };
+              }
+            } catch {
+              // ignore profile enrichment errors
+            }
+            return m;
+          })
+        );
+        if (mounted) {
+          setFeaturedMentors(enriched);
+        }
+      }
+    });
     return () => {
       mounted = false;
     };
@@ -586,6 +661,13 @@ export default function LandingPage({
         </div>
       </section>
 
+      {/* SECTION 1.5: LEARNING PATHS / CATEGORIES */}
+      <LandingCategoriesSection
+        categories={liveCategories}
+        onSelectCategory={(categoryName) => handleIntentGoal({ category: categoryName })}
+        onViewAll={() => handleOpenCourses()}
+      />
+
       {/* SECTION 2: POPULAR COURSES GRID */}
       <section className="w-full py-16 lg:py-24 bg-[#FAF8FF]" id="courses">
         <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-10">
@@ -796,6 +878,15 @@ export default function LandingPage({
           </div>
         </div>
       </section>
+
+      {/* SECTION 3.5: FEATURED MENTORS / TOP INSTRUCTORS */}
+      <LandingMentorsSection
+        mentors={featuredMentors}
+        onSelectMentor={(mentor) => {
+          setActivePage('instructor-profile', mentor);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
       {/* SECTION 4: B2B CORPORATE BANNER (Shown to Guests & Free B2C Users) */}
       {showSalesSections && (
@@ -1144,6 +1235,15 @@ export default function LandingPage({
         </div>
       </section>
       )}
+
+      {/* SECTION 6.5: FAQ ACCORDION */}
+      <LandingFaqSection
+        onNavigateCourses={() => handleOpenCourses()}
+        onNavigateMembership={() => {
+          setActivePage('membership');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
 
       {/* SECTION 7: FINAL CTA BANNER (Personalized by Auth & Subscription Tier) */}
       <section className="w-full py-16 lg:py-24 bg-[#FAF8FF]">

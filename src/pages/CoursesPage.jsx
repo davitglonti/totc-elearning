@@ -157,7 +157,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
       return initialPreset.search || '';
     }
   });
-  const [activeCategory, setActiveCategory] = useState('All');
+  const [activeCategory, setActiveCategory] = useState(initialPreset.category || 'All');
 
   useEffect(() => {
     const handleExternalSearch = (e) => {
