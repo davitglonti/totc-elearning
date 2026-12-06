@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Search, ArrowRight, GraduationCap, Briefcase, ShieldCheck, Star,
   Play, Award, Users, Headphones, CheckCircle, Calendar, Download,
@@ -44,6 +44,23 @@ export default function LandingPage({
   const [liveCategories, setLiveCategories] = useState([]);
   const [featuredMentors, setFeaturedMentors] = useState([]);
   const [myCourses, setMyCourses] = useState([]);
+  const pricingSliderRef = useRef(null);
+
+  useEffect(() => {
+    if (!showPricingSection) return;
+    const slider = pricingSliderRef.current;
+    if (!slider || typeof window === 'undefined' || window.innerWidth >= 1024) return;
+
+    const proIndex = cmsPlans.findIndex(
+      (p) => p.isPopular || String(p.planId || p.id || '').toLowerCase().includes('pro')
+    );
+    const targetIdx = proIndex >= 0 ? proIndex : Math.min(1, cmsPlans.length - 1);
+    const targetCard = slider.children[targetIdx];
+    if (targetCard) {
+      const left = Math.max(0, targetCard.offsetLeft - (slider.clientWidth - targetCard.clientWidth) / 2);
+      slider.scrollTo({ left, behavior: 'auto' });
+    }
+  }, [showPricingSection, cmsPlans.length]);
 
   const modernThumbnails = [
     'https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=800&q=80',
@@ -1126,7 +1143,10 @@ export default function LandingPage({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+          <div
+            ref={pricingSliderRef}
+            className="flex lg:grid lg:grid-cols-3 gap-5 lg:gap-8 items-stretch overflow-x-auto lg:overflow-visible snap-x snap-mandatory no-scrollbar -mx-6 px-6 lg:mx-0 lg:px-0 pt-5 pb-3 lg:pt-0 lg:pb-0"
+          >
             {cmsPlans.map((plan, idx) => {
               const isFree =
                 plan.planId === 'Free' ||
@@ -1152,7 +1172,7 @@ export default function LandingPage({
               return (
                 <div
                   key={plan.id || plan.planId || idx}
-                  className={`bg-white rounded-3xl p-8 flex flex-col justify-between relative ${
+                  className={`w-[84vw] max-w-[340px] shrink-0 snap-center lg:w-auto lg:max-w-none bg-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative ${
                     isPopular
                       ? 'shadow-xl ring-2 ring-[#3525CD]'
                       : 'shadow-sm border border-[#E2E8F0]'
