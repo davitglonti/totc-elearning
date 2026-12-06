@@ -269,7 +269,7 @@ export function LandingMentorsSection({ mentors = [], onSelectMentor }) {
               <div
                 key={mentor.id || mentor.fullName}
                 onClick={() => onSelectMentor?.(mentor)}
-                className="w-[82vw] max-w-[310px] shrink-0 snap-center md:w-auto md:max-w-none group bg-[#FAF8FF] hover:bg-white rounded-3xl p-6 border border-[#E2E8F0] hover:border-[#4F46E5]/40 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between gap-6 cursor-pointer"
+                className="w-[85vw] max-w-[330px] shrink-0 snap-center md:w-auto md:max-w-none group bg-[#FAF8FF] hover:bg-white rounded-3xl p-5 sm:p-6 border border-[#E2E8F0] hover:border-[#4F46E5]/40 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between gap-6 cursor-pointer"
               >
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center justify-between gap-3">
@@ -280,7 +280,7 @@ export function LandingMentorsSection({ mentors = [], onSelectMentor }) {
                         <span>{initials}</span>
                       )}
                     </div>
-                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800">
+                    <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 shrink-0">
                       <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                       <span>{ratingVal}</span>
                     </div>
@@ -298,20 +298,20 @@ export function LandingMentorsSection({ mentors = [], onSelectMentor }) {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between text-xs text-[#464555]">
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex items-center gap-1 font-semibold">
-                      <BookOpen className="w-3.5 h-3.5 text-[#3525CD]" />
-                      {mentor.coursesCount || 1} კურსი
+                <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between gap-2 text-[11px] sm:text-xs text-[#464555]">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="inline-flex items-center gap-1 font-semibold whitespace-nowrap">
+                      <BookOpen className="w-3.5 h-3.5 text-[#3525CD] shrink-0" />
+                      <span>{mentor.coursesCount || 1} კურსი</span>
                     </span>
-                    <span className="inline-flex items-center gap-1 font-semibold">
-                      <Users className="w-3.5 h-3.5 text-[#006C49]" />
-                      {mentor.studentsCount || 0} სტუდენტი
+                    <span className="inline-flex items-center gap-1 font-semibold whitespace-nowrap">
+                      <Users className="w-3.5 h-3.5 text-[#006C49] shrink-0" />
+                      <span>{mentor.studentsCount || 0} სტუდ.</span>
                     </span>
                   </div>
-                  <span className="inline-flex items-center gap-1 font-bold text-[#3525CD] group-hover:translate-x-0.5 transition-transform">
-                    პროფილი
-                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1 font-bold text-[#3525CD] group-hover:translate-x-0.5 transition-transform whitespace-nowrap shrink-0">
+                    <span>პროფილი</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                   </span>
                 </div>
               </div>
