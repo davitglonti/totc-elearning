@@ -736,14 +736,17 @@ export default function BunnyPlayer({
 
   if (playbackLockStatus === 'blocked') {
     return (
-      <div className="relative w-full h-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 rounded-2xl sm:rounded-[24px] overflow-y-auto shadow-2xl border border-rose-500/30 flex flex-col items-center justify-center px-3.5 py-4 sm:p-8 text-center">
-        <div className="w-9 h-9 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-rose-500/15 border border-rose-400/30 flex items-center justify-center mb-2 sm:mb-4 shadow-lg shrink-0">
-          <ShieldAlert className="w-5 h-5 sm:w-7 sm:h-7 text-rose-400" />
+      <div className="relative w-full h-full bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 rounded-2xl sm:rounded-[24px] overflow-y-auto shadow-2xl border border-rose-500/30 flex flex-col items-center justify-center px-3 py-3 sm:p-8 text-center">
+        <div className="hidden sm:flex w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-400/30 items-center justify-center mb-4 shadow-lg shrink-0">
+          <ShieldAlert className="w-7 h-7 text-rose-400" />
         </div>
-        <h3 className="text-[13px] sm:text-lg font-extrabold text-white mb-1 sm:mb-2 max-w-md leading-snug">
-          ერთი მოწყობილობით უკვე ხდება ყურება
-        </h3>
-        <p className="text-[11px] sm:text-sm text-slate-300 max-w-md leading-snug sm:leading-relaxed mb-3 sm:mb-5">
+        <div className="flex items-center justify-center gap-1.5 sm:block mb-1 sm:mb-2 max-w-md">
+          <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0 sm:hidden" />
+          <h3 className="text-[13px] sm:text-lg font-extrabold text-white leading-tight">
+            ერთი მოწყობილობით უკვე ხდება ყურება
+          </h3>
+        </div>
+        <p className="text-[11px] sm:text-sm text-slate-300 max-w-md leading-snug sm:leading-relaxed mb-2.5 sm:mb-5">
           {playbackBlockMessage}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 w-full">
