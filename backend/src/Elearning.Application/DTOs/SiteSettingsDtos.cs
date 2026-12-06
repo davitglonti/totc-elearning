@@ -11,6 +11,7 @@ public class SiteSettingsDto
     public string FooterText { get; set; } = "ვირტუალური საკლასო ოთახი და ონლაინ განათლების სისტემა";
     public string? HomeContentJson { get; set; }
     public string? MembershipContentJson { get; set; }
+    public string? AchievementRewardsJson { get; set; }
 
     // Revenue Sharing and Payout Rules
     public int InstructorReferralShare { get; set; } = 80;
@@ -35,6 +36,7 @@ public class UpdateSiteSettingsDto
     public string? FooterText { get; set; }
     public string? HomeContentJson { get; set; }
     public string? MembershipContentJson { get; set; }
+    public string? AchievementRewardsJson { get; set; }
 
     // Revenue Sharing and Payout Rules
     public int? InstructorReferralShare { get; set; }

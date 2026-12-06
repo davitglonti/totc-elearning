@@ -31,6 +31,7 @@ public class AiAssistantService : IAiAssistantService
     private readonly ICourseAccessService _courseAccessService;
     private readonly ILogger<AiAssistantService> _logger;
     private readonly IBunnyStreamService? _bunnyStreamService;
+    private readonly IWatchTimeService? _watchTimeService;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -44,7 +45,8 @@ public class AiAssistantService : IAiAssistantService
         IConfiguration configuration,
         ICourseAccessService courseAccessService,
         ILogger<AiAssistantService> logger,
-        IBunnyStreamService? bunnyStreamService = null)
+        IBunnyStreamService? bunnyStreamService = null,
+        IWatchTimeService? watchTimeService = null)
     {
         _context = context;
         _httpClient = httpClient;
@@ -52,15 +54,34 @@ public class AiAssistantService : IAiAssistantService
         _courseAccessService = courseAccessService;
         _logger = logger;
         _bunnyStreamService = bunnyStreamService;
+        _watchTimeService = watchTimeService;
+    }
+
+    private async Task<int> ResolveEffectiveDailyLimitAsync(Guid userId, int baseDailyLimit)
+    {
+        if (baseDailyLimit <= 0 || _watchTimeService == null)
+        {
+            return baseDailyLimit;
+        }
+        try
+        {
+            var stats = await _watchTimeService.GetStudentWatchStatsAsync(userId);
+            return baseDailyLimit + Math.Max(0, stats.BonusAiDailyLimit);
+        }
+        catch
+        {
+            return baseDailyLimit;
+        }
     }
 
     public async Task<AiStatusDto> GetUserStatusAsync(Guid userId)
     {
         var config = await LoadInternalConfigAsync();
+        var effectiveLimit = await ResolveEffectiveDailyLimitAsync(userId, config.DailyLimitPerUser);
         var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
         var hasAccess = user != null && HasAiAccess(user, config.RequireAiSubscription);
         var usedToday = await CountUserRequestsTodayAsync(userId);
-        var remaining = Math.Max(0, config.DailyLimitPerUser - usedToday);
+        var remaining = Math.Max(0, effectiveLimit - usedToday);
 
         return new AiStatusDto
         {
@@ -68,7 +89,7 @@ public class AiAssistantService : IAiAssistantService
             IsConfigured = !string.IsNullOrWhiteSpace(ResolveApiKey(config)),
             HasAccess = hasAccess,
             RequiresAiSubscription = config.RequireAiSubscription,
-            DailyLimitPerUser = config.DailyLimitPerUser,
+            DailyLimitPerUser = effectiveLimit,
             UsedToday = usedToday,
             RemainingToday = remaining,
             Model = config.Model
@@ -1412,6 +1433,7 @@ public class AiAssistantService : IAiAssistantService
 
         await EnsureUserCanReadLessonAiAsync(userId, courseId);
 
+        config.DailyLimitPerUser = await ResolveEffectiveDailyLimitAsync(userId, config.DailyLimitPerUser);
         var usedToday = await CountUserRequestsTodayAsync(userId);
         if (enforceDailyLimit && config.DailyLimitPerUser > 0 && usedToday >= config.DailyLimitPerUser)
             throw new InvalidOperationException($"დღიური ლიმიტი ({config.DailyLimitPerUser} მოთხოვნა) ამოიწურა. კვოტა განახლდება ღამის 12:00 საათზე.");

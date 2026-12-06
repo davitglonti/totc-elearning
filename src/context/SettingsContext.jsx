@@ -337,7 +337,16 @@ const defaultSettings = {
   refundBufferDays: 14,
   homeContent: defaultHomeContent,
   membershipContent: defaultMembershipContent,
+  achievementRewards: [
+    { levelNumber: 1, levelTitle: 'დამწყები მკვლევარი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 1-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
+    { levelNumber: 2, levelTitle: 'აქტიური სტუდენტი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 2-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
+    { levelNumber: 3, levelTitle: 'პრაქტიკოსი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 3-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
+    { levelNumber: 4, levelTitle: 'პროფესიონალი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 4-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
+    { levelNumber: 5, levelTitle: 'TOTC ექსპერტი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 5-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
+  ],
 };
+
+export const defaultAchievementRewards = defaultSettings.achievementRewards;
 
 const SettingsContext = createContext({
   settings: defaultSettings,
@@ -346,6 +355,7 @@ const SettingsContext = createContext({
   updateSettings: async () => {},
   updateHomeContent: async () => {},
   updateMembershipContent: async () => {},
+  updateAchievementRewards: async () => {},
 });
 
 export function SettingsProvider({ children }) {
@@ -412,6 +422,21 @@ export function SettingsProvider({ children }) {
           }
         }
 
+        let parsedRewards = defaultSettings.achievementRewards;
+        if (data.achievementRewardsJson) {
+          try {
+            const rawRewards = JSON.parse(data.achievementRewardsJson);
+            if (Array.isArray(rawRewards) && rawRewards.length > 0) {
+              parsedRewards = defaultSettings.achievementRewards.map((def) => {
+                const match = rawRewards.find((r) => Number(r.levelNumber) === def.levelNumber);
+                return match ? { ...def, ...match } : def;
+              });
+            }
+          } catch (e) {
+            console.warn('Could not parse achievementRewardsJson:', e.message);
+          }
+        }
+
         setSettings({
           logoUrl: data.logoUrl || '',
           siteName: data.siteName || 'TOTC',
@@ -431,6 +456,7 @@ export function SettingsProvider({ children }) {
           refundBufferDays: data.refundBufferDays ?? 14,
           homeContent: parsedHome,
           membershipContent: parsedMembership,
+          achievementRewards: parsedRewards,
         });
       }
     } catch (err) {
@@ -454,6 +480,10 @@ export function SettingsProvider({ children }) {
       payload.membershipContentJson = JSON.stringify(payload.membershipContent);
       delete payload.membershipContent;
     }
+    if (payload.achievementRewards) {
+      payload.achievementRewardsJson = JSON.stringify(payload.achievementRewards);
+      delete payload.achievementRewards;
+    }
     const updated = await api.settings.update(payload);
     await fetchSettings();
     return updated;
@@ -475,6 +505,14 @@ export function SettingsProvider({ children }) {
     return updated;
   };
 
+  const updateAchievementRewards = async (newRewards) => {
+    const updated = await api.settings.update({
+      achievementRewardsJson: JSON.stringify(newRewards),
+    });
+    await fetchSettings();
+    return updated;
+  };
+
   return (
     <SettingsContext.Provider
       value={{
@@ -484,6 +522,7 @@ export function SettingsProvider({ children }) {
         updateSettings,
         updateHomeContent,
         updateMembershipContent,
+        updateAchievementRewards,
       }}
     >
       {children}

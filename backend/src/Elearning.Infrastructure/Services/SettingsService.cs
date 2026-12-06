@@ -19,6 +19,7 @@ public class SettingsService : ISettingsService
     private const string KeyFooterText = "SiteSetting:FooterText";
     private const string KeyHomeContent = "SiteSetting:HomeContent";
     private const string KeyMembershipContent = "SiteSetting:MembershipContent";
+    private const string KeyAchievementRewards = "SiteSetting:AchievementRewards";
 
     // Revenue Sharing and Payout Rules
     private const string KeyInstructorReferralShare = "SiteSetting:InstructorReferralShare";
@@ -145,6 +146,7 @@ public class SettingsService : ISettingsService
             MembershipContentJson = string.IsNullOrWhiteSpace(dict.GetValueOrDefault(KeyMembershipContent))
                 ? DefaultMembershipContentJson
                 : dict[KeyMembershipContent],
+            AchievementRewardsJson = dict.GetValueOrDefault(KeyAchievementRewards, string.Empty),
 
             // Revenue and Payout configurations
             InstructorReferralShare = ParseIntOrDefault(KeyInstructorReferralShare, 80),
@@ -191,6 +193,7 @@ public class SettingsService : ISettingsService
         Upsert(KeyFooterText, dto.FooterText);
         Upsert(KeyHomeContent, dto.HomeContentJson);
         Upsert(KeyMembershipContent, dto.MembershipContentJson);
+        Upsert(KeyAchievementRewards, dto.AchievementRewardsJson);
 
         // Revenue Share Settings
         if (dto.InstructorReferralShare.HasValue) Upsert(KeyInstructorReferralShare, dto.InstructorReferralShare.Value.ToString());

@@ -1,150 +1,168 @@
 import React, { useMemo } from 'react';
 import {
   Play, Flame, Trophy, Target, Clock, BookOpen, Sparkles,
-  FileText, Compass, Award, CheckCircle, ArrowRight
+  FileText, Compass, Award, CheckCircle, ArrowRight, Bot, Star
 } from 'lucide-react';
 
 export const BADGE_VISUALS = {
-  first_step: {
-    icon: Play,
-    activeBg: 'bg-indigo-100 text-[#3525CD]',
-    ring: 'border-indigo-200 bg-gradient-to-br from-indigo-50/75 to-white',
-  },
-  streak_3: {
-    icon: Flame,
-    activeBg: 'bg-orange-100 text-orange-600',
-    ring: 'border-orange-200 bg-gradient-to-br from-orange-50/75 to-white',
-  },
-  streak_7: {
-    icon: Trophy,
-    activeBg: 'bg-amber-100 text-amber-700',
-    ring: 'border-amber-200 bg-gradient-to-br from-amber-50/75 to-white',
-  },
-  weekly_goal: {
-    icon: Target,
-    activeBg: 'bg-emerald-100 text-[#006C49]',
-    ring: 'border-emerald-200 bg-gradient-to-br from-emerald-50/75 to-white',
-  },
-  watch_hours_5: {
+  watch: {
     icon: Clock,
     activeBg: 'bg-sky-100 text-sky-700',
     ring: 'border-sky-200 bg-gradient-to-br from-sky-50/75 to-white',
   },
-  lessons_10: {
+  lesson: {
     icon: BookOpen,
     activeBg: 'bg-blue-100 text-blue-700',
     ring: 'border-blue-200 bg-gradient-to-br from-blue-50/75 to-white',
   },
-  quiz_master: {
-    icon: Sparkles,
-    activeBg: 'bg-purple-100 text-purple-700',
-    ring: 'border-purple-200 bg-gradient-to-br from-purple-50/75 to-white',
-  },
-  note_taker: {
-    icon: FileText,
-    activeBg: 'bg-violet-100 text-violet-700',
-    ring: 'border-violet-200 bg-gradient-to-br from-violet-50/75 to-white',
-  },
-  multi_explorer: {
+  course: {
     icon: Compass,
     activeBg: 'bg-cyan-100 text-cyan-700',
     ring: 'border-cyan-200 bg-gradient-to-br from-cyan-50/75 to-white',
   },
-  certified_pro: {
+  streak: {
+    icon: Flame,
+    activeBg: 'bg-orange-100 text-orange-600',
+    ring: 'border-orange-200 bg-gradient-to-br from-orange-50/75 to-white',
+  },
+  note: {
+    icon: FileText,
+    activeBg: 'bg-violet-100 text-violet-700',
+    ring: 'border-violet-200 bg-gradient-to-br from-violet-50/75 to-white',
+  },
+  quiz: {
+    icon: Sparkles,
+    activeBg: 'bg-purple-100 text-purple-700',
+    ring: 'border-purple-200 bg-gradient-to-br from-purple-50/75 to-white',
+  },
+  flash: {
+    icon: Play,
+    activeBg: 'bg-indigo-100 text-[#3525CD]',
+    ring: 'border-indigo-200 bg-gradient-to-br from-indigo-50/75 to-white',
+  },
+  rate: {
+    icon: Star,
+    activeBg: 'bg-amber-100 text-amber-700',
+    ring: 'border-amber-200 bg-gradient-to-br from-amber-50/75 to-white',
+  },
+  goal: {
+    icon: Target,
+    activeBg: 'bg-emerald-100 text-[#006C49]',
+    ring: 'border-emerald-200 bg-gradient-to-br from-emerald-50/75 to-white',
+  },
+  ai: {
+    icon: Bot,
+    activeBg: 'bg-indigo-100 text-[#3525CD]',
+    ring: 'border-indigo-200 bg-gradient-to-br from-indigo-50/75 to-white',
+  },
+  cert: {
     icon: Award,
     activeBg: 'bg-teal-100 text-totc-teal',
     ring: 'border-teal-200 bg-gradient-to-br from-teal-50/75 to-white',
   },
 };
 
+export function getBadgeVisual(badge) {
+  const key = String(badge?.key || badge?.Key || '').toLowerCase();
+  if (key.includes('watch')) return BADGE_VISUALS.watch;
+  if (key.includes('lesson')) return BADGE_VISUALS.lesson;
+  if (key.includes('course_done') || key.includes('cert')) return BADGE_VISUALS.cert;
+  if (key.includes('course')) return BADGE_VISUALS.course;
+  if (key.includes('streak') || key.includes('days')) return BADGE_VISUALS.streak;
+  if (key.includes('note')) return BADGE_VISUALS.note;
+  if (key.includes('quiz')) return BADGE_VISUALS.quiz;
+  if (key.includes('flash')) return BADGE_VISUALS.flash;
+  if (key.includes('rate')) return BADGE_VISUALS.rate;
+  if (key.includes('week')) return BADGE_VISUALS.goal;
+  if (key.includes('ai')) return BADGE_VISUALS.ai;
+  const cat = String(badge?.category || badge?.Category || '').toLowerCase();
+  if (cat === 'streak') return BADGE_VISUALS.streak;
+  if (cat === 'goal') return BADGE_VISUALS.goal;
+  if (cat === 'certificate') return BADGE_VISUALS.cert;
+  return BADGE_VISUALS.flash;
+}
+
 export const ACHIEVEMENT_FILTER_TABS = [
   { id: 'all', label: 'ყველა' },
-  { id: 'unlocked', label: 'გახსნილი' },
+  { id: 'unlocked', label: 'შესრულებული' },
   { id: 'locked', label: 'დარჩენილი' },
   { id: 'streak', label: 'სტრიქი' },
   { id: 'mastery', label: 'ოსტატობა' },
   { id: 'certificate', label: 'სერტიფიკატი' },
 ];
 
-export const LEVEL_TIERS = [
-  { level: 1, minXp: 0, title: 'დამწყები მკვლევარი' },
-  { level: 2, minXp: 200, title: 'აქტიური სტუდენტი' },
-  { level: 3, minXp: 500, title: 'პრაქტიკოსი' },
-  { level: 4, minXp: 1000, title: 'პროფესიონალი' },
-  { level: 5, minXp: 2000, title: 'სენიორ სპეციალისტი' },
-  { level: 6, minXp: 4000, title: 'TOTC ექსპერტი' },
-];
+export function normalizeQuest(b) {
+  return {
+    key: b.key ?? b.Key,
+    title: b.title ?? b.Title,
+    description: b.description ?? b.Description,
+    category: b.category ?? b.Category ?? 'mastery',
+    xpReward: Number(b.xpReward ?? b.XpReward ?? 30),
+    actionKey: b.actionKey ?? b.ActionKey ?? 'continue-course',
+    actionLabel: b.actionLabel ?? b.ActionLabel ?? 'გაგრძელება',
+    unlocked: Boolean(b.unlocked ?? b.Unlocked),
+    progressCurrent: Number(b.progressCurrent ?? b.ProgressCurrent ?? 0),
+    progressTarget: Math.max(1, Number(b.progressTarget ?? b.ProgressTarget ?? 1)),
+    progressPercent: Number(b.progressPercent ?? b.ProgressPercent ?? 0),
+  };
+}
 
-export function normalizeAchievements(watchStats, totalCompletedLessons = 0, certificatesCount = 0) {
-  const raw = watchStats?.achievements ?? watchStats?.Achievements;
-  if (Array.isArray(raw) && raw.length > 0) {
-    return raw.map((b) => ({
-      key: b.key ?? b.Key,
-      title: b.title ?? b.Title,
-      description: b.description ?? b.Description,
-      category: b.category ?? b.Category ?? 'mastery',
-      xpReward: Number(b.xpReward ?? b.XpReward ?? 50),
-      actionKey: b.actionKey ?? b.ActionKey ?? 'continue-course',
-      actionLabel: b.actionLabel ?? b.ActionLabel ?? 'გაგრძელება',
-      unlocked: Boolean(b.unlocked ?? b.Unlocked),
-      progressCurrent: Number(b.progressCurrent ?? b.ProgressCurrent ?? 0),
-      progressTarget: Math.max(1, Number(b.progressTarget ?? b.ProgressTarget ?? 1)),
-      progressPercent: Number(b.progressPercent ?? b.ProgressPercent ?? 0),
-    }));
+export function normalizeLevels(watchStats, totalCompletedLessons = 0) {
+  const rawLevels = watchStats?.levels ?? watchStats?.Levels;
+  if (Array.isArray(rawLevels) && rawLevels.length > 0) {
+    return rawLevels.map((lvl) => {
+      const quests = Array.isArray(lvl.quests ?? lvl.Quests)
+        ? (lvl.quests ?? lvl.Quests).map(normalizeQuest)
+        : [];
+      return {
+        levelNumber: Number(lvl.levelNumber ?? lvl.LevelNumber ?? 1),
+        title: lvl.title ?? lvl.Title ?? 'დამწყები მკვლევარი',
+        subtitle: lvl.subtitle ?? lvl.Subtitle ?? '',
+        isUnlocked: Boolean(lvl.isUnlocked ?? lvl.IsUnlocked),
+        isCompleted: Boolean(lvl.isCompleted ?? lvl.IsCompleted),
+        completedQuestsCount: Number(lvl.completedQuestsCount ?? lvl.CompletedQuestsCount ?? 0),
+        totalQuestsCount: Number(lvl.totalQuestsCount ?? lvl.TotalQuestsCount ?? quests.length),
+        progressPercent: Number(lvl.progressPercent ?? lvl.ProgressPercent ?? 0),
+        rewardEnabled: Boolean(lvl.rewardEnabled ?? lvl.RewardEnabled),
+        rewardType: lvl.rewardType ?? lvl.RewardType ?? 'open',
+        rewardTitle: lvl.rewardTitle ?? lvl.RewardTitle ?? 'ჯილდო მალე დაემატება',
+        rewardDescription: lvl.rewardDescription ?? lvl.RewardDescription ?? '',
+        rewardValue: Number(lvl.rewardValue ?? lvl.RewardValue ?? 0),
+        quests,
+      };
+    });
   }
 
   return [
     {
-      key: 'first_step',
-      title: 'პირველი ნაბიჯი',
-      description: 'დაიწყეთ სწავლა ან დაასრულეთ პირველი ლექცია',
-      category: 'onboarding',
-      xpReward: 50,
-      actionKey: 'continue-course',
-      actionLabel: 'ლექციის გახსნა',
-      unlocked: totalCompletedLessons >= 1,
-      progressCurrent: totalCompletedLessons >= 1 ? 1 : 0,
-      progressTarget: 1,
-      progressPercent: totalCompletedLessons >= 1 ? 100 : 0,
-    },
-    {
-      key: 'streak_3',
-      title: '3-დღიანი სტრიქი',
-      description: 'ისწავლეთ ზედიზედ მინიმუმ 3 დღე',
-      category: 'streak',
-      xpReward: 75,
-      actionKey: 'continue-course',
-      actionLabel: 'სწავლის გაგრძელება',
-      unlocked: false,
-      progressCurrent: 0,
-      progressTarget: 3,
-      progressPercent: 0,
-    },
-    {
-      key: 'weekly_goal',
-      title: 'კვირის მიზანი',
-      description: 'შეასრულეთ მიმდინარე კვირის სასწავლო მიზანი',
-      category: 'goal',
-      xpReward: 100,
-      actionKey: 'settings-goal',
-      actionLabel: 'მიზნის ნახვა',
-      unlocked: false,
-      progressCurrent: 0,
-      progressTarget: 100,
-      progressPercent: 0,
-    },
-    {
-      key: 'certified_pro',
-      title: 'სერტიფიცირებული',
-      description: 'მოიპოვეთ პირველი ოფიციალური სერტიფიკატი',
-      category: 'certificate',
-      xpReward: 200,
-      actionKey: 'certificates',
-      actionLabel: 'სერტიფიკატები',
-      unlocked: certificatesCount >= 1,
-      progressCurrent: certificatesCount >= 1 ? 1 : 0,
-      progressTarget: 1,
-      progressPercent: certificatesCount >= 1 ? 100 : 0,
+      levelNumber: 1,
+      title: 'დამწყები მკვლევარი',
+      subtitle: '10 საბაზისო დავალება პლატფორმაზე პირველი ნაბიჯებისთვის',
+      isUnlocked: true,
+      isCompleted: false,
+      completedQuestsCount: totalCompletedLessons >= 1 ? 1 : 0,
+      totalQuestsCount: 10,
+      progressPercent: totalCompletedLessons >= 1 ? 10 : 0,
+      rewardEnabled: false,
+      rewardType: 'open',
+      rewardTitle: 'ჯილდო მალე დაემატება',
+      rewardDescription: 'დონე 1-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს',
+      rewardValue: 0,
+      quests: [
+        {
+          key: 'l1_lesson_1',
+          title: 'პირველი ლექცია',
+          description: 'დაასრულეთ პირველი ლექცია',
+          category: 'mastery',
+          xpReward: 40,
+          actionKey: 'continue-course',
+          actionLabel: 'ლექციის გახსნა',
+          unlocked: totalCompletedLessons >= 1,
+          progressCurrent: totalCompletedLessons >= 1 ? 1 : 0,
+          progressTarget: 1,
+          progressPercent: totalCompletedLessons >= 1 ? 100 : 0,
+        },
+      ],
     },
   ];
 }
@@ -152,28 +170,28 @@ export function normalizeAchievements(watchStats, totalCompletedLessons = 0, cer
 export default function StudentAchievementsSection({
   watchStats,
   totalCompletedLessons = 0,
-  certificatesCount = 0,
   onOpenAchievementsPage,
 }) {
-  const badgeList = useMemo(
-    () => normalizeAchievements(watchStats, totalCompletedLessons, certificatesCount),
-    [watchStats, totalCompletedLessons, certificatesCount]
+  const levels = useMemo(
+    () => normalizeLevels(watchStats, totalCompletedLessons),
+    [watchStats, totalCompletedLessons]
   );
 
-  const unlockedCount = badgeList.filter((b) => b.unlocked).length;
-  const totalXp = Number(watchStats?.totalXp ?? watchStats?.TotalXp ?? 0);
   const levelNumber = Number(watchStats?.levelNumber ?? watchStats?.LevelNumber ?? 1);
-  const levelTitle = watchStats?.levelTitle ?? watchStats?.LevelTitle ?? 'დამწყები მკვლევარი';
-  const nextLevelXp = Number(watchStats?.nextLevelXp ?? watchStats?.NextLevelXp ?? 200);
-  const levelProgressPercent = Number(watchStats?.levelProgressPercent ?? watchStats?.LevelProgressPercent ?? 0);
+  const currentLevel = levels.find((l) => l.levelNumber === levelNumber) || levels[0];
+  const questList = currentLevel?.quests || [];
+  const unlockedCount = currentLevel?.completedQuestsCount ?? questList.filter((b) => b.unlocked).length;
+  const totalQuestsInLevel = currentLevel?.totalQuestsCount ?? questList.length;
+  const levelProgressPercent = currentLevel?.progressPercent ?? 0;
+  const totalXp = Number(watchStats?.totalXp ?? watchStats?.TotalXp ?? 0);
 
   const sidebarBadges = useMemo(() => {
-    const unlocked = badgeList.filter((b) => b.unlocked);
-    const locked = badgeList
+    const unlocked = questList.filter((b) => b.unlocked);
+    const locked = questList
       .filter((b) => !b.unlocked)
       .sort((a, b) => b.progressPercent - a.progressPercent);
-    return [...unlocked.slice(0, 2), ...locked].slice(0, 4);
-  }, [badgeList]);
+    return [...locked.slice(0, 3), ...unlocked].slice(0, 4);
+  }, [questList]);
 
   return (
     <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm space-y-4">
@@ -181,10 +199,10 @@ export default function StudentAchievementsSection({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-            <span className="text-sm font-bold text-[#131B2E]">მიღწევები &amp; XP</span>
+            <span className="text-sm font-bold text-[#131B2E]">მიღწევები &amp; დონე {levelNumber}</span>
           </div>
           <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
-            {unlockedCount} / {badgeList.length}
+            {unlockedCount} / {totalQuestsInLevel}
           </span>
         </div>
 
@@ -194,7 +212,9 @@ export default function StudentAchievementsSection({
               <span className="px-2 py-0.5 rounded-md bg-[#3525CD] text-white text-[10px] font-extrabold shrink-0">
                 LVL {levelNumber}
               </span>
-              <span className="text-xs font-bold text-[#131B2E] truncate">{levelTitle}</span>
+              <span className="text-xs font-bold text-[#131B2E] truncate">
+                {currentLevel?.title || 'დამწყები მკვლევარი'}
+              </span>
             </div>
             <span className="text-xs font-extrabold text-[#3525CD] shrink-0">
               {totalXp.toLocaleString('ka-GE')} XP
@@ -208,12 +228,8 @@ export default function StudentAchievementsSection({
               />
             </div>
             <div className="flex items-center justify-between text-[10px] text-[#464555] font-medium">
-              <span>შემდეგ დონემდე</span>
-              <span className="font-bold text-[#3525CD]">
-                {totalXp >= nextLevelXp && levelNumber >= 6
-                  ? 'მაქსიმალური დონე ⭐'
-                  : `${Math.max(0, nextLevelXp - totalXp).toLocaleString('ka-GE')} XP`}
-              </span>
+              <span>დონე {levelNumber}-ის პროგრესი</span>
+              <span className="font-bold text-[#3525CD]">{levelProgressPercent}%</span>
             </div>
           </div>
         </div>
@@ -221,7 +237,7 @@ export default function StudentAchievementsSection({
 
       <div className="grid grid-cols-2 gap-2.5">
         {sidebarBadges.map((badge) => {
-          const visual = BADGE_VISUALS[badge.key] || BADGE_VISUALS.first_step;
+          const visual = getBadgeVisual(badge);
           const BadgeIcon = visual.icon;
           return (
             <button
@@ -280,7 +296,7 @@ export default function StudentAchievementsSection({
                 </div>
               ) : (
                 <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#006C49] flex items-center justify-between">
-                  <span>მიღწეულია ✓</span>
+                  <span>შესრულებულია ✓</span>
                   <span className="text-[#3525CD]">+{badge.xpReward} XP</span>
                 </span>
               )}
@@ -294,7 +310,7 @@ export default function StudentAchievementsSection({
         onClick={() => onOpenAchievementsPage && onOpenAchievementsPage(null)}
         className="w-full py-2.5 px-3 rounded-xl bg-[#F2F3FF] hover:bg-[#4F46E5] text-[#3525CD] hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
       >
-        <span>მიღწევების გვერდზე გადასვლა ({badgeList.length})</span>
+        <span>დონეებისა და ჯილდოების ნახვა</span>
         <ArrowRight className="w-3.5 h-3.5" />
       </button>
     </div>

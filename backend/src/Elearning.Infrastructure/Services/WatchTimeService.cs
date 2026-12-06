@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using Elearning.Application.DTOs;
 using Elearning.Application.Interfaces;
 using Elearning.Domain.Entities;
@@ -692,6 +693,26 @@ public class WatchTimeService : IWatchTimeService
             .AsNoTracking()
             .CountAsync(note => note.UserId == userId);
 
+        var flashcardReviewsCount = await _context.StudentFlashcards
+            .AsNoTracking()
+            .CountAsync(fc => fc.UserId == userId && (fc.Repetitions > 0 || fc.LastReviewedAt != null));
+
+        var lessonRatingsCount = await _context.LessonRatings
+            .AsNoTracking()
+            .CountAsync(lr => lr.UserId == userId);
+
+        var aiRequestsCount = await _context.AiUsageLogs
+            .AsNoTracking()
+            .CountAsync(al => al.UserId == userId);
+
+        var completedCoursesCount = courseStats.Count(cs => cs.TotalLessonsCount > 0 && cs.CompletedLessonsCount >= cs.TotalLessonsCount);
+
+        var achievementRewardsJson = await _context.SiteSettings
+            .AsNoTracking()
+            .Where(s => s.Key == "SiteSetting:AchievementRewards")
+            .Select(s => s.Value)
+            .FirstOrDefaultAsync();
+
         var studiedToday = studyDates.Contains(localToday);
         var currentStreakDays = 0;
         var streakAnchor = studiedToday
@@ -727,6 +748,7 @@ public class WatchTimeService : IWatchTimeService
         var bestStreakMetric = Math.Max(currentStreakDays, longestStreakDays);
         var watchedCoursesCount = courseGroups.Count;
         var totalWatchMinutes = totalSeconds / 60;
+        var activeStudyDaysTotal = studyDates.Count;
 
         static StudentAchievementBadgeDto BuildAchievement(
             string key,
@@ -738,11 +760,11 @@ public class WatchTimeService : IWatchTimeService
             string actionLabel,
             int current,
             int target,
-            bool? unlockedOverride = null)
+            bool levelUnlocked = true)
         {
             var safeTarget = Math.Max(1, target);
             var clamped = Math.Min(safeTarget, Math.Max(0, current));
-            var unlocked = unlockedOverride ?? (current >= safeTarget);
+            var unlocked = levelUnlocked && current >= safeTarget;
             return new StudentAchievementBadgeDto
             {
                 Key = key,
@@ -753,138 +775,188 @@ public class WatchTimeService : IWatchTimeService
                 ActionKey = actionKey,
                 ActionLabel = actionLabel,
                 Unlocked = unlocked,
-                ProgressCurrent = unlocked ? safeTarget : clamped,
+                ProgressCurrent = levelUnlocked ? (unlocked ? safeTarget : clamped) : 0,
                 ProgressTarget = safeTarget,
-                ProgressPercent = unlocked ? 100 : (int)Math.Round((double)clamped / safeTarget * 100.0)
+                ProgressPercent = levelUnlocked
+                    ? (unlocked ? 100 : (int)Math.Round((double)clamped / safeTarget * 100.0))
+                    : 0
             };
         }
 
-        var achievements = new List<StudentAchievementBadgeDto>
+        // Parse Admin-configurable rewards per level (defaulting to open/pending until configured)
+        var rewardConfigMap = new Dictionary<int, (bool Enabled, string Type, string Title, string Description, int Value)>();
+        if (!string.IsNullOrWhiteSpace(achievementRewardsJson))
         {
-            BuildAchievement(
-                "first_step",
-                "პირველი ნაბიჯი",
-                "დაიწყეთ სწავლა ან დაასრულეთ პირველი ლექცია",
-                "onboarding",
-                50,
-                "continue-course",
-                "ლექციის გახსნა",
-                totalSeconds >= 60 || totalCompletedLessonsCount >= 1 ? 1 : 0,
-                1),
-            BuildAchievement(
-                "streak_3",
-                "3-დღიანი სტრიქი",
-                "ისწავლეთ ზედიზედ მინიმუმ 3 დღე",
-                "streak",
-                75,
-                "continue-course",
-                "სწავლის გაგრძელება",
-                bestStreakMetric,
-                3),
-            BuildAchievement(
-                "streak_7",
-                "კვირის რიტმი",
-                "შეინარჩუნეთ სწავლის სტრიქი 7 დღე",
-                "streak",
-                150,
-                "continue-course",
-                "რიტმის შენარჩუნება",
-                bestStreakMetric,
-                7),
-            BuildAchievement(
-                "weekly_goal",
-                "კვირის მიზანი",
-                "შეასრულეთ მიმდინარე კვირის სასწავლო მიზანი",
-                "goal",
-                100,
-                "settings-goal",
-                "მიზნის ნახვა",
-                weeklyProgressPercent,
-                100),
-            BuildAchievement(
-                "watch_hours_5",
-                "5 საათი ცოდნაში",
-                "დააგროვეთ 5+ საათი ვიდეო-ლექციების ყურებაში",
-                "mastery",
-                120,
-                "continue-course",
-                "ყურების გაგრძელება",
-                totalWatchMinutes,
-                300),
-            BuildAchievement(
-                "lessons_10",
-                "10 ლექციის ეტაპი",
-                "წარმატებით დაასრულეთ მინიმუმ 10 ლექცია",
-                "mastery",
-                100,
-                "continue-course",
-                "შემდეგი ლექცია",
-                totalCompletedLessonsCount,
-                10),
-            BuildAchievement(
-                "quiz_master",
-                "ქვიზების ოსტატი",
-                "წარმატებით ჩააბარეთ 3 განსხვავებული ქვიზი",
-                "mastery",
-                120,
-                "continue-course",
-                "ქვიზზე გადასვლა",
-                passedQuizzesCount,
-                3),
-            BuildAchievement(
-                "note_taker",
-                "კონსპექტების ავტორი",
-                "შეინახეთ მინიმუმ 3 სასწავლო ჩანიშვნა ლექციებში",
-                "mastery",
-                80,
-                "continue-course",
-                "ჩანიშვნის დამატება",
-                lessonNotesCount,
-                3),
-            BuildAchievement(
-                "multi_explorer",
-                "მრავალმხრივი მკვლევარი",
-                "ისწავლეთ მინიმუმ 3 განსხვავებულ კურსში",
-                "onboarding",
-                90,
-                "courses",
-                "კურსების ნახვა",
-                watchedCoursesCount,
-                3),
-            BuildAchievement(
-                "certified_pro",
-                "სერტიფიცირებული",
-                "მოიპოვეთ პირველი ოფიციალური სერტიფიკატი",
-                "certificate",
-                200,
-                "certificates",
-                "სერტიფიკატები",
-                certificatesCount,
-                1)
+            try
+            {
+                using var doc = JsonDocument.Parse(achievementRewardsJson);
+                if (doc.RootElement.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var el in doc.RootElement.EnumerateArray())
+                    {
+                        var lvlNum = el.TryGetProperty("levelNumber", out var ln) && ln.TryGetInt32(out var lni) ? lni : 0;
+                        if (lvlNum <= 0) continue;
+                        var enabled = el.TryGetProperty("rewardEnabled", out var re) && re.ValueKind == JsonValueKind.True;
+                        var rType = el.TryGetProperty("rewardType", out var rt) ? (rt.GetString() ?? "open") : "open";
+                        var rTitle = el.TryGetProperty("rewardTitle", out var rti) ? (rti.GetString() ?? string.Empty) : string.Empty;
+                        var rDesc = el.TryGetProperty("rewardDescription", out var rde) ? (rde.GetString() ?? string.Empty) : string.Empty;
+                        var rVal = el.TryGetProperty("rewardValue", out var rva) && rva.TryGetInt32(out var rvai) ? rvai : 0;
+                        rewardConfigMap[lvlNum] = (enabled, rType, rTitle, rDesc, rVal);
+                    }
+                }
+            }
+            catch
+            {
+                // Ignore malformed JSON and fall back to default open rewards
+            }
+        }
+
+        var levelDefs = new (int LevelNumber, string Title, string Subtitle, Func<bool, List<StudentAchievementBadgeDto>> BuildQuests)[]
+        {
+            (1, "დამწყები მკვლევარი", "10 საბაზისო დავალება პლატფორმაზე პირველი ნაბიჯებისთვის", (isUnlocked) => new List<StudentAchievementBadgeDto>
+            {
+                BuildAchievement("l1_watch_5m", "პირველი 5 წუთი", "უყურეთ ვიდეო-ლექციებს მინიმუმ 5 წუთი", "onboarding", 25, "continue-course", "ლექციის გახსნა", totalWatchMinutes, 5, isUnlocked),
+                BuildAchievement("l1_watch_15m", "15 წუთი სწავლაში", "დააგროვეთ 15 წუთი სასწავლო დრო", "onboarding", 35, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 15, isUnlocked),
+                BuildAchievement("l1_watch_30m", "ნახევარი საათი", "დააგროვეთ 30 წუთი სასწავლო დრო", "onboarding", 45, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 30, isUnlocked),
+                BuildAchievement("l1_lesson_1", "პირველი ლექცია", "დაასრულეთ პირველი ლექცია", "mastery", 40, "continue-course", "ლექციის დასრულება", totalCompletedLessonsCount, 1, isUnlocked),
+                BuildAchievement("l1_lesson_2", "2 ლექცია", "წარმატებით დაასრულეთ 2 ლექცია", "mastery", 50, "continue-course", "შემდეგი ლექცია", totalCompletedLessonsCount, 2, isUnlocked),
+                BuildAchievement("l1_course_1", "პირველი კურსი", "დაიწყეთ სწავლა მინიმუმ 1 კურსში", "onboarding", 30, "courses", "კურსების ნახვა", watchedCoursesCount, 1, isUnlocked),
+                BuildAchievement("l1_days_2", "2 აქტიური დღე", "ისწავლეთ სულ მცირე 2 სხვადასხვა დღეს", "streak", 40, "continue-course", "სწავლა დღეს", activeStudyDaysTotal, 2, isUnlocked),
+                BuildAchievement("l1_note_1", "პირველი ჩანიშვნა", "შეინახეთ 1 სასწავლო ჩანიშვნა ლექციაში", "mastery", 35, "continue-course", "ჩანიშვნის დამატება", lessonNotesCount, 1, isUnlocked),
+                BuildAchievement("l1_quiz_1", "პირველი ქვიზი", "წარმატებით ჩააბარეთ 1 ქვიზი", "mastery", 50, "continue-course", "ქვიზზე გადასვლა", passedQuizzesCount, 1, isUnlocked),
+                BuildAchievement("l1_rate_1", "პირველი შეფასება", "შეაფასეთ 1 ლექცია ვარსკვლავებით", "onboarding", 30, "continue-course", "ლექციის შეფასება", lessonRatingsCount, 1, isUnlocked),
+            }),
+            (2, "აქტიური სტუდენტი", "12 დავალება სწავლის რიტმისა და პრაქტიკის გასაძლიერებლად", (isUnlocked) => new List<StudentAchievementBadgeDto>
+            {
+                BuildAchievement("l2_watch_60m", "1 საათი ცოდნაში", "დააგროვეთ 60 წუთი ვიდეო-ლექციებში", "mastery", 60, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 60, isUnlocked),
+                BuildAchievement("l2_watch_120m", "2 საათი ცოდნაში", "დააგროვეთ 120 წუთი სწავლაში", "mastery", 80, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 120, isUnlocked),
+                BuildAchievement("l2_lesson_4", "4 ლექციის ეტაპი", "დაასრულეთ 4 ლექცია", "mastery", 60, "continue-course", "შემდეგი ლექცია", totalCompletedLessonsCount, 4, isUnlocked),
+                BuildAchievement("l2_lesson_6", "6 ლექციის ეტაპი", "დაასრულეთ 6 ლექცია", "mastery", 75, "continue-course", "შემდეგი ლექცია", totalCompletedLessonsCount, 6, isUnlocked),
+                BuildAchievement("l2_course_2", "2 კურსის მკვლევარი", "ისწავლეთ 2 განსხვავებულ კურსში", "onboarding", 60, "courses", "კურსების ნახვა", watchedCoursesCount, 2, isUnlocked),
+                BuildAchievement("l2_streak_3", "3-დღიანი სტრიქი", "ისწავლეთ ზედიზედ 3 დღე", "streak", 80, "continue-course", "რიტმის შენარჩუნება", bestStreakMetric, 3, isUnlocked),
+                BuildAchievement("l2_days_4", "4 აქტიური დღე", "დააგროვეთ სულ 4 აქტიური სასწავლო დღე", "streak", 60, "continue-course", "სწავლა დღეს", activeStudyDaysTotal, 4, isUnlocked),
+                BuildAchievement("l2_note_3", "3 კონსპექტი", "შეინახეთ მინიმუმ 3 სასწავლო ჩანიშვნა", "mastery", 65, "continue-course", "ჩანიშვნის დამატება", lessonNotesCount, 3, isUnlocked),
+                BuildAchievement("l2_quiz_2", "2 ჩაბარებული ქვიზი", "წარმატებით ჩააბარეთ 2 განსხვავებული ქვიზი", "mastery", 75, "continue-course", "ქვიზზე გადასვლა", passedQuizzesCount, 2, isUnlocked),
+                BuildAchievement("l2_flash_3", "3 ფლეშბარათი", "გადაიმეორეთ მინიმუმ 3 AI ფლეშბარათი", "mastery", 60, "continue-course", "ფლეშბარათები", flashcardReviewsCount, 3, isUnlocked),
+                BuildAchievement("l2_rate_2", "აქტიური შემფასებელი", "შეაფასეთ 2 ლექცია", "onboarding", 45, "continue-course", "ლექციის შეფასება", lessonRatingsCount, 2, isUnlocked),
+                BuildAchievement("l2_week_50", "კვირის ნახევარი", "შეასრულეთ კვირის მიზნის მინიმუმ 50%", "goal", 70, "settings-goal", "მიზნის ნახვა", weeklyProgressPercent, 50, isUnlocked),
+            }),
+            (3, "პრაქტიკოსი", "12 დავალება სიღრმისეული ცოდნისა და სტაბილური პროგრესისთვის", (isUnlocked) => new List<StudentAchievementBadgeDto>
+            {
+                BuildAchievement("l3_watch_240m", "4 საათი პრაქტიკაში", "დააგროვეთ 4 საათი (240 წთ) სწავლა", "mastery", 90, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 240, isUnlocked),
+                BuildAchievement("l3_watch_360m", "6 საათი პრაქტიკაში", "დააგროვეთ 6 საათი (360 წთ) სწავლა", "mastery", 110, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 360, isUnlocked),
+                BuildAchievement("l3_lesson_10", "10 ლექციის ეტაპი", "დაასრულეთ 10 ლექცია", "mastery", 100, "continue-course", "შემდეგი ლექცია", totalCompletedLessonsCount, 10, isUnlocked),
+                BuildAchievement("l3_lesson_14", "14 ლექციის ეტაპი", "დაასრულეთ 14 ლექცია", "mastery", 115, "continue-course", "შემდეგი ლექცია", totalCompletedLessonsCount, 14, isUnlocked),
+                BuildAchievement("l3_course_3", "3 კურსის ოსტატი", "ისწავლეთ 3 განსხვავებულ კურსში", "onboarding", 90, "courses", "კურსების ნახვა", watchedCoursesCount, 3, isUnlocked),
+                BuildAchievement("l3_streak_5", "5-დღიანი სტრიქი", "ისწავლეთ ზედიზედ 5 დღე", "streak", 120, "continue-course", "რიტმის შენარჩუნება", bestStreakMetric, 5, isUnlocked),
+                BuildAchievement("l3_days_7", "7 აქტიური დღე", "დააგროვეთ სულ 7 აქტიური დღე", "streak", 90, "continue-course", "სწავლა დღეს", activeStudyDaysTotal, 7, isUnlocked),
+                BuildAchievement("l3_note_5", "5 კონსპექტი", "შეინახეთ 5 ჩანიშვნა ლექციებში", "mastery", 85, "continue-course", "ჩანიშვნის დამატება", lessonNotesCount, 5, isUnlocked),
+                BuildAchievement("l3_quiz_4", "4 ჩაბარებული ქვიზი", "ჩააბარეთ 4 განსხვავებული ქვიზი", "mastery", 110, "continue-course", "ქვიზზე გადასვლა", passedQuizzesCount, 4, isUnlocked),
+                BuildAchievement("l3_flash_8", "8 ფლეშბარათი", "გადაიმეორეთ 8 AI ფლეშბარათი", "mastery", 90, "continue-course", "ფლეშბარათები", flashcardReviewsCount, 8, isUnlocked),
+                BuildAchievement("l3_rate_4", "4 ლექციის შეფასება", "დატოვეთ შეფასება 4 ლექციაზე", "onboarding", 70, "continue-course", "ლექციის შეფასება", lessonRatingsCount, 4, isUnlocked),
+                BuildAchievement("l3_week_100", "კვირის მიზანი 100%", "შეასრულეთ მიმდინარე კვირის მიზანი სრულად", "goal", 120, "settings-goal", "მიზნის ნახვა", weeklyProgressPercent, 100, isUnlocked),
+            }),
+            (4, "პროფესიონალი", "14 დავალება სრული კურსის დახურვისა და სერტიფიცირებისთვის", (isUnlocked) => new List<StudentAchievementBadgeDto>
+            {
+                BuildAchievement("l4_watch_600m", "10 საათი ცოდნაში", "დააგროვეთ 10 საათი (600 წთ) სწავლა", "mastery", 140, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 600, isUnlocked),
+                BuildAchievement("l4_watch_720m", "12 საათი ცოდნაში", "დააგროვეთ 12 საათი (720 წთ) სწავლა", "mastery", 160, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 720, isUnlocked),
+                BuildAchievement("l4_lesson_18", "18 ლექციის ეტაპი", "დაასრულეთ 18 ლექცია", "mastery", 130, "continue-course", "შემდეგი ლექცია", totalCompletedLessonsCount, 18, isUnlocked),
+                BuildAchievement("l4_lesson_22", "22 ლექციის ეტაპი", "დაასრულეთ 22 ლექცია", "mastery", 150, "continue-course", "შემდეგი ლექცია", totalCompletedLessonsCount, 22, isUnlocked),
+                BuildAchievement("l4_course_done_1", "დასრულებული კურსი", "დახურეთ მინიმუმ 1 კურსი 100%-ით", "certificate", 180, "continue-course", "კურსის დასრულება", completedCoursesCount, 1, isUnlocked),
+                BuildAchievement("l4_cert_1", "პირველი სერტიფიკატი", "მოიპოვეთ 1 ოფიციალური სერტიფიკატი", "certificate", 200, "certificates", "სერტიფიკატები", certificatesCount, 1, isUnlocked),
+                BuildAchievement("l4_course_4", "4 კურსის გამოცდილება", "ისწავლეთ 4 განსხვავებულ კურსში", "onboarding", 120, "courses", "კურსების ნახვა", watchedCoursesCount, 4, isUnlocked),
+                BuildAchievement("l4_streak_7", "7-დღიანი სტრიქი", "შეინარჩუნეთ სტრიქი 7 დღე ზედიზედ", "streak", 160, "continue-course", "რიტმის შენარჩუნება", bestStreakMetric, 7, isUnlocked),
+                BuildAchievement("l4_days_12", "12 აქტიური დღე", "დააგროვეთ სულ 12 აქტიური დღე", "streak", 130, "continue-course", "სწავლა დღეს", activeStudyDaysTotal, 12, isUnlocked),
+                BuildAchievement("l4_note_10", "10 კონსპექტი", "შეინახეთ 10 სასწავლო ჩანიშვნა", "mastery", 120, "continue-course", "ჩანიშვნის დამატება", lessonNotesCount, 10, isUnlocked),
+                BuildAchievement("l4_quiz_7", "7 ჩაბარებული ქვიზი", "წარმატებით ჩააბარეთ 7 ქვიზი", "mastery", 150, "continue-course", "ქვიზზე გადასვლა", passedQuizzesCount, 7, isUnlocked),
+                BuildAchievement("l4_flash_15", "15 ფლეშბარათი", "გადაიმეორეთ 15 AI ფლეშბარათი", "mastery", 130, "continue-course", "ფლეშბარათები", flashcardReviewsCount, 15, isUnlocked),
+                BuildAchievement("l4_rate_6", "6 ლექციის შეფასება", "შეაფასეთ 6 ლექცია", "onboarding", 100, "continue-course", "ლექციის შეფასება", lessonRatingsCount, 6, isUnlocked),
+                BuildAchievement("l4_ai_10", "AI პრაქტიკოსი", "გამოიყენეთ AI ასისტენტი 10-ჯერ", "mastery", 120, "continue-course", "AI სტუდია", aiRequestsCount, 10, isUnlocked),
+            }),
+            (5, "TOTC ექსპერტი", "15 ელიტური დავალება მაქსიმალური ოსტატობისა და სერტიფიცირებისთვის", (isUnlocked) => new List<StudentAchievementBadgeDto>
+            {
+                BuildAchievement("l5_watch_1080m", "18 საათი ცოდნაში", "დააგროვეთ 18 საათი (1080 წთ) სწავლა", "mastery", 200, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 1080, isUnlocked),
+                BuildAchievement("l5_watch_1500m", "25 საათი ცოდნაში", "დააგროვეთ 25 საათი (1500 წთ) სწავლა", "mastery", 250, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 1500, isUnlocked),
+                BuildAchievement("l5_lesson_30", "30 ლექციის ეტაპი", "დაასრულეთ 30 ლექცია", "mastery", 180, "continue-course", "შემდეგი ლექცია", totalCompletedLessonsCount, 30, isUnlocked),
+                BuildAchievement("l5_lesson_40", "40 ლექციის ეტაპი", "დაასრულეთ 40 ლექცია", "mastery", 220, "continue-course", "შემდეგი ლექცია", totalCompletedLessonsCount, 40, isUnlocked),
+                BuildAchievement("l5_course_done_2", "2 სრული კურსი", "დაასრულეთ მინიმუმ 2 კურსი 100%-ით", "certificate", 250, "continue-course", "კურსის დასრულება", completedCoursesCount, 2, isUnlocked),
+                BuildAchievement("l5_cert_2", "ორმაგი სერტიფიკატი", "მოიპოვეთ 2 ოფიციალური სერტიფიკატი", "certificate", 300, "certificates", "სერტიფიკატები", certificatesCount, 2, isUnlocked),
+                BuildAchievement("l5_course_5", "5 კურსის ოსტატი", "ისწავლეთ 5 განსხვავებულ კურსში", "onboarding", 180, "courses", "კურსების ნახვა", watchedCoursesCount, 5, isUnlocked),
+                BuildAchievement("l5_streak_14", "14-დღიანი სტრიქი", "შეინარჩუნეთ სტრიქი 14 დღე ზედიზედ", "streak", 260, "continue-course", "რიტმის შენარჩუნება", bestStreakMetric, 14, isUnlocked),
+                BuildAchievement("l5_days_20", "20 აქტიური დღე", "დააგროვეთ სულ 20 აქტიური დღე", "streak", 200, "continue-course", "სწავლა დღეს", activeStudyDaysTotal, 20, isUnlocked),
+                BuildAchievement("l5_note_15", "15 კონსპექტი", "შეინახეთ 15 სასწავლო ჩანიშვნა", "mastery", 180, "continue-course", "ჩანიშვნის დამატება", lessonNotesCount, 15, isUnlocked),
+                BuildAchievement("l5_quiz_12", "12 ჩაბარებული ქვიზი", "ჩააბარეთ 12 განსხვავებული ქვიზი", "mastery", 220, "continue-course", "ქვიზზე გადასვლა", passedQuizzesCount, 12, isUnlocked),
+                BuildAchievement("l5_flash_25", "25 ფლეშბარათი", "გადაიმეორეთ 25 AI ფლეშბარათი", "mastery", 190, "continue-course", "ფლეშბარათები", flashcardReviewsCount, 25, isUnlocked),
+                BuildAchievement("l5_rate_10", "10 ლექციის შეფასება", "შეაფასეთ 10 ლექცია", "onboarding", 150, "continue-course", "ლექციის შეფასება", lessonRatingsCount, 10, isUnlocked),
+                BuildAchievement("l5_ai_25", "AI მენტორის ოსტატი", "გამოიყენეთ AI ასისტენტი 25-ჯერ", "mastery", 190, "continue-course", "AI სტუდია", aiRequestsCount, 25, isUnlocked),
+                BuildAchievement("l5_week_100", "უწყვეტი კვირა", "შეასრულეთ კვირის მიზანი 100%-ით", "goal", 200, "settings-goal", "მიზნის ნახვა", weeklyProgressPercent, 100, isUnlocked),
+            }),
         };
 
-        // Compute deterministic student XP & career-focused rank level
-        var unlockedBadgeXp = achievements.Where(a => a.Unlocked).Sum(a => a.XpReward);
-        var totalXp = totalWatchMinutes
-            + (totalCompletedLessonsCount * 25)
-            + (passedQuizzesCount * 40)
-            + (certificatesCount * 150)
-            + unlockedBadgeXp;
+        var levels = new List<AchievementLevelDto>(levelDefs.Length);
+        var previousLevelCompleted = true; // Level 1 always starts unlocked
+        var bonusAiDailyLimit = 0;
 
-        var levelTiers = new (int Level, int MinXp, int NextXp, string Title)[]
+        foreach (var def in levelDefs)
         {
-            (1, 0, 200, "დამწყები მკვლევარი"),
-            (2, 200, 500, "აქტიური სტუდენტი"),
-            (3, 500, 1000, "პრაქტიკოსი"),
-            (4, 1000, 2000, "პროფესიონალი"),
-            (5, 2000, 4000, "სენიორ სპეციალისტი"),
-            (6, 4000, 4000, "TOTC ექსპერტი")
-        };
+            var isUnlocked = previousLevelCompleted;
+            var quests = def.BuildQuests(isUnlocked);
+            var completedQuests = quests.Count(q => q.Unlocked);
+            var totalQuests = quests.Count;
+            var isCompleted = isUnlocked && totalQuests > 0 && completedQuests >= totalQuests;
+            var progressPct = isUnlocked && totalQuests > 0
+                ? (int)Math.Round((double)completedQuests / totalQuests * 100.0)
+                : 0;
 
-        var currentTier = levelTiers.Last(t => totalXp >= t.MinXp);
-        var levelProgressPercent = currentTier.NextXp > currentTier.MinXp
-            ? Math.Min(100, (int)Math.Round((double)(totalXp - currentTier.MinXp) / (currentTier.NextXp - currentTier.MinXp) * 100.0))
-            : 100;
+            var hasRewardCfg = rewardConfigMap.TryGetValue(def.LevelNumber, out var rc);
+            var rewardEnabled = hasRewardCfg && rc.Enabled;
+            var rewardType = hasRewardCfg && !string.IsNullOrWhiteSpace(rc.Type) ? rc.Type : "open";
+            var rewardTitle = hasRewardCfg && !string.IsNullOrWhiteSpace(rc.Title)
+                ? rc.Title
+                : "ჯილდო მალე დაემატება";
+            var rewardDesc = hasRewardCfg && !string.IsNullOrWhiteSpace(rc.Description)
+                ? rc.Description
+                : "დონის დახურვის ჯილდო ადმინისტრატორის მიერ იქნება დანიშნული";
+            var rewardVal = hasRewardCfg ? rc.Value : 0;
+
+            if (isCompleted && rewardEnabled && string.Equals(rewardType, "ai_limit", StringComparison.OrdinalIgnoreCase) && rewardVal > 0)
+            {
+                bonusAiDailyLimit += rewardVal;
+            }
+
+            levels.Add(new AchievementLevelDto
+            {
+                LevelNumber = def.LevelNumber,
+                Title = def.Title,
+                Subtitle = def.Subtitle,
+                IsUnlocked = isUnlocked,
+                IsCompleted = isCompleted,
+                CompletedQuestsCount = completedQuests,
+                TotalQuestsCount = totalQuests,
+                ProgressPercent = progressPct,
+                RewardEnabled = rewardEnabled,
+                RewardType = rewardType,
+                RewardTitle = rewardTitle,
+                RewardDescription = rewardDesc,
+                RewardValue = rewardVal,
+                Quests = quests
+            });
+
+            previousLevelCompleted = isCompleted;
+        }
+
+        // Current active level starts at Level 1 and only advances sequentially when prior level's quests are completed
+        var currentLevel = levels.LastOrDefault(l => l.IsUnlocked) ?? levels[0];
+        var achievements = currentLevel.Quests;
+
+        var totalXp = levels
+            .SelectMany(l => l.Quests)
+            .Where(q => q.Unlocked)
+            .Sum(q => q.XpReward);
+        var nextLevelMinXp = levels
+            .Where(l => l.LevelNumber > currentLevel.LevelNumber)
+            .Select(l => l.Quests.Sum(q => q.XpReward))
+            .FirstOrDefault();
 
         return new StudentWatchStatsDto
         {
@@ -906,11 +978,13 @@ public class WatchTimeService : IWatchTimeService
             StudiedToday = studiedToday,
             ActiveStudyDaysCount = studyDates.Count,
             TotalXp = totalXp,
-            LevelNumber = currentTier.Level,
-            LevelTitle = currentTier.Title,
-            CurrentLevelMinXp = currentTier.MinXp,
-            NextLevelXp = currentTier.NextXp,
-            LevelProgressPercent = levelProgressPercent,
+            LevelNumber = currentLevel.LevelNumber,
+            LevelTitle = currentLevel.Title,
+            CurrentLevelMinXp = 0,
+            NextLevelXp = currentLevel.Quests.Sum(q => q.XpReward) + nextLevelMinXp,
+            LevelProgressPercent = currentLevel.ProgressPercent,
+            BonusAiDailyLimit = bonusAiDailyLimit,
+            Levels = levels,
             Achievements = achievements
         };
     }

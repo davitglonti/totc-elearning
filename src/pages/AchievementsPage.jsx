@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft, ArrowRight, Trophy, Flame, Star, CheckCircle,
-  Lock, Share2, CheckCheck, Award, Calendar, Sparkles, Loader2
+  Lock, Share2, CheckCheck, Award, Calendar, Sparkles, Loader2, Gift, Bot
 } from 'lucide-react';
 import { api } from '../services/api';
 import {
-  BADGE_VISUALS,
+  getBadgeVisual,
   ACHIEVEMENT_FILTER_TABS,
-  LEVEL_TIERS,
-  normalizeAchievements,
+  normalizeLevels,
 } from '../components/student/StudentAchievementsSection';
 
 export default function AchievementsPage({ currentUser, setActivePage, onSelectCourseToPlay }) {
@@ -16,9 +15,10 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
   const [courses, setCourses] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedLevelNumber, setSelectedLevelNumber] = useState(null);
   const [filterTab, setFilterTab] = useState('all');
   const [copiedBadgeKey, setCopiedBadgeKey] = useState(null);
-  const [focusedBadgeKey, setFocusedBadgeKey] = useState(() => {
+  const [focusedBadgeKey] = useState(() => {
     try {
       const k = sessionStorage.getItem('totc_focus_badge_key');
       if (k) sessionStorage.removeItem('totc_focus_badge_key');
@@ -57,31 +57,35 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
   }, []);
 
   const totalCompletedLessons = courses.reduce((acc, c) => acc + (c.completedLessonsCount || 0), 0);
-  const completedCoursesCount = courses.filter((c) => c.isCompleted || c.progressPercentage === 100).length;
 
-  const badgeList = useMemo(
-    () => normalizeAchievements(watchStats, totalCompletedLessons, certificates.length || completedCoursesCount),
-    [watchStats, totalCompletedLessons, certificates.length, completedCoursesCount]
+  const levels = useMemo(
+    () => normalizeLevels(watchStats, totalCompletedLessons),
+    [watchStats, totalCompletedLessons]
   );
 
-  const unlockedCount = badgeList.filter((b) => b.unlocked).length;
+  const activeUserLevelNumber = Number(watchStats?.levelNumber ?? watchStats?.LevelNumber ?? 1);
+  const viewedLevel =
+    levels.find((l) => l.levelNumber === (selectedLevelNumber ?? activeUserLevelNumber)) ||
+    levels[0];
+
   const totalXp = Number(watchStats?.totalXp ?? watchStats?.TotalXp ?? 0);
-  const levelNumber = Number(watchStats?.levelNumber ?? watchStats?.LevelNumber ?? 1);
-  const levelTitle = watchStats?.levelTitle ?? watchStats?.LevelTitle ?? 'დამწყები მკვლევარი';
-  const nextLevelXp = Number(watchStats?.nextLevelXp ?? watchStats?.NextLevelXp ?? 200);
-  const levelProgressPercent = Number(watchStats?.levelProgressPercent ?? watchStats?.LevelProgressPercent ?? 0);
   const currentStreak = Number(watchStats?.currentStreakDays ?? watchStats?.CurrentStreakDays ?? 0);
   const longestStreak = Number(watchStats?.longestStreakDays ?? watchStats?.LongestStreakDays ?? 0);
   const activeStudyDays = Number(watchStats?.activeStudyDaysCount ?? watchStats?.ActiveStudyDaysCount ?? 0);
+  const bonusAiDailyLimit = Number(watchStats?.bonusAiDailyLimit ?? watchStats?.BonusAiDailyLimit ?? 0);
 
-  const filteredBadges = useMemo(() => {
-    if (filterTab === 'unlocked') return badgeList.filter((b) => b.unlocked);
-    if (filterTab === 'locked') return badgeList.filter((b) => !b.unlocked);
-    if (filterTab === 'streak') return badgeList.filter((b) => b.category === 'streak' || b.category === 'goal');
-    if (filterTab === 'mastery') return badgeList.filter((b) => b.category === 'mastery' || b.category === 'onboarding');
-    if (filterTab === 'certificate') return badgeList.filter((b) => b.category === 'certificate');
-    return badgeList;
-  }, [badgeList, filterTab]);
+  const totalUnlockedAllLevels = levels.reduce((acc, l) => acc + l.completedQuestsCount, 0);
+  const totalQuestsAllLevels = levels.reduce((acc, l) => acc + l.totalQuestsCount, 0);
+
+  const levelQuests = viewedLevel?.quests || [];
+  const filteredQuests = useMemo(() => {
+    if (filterTab === 'unlocked') return levelQuests.filter((b) => b.unlocked);
+    if (filterTab === 'locked') return levelQuests.filter((b) => !b.unlocked);
+    if (filterTab === 'streak') return levelQuests.filter((b) => b.category === 'streak' || b.category === 'goal');
+    if (filterTab === 'mastery') return levelQuests.filter((b) => b.category === 'mastery' || b.category === 'onboarding');
+    if (filterTab === 'certificate') return levelQuests.filter((b) => b.category === 'certificate');
+    return levelQuests;
+  }, [levelQuests, filterTab]);
 
   const handleShareBadge = (badge) => {
     const referralCode =
@@ -89,7 +93,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
       (currentUser?.id ? String(currentUser.id).replace(/-/g, '').slice(0, 8).toUpperCase() : '');
     const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://totc.ge';
     const shareUrl = referralCode ? `${originUrl}/ref/${referralCode}` : originUrl;
-    const shareText = `🏆 TOTC აკადემიაში გავხსენი მიღწევა «${badge.title}» (+${badge.xpReward} XP) — ჩემი დონე: ${levelTitle} (${totalXp} XP). შემოუერთდით სწავლას: ${shareUrl}`;
+    const shareText = `🏆 TOTC აკადემიაში შევასრულე დონე ${viewedLevel.levelNumber}-ის მიზანი «${badge.title}» (+${badge.xpReward} XP)! შემოუერთდით სწავლას: ${shareUrl}`;
 
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(shareText).catch(() => {});
@@ -156,17 +160,25 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
             <span>ჩემს სწავლაზე დაბრუნება</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => handleBadgeAction('continue-course')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3525CD] hover:bg-[#4F46E5] text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer"
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>სწავლის გაგრძელება</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {bonusAiDailyLimit > 0 && (
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-[#006C49] text-xs font-extrabold">
+                <Bot className="w-4 h-4 shrink-0" />
+                <span>აქტიური AI ბონუსი: +{bonusAiDailyLimit} მოთხოვნა/დღეში</span>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => handleBadgeAction('continue-course')}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3525CD] hover:bg-[#4F46E5] text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>სწავლის გაგრძელება</span>
+            </button>
+          </div>
         </div>
 
-        {/* Hero XP & Rank Banner */}
+        {/* Hero XP & Active Level Banner */}
         <div className="bg-gradient-to-br from-[#0F172A] via-totc-navy to-[#3525CD] rounded-[28px] p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-white/10">
           <div className="absolute -top-20 -right-20 w-72 h-72 bg-totc-teal/20 rounded-full blur-3xl pointer-events-none" />
 
@@ -175,7 +187,9 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold">
                   <Star className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
-                  <span>დონე {levelNumber} • {levelTitle}</span>
+                  <span>
+                    დონე {activeUserLevelNumber} • {levels.find((l) => l.levelNumber === activeUserLevelNumber)?.title || 'დამწყები მკვლევარი'}
+                  </span>
                 </span>
                 {currentStreak > 0 && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-400/20 border border-orange-300/35 text-amber-200 text-xs font-bold">
@@ -186,28 +200,34 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
               </div>
 
               <h1 className="font-poppins font-bold text-2xl sm:text-4xl leading-tight">
-                ჩემი მიღწევები &amp; პროგრესი
+                ჩემი მიღწევები &amp; დონეები
               </h1>
               <p className="text-sm sm:text-base text-white/80 max-w-2xl">
-                დააგროვეთ გამოცდილების ქულები (XP) ლექციების ყურებით, ქვიზების ჩაბარებით, კონსპექტებით და სწავლის სტრიქის შენარჩუნებით.
+                დაიწყეთ პირველი დონიდან, შეასრულეთ თითოეული დონის 10–15 დავალება და გახსენით შემდეგი საფეხური და ჯილდოები.
               </p>
 
               <div className="space-y-2 pt-1 max-w-xl">
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-white/85">
-                    LVL {levelNumber} → {levelNumber >= 6 ? 'მაქსიმალური დონე' : `LVL ${levelNumber + 1}`}
-                  </span>
-                  <span className="text-[#6FFBBE]">
-                    {totalXp.toLocaleString('ka-GE')} XP
-                    {levelNumber < 6 ? ` / ${nextLevelXp.toLocaleString('ka-GE')} XP` : ''}
-                  </span>
-                </div>
-                <div className="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#00C896] to-amber-300 rounded-full transition-all duration-500"
-                    style={{ width: `${Math.max(4, Math.min(100, levelProgressPercent))}%` }}
-                  />
-                </div>
+                {(() => {
+                  const activeLvl = levels.find((l) => l.levelNumber === activeUserLevelNumber) || levels[0];
+                  return (
+                    <>
+                      <div className="flex items-center justify-between text-xs font-bold">
+                        <span className="text-white/85">
+                          მიმდინარე დონე {activeLvl.levelNumber}-ის პროგრესი
+                        </span>
+                        <span className="text-[#6FFBBE]">
+                          {activeLvl.completedQuestsCount} / {activeLvl.totalQuestsCount} დავალება ({activeLvl.progressPercent}%)
+                        </span>
+                      </div>
+                      <div className="w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-[#00C896] to-amber-300 rounded-full transition-all duration-500"
+                          style={{ width: `${Math.max(4, Math.min(100, activeLvl.progressPercent))}%` }}
+                        />
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
             </div>
 
@@ -216,30 +236,30 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <div className="flex items-center gap-2 text-xs text-white/75 font-semibold">
                   <Trophy className="w-4 h-4 text-amber-300" />
-                  <span>მიღწევები</span>
+                  <span>ჯამური XP</span>
                 </div>
                 <p className="text-2xl font-extrabold mt-1">
-                  {unlockedCount} <span className="text-sm font-semibold text-white/65">/ {badgeList.length}</span>
+                  {totalXp.toLocaleString('ka-GE')} <span className="text-sm font-semibold text-white/65">XP</span>
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
+                <div className="flex items-center gap-2 text-xs text-white/75 font-semibold">
+                  <CheckCircle className="w-4 h-4 text-[#6FFBBE]" />
+                  <span>დავალებები</span>
+                </div>
+                <p className="text-2xl font-extrabold mt-1">
+                  {totalUnlockedAllLevels} <span className="text-sm font-semibold text-white/65">/ {totalQuestsAllLevels}</span>
                 </p>
               </div>
 
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <div className="flex items-center gap-2 text-xs text-white/75 font-semibold">
                   <Flame className="w-4 h-4 text-orange-300" />
-                  <span>სტრიქი</span>
+                  <span>სტრიქი / რეკორდი</span>
                 </div>
                 <p className="text-2xl font-extrabold mt-1">
-                  {currentStreak} <span className="text-sm font-semibold text-white/65">დღე</span>
-                </p>
-              </div>
-
-              <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
-                <div className="flex items-center gap-2 text-xs text-white/75 font-semibold">
-                  <Award className="w-4 h-4 text-[#6FFBBE]" />
-                  <span>რეკორდი</span>
-                </div>
-                <p className="text-2xl font-extrabold mt-1">
-                  {longestStreak} <span className="text-sm font-semibold text-white/65">დღე</span>
+                  {currentStreak} <span className="text-sm font-semibold text-white/65">/ {longestStreak} დღე</span>
                 </p>
               </div>
 
@@ -256,63 +276,170 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
           </div>
         </div>
 
-        {/* 6-Tier Rank Roadmap */}
+        {/* Sequential 5-Level Selector Roadmap */}
         <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-[#131B2E]">პროფესიული წოდებების გზამკვლევი</h2>
-              <p className="text-xs text-[#777587]">დააგროვეთ XP და გადადით შემდეგ საფეხურზე</p>
+              <h2 className="text-base sm:text-lg font-bold text-[#131B2E]">დონეების გზამკვლევი (დონე 1 → დონე 5)</h2>
+              <p className="text-xs text-[#777587]">
+                დააჭირეთ დონეს მისი 10–15 დავალებისა და ჯილდოს სანახავად. შემდეგი დონე იხსნება წინა დონის სრულად დასრულების შემდეგ.
+              </p>
             </div>
             <span className="px-3 py-1 rounded-full bg-[#EEF2FF] text-[#3525CD] text-xs font-extrabold">
-              {totalXp.toLocaleString('ka-GE')} XP დაგროვილი
+              აქტიური: დონე {activeUserLevelNumber}
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {LEVEL_TIERS.map((tier) => {
-              const reached = levelNumber >= tier.level;
-              const isCurrent = levelNumber === tier.level;
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {levels.map((lvl) => {
+              const isSelected = viewedLevel?.levelNumber === lvl.levelNumber;
               return (
-                <div
-                  key={tier.level}
-                  className={`rounded-xl p-3.5 border transition-all ${
-                    isCurrent
-                      ? 'bg-[#EEF2FF] border-[#3525CD] shadow-sm'
-                      : reached
-                      ? 'bg-emerald-50/70 border-emerald-200'
-                      : 'bg-[#FAF8FF] border-[#E2E8F0] opacity-75'
+                <button
+                  key={lvl.levelNumber}
+                  type="button"
+                  onClick={() => {
+                    setSelectedLevelNumber(lvl.levelNumber);
+                    setFilterTab('all');
+                  }}
+                  className={`text-left rounded-xl p-3.5 border transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
+                    isSelected
+                      ? 'bg-[#EEF2FF] border-[#3525CD] ring-2 ring-[#3525CD]/20 shadow-sm'
+                      : lvl.isCompleted
+                      ? 'bg-emerald-50/70 border-emerald-200 hover:border-emerald-300'
+                      : lvl.isUnlocked
+                      ? 'bg-white border-[#C7D2FE] hover:border-[#3525CD]'
+                      : 'bg-[#FAF8FF] border-[#E2E8F0] opacity-75 hover:opacity-95'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-extrabold ${
-                        isCurrent
-                          ? 'bg-[#3525CD] text-white'
-                          : reached
+                        lvl.isCompleted
                           ? 'bg-[#006C49] text-white'
+                          : lvl.isUnlocked
+                          ? 'bg-[#3525CD] text-white'
                           : 'bg-slate-200 text-slate-600'
                       }`}
                     >
-                      LVL {tier.level}
+                      დონე {lvl.levelNumber}
                     </span>
-                    <span className="text-[10px] font-bold text-[#777587]">{tier.minXp} XP</span>
+
+                    {lvl.isCompleted ? (
+                      <CheckCircle className="w-4 h-4 text-[#006C49] shrink-0" />
+                    ) : !lvl.isUnlocked ? (
+                      <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    ) : (
+                      <span className="text-[11px] font-extrabold text-[#3525CD]">
+                        {lvl.completedQuestsCount}/{lvl.totalQuestsCount}
+                      </span>
+                    )}
                   </div>
-                  <p className="text-xs font-bold text-[#131B2E] mt-2 leading-snug">{tier.title}</p>
-                </div>
+
+                  <div>
+                    <p className="text-xs sm:text-[13px] font-bold text-[#131B2E] leading-snug">{lvl.title}</p>
+                    <p className="text-[10px] text-[#777587] mt-0.5">{lvl.totalQuestsCount} დავალება</p>
+                  </div>
+
+                  <div className="w-full h-1.5 bg-white/80 border border-black/5 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all ${
+                        lvl.isCompleted ? 'bg-[#006C49]' : 'bg-[#4F46E5]'
+                      }`}
+                      style={{ width: `${lvl.isUnlocked ? Math.max(4, lvl.progressPercent) : 0}%` }}
+                    />
+                  </div>
+                </button>
               );
             })}
           </div>
         </div>
 
-        {/* Filter Bar + Badges Grid */}
+        {/* Selected Level Reward Card + Lock Notice */}
+        {viewedLevel && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div className={`lg:col-span-8 rounded-2xl p-5 border flex flex-col justify-between gap-3 ${
+              viewedLevel.isCompleted
+                ? 'bg-emerald-50/80 border-emerald-200'
+                : viewedLevel.isUnlocked
+                ? 'bg-white border-[#C7D2FE]'
+                : 'bg-slate-50 border-slate-200'
+            }`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className={`px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                    viewedLevel.isCompleted
+                      ? 'bg-[#006C49] text-white'
+                      : viewedLevel.isUnlocked
+                      ? 'bg-[#3525CD] text-white'
+                      : 'bg-slate-300 text-slate-700'
+                  }`}>
+                    დონე {viewedLevel.levelNumber}
+                  </span>
+                  <h2 className="text-lg sm:text-xl font-bold text-[#131B2E]">{viewedLevel.title}</h2>
+                </div>
+                <span className="text-xs font-extrabold text-[#3525CD]">
+                  {viewedLevel.completedQuestsCount} / {viewedLevel.totalQuestsCount} შესრულებული ({viewedLevel.progressPercent}%)
+                </span>
+              </div>
+
+              <p className="text-xs sm:text-sm text-[#464555]">{viewedLevel.subtitle}</p>
+
+              {!viewedLevel.isUnlocked && (
+                <div className="px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 flex items-center gap-2">
+                  <Lock className="w-4 h-4 shrink-0 text-amber-600" />
+                  <span>
+                    ეს დონე დაბლოკილია — გასახსნელად დაასრულეთ <strong>დონე {viewedLevel.levelNumber - 1}</strong>-ის ყველა დავალება.
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Level Completion Reward Box (Admin-Configurable) */}
+            <div className={`lg:col-span-4 rounded-2xl p-5 border flex flex-col justify-between gap-3 ${
+              viewedLevel.isCompleted && viewedLevel.rewardEnabled && viewedLevel.rewardType !== 'open'
+                ? 'bg-gradient-to-br from-amber-50 via-white to-emerald-50 border-amber-300 shadow-xs'
+                : 'bg-gradient-to-br from-[#EEF2FF] to-white border-[#C7D2FE]'
+            }`}>
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <div className="w-9 h-9 rounded-xl bg-[#3525CD]/10 text-[#3525CD] flex items-center justify-center shrink-0">
+                    <Gift className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#3525CD] block">
+                      დონე {viewedLevel.levelNumber}-ის ჯილდო
+                    </span>
+                    <h3 className="text-sm font-bold text-[#131B2E] leading-snug">
+                      {viewedLevel.rewardEnabled || viewedLevel.rewardType !== 'open'
+                        ? viewedLevel.rewardTitle
+                        : 'ჯილდო მალე დაემატება'}
+                    </h3>
+                  </div>
+                </div>
+
+                {viewedLevel.isCompleted && viewedLevel.rewardEnabled && viewedLevel.rewardType !== 'open' && (
+                  <span className="px-2 py-0.5 rounded-full bg-[#006C49] text-white text-[10px] font-bold shrink-0">
+                    გააქტიურებული ✓
+                  </span>
+                )}
+              </div>
+
+              <p className="text-xs text-[#464555] leading-relaxed">
+                {viewedLevel.rewardDescription || 'დონის დახურვის წამახალისებელი ჯილდო მალე გამოცხადდება.'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Filter Bar + Selected Level's 10–15 Quests Grid */}
         <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-xs">
             <div>
               <h2 className="text-base sm:text-lg font-bold text-[#131B2E]">
-                ყველა მიღწევა ({filteredBadges.length})
+                დონე {viewedLevel?.levelNumber}-ის დავალებები ({filteredQuests.length})
               </h2>
               <p className="text-xs text-[#777587]">
-                დააწკაპუნეთ დარჩენილ მიღწევაზე მიზნის შესასრულებლად ან გააზიარეთ გახსნილი ბეჯები
+                თითოეული შესრულებული დავალება გიმატებთ XP-ს და გიახლოებთ შემდეგ დონესთან
               </p>
             </div>
 
@@ -341,11 +468,12 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredBadges.map((badge) => {
-                const visual = BADGE_VISUALS[badge.key] || BADGE_VISUALS.first_step;
+              {filteredQuests.map((badge) => {
+                const visual = getBadgeVisual(badge);
                 const BadgeIcon = visual.icon;
                 const isFocused = focusedBadgeKey === badge.key;
                 const isCopied = copiedBadgeKey === badge.key;
+                const levelLocked = !viewedLevel?.isUnlocked;
 
                 return (
                   <div
@@ -353,6 +481,8 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                     className={`rounded-2xl p-5 border transition-all flex flex-col justify-between gap-4 ${
                       badge.unlocked
                         ? `${visual.ring} shadow-xs ${isFocused ? 'ring-2 ring-[#3525CD]' : ''}`
+                        : levelLocked
+                        ? 'bg-slate-50/80 border-[#E2E8F0] opacity-75'
                         : `bg-white border-[#E2E8F0] ${isFocused ? 'ring-2 ring-[#4F46E5]' : ''}`
                     }`}
                   >
@@ -392,7 +522,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                     {badge.unlocked ? (
                       <div className="pt-3 border-t border-black/5 flex items-center justify-between gap-2">
                         <span className="text-[11px] font-extrabold text-[#006C49] uppercase tracking-wider">
-                          მიღწეულია ✓
+                          შესრულებულია ✓
                         </span>
                         <button
                           type="button"
@@ -406,6 +536,11 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                           {isCopied ? <CheckCheck className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
                           <span>{isCopied ? 'დაკოპირდა' : 'გაზიარება'}</span>
                         </button>
+                      </div>
+                    ) : levelLocked ? (
+                      <div className="pt-3 border-t border-[#E2E8F0] text-[11px] font-semibold text-[#777587] flex items-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5 shrink-0" />
+                        <span>იხსნება დონე {viewedLevel.levelNumber}-ზე გადასვლისას</span>
                       </div>
                     ) : (
                       <div className="space-y-3 pt-3 border-t border-[#E2E8F0]">
@@ -438,9 +573,9 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                 );
               })}
 
-              {filteredBadges.length === 0 && (
+              {filteredQuests.length === 0 && (
                 <div className="sm:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-[#E2E8F0] p-12 text-center text-sm text-[#777587] font-medium">
-                  ამ ფილტრში მიღწევები ჯერ არ არის.
+                  ამ ფილტრში დავალებები ჯერ არ არის.
                 </div>
               )}
             </div>

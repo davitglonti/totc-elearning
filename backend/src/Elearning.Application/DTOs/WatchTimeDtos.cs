@@ -62,7 +62,27 @@ public class StudentWatchStatsDto
     public int CurrentLevelMinXp { get; set; }
     public int NextLevelXp { get; set; } = 200;
     public int LevelProgressPercent { get; set; }
+    public int BonusAiDailyLimit { get; set; }
+    public List<AchievementLevelDto> Levels { get; set; } = new();
     public List<StudentAchievementBadgeDto> Achievements { get; set; } = new();
+}
+
+public class AchievementLevelDto
+{
+    public int LevelNumber { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public string Subtitle { get; set; } = string.Empty;
+    public bool IsUnlocked { get; set; }
+    public bool IsCompleted { get; set; }
+    public int CompletedQuestsCount { get; set; }
+    public int TotalQuestsCount { get; set; }
+    public int ProgressPercent { get; set; }
+    public bool RewardEnabled { get; set; }
+    public string RewardType { get; set; } = "open"; // "open" | "ai_limit" | "custom"
+    public string RewardTitle { get; set; } = string.Empty;
+    public string RewardDescription { get; set; } = string.Empty;
+    public int RewardValue { get; set; }
+    public List<StudentAchievementBadgeDto> Quests { get; set; } = new();
 }
 
 public class StudentAchievementBadgeDto
