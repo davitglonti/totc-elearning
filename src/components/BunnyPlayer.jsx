@@ -3,7 +3,7 @@ import {
   Play, Pause, RotateCcw, RotateCw, Volume2, Volume1, VolumeX, 
   Maximize, Minimize, Settings, Check, Loader2, Hand,
   Tv, Film, SlidersHorizontal, Sparkles, Shield, ShieldAlert, Lock,
-  ChevronRight, ListVideo
+  ChevronRight, ChevronLeft, ListVideo, Eye, EyeOff
 } from 'lucide-react';
 import { api, resolveAuthorizedMediaUrl } from '../services/api';
 import { PlayerAiHandRaiseChat } from './player/PlayerAiHandRaiseChat';
@@ -65,9 +65,16 @@ export default function BunnyPlayer({
 
   // UI & DRM Security state
   const [showControls, setShowControls] = useState(true);
-  const [showSpeedMenu, setShowSpeedMenu] = useState(false);
-  const [showQualityMenu, setShowQualityMenu] = useState(false);
+  const [showSettingsMenu, setShowSettingsMenu] = useState(false);
+  const [settingsPanel, setSettingsPanel] = useState('main'); // 'main' | 'quality' | 'speed'
   const [showChaptersMenu, setShowChaptersMenu] = useState(false);
+  const [showProgressBar, setShowProgressBar] = useState(() => {
+    try {
+      return window.localStorage.getItem('totc_player_show_progress_bar') !== 'false';
+    } catch {
+      return true;
+    }
+  });
   const [hoverTime, setHoverTime] = useState(null);
   const [hoverPosition, setHoverPosition] = useState(0);
   const [pulsePlayIcon, setPulsePlayIcon] = useState(false);
@@ -377,8 +384,8 @@ export default function BunnyPlayer({
     if (isPlaying) {
       controlsTimeoutRef.current = setTimeout(() => {
         setShowControls(false);
-        setShowSpeedMenu(false);
-        setShowQualityMenu(false);
+        setShowSettingsMenu(false);
+        setSettingsPanel('main');
         setShowChaptersMenu(false);
       }, 2500);
     }
@@ -465,14 +472,16 @@ export default function BunnyPlayer({
     if (!videoRef.current) return;
     videoRef.current.playbackRate = speed;
     setPlaybackSpeed(speed);
-    setShowSpeedMenu(false);
+    setShowSettingsMenu(false);
+    setSettingsPanel('main');
     resetControlsTimeout();
   };
 
   // Quality resolution change
   const handleQualitySelect = (qualityId) => {
     setSelectedQuality(qualityId);
-    setShowQualityMenu(false);
+    setShowSettingsMenu(false);
+    setSettingsPanel('main');
 
     const savedTime = videoRef.current ? videoRef.current.currentTime : 0;
     const wasPlaying = videoRef.current ? !videoRef.current.paused : false;
@@ -705,7 +714,20 @@ export default function BunnyPlayer({
     setShowAiChat(false);
     setAiChatTimestamp(0);
     setShowChaptersMenu(false);
+    setShowSettingsMenu(false);
+    setSettingsPanel('main');
   }, [lessonId]);
+
+  const handleToggleProgressBar = useCallback(() => {
+    setShowProgressBar((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('totc_player_show_progress_bar', String(next));
+      } catch {}
+      return next;
+    });
+    resetControlsTimeout();
+  }, [resetControlsTimeout]);
 
   const captureCurrentVideoSecond = useCallback(() => {
     const sec = Math.max(0, Math.floor(videoRef.current?.currentTime ?? currentTime ?? 0));
@@ -714,8 +736,8 @@ export default function BunnyPlayer({
   }, [currentTime]);
 
   const handleToggleAiHandRaise = useCallback(() => {
-    setShowQualityMenu(false);
-    setShowSpeedMenu(false);
+    setShowSettingsMenu(false);
+    setSettingsPanel('main');
     setShowChaptersMenu(false);
     setShowAiChat((prev) => {
       if (prev) return false;
@@ -1227,9 +1249,10 @@ export default function BunnyPlayer({
           Bottom Controls Overlay Bar (Bunny Stream Theme)
           ========================================================================= */}
       <div 
-        className={`absolute bottom-0 inset-x-0 z-20 px-2.5 sm:px-6 pb-2.5 sm:pb-4 pt-10 sm:pt-16 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-all duration-300 ${showControls || !isPlaying || showAiChat || showChaptersMenu || hasMediaError ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
+        className={`absolute bottom-0 inset-x-0 z-20 px-2.5 sm:px-6 pb-2.5 sm:pb-4 pt-10 sm:pt-16 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-all duration-300 ${showControls || !isPlaying || showAiChat || showChaptersMenu || showSettingsMenu || hasMediaError ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
       >
-        {/* Scrubber Progress Bar (YouTube-style segmented when chapters exist) */}
+        {/* Scrubber Progress Bar (YouTube-style segmented when chapters exist; toggleable from Settings) */}
+        {showProgressBar && (
         <div 
           onClick={handleScrubberChange}
           onMouseMove={handleScrubberMouseMove}
@@ -1319,6 +1342,7 @@ export default function BunnyPlayer({
             </div>
           )}
         </div>
+        )}
 
         {/* Control Buttons Row */}
         <div className="flex items-center justify-between gap-2 text-white text-sm">
@@ -1395,8 +1419,8 @@ export default function BunnyPlayer({
                   onClick={(e) => {
                     e.stopPropagation();
                     setShowChaptersMenu((prev) => !prev);
-                    setShowQualityMenu(false);
-                    setShowSpeedMenu(false);
+                    setShowSettingsMenu(false);
+                    setSettingsPanel('main');
                     resetControlsTimeout();
                   }}
                   className={`flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-all w-full max-w-[160px] lg:max-w-[230px] min-w-0 cursor-pointer ${
@@ -1503,94 +1527,170 @@ export default function BunnyPlayer({
               )}
             </button>
 
-            {/* Video Quality / Resolution Selector */}
+            {/* Unified Video Settings (Progress Bar Toggle, Quality, Speed) */}
             <div className="relative">
               <button
-                onClick={() => {
-                  setShowQualityMenu(!showQualityMenu);
-                  setShowSpeedMenu(false);
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowSettingsMenu((prev) => {
+                    const next = !prev;
+                    if (next) setSettingsPanel('main');
+                    return next;
+                  });
                   setShowChaptersMenu(false);
+                  resetControlsTimeout();
                 }}
-                className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1.5 border ${
-                  showQualityMenu 
-                    ? 'bg-[#00CBB8] text-white border-[#00CBB8]' 
+                className={`p-1.5 sm:p-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center border cursor-pointer ${
+                  showSettingsMenu
+                    ? 'bg-[#00CBB8] text-slate-950 border-[#00CBB8]'
                     : 'bg-white/10 hover:bg-white/20 text-white/90 hover:text-white border-white/10'
                 }`}
-                title="Video Quality / Resolution"
+                title="ვიდეოს პარამეტრები (ხარისხი, სიჩქარე, პროგრეს-ბარი)"
               >
-                <SlidersHorizontal className="hidden sm:inline w-3.5 h-3.5 text-[#00CBB8]" />
-                <span className="uppercase">{selectedQuality}</span>
+                <Settings className={`w-4 h-4 transition-transform duration-200 ${showSettingsMenu ? 'rotate-45' : ''}`} />
               </button>
 
-              {showQualityMenu && (
-                <div className="absolute bottom-12 right-0 bg-slate-900/95 backdrop-blur-xl border border-white/15 rounded-xl p-2 shadow-2xl min-w-[170px] z-30 animate-in fade-in zoom-in-95 font-poppins">
-                  <div className="text-[10px] uppercase font-bold text-slate-400 px-3 py-1 tracking-wider border-b border-white/10 mb-1 flex items-center justify-between">
-                    <span>Quality</span>
-                    <span className="text-[#00CBB8] text-[9px]">HD Stream</span>
-                  </div>
-                  {qualityOptions.map((opt) => (
-                    <button
-                      key={opt.id}
-                      onClick={() => handleQualitySelect(opt.id)}
-                      className={`w-full px-3 py-2 rounded-lg text-xs font-semibold flex items-center justify-between text-left transition-colors ${
-                        selectedQuality === opt.id 
-                          ? 'bg-[#00CBB8]/20 text-[#00CBB8]' 
-                          : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <span>{opt.id}</span>
-                          <span className={`text-[9px] px-1 py-0.2 rounded font-bold ${opt.badge === 'HD' ? 'bg-[#00CBB8]/30 text-[#00CBB8]' : 'bg-slate-700 text-slate-300'}`}>
-                            {opt.badge}
-                          </span>
-                        </div>
-                        <div className="text-[10px] text-slate-400 font-normal">{opt.desc}</div>
+              {showSettingsMenu && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute bottom-12 right-0 bg-slate-900/95 backdrop-blur-xl border border-white/15 rounded-2xl p-2 shadow-2xl w-[250px] sm:w-[270px] z-30 animate-in fade-in zoom-in-95 font-poppins"
+                >
+                  {settingsPanel === 'main' && (
+                    <div className="space-y-1">
+                      <div className="text-[10px] uppercase font-bold text-slate-400 px-2.5 py-1 tracking-wider border-b border-white/10 mb-1 flex items-center justify-between">
+                        <span>ვიდეოს პარამეტრები</span>
+                        <span className="text-[#00CBB8] text-[9px]">{selectedQuality.toUpperCase()} • {playbackSpeed}x</span>
                       </div>
-                      {selectedQuality === opt.id && <Check className="w-4 h-4 text-[#00CBB8] shrink-0" />}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
 
-            {/* Playback Speed Menu */}
-            <div className="relative">
-              <button
-                onClick={() => {
-                  setShowSpeedMenu(!showSpeedMenu);
-                  setShowQualityMenu(false);
-                  setShowChaptersMenu(false);
-                }}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1 border ${
-                  showSpeedMenu 
-                    ? 'bg-[#00CBB8] text-white border-[#00CBB8]' 
-                    : 'bg-white/10 hover:bg-white/20 text-white/90 hover:text-white border-white/10'
-                }`}
-                title="Playback Speed"
-              >
-                <span>{playbackSpeed}x</span>
-              </button>
+                      {/* Progress Bar Visibility Toggle */}
+                      <button
+                        type="button"
+                        onClick={handleToggleProgressBar}
+                        className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          {showProgressBar ? (
+                            <Eye className="w-3.5 h-3.5 text-[#00CBB8]" />
+                          ) : (
+                            <EyeOff className="w-3.5 h-3.5 text-slate-400" />
+                          )}
+                          <span>პროგრეს ბარი</span>
+                        </span>
+                        <span
+                          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                            showProgressBar ? 'bg-[#00CBB8]' : 'bg-white/20'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                              showProgressBar ? 'translate-x-4' : 'translate-x-1'
+                            }`}
+                          />
+                        </span>
+                      </button>
 
-              {showSpeedMenu && (
-                <div className="absolute bottom-12 right-0 bg-slate-900/95 backdrop-blur-xl border border-white/15 rounded-xl p-1.5 shadow-2xl min-w-[110px] z-30 animate-in fade-in zoom-in-95 font-poppins">
-                  <div className="text-[10px] uppercase font-bold text-slate-400 px-3 py-1 tracking-wider border-b border-white/10 mb-1">
-                    Speed
-                  </div>
-                  {[0.5, 0.75, 1, 1.25, 1.5, 2].map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => handleSpeedSelect(s)}
-                      className={`w-full px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between text-left transition-colors ${
-                        playbackSpeed === s 
-                          ? 'bg-[#00CBB8]/20 text-[#00CBB8]' 
-                          : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                      }`}
-                    >
-                      <span>{s}x</span>
-                      {playbackSpeed === s && <Check className="w-3.5 h-3.5 text-[#00CBB8]" />}
-                    </button>
-                  ))}
+                      {/* Quality Submenu Trigger */}
+                      <button
+                        type="button"
+                        onClick={() => setSettingsPanel('quality')}
+                        className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <SlidersHorizontal className="w-3.5 h-3.5 text-[#00CBB8]" />
+                          <span>ხარისხი</span>
+                        </span>
+                        <span className="flex items-center gap-1 text-[11px] text-slate-300 font-medium">
+                          <span className="uppercase">{selectedQuality}</span>
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                        </span>
+                      </button>
+
+                      {/* Speed Submenu Trigger */}
+                      <button
+                        type="button"
+                        onClick={() => setSettingsPanel('speed')}
+                        className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Tv className="w-3.5 h-3.5 text-[#00CBB8]" />
+                          <span>სიჩქარე</span>
+                        </span>
+                        <span className="flex items-center gap-1 text-[11px] text-slate-300 font-medium">
+                          <span>{playbackSpeed === 1 ? '1x (ჩვეულ.)' : `${playbackSpeed}x`}</span>
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                        </span>
+                      </button>
+                    </div>
+                  )}
+
+                  {settingsPanel === 'quality' && (
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setSettingsPanel('main')}
+                        className="w-full px-2 py-1.5 mb-1 border-b border-white/10 flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#00CBB8] transition-colors cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                        <span>ხარისხი</span>
+                      </button>
+                      <div className="space-y-0.5">
+                        {qualityOptions.map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => handleQualitySelect(opt.id)}
+                            className={`w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-left transition-colors cursor-pointer ${
+                              selectedQuality === opt.id
+                                ? 'bg-[#00CBB8]/20 text-[#00CBB8]'
+                                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            <div>
+                              <div className="flex items-center gap-1.5">
+                                <span>{opt.id}</span>
+                                <span className={`text-[9px] px-1 py-0.2 rounded font-bold ${opt.badge === 'HD' ? 'bg-[#00CBB8]/30 text-[#00CBB8]' : 'bg-slate-700 text-slate-300'}`}>
+                                  {opt.badge}
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-slate-400 font-normal">{opt.desc}</div>
+                            </div>
+                            {selectedQuality === opt.id && <Check className="w-4 h-4 text-[#00CBB8] shrink-0" />}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {settingsPanel === 'speed' && (
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setSettingsPanel('main')}
+                        className="w-full px-2 py-1.5 mb-1 border-b border-white/10 flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#00CBB8] transition-colors cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                        <span>დაკვრის სიჩქარე</span>
+                      </button>
+                      <div className="space-y-0.5">
+                        {[0.5, 0.75, 1, 1.25, 1.5, 2].map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => handleSpeedSelect(s)}
+                            className={`w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between text-left transition-colors cursor-pointer ${
+                              playbackSpeed === s
+                                ? 'bg-[#00CBB8]/20 text-[#00CBB8]'
+                                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                            }`}
+                          >
+                            <span>{s === 1 ? '1x (ჩვეულებრივი)' : `${s}x`}</span>
+                            {playbackSpeed === s && <Check className="w-3.5 h-3.5 text-[#00CBB8]" />}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
