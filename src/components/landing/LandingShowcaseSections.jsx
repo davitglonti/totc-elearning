@@ -125,7 +125,7 @@ export function LandingCategoriesSection({ categories = [], onSelectCategory, on
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+        <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar -mx-6 px-6 md:mx-0 md:px-0 pb-2 md:pb-0">
           {items.map((cat, idx) => {
             const visual = getCategoryVisual(cat);
             const Icon = visual.icon;
@@ -137,7 +137,7 @@ export function LandingCategoriesSection({ categories = [], onSelectCategory, on
                 key={cat.id || cat.name}
                 type="button"
                 onClick={() => onSelectCategory?.(cat.name)}
-                className={`group relative overflow-hidden text-left bg-gradient-to-br ${visual.softBg} p-6 sm:p-7 rounded-3xl border border-[#E2E8F0] hover:border-[#4F46E5]/35 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between gap-6 cursor-pointer`}
+                className={`w-[82vw] max-w-[310px] shrink-0 snap-center md:w-auto md:max-w-none group relative overflow-hidden text-left bg-gradient-to-br ${visual.softBg} p-6 sm:p-7 rounded-3xl border border-[#E2E8F0] hover:border-[#4F46E5]/35 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between gap-6 cursor-pointer`}
               >
                 {/* Decorative top accent line & subtle background index */}
                 <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${visual.gradient} opacity-80 group-hover:opacity-100 transition-opacity`} />
@@ -252,7 +252,7 @@ export function LandingMentorsSection({ mentors = [], onSelectMentor }) {
           </div>
         </div>
 
-        <div className={`grid grid-cols-1 sm:grid-cols-2 ${list.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-6`}>
+        <div className={`flex md:grid md:grid-cols-2 ${list.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'} gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar -mx-6 px-6 md:mx-0 md:px-0 pb-2 md:pb-0`}>
           {list.map((mentor) => {
             const avatar = mentor.avatarUrl && !mentor.avatarUrl.includes('testimonial_avatar')
               ? resolveBackendUrl(mentor.avatarUrl)
@@ -269,7 +269,7 @@ export function LandingMentorsSection({ mentors = [], onSelectMentor }) {
               <div
                 key={mentor.id || mentor.fullName}
                 onClick={() => onSelectMentor?.(mentor)}
-                className="group bg-[#FAF8FF] hover:bg-white rounded-3xl p-6 border border-[#E2E8F0] hover:border-[#4F46E5]/40 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between gap-6 cursor-pointer"
+                className="w-[82vw] max-w-[310px] shrink-0 snap-center md:w-auto md:max-w-none group bg-[#FAF8FF] hover:bg-white rounded-3xl p-6 border border-[#E2E8F0] hover:border-[#4F46E5]/40 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col justify-between gap-6 cursor-pointer"
               >
                 <div className="flex flex-col gap-4">
                   <div className="flex items-center justify-between gap-3">
