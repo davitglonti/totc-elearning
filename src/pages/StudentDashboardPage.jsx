@@ -1017,13 +1017,15 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                 <span>კურსების დათვალიერება</span>
               </button>
 
-              <button
-                onClick={() => setActivePage('membership')}
-                className="w-full sm:w-auto px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-totc-orange text-white hover:bg-[#e07f04] transition-all shadow-md flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
-              >
-                <Sparkles className="w-4 h-4 shrink-0" />
-                <span>Pro გამოწერაზე გადასვლა</span>
-              </button>
+              {!currentUser?.isSubscribed && !currentUser?.hasActiveOrganizationAccess && (
+                <button
+                  onClick={() => setActivePage('membership')}
+                  className="w-full sm:w-auto px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-totc-orange text-white hover:bg-[#e07f04] transition-all shadow-md flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                >
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>Pro გამოწერაზე გადასვლა</span>
+                </button>
+              )}
             </div>
           </div>
         )}
