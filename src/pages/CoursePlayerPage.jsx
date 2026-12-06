@@ -1794,7 +1794,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                   <div className="absolute -inset-1 rounded-[28px] bg-gradient-to-r from-totc-teal/20 via-cyan-500/10 to-indigo-500/20 blur-xl opacity-60 pointer-events-none" />
                   <div
                     onContextMenu={(e) => e.preventDefault()}
-                    className="relative rounded-2xl sm:rounded-[24px] overflow-hidden bg-black shadow-[0_24px_70px_-15px_rgba(0,0,0,0.85)] aspect-video flex items-center justify-center border border-white/10 ring-1 ring-white/5"
+                    className="relative rounded-2xl sm:rounded-[24px] overflow-hidden bg-black shadow-[0_24px_70px_-15px_rgba(0,0,0,0.85)] min-h-[245px] sm:min-h-0 aspect-video flex items-center justify-center border border-white/10 ring-1 ring-white/5"
                   >
                     <BunnyPlayer
                       key={activeLesson?.id || activeLesson?.videoUrl || 'no-lesson'}
