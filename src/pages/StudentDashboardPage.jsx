@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { 
   Play, CheckCircle, Clock, BookOpen, Award, ArrowRight, 
   Search, Filter, Sparkles, TrendingUp, AlertCircle, Compass,
   Trophy, GraduationCap, Printer, Copy, CheckCheck, X,
   Receipt, ShieldCheck, FileDown, CheckSquare, XCircle, Settings,
-  Bot, Gift
+  Bot, Gift, Flame, Video
 } from 'lucide-react';
-import { api, getCertificateDownloadUrl } from '../services/api';
+import { api, getCertificateDownloadUrl, resolveBackendUrl, resolveAuthorizedMediaUrl } from '../services/api';
 
 function formatWatchedTime(seconds) {
   const sec = Math.max(0, Math.round(Number(seconds || 0)));
@@ -18,6 +18,25 @@ function formatWatchedTime(seconds) {
     return remSec > 0 ? `${mins} წთ ${remSec} წმ` : `${mins} წთ`;
   }
   return `${(sec / 3600).toFixed(1)} სთ`;
+}
+
+function formatClockSeconds(seconds) {
+  const total = Math.max(0, Math.floor(Number(seconds || 0)));
+  const hrs = Math.floor(total / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  const mm = String(mins).padStart(2, '0');
+  const ss = String(secs).padStart(2, '0');
+  return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+function isDirectVideoFileUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  const lower = url.toLowerCase();
+  if (lower.includes('youtube.com') || lower.includes('youtu.be') || lower.includes('vimeo.com')) {
+    return false;
+  }
+  return true;
 }
 
 export default function StudentDashboardPage({ currentUser, setActivePage, onSelectCourseToPlay, onLogout }) {
@@ -33,6 +52,8 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
   const [activeTab, setActiveTab] = useState('all'); // 'all', 'in-progress', 'completed', 'certificates', 'orders'
   const [searchTerm, setSearchTerm] = useState('');
   const [watchStats, setWatchStats] = useState(null);
+  const [selectedResumeCourseId, setSelectedResumeCourseId] = useState(null);
+  const [videoPreviewFailedId, setVideoPreviewFailedId] = useState(null);
   const [refundOrderId, setRefundOrderId] = useState(null);
   const [refundReasonText, setRefundReasonText] = useState('');
   const [refundSubmitting, setRefundSubmitting] = useState(false);
@@ -171,14 +192,103 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
   const totalCompletedLessons = courses.reduce((acc, c) => acc + (c.completedLessonsCount || 0), 0);
   const estimatedHours = (totalCompletedLessons * 0.75).toFixed(1);
 
-  // Featured "Continue Learning" course (first in-progress course, or first course)
-  const continueCourse = courses.find((c) => c.progressPercentage < 100) || courses[0];
+  // Prioritize courses the student actually watched (ordered by highest watch time),
+  // enriched with enrolled course metadata and last watched lesson/video timestamp.
+  const resumeCourses = useMemo(() => {
+    const enrolledById = new Map();
+    for (const c of courses) {
+      const cid = c.courseId || c.id;
+      if (cid) enrolledById.set(String(cid), c);
+    }
+
+    const statsList = Array.isArray(watchStats?.courseStats) ? watchStats.courseStats : [];
+    const seenIds = new Set();
+    const combined = [];
+
+    for (const st of statsList) {
+      const cid = String(st.courseId);
+      const enrolled = enrolledById.get(cid);
+      seenIds.add(cid);
+      combined.push({
+        ...(enrolled || {}),
+        courseId: st.courseId,
+        id: st.courseId,
+        title: enrolled?.title || st.courseTitle || 'კურსი',
+        thumbnailUrl: enrolled?.thumbnailUrl || st.thumbnailUrl,
+        instructorName: enrolled?.instructorName || st.instructorName || '',
+        completedLessonsCount: st.completedLessonsCount ?? enrolled?.completedLessonsCount ?? 0,
+        totalLessonsCount: st.totalLessonsCount ?? enrolled?.totalLessonsCount ?? 0,
+        progressPercentage: st.progressPercentage ?? enrolled?.progressPercentage ?? 0,
+        watchedSeconds: Number(st.watchedSeconds || 0),
+        lastWatchedLessonId: st.lastWatchedLessonId || null,
+        lastWatchedLessonTitle: st.lastWatchedLessonTitle || null,
+        lastWatchedPositionSeconds: Number(st.lastWatchedPositionSeconds || 0),
+        lastWatchedLessonDurationMinutes: Number(st.lastWatchedLessonDurationMinutes || 0),
+        lastWatchedVideoUrl: st.lastWatchedVideoUrl || null,
+        lastWatchedAt: st.lastWatchedAt || null,
+      });
+    }
+
+    // Add enrolled courses with completed lessons/progress even if watchStats didn't capture seconds
+    for (const c of courses) {
+      const cid = String(c.courseId || c.id || '');
+      if (!cid || seenIds.has(cid)) continue;
+      if ((c.completedLessonsCount || 0) > 0 || (c.progressPercentage || 0) > 0) {
+        seenIds.add(cid);
+        combined.push({
+          ...c,
+          watchedSeconds: 0,
+          lastWatchedLessonId: null,
+          lastWatchedLessonTitle: null,
+          lastWatchedPositionSeconds: 0,
+          lastWatchedLessonDurationMinutes: 0,
+          lastWatchedVideoUrl: null,
+        });
+      }
+    }
+
+    // If user hasn't watched anything yet, fall back to enrolled courses
+    if (combined.length === 0) {
+      for (const c of courses.slice(0, 4)) {
+        combined.push({
+          ...c,
+          watchedSeconds: 0,
+          lastWatchedLessonId: null,
+          lastWatchedLessonTitle: null,
+          lastWatchedPositionSeconds: 0,
+          lastWatchedLessonDurationMinutes: 0,
+          lastWatchedVideoUrl: null,
+        });
+      }
+    }
+
+    return combined;
+  }, [courses, watchStats]);
+
+  const continueCourse =
+    resumeCourses.find((c) => String(c.courseId || c.id) === String(selectedResumeCourseId)) ||
+    resumeCourses[0] ||
+    null;
+
+  const isMostWatchedSelected = Boolean(
+    continueCourse &&
+    resumeCourses[0] &&
+    String(continueCourse.courseId || continueCourse.id) === String(resumeCourses[0].courseId || resumeCourses[0].id) &&
+    Number(continueCourse.watchedSeconds || 0) > 0
+  );
 
   const handleStartLearning = (course) => {
+    const cid = course?.courseId || course?.id;
+    const payload = {
+      ...course,
+      ...(cid ? { id: cid, courseId: cid } : {}),
+      ...(course?.lastWatchedLessonId ? { targetLessonId: course.lastWatchedLessonId } : {}),
+      ...(course?.lastWatchedPositionSeconds > 0 ? { targetSeconds: course.lastWatchedPositionSeconds } : {}),
+    };
     if (onSelectCourseToPlay) {
-      onSelectCourseToPlay(course);
+      onSelectCourseToPlay(payload);
     }
-    setActivePage('course-player', course);
+    setActivePage('course-player', payload);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -311,53 +421,283 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
           </div>
         </div>
 
-        {/* Featured "Continue Learning" Banner */}
+        {/* Featured "Continue Learning" Banner with Video Resume Spot & Other Watched Courses */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 space-y-8">
-        {continueCourse && (
-          <div className="bg-gradient-to-r from-totc-navy to-[#1e2746] rounded-[28px] p-6 sm:p-8 text-white mb-8 shadow-xl relative overflow-hidden">
-            <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-              <div className="space-y-3 max-w-2xl">
-                <span className="px-3.5 py-1 rounded-full bg-white/20 text-white text-xs font-semibold uppercase tracking-wider">
-                  სწავლის გაგრძელება
-                </span>
-                <h2 className="font-poppins font-bold text-2xl sm:text-3xl text-white">
-                  {continueCourse.title}
-                </h2>
-                <p className="text-white/80 text-sm sm:text-base">
-                  ინსტრუქტორი: <span className="font-semibold text-white">{continueCourse.instructorName}</span> • დასრულებულია {continueCourse.completedLessonsCount || 0} / {continueCourse.totalLessonsCount || 10} ლექცია
-                </p>
+        {continueCourse && (() => {
+          const activeCid = String(continueCourse.courseId || continueCourse.id || '');
+          const posSeconds = Number(continueCourse.lastWatchedPositionSeconds || 0);
+          const lessonTotalSeconds = Number(continueCourse.lastWatchedLessonDurationMinutes || 0) * 60;
+          const videoPercent = lessonTotalSeconds > 0 && posSeconds > 0
+            ? Math.min(100, Math.max(4, Math.round((posSeconds / lessonTotalSeconds) * 100)))
+            : (continueCourse.progressPercentage || 0);
+          const posterUrl = continueCourse.thumbnailUrl
+            ? resolveBackendUrl(continueCourse.thumbnailUrl)
+            : '/assets/course_placeholder.png';
+          const canRenderDirectVideo =
+            Boolean(continueCourse.lastWatchedVideoUrl) &&
+            isDirectVideoFileUrl(continueCourse.lastWatchedVideoUrl) &&
+            videoPreviewFailedId !== activeCid;
+          const previewVideoSrc = canRenderDirectVideo
+            ? `${resolveAuthorizedMediaUrl(continueCourse.lastWatchedVideoUrl)}#t=${Math.max(0, posSeconds)}`
+            : '';
 
-                {/* Progress bar */}
-                <div className="space-y-1.5 pt-2">
-                  <div className="flex items-center justify-between text-xs text-white/90 font-medium">
-                    <span>კურსის პროგრესი</span>
-                    <span className="font-bold text-totc-cyan">{continueCourse.progressPercentage || 0}%</span>
+          return (
+            <div className="bg-gradient-to-br from-[#0F172A] via-totc-navy to-[#1e2746] rounded-[28px] p-5 sm:p-7 text-white mb-8 shadow-xl relative overflow-hidden border border-white/10">
+              <div className="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-6 items-center">
+                {/* Left Column: Course Info & Exact Resume Details */}
+                <div className="xl:col-span-6 space-y-3.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="px-3 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold uppercase tracking-wider">
+                      სწავლის გაგრძელება
+                    </span>
+                    {isMostWatchedSelected ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 text-[11px] font-bold">
+                        <Flame className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                        <span>ყველაზე ხშირად ნანახი • {formatWatchedTime(continueCourse.watchedSeconds)}</span>
+                      </span>
+                    ) : Number(continueCourse.watchedSeconds || 0) > 0 ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 text-[11px] font-bold">
+                        <Clock className="w-3.5 h-3.5 shrink-0" />
+                        <span>ნანახია {formatWatchedTime(continueCourse.watchedSeconds)}</span>
+                      </span>
+                    ) : null}
                   </div>
-                  <div className="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-totc-teal rounded-full transition-all duration-500"
-                      style={{ width: `${Math.max(5, continueCourse.progressPercentage || 0)}%` }}
-                    />
+
+                  <h2 className="font-poppins font-bold text-xl sm:text-2xl text-white leading-snug line-clamp-2">
+                    {continueCourse.title}
+                  </h2>
+
+                  <p className="text-white/75 text-xs sm:text-sm">
+                    ინსტრუქტორი: <span className="font-semibold text-white">{continueCourse.instructorName || 'TOTC მენტორი'}</span> • დასრულებულია {continueCourse.completedLessonsCount || 0} / {continueCourse.totalLessonsCount || 0} ლექცია
+                  </p>
+
+                  {continueCourse.lastWatchedLessonTitle && (
+                    <div className="rounded-xl bg-white/10 border border-white/15 px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <div className="min-w-0 flex items-center gap-2.5">
+                        <Video className="w-4 h-4 text-[#00C896] shrink-0" />
+                        <div className="min-w-0">
+                          <span className="text-[10px] uppercase tracking-wider text-white/60 block font-semibold">
+                            შეჩერებული ლექცია
+                          </span>
+                          <span className="text-xs sm:text-[13px] font-semibold text-white truncate block">
+                            {continueCourse.lastWatchedLessonTitle}
+                          </span>
+                        </div>
+                      </div>
+                      {posSeconds > 0 && (
+                        <span className="px-2.5 py-1 rounded-lg bg-[#00C896]/20 border border-[#00C896]/40 text-[#6FFBBE] text-xs font-mono font-bold shrink-0">
+                          {formatClockSeconds(posSeconds)}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Overall Course Progress */}
+                  <div className="space-y-1.5 pt-1">
+                    <div className="flex items-center justify-between text-xs text-white/90 font-medium">
+                      <span>კურსის პროგრესი</span>
+                      <span className="font-bold text-[#6FFBBE]">{continueCourse.progressPercentage || 0}%</span>
+                    </div>
+                    <div className="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-[#00C896] to-totc-teal rounded-full transition-all duration-500"
+                        style={{ width: `${Math.max(4, continueCourse.progressPercentage || 0)}%` }}
+                      />
+                    </div>
                   </div>
+
+                  <div className="pt-1 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleStartLearning(continueCourse)}
+                      className="px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-totc-teal text-white hover:bg-totc-teal-dark transition-all shadow-lg hover:shadow-xl flex items-center gap-2.5 group cursor-pointer"
+                    >
+                      <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <Play className="w-3.5 h-3.5 fill-white text-white ml-0.5" />
+                      </div>
+                      <span>
+                        {posSeconds > 0
+                          ? `გაგრძელება (${formatClockSeconds(posSeconds)}-დან)`
+                          : 'გაგრძელება'}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Right Column: Video Resume Preview Box ("ვიდეოს ადგილი") */}
+                <div className="xl:col-span-6">
+                  <button
+                    type="button"
+                    onClick={() => handleStartLearning(continueCourse)}
+                    className="w-full text-left relative aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-white/15 shadow-2xl group cursor-pointer block"
+                    title="დააწკაპუნეთ ვიდეოს გასაგრძელებლად"
+                  >
+                    {canRenderDirectVideo ? (
+                      <video
+                        key={`${activeCid}-${posSeconds}`}
+                        src={previewVideoSrc}
+                        poster={posterUrl}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        onError={() => setVideoPreviewFailedId(activeCid)}
+                        className="w-full h-full object-cover opacity-90 group-hover:scale-[1.02] transition-transform duration-500 pointer-events-none"
+                      />
+                    ) : (
+                      <img
+                        src={posterUrl}
+                        alt={continueCourse.title}
+                        onError={(e) => {
+                          e.currentTarget.src = '/assets/course_placeholder.png';
+                        }}
+                        className="w-full h-full object-cover opacity-85 group-hover:scale-[1.03] transition-transform duration-500"
+                      />
+                    )}
+
+                    {/* Dark cinematic gradient overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-slate-950/40" />
+
+                    {/* Top badges inside video frame */}
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-white truncate max-w-[70%]">
+                        <Play className="w-3 h-3 text-[#6FFBBE] fill-[#6FFBBE] shrink-0" />
+                        <span className="truncate">
+                          {continueCourse.lastWatchedLessonTitle || continueCourse.title}
+                        </span>
+                      </span>
+                      {posSeconds > 0 && (
+                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD]/90 backdrop-blur-md border border-white/20 text-[11px] font-mono font-bold text-white shrink-0">
+                          {formatClockSeconds(posSeconds)}
+                          {lessonTotalSeconds > 0 ? ` / ${formatClockSeconds(lessonTotalSeconds)}` : ''}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Center Play CTA */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center group-hover:bg-totc-teal group-hover:border-totc-teal group-hover:scale-110 transition-all shadow-2xl">
+                        <Play className="w-6 h-6 sm:w-7 sm:h-7 fill-white text-white ml-1" />
+                      </div>
+                    </div>
+
+                    {/* Bottom Video Scrub Progress Bar */}
+                    <div className="absolute bottom-0 inset-x-0 p-3.5 space-y-2">
+                      <div className="flex items-center justify-between text-[11px] text-white/85 font-medium">
+                        <span className="truncate">
+                          {posSeconds > 0
+                            ? `შეჩერდა ${formatClockSeconds(posSeconds)}-ზე • დააწკაპუნეთ გასაგრძელებლად`
+                            : 'დააწკაპუნეთ ლექციის გასახსნელად'}
+                        </span>
+                        <span className="font-bold text-[#6FFBBE] shrink-0 ml-2">{videoPercent}%</span>
+                      </div>
+                      <div className="w-full h-1.5 bg-white/25 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-[#00C896] rounded-full transition-all duration-300"
+                          style={{ width: `${Math.max(4, videoPercent)}%` }}
+                        />
+                      </div>
+                    </div>
+                  </button>
                 </div>
               </div>
 
-              <button
-                onClick={() => handleStartLearning(continueCourse)}
-                className="px-8 py-4 rounded-full font-bold text-sm bg-totc-teal text-white hover:bg-totc-teal-dark transition-all shadow-lg hover:shadow-xl flex items-center gap-3 shrink-0 group"
-              >
-                <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Play className="w-4 h-4 fill-white text-white ml-0.5" />
-                </div>
-                <span>გაგრძელება</span>
-              </button>
-            </div>
+              {/* Other Watched Courses Quick Switcher Tray */}
+              {resumeCourses.length > 1 && (
+                <div className="relative z-10 mt-6 pt-5 border-t border-white/10">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-white/75 flex items-center gap-1.5">
+                      <Video className="w-3.5 h-3.5 text-[#6FFBBE]" />
+                      <span>კურსები, რომლებსაც უყურებდით ({resumeCourses.length})</span>
+                    </span>
+                    <span className="text-[11px] text-white/55 hidden sm:inline">
+                      აირჩიეთ კურსი ვიდეოს ადგილის სანახავად
+                    </span>
+                  </div>
 
-            {/* Ambient background graphics */}
-            <div className="absolute -top-16 -right-16 w-64 h-64 bg-totc-teal/20 rounded-full blur-3xl pointer-events-none" />
-          </div>
-        )}
+                  <div className="flex gap-3 overflow-x-auto pb-1 no-scrollbar">
+                    {resumeCourses.map((rc, rcIdx) => {
+                      const rcId = String(rc.courseId || rc.id);
+                      const isSelected = rcId === activeCid;
+                      const rcPos = Number(rc.lastWatchedPositionSeconds || 0);
+                      const rcThumb = rc.thumbnailUrl ? resolveBackendUrl(rc.thumbnailUrl) : '/assets/course_placeholder.png';
+                      return (
+                        <div
+                          key={rcId || rcIdx}
+                          onClick={() => setSelectedResumeCourseId(rcId)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setSelectedResumeCourseId(rcId);
+                            }
+                          }}
+                          className={`min-w-[235px] max-w-[265px] shrink-0 rounded-xl p-2.5 border transition-all cursor-pointer flex items-center gap-3 ${
+                            isSelected
+                              ? 'bg-white/15 border-[#00C896] shadow-md'
+                              : 'bg-white/5 hover:bg-white/10 border-white/10'
+                          }`}
+                        >
+                          <div className="w-16 h-11 rounded-lg overflow-hidden bg-black/50 relative shrink-0 border border-white/10">
+                            <img
+                              src={rcThumb}
+                              alt={rc.title}
+                              onError={(e) => {
+                                e.currentTarget.src = '/assets/course_placeholder.png';
+                              }}
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="absolute bottom-0 inset-x-0 h-1 bg-white/25">
+                              <div
+                                className="h-full bg-[#00C896]"
+                                style={{ width: `${Math.max(4, rc.progressPercentage || 0)}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-bold text-white truncate">
+                              {rcIdx === 0 && Number(rc.watchedSeconds || 0) > 0 ? '🔥 ' : ''}
+                              {rc.title}
+                            </p>
+                            <div className="flex items-center gap-2 mt-1 text-[10px] text-white/70 font-medium">
+                              {Number(rc.watchedSeconds || 0) > 0 ? (
+                                <span>{formatWatchedTime(rc.watchedSeconds)}</span>
+                              ) : (
+                                <span>{rc.progressPercentage || 0}%</span>
+                              )}
+                              {rcPos > 0 && (
+                                <span className="px-1.5 py-0.5 rounded bg-black/35 text-[#6FFBBE] font-mono font-bold">
+                                  {formatClockSeconds(rcPos)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleStartLearning(rc);
+                            }}
+                            title="პირდაპირ გაგრძელება"
+                            className="w-7 h-7 rounded-full bg-white/15 hover:bg-totc-teal text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                          >
+                            <Play className="w-3 h-3 fill-white ml-0.5" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Ambient background graphics */}
+              <div className="absolute -top-16 -right-16 w-64 h-64 bg-totc-teal/20 rounded-full blur-3xl pointer-events-none" />
+            </div>
+          );
+        })()}
 
         {/* Course Catalog Filter & Search Bar */}
         <div id="dashboard-tabs-section" className="bg-white rounded-2xl p-4 sm:p-5 border border-[#E2E8F0] shadow-xs mb-6 space-y-3.5">

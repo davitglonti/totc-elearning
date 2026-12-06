@@ -67,11 +67,18 @@ public class StudentCourseWatchStatDto
     public Guid CourseId { get; set; }
     public string CourseTitle { get; set; } = string.Empty;
     public string? ThumbnailUrl { get; set; }
+    public string? InstructorName { get; set; }
     public int WatchedSeconds { get; set; }
     public double WatchedHours { get; set; }
     public int CompletedLessonsCount { get; set; }
     public int TotalLessonsCount { get; set; }
     public int ProgressPercentage { get; set; }
+    public Guid? LastWatchedLessonId { get; set; }
+    public string? LastWatchedLessonTitle { get; set; }
+    public int LastWatchedPositionSeconds { get; set; }
+    public int LastWatchedLessonDurationMinutes { get; set; }
+    public string? LastWatchedVideoUrl { get; set; }
+    public DateTime? LastWatchedAt { get; set; }
 }
 
 /// <summary>

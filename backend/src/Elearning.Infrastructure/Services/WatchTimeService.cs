@@ -444,13 +444,17 @@ public class WatchTimeService : IWatchTimeService
             .Where(w => w.UserId == userId)
             .ToListAsync();
 
-        var personalProgressSeconds = await _context.LessonProgresses
+        var userLessonProgresses = await _context.LessonProgresses
             .AsNoTracking()
-            .Where(lp => lp.UserId == userId && lp.PersonalWatchedSeconds > 0 && lp.Lesson != null && lp.Lesson.Section != null)
+            .Where(lp => lp.UserId == userId && lp.Lesson != null && lp.Lesson.Section != null)
             .Select(lp => new
             {
                 CourseId = lp.Lesson!.Section!.CourseId,
-                Seconds = lp.PersonalWatchedSeconds
+                lp.LessonId,
+                lp.IsCompleted,
+                lp.LastWatchedPositionSeconds,
+                lp.PersonalWatchedSeconds,
+                ActivityAt = lp.UpdatedAt ?? lp.CreatedAt
             })
             .ToListAsync();
 
@@ -459,9 +463,12 @@ public class WatchTimeService : IWatchTimeService
         {
             secondsByCourse[r.CourseId] = secondsByCourse.GetValueOrDefault(r.CourseId) + r.WatchedSeconds;
         }
-        foreach (var p in personalProgressSeconds)
+        foreach (var p in userLessonProgresses)
         {
-            secondsByCourse[p.CourseId] = secondsByCourse.GetValueOrDefault(p.CourseId) + p.Seconds;
+            if (p.PersonalWatchedSeconds > 0)
+            {
+                secondsByCourse[p.CourseId] = secondsByCourse.GetValueOrDefault(p.CourseId) + p.PersonalWatchedSeconds;
+            }
         }
 
         var totalSeconds = secondsByCourse.Values.Sum();
@@ -489,34 +496,91 @@ public class WatchTimeService : IWatchTimeService
         var courseIds = courseGroups.Select(cg => cg.CourseId).ToList();
         var courses = await _context.Courses
             .AsNoTracking()
+            .Include(c => c.Instructor)
             .Include(c => c.Sections).ThenInclude(s => s.Lessons)
             .Where(c => courseIds.Contains(c.Id))
             .ToDictionaryAsync(c => c.Id);
 
-        var userCompletedLessonIds = await _context.LessonProgresses
-            .AsNoTracking()
-            .Where(lp => lp.UserId == userId && lp.IsCompleted)
+        var userCompletedLessonIds = userLessonProgresses
+            .Where(lp => lp.IsCompleted)
             .Select(lp => lp.LessonId)
-            .ToListAsync();
+            .ToHashSet();
+
+        var progressByLessonId = userLessonProgresses
+            .GroupBy(lp => lp.LessonId)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderByDescending(x => x.ActivityAt).First());
+
+        var latestRecordByCourse = records
+            .GroupBy(r => r.CourseId)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderByDescending(r => r.CreatedAt).First());
+
+        var latestProgressByCourse = userLessonProgresses
+            .GroupBy(lp => lp.CourseId)
+            .ToDictionary(
+                g => g.Key,
+                g => g.OrderByDescending(lp => lp.ActivityAt).First());
 
         var courseStats = courseGroups.Select(cg =>
         {
             courses.TryGetValue(cg.CourseId, out var c);
-            var lessonIds = c?.Sections?.SelectMany(s => s.Lessons).Select(l => l.Id).ToList() ?? new List<Guid>();
-            var totalLessons = lessonIds.Count;
-            var completedCount = lessonIds.Count(id => userCompletedLessonIds.Contains(id));
+            var orderedLessons = c?.Sections?
+                .OrderBy(s => s.OrderIndex)
+                .SelectMany(s => s.Lessons.OrderBy(l => l.OrderIndex))
+                .ToList() ?? new List<Elearning.Domain.Entities.Lesson>();
+            var lessonsById = orderedLessons.ToDictionary(l => l.Id);
+            var totalLessons = orderedLessons.Count;
+            var completedCount = orderedLessons.Count(l => userCompletedLessonIds.Contains(l.Id));
             var percent = totalLessons > 0 ? (int)Math.Round((double)completedCount / totalLessons * 100.0) : 0;
+
+            latestRecordByCourse.TryGetValue(cg.CourseId, out var latestRec);
+            latestProgressByCourse.TryGetValue(cg.CourseId, out var latestProg);
+
+            Elearning.Domain.Entities.Lesson? resumeLesson = null;
+            if (latestRec != null && lessonsById.TryGetValue(latestRec.LessonId, out var recLesson))
+            {
+                resumeLesson = recLesson;
+            }
+            if (latestProg != null && lessonsById.TryGetValue(latestProg.LessonId, out var progLesson))
+            {
+                if (resumeLesson == null || latestRec == null || (latestProg.ActivityAt >= latestRec.CreatedAt && latestProg.LastWatchedPositionSeconds > 0))
+                {
+                    resumeLesson = progLesson;
+                }
+            }
+            resumeLesson ??= orderedLessons.FirstOrDefault(l => !userCompletedLessonIds.Contains(l.Id))
+                ?? orderedLessons.FirstOrDefault();
+
+            var lastWatchedPositionSeconds = 0;
+            if (resumeLesson != null && progressByLessonId.TryGetValue(resumeLesson.Id, out var resumeProg))
+            {
+                lastWatchedPositionSeconds = resumeProg.LastWatchedPositionSeconds;
+            }
+
+            var lastWatchedAt = latestRec != null && latestProg != null
+                ? (latestRec.CreatedAt >= latestProg.ActivityAt ? latestRec.CreatedAt : latestProg.ActivityAt)
+                : (latestRec?.CreatedAt ?? latestProg?.ActivityAt);
 
             return new StudentCourseWatchStatDto
             {
                 CourseId = cg.CourseId,
                 CourseTitle = c?.Title ?? "Course",
                 ThumbnailUrl = c?.ThumbnailUrl,
+                InstructorName = c?.Instructor?.FullName ?? string.Empty,
                 WatchedSeconds = cg.Seconds,
                 WatchedHours = Math.Round((double)cg.Seconds / 3600.0, 1),
                 CompletedLessonsCount = completedCount,
                 TotalLessonsCount = totalLessons,
-                ProgressPercentage = percent
+                ProgressPercentage = percent,
+                LastWatchedLessonId = resumeLesson?.Id,
+                LastWatchedLessonTitle = resumeLesson?.Title,
+                LastWatchedPositionSeconds = lastWatchedPositionSeconds,
+                LastWatchedLessonDurationMinutes = resumeLesson?.DurationMinutes ?? 0,
+                LastWatchedVideoUrl = resumeLesson?.VideoUrl,
+                LastWatchedAt = lastWatchedAt
             };
         }).ToList();
 
