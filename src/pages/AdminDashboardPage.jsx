@@ -4,7 +4,7 @@ import {
   CheckCircle, BookOpen, DollarSign, CreditCard, 
   RefreshCw, AlertCircle, X, ArrowUpRight, CheckSquare,
   Video, Layers, Settings as SettingsIcon, Layout, Bell, Sparkles, UserPlus,
-  Menu, ChevronRight, Database, Building2, Bot, ShieldAlert
+  Menu, ChevronRight, Database, Building2, Bot, ShieldAlert, Percent, Gift
 } from 'lucide-react';
 import { api, getSwaggerUrl } from '../services/api';
 import { adminApi } from '../services/api/adminApi';
@@ -585,162 +585,205 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
     return matchesSearch && matchesStatus;
   });
 
-  // Categorized Navigation Suites for Clean Information Architecture
-  const navGroups = [
+  // Clean 7-Section Information Architecture with Contextual Sub-Tabs
+  const pendingReviewTotal = pendingCourses.length + deletionRequests.length;
+  const highRiskCount = securityOverview?.summary?.highRiskUsersCount || 0;
+  const newInquiriesCount = corporateInquiriesList.filter(i => (i.status || 'New') === 'New').length;
+  const pendingRefundsCount = ordersList.filter(o => String(o.refundStatus || '').toLowerCase() === 'pending').length;
+
+  const adminSections = [
     {
-      group: 'ანალიტიკა',
-      items: [
-        { id: 'overview', label: 'მიმოხილვა & ტელემეტრია', icon: Activity, count: null },
-      ]
+      id: 'overview_section',
+      label: 'მიმოხილვა',
+      icon: Activity,
+      defaultTab: 'overview',
+      alertCount: 0,
+      subTabs: [],
     },
     {
-      group: 'აკადემია & კურსები',
-      items: [
-        { id: 'approvals', label: 'კურსების დამტკიცება', icon: CheckSquare, count: pendingCourses.length + deletionRequests.length, alert: (pendingCourses.length + deletionRequests.length) > 0 },
-        { id: 'courses', label: 'კურსების კატალოგი', icon: BookOpen, count: coursesList.length, alert: false },
-        { id: 'categories', label: 'კატეგორიები', icon: Layers, count: categoriesList.length, alert: false },
-      ]
+      id: 'courses_section',
+      label: 'კურსები',
+      icon: BookOpen,
+      defaultTab: 'courses',
+      alertCount: pendingReviewTotal,
+      subTabs: [
+        { id: 'courses', label: 'კურსების კატალოგი', icon: BookOpen, count: coursesList.length || null, alert: false },
+        { id: 'approvals', label: 'მოდერაცია & წაშლა', icon: CheckSquare, count: pendingReviewTotal > 0 ? pendingReviewTotal : null, alert: pendingReviewTotal > 0 },
+        { id: 'categories', label: 'კატეგორიები', icon: Layers, count: categoriesList.length || null, alert: false },
+      ],
     },
     {
-      group: 'მომხმარებლები & ორგანიზაციები',
-      items: [
-        { id: 'users', label: 'მომხმარებლები & როლები', icon: Users, count: usersList.length, alert: false },
-        {
-          id: 'security',
-          label: 'საეჭვო აქტივობა',
-          icon: ShieldAlert,
-          count: securityOverview?.summary?.highRiskUsersCount || 0,
-          alert: (securityOverview?.summary?.highRiskUsersCount || 0) > 0,
-        },
-        { id: 'organizations', label: 'ორგანიზაციები / B2B', icon: Building2, count: organizationsList.length, alert: false },
-        { 
-          id: 'corporate_inquiries', 
-          label: 'კორპორატიული მოთხოვნები', 
-          icon: Building2, 
-          count: corporateInquiriesList.length, 
-          alert: corporateInquiriesList.some(i => (i.status || 'New') === 'New') 
-        },
-      ]
+      id: 'users_section',
+      label: 'მომხმარებლები',
+      icon: Users,
+      defaultTab: 'users',
+      alertCount: highRiskCount,
+      subTabs: [
+        { id: 'users', label: 'ყველა მომხმარებელი', icon: Users, count: usersList.length || null, alert: false },
+        { id: 'security', label: 'საეჭვო აქტივობა', icon: ShieldAlert, count: highRiskCount > 0 ? highRiskCount : null, alert: highRiskCount > 0 },
+      ],
     },
     {
-      group: 'ფინანსები',
-      items: [
-        {
-          id: 'orders',
-          label: 'შეკვეთები & შემოსავალი',
-          icon: CreditCard,
-          count: ordersList.length,
-          alert: ordersList.some(o => String(o.refundStatus || '').toLowerCase() === 'pending')
-        },
-      ]
+      id: 'b2b_section',
+      label: 'B2B კომპანიები',
+      icon: Building2,
+      defaultTab: 'organizations',
+      alertCount: newInquiriesCount,
+      subTabs: [
+        { id: 'organizations', label: 'ორგანიზაციები', icon: Building2, count: organizationsList.length || null, alert: false },
+        { id: 'corporate_inquiries', label: 'შემოსული განაცხადები', icon: Bell, count: newInquiriesCount > 0 ? newInquiriesCount : (corporateInquiriesList.length || null), alert: newInquiriesCount > 0 },
+      ],
     },
     {
-      group: 'კონტენტი & CMS',
-      items: [
+      id: 'finance_section',
+      label: 'ფინანსები & ტარიფები',
+      icon: CreditCard,
+      defaultTab: 'orders',
+      alertCount: pendingRefundsCount,
+      subTabs: [
+        { id: 'orders', label: 'შეკვეთები & დაბრუნება', icon: CreditCard, count: pendingRefundsCount > 0 ? pendingRefundsCount : (ordersList.length || null), alert: pendingRefundsCount > 0 },
+        { id: 'membership_cms', label: 'გამოწერის პაკეტები', icon: Sparkles, count: null, alert: false },
+        { id: 'revenue_rules', label: '80/20 განაწილების წესები', icon: Percent, count: null, alert: false },
+      ],
+    },
+    {
+      id: 'content_section',
+      label: 'კონტენტი & ჯილდოები',
+      icon: Layout,
+      defaultTab: 'home_cms',
+      alertCount: 0,
+      subTabs: [
         { id: 'home_cms', label: 'მთავარი გვერდის CMS', icon: Layout, count: null, alert: false },
-        { id: 'membership_cms', label: 'გამოწერა & ტარიფები', icon: Sparkles, count: null, alert: false },
-        { id: 'ai_settings', label: 'AI მენტორი & ლიმიტები', icon: Bot, count: null, alert: false },
-        { id: 'settings', label: 'საიტის პარამეტრები & 80/20 წესები', icon: SettingsIcon, count: null, alert: false },
-      ]
+        { id: 'achievement_rewards', label: 'მიღწევების ჯილდოები', icon: Gift, count: null, alert: false },
+        { id: 'branding_settings', label: 'ბრენდინგი & კონტაქტი', icon: SettingsIcon, count: null, alert: false },
+      ],
     },
     {
-      group: 'ინფრასტრუქტურა & DEVOPS',
-      items: [
+      id: 'system_section',
+      label: 'AI & სისტემა',
+      icon: Bot,
+      defaultTab: 'ai_settings',
+      alertCount: 0,
+      subTabs: [
+        { id: 'ai_settings', label: 'AI მენტორი & ლიმიტები', icon: Bot, count: null, alert: false },
         { id: 'bunny', label: 'Bunny Stream CDN', icon: Video, count: null, alert: false },
-        { id: 'system', label: 'სისტემის არქიტექტურა', icon: Server, count: null, alert: false },
-      ]
-    }
+        { id: 'system', label: 'სისტემა & არქიტექტურა', icon: Server, count: null, alert: false },
+      ],
+    },
   ];
+
+  const currentSection =
+    adminSections.find(
+      (sec) => sec.defaultTab === activeTab || sec.subTabs.some((st) => st.id === activeTab)
+    ) || adminSections[0];
 
   const activeTabMeta = {
     overview: {
       title: 'მიმოხილვა და ტელემეტრია',
-      category: 'ანალიტიკა',
+      category: 'მიმოხილვა',
       description: 'პლატფორმის ძირითადი მეტრიკები, როლების განაწილება და ბოლო ტრანზაქციები.',
       icon: Activity
     },
     approvals: {
-      title: 'კურსების დამტკიცება და მოდერაცია',
-      category: 'აკადემია & კურსები',
-      description: 'ინსტრუქტორების მიერ წარმოდგენილი კურსების სილაბუსის განხილვა, ვერიფიკაცია და გამოქვეყნება.',
+      title: 'კურსების მოდერაცია და წაშლა',
+      category: 'კურსები',
+      description: 'ინსტრუქტორების მიერ წარმოდგენილი კურსების განხილვა, დამტკიცება და წაშლის მოთხოვნები.',
       icon: CheckSquare
     },
     users: {
       title: 'მომხმარებლები და როლები',
       category: 'მომხმარებლები',
-      description: 'სტუდენტების, ინსტრუქტორებისა და ადმინისტრატორების მართვა, როლების მინიჭება და ახალი ინსტრუქტორის რეგისტრაცია.',
+      description: 'სტუდენტების, ინსტრუქტორებისა და ადმინისტრატორების მართვა და ახალი ინსტრუქტორის რეგისტრაცია.',
       icon: Users
     },
     security: {
-      title: 'საეჭვო აქტივობის დეტექტორი',
-      category: 'უსაფრთხოება & მონიტორინგი',
-      description: 'ექაუნთის გაზიარების, 4-მოწყობილობის ლიმიტის, ერთდროული ვიდეოს ყურებისა და IP ანომალიების მონიტორინგი.',
+      title: 'საეჭვო აქტივობის მონიტორინგი',
+      category: 'მომხმარებლები',
+      description: 'ექაუნთის გაზიარების, 4-მოწყობილობის ლიმიტის, ერთდროული ვიდეოს ყურებისა და IP ანომალიების კონტროლი.',
       icon: ShieldAlert
     },
     organizations: {
-      title: 'ორგანიზაციები / B2B ლიცენზიები',
-      category: 'მომხმარებლები & ორგანიზაციები',
-      description: 'კორპორატიული ორგანიზაციების, ლიცენზირებული ადგილების (Seats), კურსებზე წვდომისა და HR ადმინისტრატორების მართვა.',
+      title: 'B2B ორგანიზაციები და ლიცენზიები',
+      category: 'B2B კომპანიები',
+      description: 'კორპორატიული ორგანიზაციების, ლიცენზირებული ადგილების (Seats), კურსებზე წვდომისა და HR მენეჯერების მართვა.',
       icon: Building2
     },
     corporate_inquiries: {
-      title: 'კორპორატიული შეთავაზების მოთხოვნები',
-      category: 'ორგანიზაციები & ბიზნესი',
-      description: 'ორგანიზაციებისა და უნივერსიტეტების მიერ გამოგზავნილი შეთავაზების მოთხოვნები, გუნდის ზომა, ინტერესები და სტატუსი.',
-      icon: Building2
+      title: 'შემოსული B2B განაცხადები',
+      category: 'B2B კომპანიები',
+      description: 'ორგანიზაციებისა და უნივერსიტეტების მიერ გამოგზავნილი კორპორატიული შეთავაზების მოთხოვნები.',
+      icon: Bell
     },
     courses: {
       title: 'კურსების კატალოგი',
-      category: 'აკადემია & კურსები',
-      description: 'ყველა შექმნილი კურსის სრული სია, სტატუსების მართვა, რედაქტირება და წაშლა.',
+      category: 'კურსები',
+      description: 'ყველა შექმნილი კურსის სრული სია, გამოქვეყნების სტატუსი, რედაქტირება და მართვა.',
       icon: BookOpen
     },
     categories: {
       title: 'სწავლების კატეგორიები',
-      category: 'აკადემია & კურსები',
-      description: 'კურსების თემატური კატეგორიების დამატება, რედაქტირება, ხატულები და სტრუქტურირება.',
+      category: 'კურსები',
+      description: 'კურსების თემატური კატეგორიების დამატება, რედაქტირება და ხატულების მართვა.',
       icon: Layers
     },
     orders: {
-      title: 'შეკვეთები და შემოსავალი',
-      category: 'ფინანსები',
-      description: 'გაყიდვების ისტორია, სტუდენტების მიერ შეძენილი კურსები და ფინანსური ნაკადები.',
+      title: 'შეკვეთები და თანხის დაბრუნება',
+      category: 'ფინანსები & ტარიფები',
+      description: 'გაყიდვების ისტორია, ტრანზაქციები და სტუდენტების Refund მოთხოვნების მართვა.',
       icon: CreditCard
     },
-    home_cms: {
-      title: 'მთავარი გვერდის CMS',
-      category: 'კონტენტი & CMS',
-      description: 'მთავარი გვერდის ჰერო ბანერის, სტატისტიკის, ტექსტებისა და სექციების მართვა.',
-      icon: Layout
-    },
     membership_cms: {
-      title: 'გამოწერა & ფასების CMS',
-      category: 'კონტენტი & CMS',
-      description: 'All-Access სააბონენტო პაკეტების, ფასების და პირობების მართვა.',
+      title: 'გამოწერის პაკეტები და ფასები',
+      category: 'ფინანსები & ტარიფები',
+      description: 'სტუდენტური All-Access და AI გამოწერის ტარიფების, პირობებისა და ფუნქციების მართვა.',
       icon: Sparkles
     },
-    ai_settings: {
-      title: 'AI მენტორი & ლიმიტები',
-      category: 'კონტენტი & CMS',
-      description: 'Google Gemini API გასაღების, მოდელის, დღიური ლიმიტებისა და გამოწერის წვდომის მართვა.',
-      icon: Bot
+    revenue_rules: {
+      title: '80/20 განაწილების ფინანსური წესები',
+      category: 'ფინანსები & ტარიფები',
+      description: 'ინსტრუქტორების რეფერალური (80/20), ორგანული (60/40) და საერთო გამოწერის ფონდის პროცენტები.',
+      icon: Percent
+    },
+    home_cms: {
+      title: 'მთავარი გვერდის კონტენტი (CMS)',
+      category: 'კონტენტი & ჯილდოები',
+      description: 'მთავარი გვერდის სექციების, მიმართულებების, მენტორების, შეფასებებისა და FAQ-ს მართვა.',
+      icon: Layout
+    },
+    achievement_rewards: {
+      title: 'მიღწევების დონეები და ჯილდოები',
+      category: 'კონტენტი & ჯილდოები',
+      description: 'დონე 1–5 გავლის შემდეგ გასაცემი წამახალისებელი ჯილდოებისა და AI Pro ბონუს ლიმიტების მართვა.',
+      icon: Gift
+    },
+    branding_settings: {
+      title: 'ბრენდინგი, ლოგო და კონტაქტი',
+      category: 'კონტენტი & ჯილდოები',
+      description: 'პლატფორმის ლოგო, საიტის დასახელება, ფუტერი და მხარდაჭერის საკონტაქტო მონაცემები.',
+      icon: SettingsIcon
     },
     settings: {
-      title: 'საიტის პარამეტრები & 80/20 წესები',
-      category: 'კონტენტი & CMS',
-      description: 'პლატფორმის ლოგო, საკონტაქტო მონაცემები და ინსტრუქტორებთან შემოსავლის გაყოფის წესები (რეფერალი 80/20, ორგანული 60/40, საპრიზო ფონდი).',
+      title: 'ბრენდინგი და პარამეტრები',
+      category: 'კონტენტი & ჯილდოები',
+      description: 'პლატფორმის ლოგო, საკონტაქტო მონაცემები და ძირითადი პარამეტრები.',
       icon: SettingsIcon
+    },
+    ai_settings: {
+      title: 'AI მენტორი და დღიური ლიმიტები',
+      category: 'AI & სისტემა',
+      description: 'Gemini მოდელის, API გასაღების, დღიური ლიმიტებისა და AI წვდომის პარამეტრები.',
+      icon: Bot
     },
     bunny: {
       title: 'Bunny Stream CDN ინტეგრაცია',
-      category: 'ინფრასტრუქტურა',
-      description: 'ვიდეო ჰოსტინგის API გასაღებები, ბიბლიოთეკის ID, Pull Zone და პირდაპირი ტესტირება.',
+      category: 'AI & სისტემა',
+      description: 'ვიდეო ჰოსტინგის API გასაღებები, ბიბლიოთეკის ID, Pull Zone და კავშირის ტესტირება.',
       icon: Video
     },
     system: {
-      title: 'სისტემის არქიტექტურა',
-      category: 'ინფრასტრუქტურა',
-      description: 'პლატფორმის სრული ტექნოლოგიური სტეკი, სერვისების ურთიერთქმედება და უსაფრთხოების ფენები.',
+      title: 'სისტემის არქიტექტურა და სტატუსი',
+      category: 'AI & სისტემა',
+      description: 'პლატფორმის ტექნოლოგიური სტეკი, სერვისების ურთიერთქმედება და უსაფრთხოების ფენები.',
       icon: Server
     }
   }[activeTab] || {
@@ -778,13 +821,15 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => setIsCreateInstructorOpen(true)}
-              className="p-2.5 rounded-xl bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-sm"
-              title="+ ახალი ინსტრუქტორი"
-            >
-              <UserPlus className="w-4 h-4" />
-            </button>
+            {currentSection.id === 'users_section' && (
+              <button
+                onClick={() => setIsCreateInstructorOpen(true)}
+                className="p-2.5 rounded-xl bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-sm"
+                title="+ ახალი ინსტრუქტორი"
+              >
+                <UserPlus className="w-4 h-4" />
+              </button>
+            )}
             <button
               onClick={loadAdminData}
               disabled={refreshing}
@@ -822,52 +867,37 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                 </button>
               </div>
 
-              {/* Navigation list in drawer */}
-              <nav className="space-y-4 flex-1">
-                {navGroups.map((group, gIdx) => (
-                  <div key={gIdx} className="space-y-1">
-                    <div className="px-3 pt-2 pb-1 text-[10px] font-black tracking-wider text-slate-400 uppercase">
-                      {group.group}
-                    </div>
-                    <div className="space-y-0.5">
-                      {group.items.map(item => {
-                        const Icon = item.icon;
-                        const isActive = activeTab === item.id;
-                        return (
-                          <button
-                            key={item.id}
-                            onClick={() => {
-                              setActiveTab(item.id);
-                              setMobileMenuOpen(false);
-                              window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }}
-                            className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition-all ${
-                              isActive
-                                ? 'bg-totc-navy text-white shadow-sm border-l-4 border-totc-teal'
-                                : 'text-slate-600 hover:text-totc-navy hover:bg-slate-100'
-                            }`}
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-totc-teal' : 'text-slate-400'}`} />
-                              <span className="truncate">{item.label}</span>
-                            </div>
-                            {item.count !== null && item.count !== undefined && (
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
-                                item.alert
-                                  ? 'bg-amber-500 text-white animate-pulse'
-                                  : isActive 
-                                    ? 'bg-white/20 text-white' 
-                                    : 'bg-slate-100 text-slate-600'
-                              }`}>
-                                {item.count}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
+              {/* Navigation list in drawer (7 Clean Sections) */}
+              <nav className="space-y-1.5 flex-1">
+                {adminSections.map((sec) => {
+                  const Icon = sec.icon;
+                  const isSectionActive = currentSection.id === sec.id;
+                  return (
+                    <button
+                      key={sec.id}
+                      onClick={() => {
+                        setActiveTab(sec.defaultTab);
+                        setMobileMenuOpen(false);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className={`w-full px-3.5 py-3 rounded-xl text-xs font-bold flex items-center justify-between transition-all ${
+                        isSectionActive
+                          ? 'bg-totc-navy text-white shadow-sm border-l-4 border-totc-teal'
+                          : 'text-slate-600 hover:text-totc-navy hover:bg-slate-100'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Icon className={`w-4 h-4 shrink-0 ${isSectionActive ? 'text-totc-teal' : 'text-slate-400'}`} />
+                        <span className="truncate">{sec.label}</span>
+                      </div>
+                      {sec.alertCount > 0 && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-white animate-pulse shrink-0">
+                          {sec.alertCount}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </nav>
 
               <div className="pt-4 mt-4 border-t border-[#E2E8F0] text-[11px] text-slate-400">
@@ -880,13 +910,13 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
         {/* Main 2-Column Dashboard Layout */}
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           
-          {/* Desktop Left Sidebar (Sticky w-72) */}
+          {/* Desktop Left Sidebar (Sticky w-72 — Fits Comfortably Without Scrollbar) */}
           <aside className="hidden lg:block w-72 shrink-0 sticky top-24 self-start">
-            <div className="bg-white rounded-[26px] border border-[#E2E8F0] shadow-sm p-4 max-h-[calc(100vh-7.5rem)] overflow-y-auto flex flex-col justify-between">
+            <div className="bg-white rounded-[26px] border border-[#E2E8F0] shadow-sm p-4 flex flex-col justify-between">
               
               <div>
                 {/* Brand Header */}
-                <div className="p-3.5 mb-3 rounded-2xl bg-gradient-to-br from-totc-navy via-slate-900 to-totc-navy text-white shadow-md">
+                <div className="p-3.5 mb-4 rounded-2xl bg-gradient-to-br from-totc-navy via-slate-900 to-totc-navy text-white shadow-md">
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-xl bg-white/10 backdrop-blur-md text-totc-teal flex items-center justify-center font-black shrink-0">
                       <Shield className="w-5 h-5" />
@@ -903,58 +933,45 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                   </div>
                 </div>
 
-                {/* Grouped Sidebar Navigation */}
-                <nav className="space-y-4">
-                  {navGroups.map((group, gIdx) => (
-                    <div key={gIdx} className="space-y-1">
-                      <div className="px-3 pt-2 pb-1 text-[10px] font-black tracking-wider text-slate-400 uppercase">
-                        {group.group}
-                      </div>
-                      <div className="space-y-0.5">
-                        {group.items.map(item => {
-                          const Icon = item.icon;
-                          const isActive = activeTab === item.id;
-                          return (
-                            <button
-                              key={item.id}
-                              onClick={() => {
-                                setActiveTab(item.id);
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                              }}
-                              className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-between transition-all group ${
-                                isActive
-                                  ? 'bg-totc-navy text-white shadow-sm border-l-4 border-totc-teal'
-                                  : 'text-slate-600 hover:text-totc-navy hover:bg-slate-100/80'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <Icon className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
-                                  isActive ? 'text-totc-teal' : 'text-slate-400 group-hover:text-totc-navy'
-                                }`} />
-                                <span className="truncate">{item.label}</span>
-                              </div>
-                              {item.count !== null && item.count !== undefined && (
-                                <span className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
-                                  item.alert
-                                    ? 'bg-amber-500 text-white animate-pulse'
-                                    : isActive 
-                                      ? 'bg-white/20 text-white' 
-                                      : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'
-                                }`}>
-                                  {item.count}
-                                </span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
+                {/* Clean 7-Item Primary Sidebar Navigation */}
+                <nav className="space-y-1.5">
+                  {adminSections.map((sec) => {
+                    const Icon = sec.icon;
+                    const isSectionActive = currentSection.id === sec.id;
+                    return (
+                      <button
+                        key={sec.id}
+                        onClick={() => {
+                          if (!isSectionActive) {
+                            setActiveTab(sec.defaultTab);
+                          }
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className={`w-full px-3.5 py-3 rounded-xl text-[13px] font-bold flex items-center justify-between transition-all cursor-pointer group ${
+                          isSectionActive
+                            ? 'bg-totc-navy text-white shadow-sm border-l-4 border-totc-teal'
+                            : 'text-slate-600 hover:text-totc-navy hover:bg-slate-100/80'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <Icon className={`w-4 h-4 shrink-0 transition-transform group-hover:scale-110 ${
+                            isSectionActive ? 'text-totc-teal' : 'text-slate-400 group-hover:text-totc-navy'
+                          }`} />
+                          <span className="whitespace-nowrap">{sec.label}</span>
+                        </div>
+                        {sec.alertCount > 0 && (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 bg-amber-500 text-white animate-pulse">
+                            {sec.alertCount}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </nav>
               </div>
 
-              {/* Sidebar Footer: Server Health & Links */}
-              <div className="mt-5 pt-4 border-t border-[#E2E8F0] space-y-2.5">
+              {/* Sidebar Footer: Compact Server Health */}
+              <div className="mt-5 pt-4 border-t border-[#E2E8F0] space-y-2">
                 <div className="p-3 rounded-xl bg-[#F2F3FF] border border-slate-100 flex items-center justify-between text-[11px]">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -963,20 +980,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                   <span className="text-[10px] font-semibold text-slate-500">{stats?.dbEngine || 'DB Live'}</span>
                 </div>
 
-                <a
-                  href={getSwaggerUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full py-2 px-3 rounded-xl text-[11px] font-bold text-slate-600 hover:text-totc-navy hover:bg-slate-100 flex items-center justify-between transition-all"
-                >
-                  <span className="flex items-center gap-2">
-                    <Database className="w-3.5 h-3.5 text-totc-teal" />
-                    <span>Swagger API დოკუმენტაცია</span>
-                  </span>
-                  <ExternalLink className="w-3 h-3 text-slate-400" />
-                </a>
-
-                <div className="px-3 py-1.5 flex items-center justify-between text-[10px] text-slate-400">
+                <div className="px-2 py-1 flex items-center justify-between text-[10px] text-slate-400">
                   <span className="truncate">{currentUser?.email || 'datiglonti@gmail.com'}</span>
                   <span className="font-bold text-totc-teal">Admin</span>
                 </div>
@@ -988,56 +992,104 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
           {/* Right Main Content Area (flex-1) */}
           <main className="flex-1 min-w-0 space-y-6">
             
-            {/* Top Workspace Header Bar */}
-            <div className="bg-white p-6 sm:p-7 rounded-[26px] border border-[#E2E8F0] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 text-xs font-bold text-totc-teal uppercase tracking-wider">
-                  <span className="text-slate-400">ადმინისტრირება</span>
-                  <ChevronRight className="w-3 h-3 text-slate-300" />
-                  <span className="text-slate-500">{activeTabMeta.category}</span>
-                  <ChevronRight className="w-3 h-3 text-slate-300" />
-                  <span className="text-totc-teal font-extrabold">{activeTabMeta.title}</span>
+            {/* Top Workspace Header Bar + Integrated Sub-Tabs */}
+            <div className="bg-white p-6 sm:p-7 rounded-[26px] border border-[#E2E8F0] shadow-sm space-y-5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                    <span className="text-slate-400">ადმინ პანელი</span>
+                    <ChevronRight className="w-3 h-3 text-slate-300" />
+                    <span className={currentSection.subTabs.length > 0 ? 'text-slate-500' : 'text-totc-teal font-extrabold'}>
+                      {currentSection.label}
+                    </span>
+                    {currentSection.subTabs.length > 0 && (
+                      <>
+                        <ChevronRight className="w-3 h-3 text-slate-300" />
+                        <span className="text-totc-teal font-extrabold">{activeTabMeta.title}</span>
+                      </>
+                    )}
+                  </div>
+                  <h1 className="font-poppins font-black text-2xl sm:text-3xl text-totc-navy flex items-center gap-3">
+                    <CurrentTabIcon className="w-7 h-7 text-totc-teal shrink-0" />
+                    <span>{activeTabMeta.title}</span>
+                  </h1>
+                  <p className="text-xs sm:text-sm text-totc-gray max-w-2xl">
+                    {activeTabMeta.description}
+                  </p>
                 </div>
-                <h1 className="font-poppins font-black text-2xl sm:text-3xl text-totc-navy flex items-center gap-3">
-                  <CurrentTabIcon className="w-7 h-7 text-totc-teal shrink-0" />
-                  <span>{activeTabMeta.title}</span>
-                </h1>
-                <p className="text-xs sm:text-sm text-totc-gray max-w-2xl">
-                  {activeTabMeta.description}
-                </p>
+
+                {/* Contextual Action Toolbar (No Irrelevant Buttons!) */}
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  {currentSection.id === 'users_section' && (
+                    <button
+                      onClick={() => setIsCreateInstructorOpen(true)}
+                      className="px-5 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" />
+                      <span>+ ახალი ინსტრუქტორი</span>
+                    </button>
+                  )}
+
+                  {currentSection.id === 'system_section' && (
+                    <a
+                      href={getSwaggerUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2.5 rounded-full font-bold text-xs bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-sm flex items-center gap-2"
+                    >
+                      <Database className="w-3.5 h-3.5 text-totc-teal" />
+                      <span>API Swagger</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+
+                  <button
+                    onClick={loadAdminData}
+                    disabled={refreshing}
+                    className="px-4 py-2.5 rounded-full font-bold text-xs bg-[#F2F3FF] text-totc-navy hover:bg-[#E2E7FF] transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                    title="სერვერის მონაცემების განახლება"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 text-[#3525CD] ${refreshing ? 'animate-spin' : ''}`} />
+                    <span>განახლება</span>
+                  </button>
+                </div>
               </div>
 
-              {/* Action Toolbar */}
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  onClick={() => setIsCreateInstructorOpen(true)}
-                  className="px-5 py-3 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-md hover:shadow-lg flex items-center gap-2 shrink-0 cursor-pointer"
-                  title="ახალი ინსტრუქტორის დამატება"
-                >
-                  <UserPlus className="w-3.5 h-3.5" />
-                  <span>+ ახალი ინსტრუქტორის დამატება</span>
-                </button>
-
-                <button
-                  onClick={loadAdminData}
-                  disabled={refreshing}
-                  className="px-4 py-3 rounded-full font-bold text-xs bg-gray-100 text-totc-navy hover:bg-gray-200 transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
-                  title="სერვერის მონაცემების განახლება"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-                  <span>განახლება</span>
-                </button>
-
-                <a
-                  href={getSwaggerUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-4 py-3 rounded-full font-bold text-xs bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-sm flex items-center gap-2 shrink-0"
-                >
-                  <span>API Swagger</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
+              {/* Clean Segmented Sub-Tab Strip when current section has multiple views */}
+              {currentSection.subTabs.length > 0 && (
+                <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center gap-2">
+                  {currentSection.subTabs.map((sub) => {
+                    const SubIcon = sub.icon;
+                    const isSubActive = activeTab === sub.id;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        onClick={() => setActiveTab(sub.id)}
+                        className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
+                          isSubActive
+                            ? 'bg-[#3525CD] text-white shadow-sm'
+                            : 'bg-[#F8FAFC] text-slate-600 hover:text-totc-navy hover:bg-[#EEF2FF] border border-[#E2E8F0]'
+                        }`}
+                      >
+                        <SubIcon className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-white' : 'text-[#3525CD]'}`} />
+                        <span>{sub.label}</span>
+                        {sub.count !== null && sub.count !== undefined && (
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                            sub.alert
+                              ? 'bg-amber-500 text-white'
+                              : isSubActive
+                              ? 'bg-white/20 text-white'
+                              : 'bg-white border border-[#E2E8F0] text-slate-600'
+                          }`}>
+                            {sub.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             {/* Action Alert Banner */}
@@ -1279,8 +1331,8 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
           <AdminAiSettingsTab />
         )}
 
-        {/* Tabs 8, 9, 10: Categories, Home CMS, Site Settings */}
-        {(activeTab === 'categories' || activeTab === 'home_cms' || activeTab === 'settings') && (
+        {/* Tabs: Categories, Home CMS, Achievement Rewards, Branding Settings, Revenue Rules */}
+        {['categories', 'home_cms', 'achievement_rewards', 'branding_settings', 'revenue_rules', 'settings'].includes(activeTab) && (
           <AdminCmsSettingsTab 
             activeTab={activeTab}
             categoriesProps={{

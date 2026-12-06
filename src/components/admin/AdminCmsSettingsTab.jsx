@@ -433,30 +433,6 @@ export function AdminHomeCmsTab({
   updateBulletCms,
   setActivePage,
 }) {
-  const { settings, updateAchievementRewards } = useSettings();
-  const [rewardsForm, setRewardsForm] = useState(() => settings?.achievementRewards || defaultAchievementRewards);
-  const [savingRewards, setSavingRewards] = useState(false);
-  const [rewardsNotice, setRewardsNotice] = useState(null);
-
-  useEffect(() => {
-    if (Array.isArray(settings?.achievementRewards) && settings.achievementRewards.length > 0) {
-      setRewardsForm(settings.achievementRewards);
-    }
-  }, [settings?.achievementRewards]);
-
-  const handleSaveRewards = async () => {
-    setSavingRewards(true);
-    setRewardsNotice(null);
-    try {
-      await updateAchievementRewards(rewardsForm);
-      setRewardsNotice({ type: 'success', text: 'დონეების ჯილდოები წარმატებით შეინახა და გააქტიურდა.' });
-    } catch (err) {
-      setRewardsNotice({ type: 'error', text: err?.message || 'შენახვა ვერ მოხერხდა.' });
-    } finally {
-      setSavingRewards(false);
-    }
-  };
-
   return (
     <div className="space-y-8">
       <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
@@ -504,8 +480,8 @@ export function AdminHomeCmsTab({
           </div>
         </div>
 
-        {/* Sub-Navigation Pills for CMS Sections */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2">
+        {/* Sub-Navigation Pills for CMS Sections (Wrapped Grid — No Horizontal Scroll Clutter) */}
+        <div className="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
           {[
             { id: 'hero', label: '1. Hero ბანერი', icon: Home },
             { id: 'stats', label: '2. წარმატების სტატისტიკა', icon: Activity },
@@ -518,7 +494,6 @@ export function AdminHomeCmsTab({
             { id: 'learningPaths', label: '9. მიმართულებები', icon: Layers },
             { id: 'mentors', label: '10. ინსტრუქტორები', icon: Users },
             { id: 'faq', label: '11. FAQ კითხვები', icon: HelpCircle },
-            { id: 'achievementRewards', label: '12. მიღწევების ჯილდოები', icon: Gift },
           ].map(sec => {
             const SecIcon = sec.icon;
             const isCurrent = cmsSection === sec.id;
@@ -648,150 +623,6 @@ export function AdminHomeCmsTab({
             </div>
           )}
 
-          {/* 12. ACHIEVEMENT LEVEL REWARDS */}
-          {cmsSection === 'achievementRewards' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-totc-teal" />
-                    <span>მიღწევების დონეების ჯილდოები (Levels 1–5)</span>
-                  </h4>
-                  <p className="text-xs text-totc-gray mt-1">
-                    მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი წამახალისებელი ჯილდო (ღია/მზადდება, AI Pro დღიური ლიმიტის გაზრდა, ან თავისუფალი ბონუსი).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveRewards}
-                  disabled={savingRewards}
-                  className="px-5 py-2.5 rounded-xl bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
-                </button>
-              </div>
-
-              {rewardsNotice && (
-                <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
-                  rewardsNotice.type === 'success'
-                    ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}>
-                  {rewardsNotice.text}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {rewardsForm.map((lvl, idx) => (
-                  <div key={lvl.levelNumber} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
-                          დონე {lvl.levelNumber}
-                        </span>
-                        <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
-                      </div>
-
-                      <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(lvl.rewardEnabled)}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
-                            setRewardsForm(next);
-                          }}
-                          className="accent-totc-teal"
-                        />
-                        <span>ჯილდო გააქტიურებულია</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
-                        <select
-                          value={lvl.rewardType || 'open'}
-                          onChange={(e) => {
-                            const nextType = e.target.value;
-                            const next = [...rewardsForm];
-                            const defaultsByType = {
-                              open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
-                              ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
-                              custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
-                            };
-                            const d = defaultsByType[nextType] || defaultsByType.open;
-                            next[idx] = {
-                              ...next[idx],
-                              rewardType: nextType,
-                              rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
-                              rewardTitle: d.title,
-                              rewardDescription: d.desc,
-                              rewardValue: d.val,
-                            };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold bg-[#FAF8FF]"
-                        >
-                          <option value="open">ღია / მალე დაემატება</option>
-                          <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
-                          <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
-                        <input
-                          type="text"
-                          value={lvl.rewardTitle || ''}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardTitle: e.target.value };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">
-                          {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="500"
-                          value={lvl.rewardValue ?? 0}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
-                      <input
-                        type="text"
-                        value={lvl.rewardDescription || ''}
-                        onChange={(e) => {
-                          const next = [...rewardsForm];
-                          next[idx] = { ...next[idx], rewardDescription: e.target.value };
-                          setRewardsForm(next);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* 2. SUCCESS STATS SECTION */}
           {cmsSection === 'stats' && (
             <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
@@ -859,150 +690,6 @@ export function AdminHomeCmsTab({
                     </div>
                   ))}
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* 12. ACHIEVEMENT LEVEL REWARDS */}
-          {cmsSection === 'achievementRewards' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-totc-teal" />
-                    <span>მიღწევების დონეების ჯილდოები (Levels 1–5)</span>
-                  </h4>
-                  <p className="text-xs text-totc-gray mt-1">
-                    მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი წამახალისებელი ჯილდო (ღია/მზადდება, AI Pro დღიური ლიმიტის გაზრდა, ან თავისუფალი ბონუსი).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveRewards}
-                  disabled={savingRewards}
-                  className="px-5 py-2.5 rounded-xl bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
-                </button>
-              </div>
-
-              {rewardsNotice && (
-                <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
-                  rewardsNotice.type === 'success'
-                    ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}>
-                  {rewardsNotice.text}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {rewardsForm.map((lvl, idx) => (
-                  <div key={lvl.levelNumber} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
-                          დონე {lvl.levelNumber}
-                        </span>
-                        <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
-                      </div>
-
-                      <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(lvl.rewardEnabled)}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
-                            setRewardsForm(next);
-                          }}
-                          className="accent-totc-teal"
-                        />
-                        <span>ჯილდო გააქტიურებულია</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
-                        <select
-                          value={lvl.rewardType || 'open'}
-                          onChange={(e) => {
-                            const nextType = e.target.value;
-                            const next = [...rewardsForm];
-                            const defaultsByType = {
-                              open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
-                              ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
-                              custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
-                            };
-                            const d = defaultsByType[nextType] || defaultsByType.open;
-                            next[idx] = {
-                              ...next[idx],
-                              rewardType: nextType,
-                              rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
-                              rewardTitle: d.title,
-                              rewardDescription: d.desc,
-                              rewardValue: d.val,
-                            };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold bg-[#FAF8FF]"
-                        >
-                          <option value="open">ღია / მალე დაემატება</option>
-                          <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
-                          <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
-                        <input
-                          type="text"
-                          value={lvl.rewardTitle || ''}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardTitle: e.target.value };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">
-                          {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="500"
-                          value={lvl.rewardValue ?? 0}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
-                      <input
-                        type="text"
-                        value={lvl.rewardDescription || ''}
-                        onChange={(e) => {
-                          const next = [...rewardsForm];
-                          next[idx] = { ...next[idx], rewardDescription: e.target.value };
-                          setRewardsForm(next);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           )}
@@ -1095,150 +782,6 @@ export function AdminHomeCmsTab({
                     </div>
                   ))}
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* 12. ACHIEVEMENT LEVEL REWARDS */}
-          {cmsSection === 'achievementRewards' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-totc-teal" />
-                    <span>მიღწევების დონეების ჯილდოები (Levels 1–5)</span>
-                  </h4>
-                  <p className="text-xs text-totc-gray mt-1">
-                    მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი წამახალისებელი ჯილდო (ღია/მზადდება, AI Pro დღიური ლიმიტის გაზრდა, ან თავისუფალი ბონუსი).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveRewards}
-                  disabled={savingRewards}
-                  className="px-5 py-2.5 rounded-xl bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
-                </button>
-              </div>
-
-              {rewardsNotice && (
-                <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
-                  rewardsNotice.type === 'success'
-                    ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}>
-                  {rewardsNotice.text}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {rewardsForm.map((lvl, idx) => (
-                  <div key={lvl.levelNumber} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
-                          დონე {lvl.levelNumber}
-                        </span>
-                        <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
-                      </div>
-
-                      <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(lvl.rewardEnabled)}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
-                            setRewardsForm(next);
-                          }}
-                          className="accent-totc-teal"
-                        />
-                        <span>ჯილდო გააქტიურებულია</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
-                        <select
-                          value={lvl.rewardType || 'open'}
-                          onChange={(e) => {
-                            const nextType = e.target.value;
-                            const next = [...rewardsForm];
-                            const defaultsByType = {
-                              open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
-                              ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
-                              custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
-                            };
-                            const d = defaultsByType[nextType] || defaultsByType.open;
-                            next[idx] = {
-                              ...next[idx],
-                              rewardType: nextType,
-                              rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
-                              rewardTitle: d.title,
-                              rewardDescription: d.desc,
-                              rewardValue: d.val,
-                            };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold bg-[#FAF8FF]"
-                        >
-                          <option value="open">ღია / მალე დაემატება</option>
-                          <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
-                          <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
-                        <input
-                          type="text"
-                          value={lvl.rewardTitle || ''}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardTitle: e.target.value };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">
-                          {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="500"
-                          value={lvl.rewardValue ?? 0}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
-                      <input
-                        type="text"
-                        value={lvl.rewardDescription || ''}
-                        onChange={(e) => {
-                          const next = [...rewardsForm];
-                          next[idx] = { ...next[idx], rewardDescription: e.target.value };
-                          setRewardsForm(next);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           )}
@@ -1356,150 +899,6 @@ export function AdminHomeCmsTab({
             </div>
           )}
 
-          {/* 12. ACHIEVEMENT LEVEL REWARDS */}
-          {cmsSection === 'achievementRewards' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-totc-teal" />
-                    <span>მიღწევების დონეების ჯილდოები (Levels 1–5)</span>
-                  </h4>
-                  <p className="text-xs text-totc-gray mt-1">
-                    მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი წამახალისებელი ჯილდო (ღია/მზადდება, AI Pro დღიური ლიმიტის გაზრდა, ან თავისუფალი ბონუსი).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveRewards}
-                  disabled={savingRewards}
-                  className="px-5 py-2.5 rounded-xl bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
-                </button>
-              </div>
-
-              {rewardsNotice && (
-                <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
-                  rewardsNotice.type === 'success'
-                    ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}>
-                  {rewardsNotice.text}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {rewardsForm.map((lvl, idx) => (
-                  <div key={lvl.levelNumber} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
-                          დონე {lvl.levelNumber}
-                        </span>
-                        <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
-                      </div>
-
-                      <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(lvl.rewardEnabled)}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
-                            setRewardsForm(next);
-                          }}
-                          className="accent-totc-teal"
-                        />
-                        <span>ჯილდო გააქტიურებულია</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
-                        <select
-                          value={lvl.rewardType || 'open'}
-                          onChange={(e) => {
-                            const nextType = e.target.value;
-                            const next = [...rewardsForm];
-                            const defaultsByType = {
-                              open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
-                              ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
-                              custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
-                            };
-                            const d = defaultsByType[nextType] || defaultsByType.open;
-                            next[idx] = {
-                              ...next[idx],
-                              rewardType: nextType,
-                              rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
-                              rewardTitle: d.title,
-                              rewardDescription: d.desc,
-                              rewardValue: d.val,
-                            };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold bg-[#FAF8FF]"
-                        >
-                          <option value="open">ღია / მალე დაემატება</option>
-                          <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
-                          <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
-                        <input
-                          type="text"
-                          value={lvl.rewardTitle || ''}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardTitle: e.target.value };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">
-                          {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="500"
-                          value={lvl.rewardValue ?? 0}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
-                      <input
-                        type="text"
-                        value={lvl.rewardDescription || ''}
-                        onChange={(e) => {
-                          const next = [...rewardsForm];
-                          next[idx] = { ...next[idx], rewardDescription: e.target.value };
-                          setRewardsForm(next);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* 5. PHYSICAL CLASSROOM SECTION */}
           {cmsSection === 'classroom' && (
             <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
@@ -1555,150 +954,6 @@ export function AdminHomeCmsTab({
                     className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
                   />
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* 12. ACHIEVEMENT LEVEL REWARDS */}
-          {cmsSection === 'achievementRewards' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-totc-teal" />
-                    <span>მიღწევების დონეების ჯილდოები (Levels 1–5)</span>
-                  </h4>
-                  <p className="text-xs text-totc-gray mt-1">
-                    მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი წამახალისებელი ჯილდო (ღია/მზადდება, AI Pro დღიური ლიმიტის გაზრდა, ან თავისუფალი ბონუსი).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveRewards}
-                  disabled={savingRewards}
-                  className="px-5 py-2.5 rounded-xl bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
-                </button>
-              </div>
-
-              {rewardsNotice && (
-                <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
-                  rewardsNotice.type === 'success'
-                    ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}>
-                  {rewardsNotice.text}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {rewardsForm.map((lvl, idx) => (
-                  <div key={lvl.levelNumber} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
-                          დონე {lvl.levelNumber}
-                        </span>
-                        <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
-                      </div>
-
-                      <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(lvl.rewardEnabled)}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
-                            setRewardsForm(next);
-                          }}
-                          className="accent-totc-teal"
-                        />
-                        <span>ჯილდო გააქტიურებულია</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
-                        <select
-                          value={lvl.rewardType || 'open'}
-                          onChange={(e) => {
-                            const nextType = e.target.value;
-                            const next = [...rewardsForm];
-                            const defaultsByType = {
-                              open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
-                              ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
-                              custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
-                            };
-                            const d = defaultsByType[nextType] || defaultsByType.open;
-                            next[idx] = {
-                              ...next[idx],
-                              rewardType: nextType,
-                              rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
-                              rewardTitle: d.title,
-                              rewardDescription: d.desc,
-                              rewardValue: d.val,
-                            };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold bg-[#FAF8FF]"
-                        >
-                          <option value="open">ღია / მალე დაემატება</option>
-                          <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
-                          <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
-                        <input
-                          type="text"
-                          value={lvl.rewardTitle || ''}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardTitle: e.target.value };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">
-                          {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="500"
-                          value={lvl.rewardValue ?? 0}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
-                      <input
-                        type="text"
-                        value={lvl.rewardDescription || ''}
-                        onChange={(e) => {
-                          const next = [...rewardsForm];
-                          next[idx] = { ...next[idx], rewardDescription: e.target.value };
-                          setRewardsForm(next);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           )}
@@ -1794,150 +1049,6 @@ export function AdminHomeCmsTab({
                     className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs text-totc-navy focus:border-totc-teal outline-none leading-relaxed"
                   />
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* 12. ACHIEVEMENT LEVEL REWARDS */}
-          {cmsSection === 'achievementRewards' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-totc-teal" />
-                    <span>მიღწევების დონეების ჯილდოები (Levels 1–5)</span>
-                  </h4>
-                  <p className="text-xs text-totc-gray mt-1">
-                    მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი წამახალისებელი ჯილდო (ღია/მზადდება, AI Pro დღიური ლიმიტის გაზრდა, ან თავისუფალი ბონუსი).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveRewards}
-                  disabled={savingRewards}
-                  className="px-5 py-2.5 rounded-xl bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
-                </button>
-              </div>
-
-              {rewardsNotice && (
-                <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
-                  rewardsNotice.type === 'success'
-                    ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}>
-                  {rewardsNotice.text}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {rewardsForm.map((lvl, idx) => (
-                  <div key={lvl.levelNumber} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
-                          დონე {lvl.levelNumber}
-                        </span>
-                        <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
-                      </div>
-
-                      <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(lvl.rewardEnabled)}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
-                            setRewardsForm(next);
-                          }}
-                          className="accent-totc-teal"
-                        />
-                        <span>ჯილდო გააქტიურებულია</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
-                        <select
-                          value={lvl.rewardType || 'open'}
-                          onChange={(e) => {
-                            const nextType = e.target.value;
-                            const next = [...rewardsForm];
-                            const defaultsByType = {
-                              open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
-                              ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
-                              custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
-                            };
-                            const d = defaultsByType[nextType] || defaultsByType.open;
-                            next[idx] = {
-                              ...next[idx],
-                              rewardType: nextType,
-                              rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
-                              rewardTitle: d.title,
-                              rewardDescription: d.desc,
-                              rewardValue: d.val,
-                            };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold bg-[#FAF8FF]"
-                        >
-                          <option value="open">ღია / მალე დაემატება</option>
-                          <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
-                          <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
-                        <input
-                          type="text"
-                          value={lvl.rewardTitle || ''}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardTitle: e.target.value };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">
-                          {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="500"
-                          value={lvl.rewardValue ?? 0}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
-                      <input
-                        type="text"
-                        value={lvl.rewardDescription || ''}
-                        onChange={(e) => {
-                          const next = [...rewardsForm];
-                          next[idx] = { ...next[idx], rewardDescription: e.target.value };
-                          setRewardsForm(next);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           )}
@@ -2109,150 +1220,6 @@ export function AdminHomeCmsTab({
             </div>
           )}
 
-          {/* 12. ACHIEVEMENT LEVEL REWARDS */}
-          {cmsSection === 'achievementRewards' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-totc-teal" />
-                    <span>მიღწევების დონეების ჯილდოები (Levels 1–5)</span>
-                  </h4>
-                  <p className="text-xs text-totc-gray mt-1">
-                    მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი წამახალისებელი ჯილდო (ღია/მზადდება, AI Pro დღიური ლიმიტის გაზრდა, ან თავისუფალი ბონუსი).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveRewards}
-                  disabled={savingRewards}
-                  className="px-5 py-2.5 rounded-xl bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
-                </button>
-              </div>
-
-              {rewardsNotice && (
-                <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
-                  rewardsNotice.type === 'success'
-                    ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}>
-                  {rewardsNotice.text}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {rewardsForm.map((lvl, idx) => (
-                  <div key={lvl.levelNumber} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
-                          დონე {lvl.levelNumber}
-                        </span>
-                        <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
-                      </div>
-
-                      <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(lvl.rewardEnabled)}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
-                            setRewardsForm(next);
-                          }}
-                          className="accent-totc-teal"
-                        />
-                        <span>ჯილდო გააქტიურებულია</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
-                        <select
-                          value={lvl.rewardType || 'open'}
-                          onChange={(e) => {
-                            const nextType = e.target.value;
-                            const next = [...rewardsForm];
-                            const defaultsByType = {
-                              open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
-                              ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
-                              custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
-                            };
-                            const d = defaultsByType[nextType] || defaultsByType.open;
-                            next[idx] = {
-                              ...next[idx],
-                              rewardType: nextType,
-                              rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
-                              rewardTitle: d.title,
-                              rewardDescription: d.desc,
-                              rewardValue: d.val,
-                            };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold bg-[#FAF8FF]"
-                        >
-                          <option value="open">ღია / მალე დაემატება</option>
-                          <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
-                          <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
-                        <input
-                          type="text"
-                          value={lvl.rewardTitle || ''}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardTitle: e.target.value };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">
-                          {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="500"
-                          value={lvl.rewardValue ?? 0}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
-                      <input
-                        type="text"
-                        value={lvl.rewardDescription || ''}
-                        onChange={(e) => {
-                          const next = [...rewardsForm];
-                          next[idx] = { ...next[idx], rewardDescription: e.target.value };
-                          setRewardsForm(next);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* 8. LATEST NEWS SECTION */}
           {cmsSection === 'news' && (
             <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
@@ -2284,150 +1251,6 @@ export function AdminHomeCmsTab({
                   placeholder="გაეცანით TOTC-ის განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში"
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
                 />
-              </div>
-            </div>
-          )}
-
-          {/* 12. ACHIEVEMENT LEVEL REWARDS */}
-          {cmsSection === 'achievementRewards' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-totc-teal" />
-                    <span>მიღწევების დონეების ჯილდოები (Levels 1–5)</span>
-                  </h4>
-                  <p className="text-xs text-totc-gray mt-1">
-                    მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი წამახალისებელი ჯილდო (ღია/მზადდება, AI Pro დღიური ლიმიტის გაზრდა, ან თავისუფალი ბონუსი).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveRewards}
-                  disabled={savingRewards}
-                  className="px-5 py-2.5 rounded-xl bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
-                </button>
-              </div>
-
-              {rewardsNotice && (
-                <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
-                  rewardsNotice.type === 'success'
-                    ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}>
-                  {rewardsNotice.text}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {rewardsForm.map((lvl, idx) => (
-                  <div key={lvl.levelNumber} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
-                          დონე {lvl.levelNumber}
-                        </span>
-                        <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
-                      </div>
-
-                      <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(lvl.rewardEnabled)}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
-                            setRewardsForm(next);
-                          }}
-                          className="accent-totc-teal"
-                        />
-                        <span>ჯილდო გააქტიურებულია</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
-                        <select
-                          value={lvl.rewardType || 'open'}
-                          onChange={(e) => {
-                            const nextType = e.target.value;
-                            const next = [...rewardsForm];
-                            const defaultsByType = {
-                              open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
-                              ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
-                              custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
-                            };
-                            const d = defaultsByType[nextType] || defaultsByType.open;
-                            next[idx] = {
-                              ...next[idx],
-                              rewardType: nextType,
-                              rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
-                              rewardTitle: d.title,
-                              rewardDescription: d.desc,
-                              rewardValue: d.val,
-                            };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold bg-[#FAF8FF]"
-                        >
-                          <option value="open">ღია / მალე დაემატება</option>
-                          <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
-                          <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
-                        <input
-                          type="text"
-                          value={lvl.rewardTitle || ''}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardTitle: e.target.value };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">
-                          {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="500"
-                          value={lvl.rewardValue ?? 0}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
-                      <input
-                        type="text"
-                        value={lvl.rewardDescription || ''}
-                        onChange={(e) => {
-                          const next = [...rewardsForm];
-                          next[idx] = { ...next[idx], rewardDescription: e.target.value };
-                          setRewardsForm(next);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
               </div>
             </div>
           )}
@@ -2604,150 +1427,6 @@ export function AdminHomeCmsTab({
                           updateNestedCms('learningPaths', 'customCards', next);
                         }}
                         className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* 12. ACHIEVEMENT LEVEL REWARDS */}
-          {cmsSection === 'achievementRewards' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-totc-teal" />
-                    <span>მიღწევების დონეების ჯილდოები (Levels 1–5)</span>
-                  </h4>
-                  <p className="text-xs text-totc-gray mt-1">
-                    მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი წამახალისებელი ჯილდო (ღია/მზადდება, AI Pro დღიური ლიმიტის გაზრდა, ან თავისუფალი ბონუსი).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveRewards}
-                  disabled={savingRewards}
-                  className="px-5 py-2.5 rounded-xl bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
-                </button>
-              </div>
-
-              {rewardsNotice && (
-                <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
-                  rewardsNotice.type === 'success'
-                    ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}>
-                  {rewardsNotice.text}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {rewardsForm.map((lvl, idx) => (
-                  <div key={lvl.levelNumber} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
-                          დონე {lvl.levelNumber}
-                        </span>
-                        <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
-                      </div>
-
-                      <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(lvl.rewardEnabled)}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
-                            setRewardsForm(next);
-                          }}
-                          className="accent-totc-teal"
-                        />
-                        <span>ჯილდო გააქტიურებულია</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
-                        <select
-                          value={lvl.rewardType || 'open'}
-                          onChange={(e) => {
-                            const nextType = e.target.value;
-                            const next = [...rewardsForm];
-                            const defaultsByType = {
-                              open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
-                              ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
-                              custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
-                            };
-                            const d = defaultsByType[nextType] || defaultsByType.open;
-                            next[idx] = {
-                              ...next[idx],
-                              rewardType: nextType,
-                              rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
-                              rewardTitle: d.title,
-                              rewardDescription: d.desc,
-                              rewardValue: d.val,
-                            };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold bg-[#FAF8FF]"
-                        >
-                          <option value="open">ღია / მალე დაემატება</option>
-                          <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
-                          <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
-                        <input
-                          type="text"
-                          value={lvl.rewardTitle || ''}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardTitle: e.target.value };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">
-                          {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="500"
-                          value={lvl.rewardValue ?? 0}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
-                      <input
-                        type="text"
-                        value={lvl.rewardDescription || ''}
-                        onChange={(e) => {
-                          const next = [...rewardsForm];
-                          next[idx] = { ...next[idx], rewardDescription: e.target.value };
-                          setRewardsForm(next);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
                       />
                     </div>
                   </div>
@@ -2958,150 +1637,6 @@ export function AdminHomeCmsTab({
             </div>
           )}
 
-          {/* 12. ACHIEVEMENT LEVEL REWARDS */}
-          {cmsSection === 'achievementRewards' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-totc-teal" />
-                    <span>მიღწევების დონეების ჯილდოები (Levels 1–5)</span>
-                  </h4>
-                  <p className="text-xs text-totc-gray mt-1">
-                    მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი წამახალისებელი ჯილდო (ღია/მზადდება, AI Pro დღიური ლიმიტის გაზრდა, ან თავისუფალი ბონუსი).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveRewards}
-                  disabled={savingRewards}
-                  className="px-5 py-2.5 rounded-xl bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
-                </button>
-              </div>
-
-              {rewardsNotice && (
-                <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
-                  rewardsNotice.type === 'success'
-                    ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}>
-                  {rewardsNotice.text}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {rewardsForm.map((lvl, idx) => (
-                  <div key={lvl.levelNumber} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
-                          დონე {lvl.levelNumber}
-                        </span>
-                        <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
-                      </div>
-
-                      <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(lvl.rewardEnabled)}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
-                            setRewardsForm(next);
-                          }}
-                          className="accent-totc-teal"
-                        />
-                        <span>ჯილდო გააქტიურებულია</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
-                        <select
-                          value={lvl.rewardType || 'open'}
-                          onChange={(e) => {
-                            const nextType = e.target.value;
-                            const next = [...rewardsForm];
-                            const defaultsByType = {
-                              open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
-                              ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
-                              custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
-                            };
-                            const d = defaultsByType[nextType] || defaultsByType.open;
-                            next[idx] = {
-                              ...next[idx],
-                              rewardType: nextType,
-                              rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
-                              rewardTitle: d.title,
-                              rewardDescription: d.desc,
-                              rewardValue: d.val,
-                            };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold bg-[#FAF8FF]"
-                        >
-                          <option value="open">ღია / მალე დაემატება</option>
-                          <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
-                          <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
-                        <input
-                          type="text"
-                          value={lvl.rewardTitle || ''}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardTitle: e.target.value };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">
-                          {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="500"
-                          value={lvl.rewardValue ?? 0}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
-                      <input
-                        type="text"
-                        value={lvl.rewardDescription || ''}
-                        onChange={(e) => {
-                          const next = [...rewardsForm];
-                          next[idx] = { ...next[idx], rewardDescription: e.target.value };
-                          setRewardsForm(next);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* 11. FAQ ACCORDION SECTION */}
           {cmsSection === 'faq' && (
             <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
@@ -3256,150 +1791,6 @@ export function AdminHomeCmsTab({
             </div>
           )}
 
-          {/* 12. ACHIEVEMENT LEVEL REWARDS */}
-          {cmsSection === 'achievementRewards' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
-                    <Gift className="w-4 h-4 text-totc-teal" />
-                    <span>მიღწევების დონეების ჯილდოები (Levels 1–5)</span>
-                  </h4>
-                  <p className="text-xs text-totc-gray mt-1">
-                    მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი წამახალისებელი ჯილდო (ღია/მზადდება, AI Pro დღიური ლიმიტის გაზრდა, ან თავისუფალი ბონუსი).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSaveRewards}
-                  disabled={savingRewards}
-                  className="px-5 py-2.5 rounded-xl bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
-                </button>
-              </div>
-
-              {rewardsNotice && (
-                <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
-                  rewardsNotice.type === 'success'
-                    ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                    : 'bg-rose-50 text-rose-700 border-rose-200'
-                }`}>
-                  {rewardsNotice.text}
-                </div>
-              )}
-
-              <div className="space-y-4">
-                {rewardsForm.map((lvl, idx) => (
-                  <div key={lvl.levelNumber} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
-                          დონე {lvl.levelNumber}
-                        </span>
-                        <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
-                      </div>
-
-                      <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-[#FAF8FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(lvl.rewardEnabled)}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
-                            setRewardsForm(next);
-                          }}
-                          className="accent-totc-teal"
-                        />
-                        <span>ჯილდო გააქტიურებულია</span>
-                      </label>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
-                        <select
-                          value={lvl.rewardType || 'open'}
-                          onChange={(e) => {
-                            const nextType = e.target.value;
-                            const next = [...rewardsForm];
-                            const defaultsByType = {
-                              open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
-                              ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
-                              custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
-                            };
-                            const d = defaultsByType[nextType] || defaultsByType.open;
-                            next[idx] = {
-                              ...next[idx],
-                              rewardType: nextType,
-                              rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
-                              rewardTitle: d.title,
-                              rewardDescription: d.desc,
-                              rewardValue: d.val,
-                            };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold bg-[#FAF8FF]"
-                        >
-                          <option value="open">ღია / მალე დაემატება</option>
-                          <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
-                          <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
-                        </select>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
-                        <input
-                          type="text"
-                          value={lvl.rewardTitle || ''}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardTitle: e.target.value };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-totc-navy">
-                          {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
-                        </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="500"
-                          value={lvl.rewardValue ?? 0}
-                          onChange={(e) => {
-                            const next = [...rewardsForm];
-                            next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
-                            setRewardsForm(next);
-                          }}
-                          className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
-                      <input
-                        type="text"
-                        value={lvl.rewardDescription || ''}
-                        onChange={(e) => {
-                          const next = [...rewardsForm];
-                          next[idx] = { ...next[idx], rewardDescription: e.target.value };
-                          setRewardsForm(next);
-                        }}
-                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Bottom Global Save Action */}
           <div className="pt-4 flex items-center justify-between border-t border-[#E2E8F0]">
             <div className="text-xs text-totc-gray font-medium">
@@ -3438,21 +1829,38 @@ export function AdminSettingsTab({
   setSettingsForm,
   handleSaveSettings,
   savingSettings,
+  mode = 'all',
 }) {
+  const showBranding = mode === 'all' || mode === 'branding';
+  const showRevenue = mode === 'all' || mode === 'revenue';
+
   return (
     <div className="space-y-8">
       <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
         <div>
           <h3 className="font-poppins font-bold text-xl text-totc-navy flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-amber-500" />
-            <span>საიტის პარამეტრები, ლოგო და ბრენდინგი</span>
+            {mode === 'revenue' ? (
+              <>
+                <Percent className="w-5 h-5 text-totc-teal" />
+                <span>ფინანსური წესები და შემოსავლის გაყოფა (80/20)</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-5 h-5 text-amber-500" />
+                <span>საიტის ბრენდინგი, ლოგო და კონტაქტი</span>
+              </>
+            )}
           </h3>
           <p className="text-xs text-totc-gray mt-1">
-            მართეთ პლატფორმის ლოგო, საიტის დასახელება, მთავარი გვერდის სათაურები და საკონტაქტო მონაცემები. ცვლილებები მომენტალურად აისახება ნავბარში, ფუტერსა და მთელ საიტზე.
+            {mode === 'revenue'
+              ? 'მართეთ ინსტრუქტორთა ანაზღაურების პროცენტები, საერთო გამოწერის ფონდი (Subscription Pool), გატანის მინიმალური ზღვარი და Refund ბუფერი.'
+              : 'მართეთ პლატფორმის ლოგო, საიტის დასახელება, მთავარი გვერდის სათაურები და საკონტაქტო მონაცემები. ცვლილებები მომენტალურად აისახება საიტზე.'}
           </p>
         </div>
 
         <form onSubmit={handleSaveSettings} className="space-y-8">
+          {showBranding && (
+          <>
           {/* 1. Logo Branding Section */}
           <div className="p-5 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-4">
             <h4 className="font-poppins font-bold text-sm text-totc-navy flex items-center gap-2">
@@ -3610,9 +2018,13 @@ export function AdminSettingsTab({
               </div>
             </div>
           </div>
+          </>
+          )}
 
-          {/* 5. Revenue Sharing & Financial Policy Controls */}
-          <div className="space-y-6 pt-4 border-t border-[#E2E8F0]">
+          {showRevenue && (
+          /* 5. Revenue Sharing & Financial Policy Controls */
+          <div className={`space-y-6 ${showBranding ? 'pt-4 border-t border-[#E2E8F0]' : ''}`}>
+            {showBranding && (
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
@@ -3627,6 +2039,7 @@ export function AdminSettingsTab({
                 ადმინისტრაციული კონტროლი
               </span>
             </div>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               
@@ -3810,13 +2223,14 @@ export function AdminSettingsTab({
 
             </div>
           </div>
+          )}
 
           {/* Submit Button */}
           <div className="pt-4 flex items-center justify-end border-t border-[#E2E8F0]">
             <button
               type="submit"
               disabled={savingSettings}
-              className="px-8 py-3 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-xs transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
+              className="px-8 py-3 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-xs transition-all shadow-md flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>{savingSettings ? 'ინახება...' : 'პარამეტრების შენახვა და გააქტიურება'}</span>
@@ -3824,6 +2238,190 @@ export function AdminSettingsTab({
           </div>
         </form>
       </div>
+    </div>
+  );
+}
+
+export function AdminAchievementRewardsTab({ setActivePage }) {
+  const { settings, updateAchievementRewards } = useSettings();
+  const [rewardsForm, setRewardsForm] = useState(() => settings?.achievementRewards || defaultAchievementRewards);
+  const [savingRewards, setSavingRewards] = useState(false);
+  const [rewardsNotice, setRewardsNotice] = useState(null);
+
+  useEffect(() => {
+    if (Array.isArray(settings?.achievementRewards) && settings.achievementRewards.length > 0) {
+      setRewardsForm(settings.achievementRewards);
+    }
+  }, [settings?.achievementRewards]);
+
+  const handleSaveRewards = async (e) => {
+    if (e) e.preventDefault();
+    setSavingRewards(true);
+    setRewardsNotice(null);
+    try {
+      await updateAchievementRewards(rewardsForm);
+      setRewardsNotice({ type: 'success', text: 'დონეების ჯილდოები წარმატებით შეინახა და გააქტიურდა.' });
+    } catch (err) {
+      setRewardsNotice({ type: 'error', text: err?.message || 'შენახვა ვერ მოხერხდა.' });
+    } finally {
+      setSavingRewards(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <form onSubmit={handleSaveRewards} className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-5">
+          <div>
+            <h3 className="font-poppins font-bold text-xl text-totc-navy flex items-center gap-2">
+              <Gift className="w-5 h-5 text-totc-teal" />
+              <span>მიღწევების დონეების ჯილდოები (დონე 1 → დონე 5)</span>
+            </h3>
+            <p className="text-xs text-totc-gray mt-1">
+              მართეთ თითოეული დონის დახურვის შემდეგ გასაცემი ჯილდო: დატოვეთ ღიად („ჯილდო მალე დაემატება“), გაზარდეთ AI Pro დღიური ლიმიტი ავტომატურად, ან მიუთითეთ სპეციალური ბონუსი.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {setActivePage && (
+              <button
+                type="button"
+                onClick={() => setActivePage('achievements')}
+                className="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-totc-navy font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <ExternalLink className="w-3.5 h-3.5 text-totc-teal" />
+                <span>მიღწევების გვერდის ნახვა</span>
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={savingRewards}
+              className="px-6 py-2.5 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer disabled:opacity-50"
+            >
+              <Save className="w-4 h-4" />
+              <span>{savingRewards ? 'ინახება...' : 'ჯილდოების შენახვა'}</span>
+            </button>
+          </div>
+        </div>
+
+        {rewardsNotice && (
+          <div className={`px-4 py-3 rounded-xl text-xs font-bold border ${
+            rewardsNotice.type === 'success'
+              ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
+              : 'bg-rose-50 text-rose-700 border-rose-200'
+          }`}>
+            {rewardsNotice.text}
+          </div>
+        )}
+
+        <div className="space-y-4">
+          {rewardsForm.map((lvl, idx) => (
+            <div key={lvl.levelNumber} className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
+                    დონე {lvl.levelNumber}
+                  </span>
+                  <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>
+                </div>
+
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-white px-3.5 py-1.5 rounded-xl border border-[#E2E8F0]">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(lvl.rewardEnabled)}
+                    onChange={(e) => {
+                      const next = [...rewardsForm];
+                      next[idx] = { ...next[idx], rewardEnabled: e.target.checked };
+                      setRewardsForm(next);
+                    }}
+                    className="accent-totc-teal"
+                  />
+                  <span>ჯილდო გააქტიურებულია</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-totc-navy">ჯილდოს ტიპი</label>
+                  <select
+                    value={lvl.rewardType || 'open'}
+                    onChange={(e) => {
+                      const nextType = e.target.value;
+                      const next = [...rewardsForm];
+                      const defaultsByType = {
+                        open: { title: 'ჯილდო მალე დაემატება', desc: `დონე ${lvl.levelNumber}-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს`, val: 0 },
+                        ai_limit: { title: `AI Pro +${next[idx].rewardValue || 5} მოთხოვნა დღეში`, desc: 'გაზრდილი დღიური AI ლიმიტი ავტომატურად მოქმედებს დონის დახურვისთანავე', val: next[idx].rewardValue || 5 },
+                        custom: { title: next[idx].rewardTitle || 'სპეციალური ბონუსი', desc: next[idx].rewardDescription || 'პერსონალური წამახალისებელი ჯილდო', val: next[idx].rewardValue || 0 },
+                      };
+                      const d = defaultsByType[nextType] || defaultsByType.open;
+                      next[idx] = {
+                        ...next[idx],
+                        rewardType: nextType,
+                        rewardEnabled: nextType !== 'open' ? true : next[idx].rewardEnabled,
+                        rewardTitle: d.title,
+                        rewardDescription: d.desc,
+                        rewardValue: d.val,
+                      };
+                      setRewardsForm(next);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs font-semibold bg-white"
+                  >
+                    <option value="open">ღია / მალე დაემატება</option>
+                    <option value="ai_limit">AI Pro დღიური ლიმიტის გაზრდა (+X/დღეში)</option>
+                    <option value="custom">თავისუფალი ჯილდო / პრომო / ბონუსი</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-totc-navy">ჯილდოს სათაური</label>
+                  <input
+                    type="text"
+                    value={lvl.rewardTitle || ''}
+                    onChange={(e) => {
+                      const next = [...rewardsForm];
+                      next[idx] = { ...next[idx], rewardTitle: e.target.value };
+                      setRewardsForm(next);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-totc-navy">
+                    {lvl.rewardType === 'ai_limit' ? 'დამატებითი AI მოთხოვნა/დღეში' : 'რიცხვითი მნიშვნელობა (არასავალდებულო)'}
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="500"
+                    value={lvl.rewardValue ?? 0}
+                    onChange={(e) => {
+                      const next = [...rewardsForm];
+                      next[idx] = { ...next[idx], rewardValue: Number(e.target.value) };
+                      setRewardsForm(next);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-bold text-totc-navy">აღწერა სტუდენტისთვის</label>
+                <input
+                  type="text"
+                  value={lvl.rewardDescription || ''}
+                  onChange={(e) => {
+                    const next = [...rewardsForm];
+                    next[idx] = { ...next[idx], rewardDescription: e.target.value };
+                    setRewardsForm(next);
+                  }}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-white text-xs"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </form>
     </div>
   );
 }
@@ -3840,8 +2438,17 @@ export function AdminCmsSettingsTab({
   if (activeTab === 'home_cms') {
     return <AdminHomeCmsTab {...homeCmsProps} />;
   }
+  if (activeTab === 'achievement_rewards') {
+    return <AdminAchievementRewardsTab setActivePage={homeCmsProps?.setActivePage} />;
+  }
+  if (activeTab === 'branding_settings') {
+    return <AdminSettingsTab {...settingsProps} mode="branding" />;
+  }
+  if (activeTab === 'revenue_rules') {
+    return <AdminSettingsTab {...settingsProps} mode="revenue" />;
+  }
   if (activeTab === 'settings') {
-    return <AdminSettingsTab {...settingsProps} />;
+    return <AdminSettingsTab {...settingsProps} mode="all" />;
   }
   return null;
 }
