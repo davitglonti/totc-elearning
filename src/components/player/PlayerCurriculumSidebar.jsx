@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   Lock, Award, CheckCircle, HelpCircle, Code, Play, Search,
-  ChevronDown, ChevronUp, BookOpen, Headphones, Check, Upload, Star
+  ChevronDown, ChevronUp, BookOpen, Check, Upload, Star
 } from 'lucide-react';
 import { getLiveLessonRating } from '../../hooks/useLessonRatingsLive';
 
@@ -17,7 +17,6 @@ export function PlayerCurriculumSidebar({
   completedLessonIds,
   liveRatingsByLesson = {},
   handleLessonSwitch,
-  onOpenSupportChat,
   isExamFocusActive = false,
 }) {
   const [syllabusQuery, setSyllabusQuery] = useState('');
@@ -278,24 +277,6 @@ export function PlayerCurriculumSidebar({
             </button>
           )}
         </div>
-      </div>
-
-      {/* 1-to-1 Instructor Support Desk Widget */}
-      <div className="w-full bg-white rounded-2xl shadow-sm p-4 flex items-center justify-between border border-[#E2E8F0]">
-        <div className="flex items-center gap-3">
-          <Headphones className="w-6 h-6 text-[#3525CD]" />
-          <div className="flex flex-col">
-            <span className="text-[13px] font-bold text-[#131B2E]">ტექნიკური დახმარება</span>
-            <span className="text-xs text-[#464555]">ლექტორის ასისტენტი ონლაინშია</span>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onOpenSupportChat}
-          className="px-3 py-1.5 rounded-lg bg-[#E2E7FF] hover:bg-[#DAE2FD] text-[#3525CD] text-[11px] font-semibold transition-colors cursor-pointer"
-        >
-          ჩათი
-        </button>
       </div>
     </aside>
   );

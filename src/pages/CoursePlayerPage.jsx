@@ -2325,9 +2325,6 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
           liveRatingsByLesson={liveRatingsByLesson}
           handleLessonSwitch={handleLessonSwitch}
           isExamFocusActive={isExamFocusActive}
-          onOpenSupportChat={() => {
-            if (!isExamFocusActive) setActiveTab('qa');
-          }}
         />
 
       </div>
