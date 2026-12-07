@@ -15,15 +15,18 @@ public class EnrollmentService : IEnrollmentService
     private readonly ElearningDbContext _context;
     private readonly ICertificateService? _certificateService;
     private readonly ICourseAccessService _courseAccessService;
+    private readonly INotificationService _notificationService;
 
     public EnrollmentService(
         ElearningDbContext context,
         ICertificateService? certificateService = null,
-        ICourseAccessService? courseAccessService = null)
+        ICourseAccessService? courseAccessService = null,
+        INotificationService? notificationService = null)
     {
         _context = context;
         _certificateService = certificateService;
         _courseAccessService = courseAccessService ?? new CourseAccessService(_context);
+        _notificationService = notificationService ?? new NotificationService(_context);
     }
 
     public async Task<List<MyCourseDto>> GetUserCoursesAsync(Guid userId)
@@ -524,6 +527,22 @@ public class EnrollmentService : IEnrollmentService
         });
 
         await _context.SaveChangesAsync();
+
+        if (course.InstructorId != Guid.Empty && course.InstructorId != userId)
+        {
+            var studentName = await _context.Users.AsNoTracking()
+                .Where(u => u.Id == userId)
+                .Select(u => u.FullName)
+                .FirstOrDefaultAsync();
+            await _notificationService.NotifyUserAsync(
+                course.InstructorId,
+                NotificationType.Enrollment,
+                "ახალი ჩარიცხვა კურსზე",
+                $"{(string.IsNullOrWhiteSpace(studentName) ? "სტუდენტი" : studentName)} ჩაეწერა თქვენს კურსში: «{course.Title}».",
+                courseId: courseId,
+                targetPage: "instructor-dashboard");
+        }
+
         return true;
     }
 
@@ -582,6 +601,21 @@ public class EnrollmentService : IEnrollmentService
         await _context.SaveChangesAsync();
 
         await _context.Entry(review).Reference(r => r.User).LoadAsync();
+
+        var courseInfo = await _context.Courses.AsNoTracking()
+            .Where(c => c.Id == courseId)
+            .Select(c => new { c.Title, c.InstructorId })
+            .FirstOrDefaultAsync();
+        if (courseInfo != null && courseInfo.InstructorId != Guid.Empty && courseInfo.InstructorId != userId)
+        {
+            await _notificationService.NotifyUserAsync(
+                courseInfo.InstructorId,
+                NotificationType.Review,
+                $"ახალი შეფასება ({dto.Rating}★)",
+                $"{review.User?.FullName ?? "სტუდენტი"}-მა შეაფასა კურსი «{courseInfo.Title}».",
+                courseId: courseId,
+                targetPage: "course-detail");
+        }
 
         return new ReviewDto
         {

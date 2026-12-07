@@ -373,14 +373,36 @@ public class AdminService : IAdminService
 
         await _context.SaveChangesAsync();
 
-        await _notificationService.NotifyAllUsersAsync(
-            isFirstApproval ? NotificationType.CourseAdded : NotificationType.CourseUpdated,
-            isFirstApproval ? "ახალი კურსი დაემატა" : "კურსი განახლდა",
-            isFirstApproval
-                ? $"პლატფორმაზე დაემატა ახალი კურსი: «{course.Title}»."
-                : $"კურსი «{course.Title}» განახლდა და ხელმისაწვდომია.",
-            courseId: course.Id,
-            targetPage: "course-detail");
+        if (isFirstApproval)
+        {
+            await _notificationService.NotifyAllUsersAsync(
+                NotificationType.CourseAdded,
+                "ახალი კურსი დაემატა",
+                $"პლატფორმაზე დაემატა ახალი კურსი: «{course.Title}».",
+                courseId: course.Id,
+                targetPage: "course-detail");
+        }
+        else
+        {
+            await _notificationService.NotifyCourseStudentsAsync(
+                course.Id,
+                NotificationType.CourseUpdated,
+                "კურსი განახლდა",
+                $"კურსი «{course.Title}» განახლდა და ხელმისაწვდომია.",
+                targetPage: "course-detail",
+                deduplicateWindow: TimeSpan.FromMinutes(60));
+        }
+
+        if (course.InstructorId != Guid.Empty)
+        {
+            await _notificationService.NotifyUserAsync(
+                course.InstructorId,
+                NotificationType.Moderation,
+                "კურსი დამტკიცდა",
+                $"თქვენი კურსი «{course.Title}» დამტკიცდა და გამოქვეყნდა პლატფორმაზე.",
+                courseId: course.Id,
+                targetPage: "instructor-dashboard");
+        }
 
         return true;
     }
@@ -397,6 +419,18 @@ public class AdminService : IAdminService
             : reason.Trim();
 
         await _context.SaveChangesAsync();
+
+        if (course.InstructorId != Guid.Empty)
+        {
+            await _notificationService.NotifyUserAsync(
+                course.InstructorId,
+                NotificationType.Moderation,
+                "კურსი საჭიროებს კორექტირებას",
+                $"კურსი «{course.Title}» უარყოფილია მოდერაციის მიერ. მიზეზი: {course.RejectionReason}",
+                courseId: course.Id,
+                targetPage: "instructor-dashboard");
+        }
+
         return true;
     }
 
@@ -410,12 +444,13 @@ public class AdminService : IAdminService
 
         if (course.IsPublished)
         {
-            await _notificationService.NotifyAllUsersAsync(
+            await _notificationService.NotifyCourseStudentsAsync(
+                course.Id,
                 NotificationType.CourseUpdated,
                 "კურსი გამოქვეყნდა",
                 $"კურსი «{course.Title}» ახლა ხელმისაწვდომია სასწავლო კატალოგში.",
-                courseId: course.Id,
-                targetPage: "course-detail");
+                targetPage: "course-detail",
+                deduplicateWindow: TimeSpan.FromMinutes(60));
         }
 
         return course.IsPublished;

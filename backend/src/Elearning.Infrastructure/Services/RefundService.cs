@@ -434,6 +434,13 @@ public class RefundService : IRefundService
 
         await _context.SaveChangesAsync();
 
+        await _notificationService.NotifyAdminsAsync(
+            NotificationType.Payment,
+            "თანხის დაბრუნების მოთხოვნა",
+            $"შემოსულია თანხის დაბრუნების მოთხოვნა ({order.Amount:0.##} {order.Currency}). შეამოწმეთ ადმინ პანელში.",
+            courseId: order.CourseId,
+            targetPage: "admin");
+
         var deletedCourseTitles = await ResolveMissingCourseTitlesAsync(new[] { order });
         return MapToStudentOrderRefundDto(order, eligibility, deletedCourseTitles);
     }

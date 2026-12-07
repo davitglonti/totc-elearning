@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Bell, BookOpen, RefreshCw, CreditCard, CheckCheck, Sparkles } from 'lucide-react';
+import {
+  Bell, BookOpen, RefreshCw, CreditCard, CheckCheck, Sparkles,
+  Award, ShieldCheck, UserPlus, Star, Building2
+} from 'lucide-react';
 import { api } from '../../services/api';
 
 function formatRelativeTime(isoDate) {
@@ -38,6 +41,37 @@ function getTypeMeta(type) {
         icon: CreditCard,
         bgClass: 'bg-[#D1FAE5] text-[#006C49]',
         label: 'გადახდა',
+      };
+    case 'CertificateIssued':
+      return {
+        icon: Award,
+        bgClass: 'bg-amber-100 text-amber-700',
+        label: 'სერტიფიკატი',
+      };
+    case 'Moderation':
+      return {
+        icon: ShieldCheck,
+        bgClass: 'bg-indigo-100 text-indigo-700',
+        label: 'მოდერაცია',
+      };
+    case 'Enrollment':
+      return {
+        icon: UserPlus,
+        bgClass: 'bg-emerald-100 text-emerald-700',
+        label: 'ჩარიცხვა',
+      };
+    case 'Review':
+      return {
+        icon: Star,
+        bgClass: 'bg-amber-50 text-amber-600',
+        label: 'შეფასება',
+      };
+    case 'Organization':
+    case 'CorporateInquiry':
+      return {
+        icon: Building2,
+        bgClass: 'bg-purple-100 text-purple-700',
+        label: 'ორგანიზაცია',
       };
     default:
       return {

@@ -3,8 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Elearning.Application.DTOs;
+using Elearning.Application.Interfaces;
 using Elearning.Domain.Entities;
+using Elearning.Domain.Enums;
 using Elearning.Infrastructure.Data;
+using Elearning.Infrastructure.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -21,10 +24,14 @@ namespace Elearning.API.Controllers;
 public class CorporateInquiriesController : BaseApiController
 {
     private readonly ElearningDbContext _dbContext;
+    private readonly INotificationService _notificationService;
 
-    public CorporateInquiriesController(ElearningDbContext dbContext)
+    public CorporateInquiriesController(
+        ElearningDbContext dbContext,
+        INotificationService? notificationService = null)
     {
         _dbContext = dbContext;
+        _notificationService = notificationService ?? new NotificationService(_dbContext);
     }
 
     /// <summary>
@@ -55,6 +62,12 @@ public class CorporateInquiriesController : BaseApiController
 
         _dbContext.CorporateInquiries.Add(inquiry);
         await _dbContext.SaveChangesAsync();
+
+        await _notificationService.NotifyAdminsAsync(
+            NotificationType.CorporateInquiry,
+            "ახალი კორპორატიული მოთხოვნა",
+            $"კომპანიამ «{inquiry.CompanyName}» ({inquiry.TeamSize}) გამოაგზავნა B2B მოთხოვნა.",
+            targetPage: "admin");
 
         var resultDto = MapToDto(inquiry);
         return CreatedAtAction(nameof(GetInquiryById), new { id = inquiry.Id }, resultDto);

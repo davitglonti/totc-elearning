@@ -20,15 +20,18 @@ public class OrganizationService : IOrganizationService
     private readonly ElearningDbContext _context;
     private readonly IEmailService _emailService;
     private readonly ILogger<OrganizationService> _logger;
+    private readonly INotificationService _notificationService;
 
     public OrganizationService(
         ElearningDbContext context,
         IEmailService emailService,
-        ILogger<OrganizationService> logger)
+        ILogger<OrganizationService> logger,
+        INotificationService? notificationService = null)
     {
         _context = context;
         _emailService = emailService;
         _logger = logger;
+        _notificationService = notificationService ?? new NotificationService(_context);
     }
 
     public async Task<List<OrganizationSummaryDto>> GetAllOrganizationsAsync()
@@ -1085,6 +1088,16 @@ public class OrganizationService : IOrganizationService
                 now);
 
             await _context.SaveChangesAsync();
+
+            await _notificationService.NotifyUserAsync(
+                existingUser.Id,
+                NotificationType.Organization,
+                "ორგანიზაციაში გაწევრიანება",
+                role == OrganizationRole.OrgAdmin
+                    ? $"თქვენ დაენიშნეთ «{org.Name}»-ის HR ადმინისტრატორად."
+                    : $"თქვენ დაემატეთ «{org.Name}»-ის კორპორატიულ სასწავლო პროგრამას.",
+                targetPage: role == OrganizationRole.OrgAdmin ? "company-dashboard" : "dashboard");
+
             return (member, null);
         }
 

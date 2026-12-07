@@ -3,6 +3,7 @@ using System.Text;
 using Elearning.Application.DTOs;
 using Elearning.Application.Interfaces;
 using Elearning.Domain.Entities;
+using Elearning.Domain.Enums;
 using Elearning.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,11 +16,16 @@ public class CertificateService : ICertificateService
 {
     private readonly ElearningDbContext _context;
     private readonly ICourseAccessService _courseAccessService;
+    private readonly INotificationService _notificationService;
 
-    public CertificateService(ElearningDbContext context, ICourseAccessService? courseAccessService = null)
+    public CertificateService(
+        ElearningDbContext context,
+        ICourseAccessService? courseAccessService = null,
+        INotificationService? notificationService = null)
     {
         _context = context;
         _courseAccessService = courseAccessService ?? new CourseAccessService(_context);
+        _notificationService = notificationService ?? new NotificationService(_context);
     }
 
     public async Task<List<CertificateDto>> GetUserCertificatesAsync(Guid userId)
@@ -200,6 +206,14 @@ public class CertificateService : ICertificateService
         }
 
         await _context.SaveChangesAsync();
+
+        await _notificationService.NotifyUserAsync(
+            userId,
+            NotificationType.CertificateIssued,
+            "🎓 სერტიფიკატი გაცემულია!",
+            $"გილოცავთ! კურსის «{course.Title}» სერტიფიკატი ({certificate.CertificateNumber}) მზადაა.",
+            courseId: courseId,
+            targetPage: "dashboard");
 
         certificate.User = user;
         certificate.Course = course;

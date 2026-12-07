@@ -161,6 +161,103 @@ public class NotificationService : INotificationService
         await _context.SaveChangesAsync(ct);
     }
 
+    public async Task NotifyAdminsAsync(
+        NotificationType type,
+        string title,
+        string message,
+        Guid? courseId = null,
+        string? targetPage = "admin",
+        CancellationToken ct = default)
+    {
+        var adminIds = await _context.Users
+            .AsNoTracking()
+            .Where(u => !u.IsDeleted && u.Role == UserRole.Admin)
+            .Select(u => u.Id)
+            .ToListAsync(ct);
+
+        if (adminIds.Count == 0)
+            return;
+
+        var now = DateTime.UtcNow;
+        var safeTitle = Truncate(title, 200);
+        var safeMessage = Truncate(message, 1000);
+        var safeTarget = string.IsNullOrWhiteSpace(targetPage) ? null : Truncate(targetPage, 64);
+
+        var notifications = adminIds.Select(uid => new Notification
+        {
+            UserId = uid,
+            Type = type,
+            Title = safeTitle,
+            Message = safeMessage,
+            CourseId = courseId,
+            TargetPage = safeTarget,
+            IsRead = false,
+            CreatedAt = now
+        }).ToList();
+
+        await _context.Notifications.AddRangeAsync(notifications, ct);
+        await _context.SaveChangesAsync(ct);
+    }
+
+    public async Task NotifyCourseStudentsAsync(
+        Guid courseId,
+        NotificationType type,
+        string title,
+        string message,
+        string? targetPage = "course-detail",
+        TimeSpan? deduplicateWindow = null,
+        CancellationToken ct = default)
+    {
+        if (courseId == Guid.Empty)
+            return;
+
+        var now = DateTime.UtcNow;
+        if (deduplicateWindow.HasValue && deduplicateWindow.Value > TimeSpan.Zero)
+        {
+            var cutoff = now - deduplicateWindow.Value;
+            var recentExists = await _context.Notifications
+                .AsNoTracking()
+                .AnyAsync(n => n.CourseId == courseId && n.Type == type && n.CreatedAt >= cutoff, ct);
+            if (recentExists)
+                return;
+        }
+
+        var enrolledIds = await _context.Enrollments
+            .AsNoTracking()
+            .Where(e => e.CourseId == courseId)
+            .Select(e => e.UserId)
+            .ToListAsync(ct);
+
+        var startedIds = await _context.UserCourseStarts
+            .AsNoTracking()
+            .Where(s => s.CourseId == courseId)
+            .Select(s => s.UserId)
+            .ToListAsync(ct);
+
+        var targetUserIds = enrolledIds.Concat(startedIds).Distinct().ToList();
+        if (targetUserIds.Count == 0)
+            return;
+
+        var safeTitle = Truncate(title, 200);
+        var safeMessage = Truncate(message, 1000);
+        var safeTarget = string.IsNullOrWhiteSpace(targetPage) ? null : Truncate(targetPage, 64);
+
+        var notifications = targetUserIds.Select(uid => new Notification
+        {
+            UserId = uid,
+            Type = type,
+            Title = safeTitle,
+            Message = safeMessage,
+            CourseId = courseId,
+            TargetPage = safeTarget,
+            IsRead = false,
+            CreatedAt = now
+        }).ToList();
+
+        await _context.Notifications.AddRangeAsync(notifications, ct);
+        await _context.SaveChangesAsync(ct);
+    }
+
     private static string Truncate(string value, int maxLength)
     {
         if (string.IsNullOrWhiteSpace(value)) return string.Empty;

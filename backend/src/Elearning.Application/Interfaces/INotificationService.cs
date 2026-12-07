@@ -29,4 +29,21 @@ public interface INotificationService
         Guid? courseId = null,
         string? targetPage = null,
         CancellationToken ct = default);
+
+    Task NotifyAdminsAsync(
+        NotificationType type,
+        string title,
+        string message,
+        Guid? courseId = null,
+        string? targetPage = "admin",
+        CancellationToken ct = default);
+
+    Task NotifyCourseStudentsAsync(
+        Guid courseId,
+        NotificationType type,
+        string title,
+        string message,
+        string? targetPage = "course-detail",
+        TimeSpan? deduplicateWindow = null,
+        CancellationToken ct = default);
 }

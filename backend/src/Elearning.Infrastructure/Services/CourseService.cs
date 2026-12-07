@@ -476,12 +476,13 @@ public class CourseService : ICourseService
 
         if (course.IsPublished)
         {
-            await _notificationService.NotifyAllUsersAsync(
+            await _notificationService.NotifyCourseStudentsAsync(
+                course.Id,
                 NotificationType.CourseUpdated,
                 "კურსი განახლდა",
                 $"კურსი «{course.Title}» განახლდა.",
-                courseId: course.Id,
-                targetPage: "course-detail");
+                targetPage: "course-detail",
+                deduplicateWindow: TimeSpan.FromMinutes(60));
         }
 
         var lessonRatings = await _context.LessonRatings
@@ -517,12 +518,13 @@ public class CourseService : ICourseService
 
         if (course.IsPublished)
         {
-            await _notificationService.NotifyAllUsersAsync(
+            await _notificationService.NotifyCourseStudentsAsync(
+                course.Id,
                 NotificationType.CourseUpdated,
                 "კურსი განახლდა",
                 $"კურსს «{course.Title}» დაემატა ახალი მოდული: «{section.Title}».",
-                courseId: course.Id,
-                targetPage: "course-detail");
+                targetPage: "course-detail",
+                deduplicateWindow: TimeSpan.FromMinutes(60));
         }
 
         return new SectionDto
@@ -559,12 +561,13 @@ public class CourseService : ICourseService
 
         if (section.Course != null && section.Course.IsPublished)
         {
-            await _notificationService.NotifyAllUsersAsync(
+            await _notificationService.NotifyCourseStudentsAsync(
+                section.Course.Id,
                 NotificationType.CourseUpdated,
                 "კურსი განახლდა",
                 $"კურსს «{section.Course.Title}» დაემატა ახალი გაკვეთილი: «{lesson.Title}».",
-                courseId: section.Course.Id,
-                targetPage: "course-detail");
+                targetPage: "course-detail",
+                deduplicateWindow: TimeSpan.FromMinutes(60));
         }
 
         return new LessonDto

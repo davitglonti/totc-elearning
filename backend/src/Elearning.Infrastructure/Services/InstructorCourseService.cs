@@ -323,6 +323,15 @@ public class InstructorCourseService : IInstructorCourseService
                 courseId: course.Id,
                 targetPage: "course-detail");
         }
+        else if (course.ApprovalStatus == "PendingApproval")
+        {
+            await _notificationService.NotifyAdminsAsync(
+                NotificationType.Moderation,
+                "ახალი კურსი მოდერაციაზე",
+                $"ინსტრუქტორმა ({instructor.FullName}) წარადგინა კურსი «{course.Title}» დასამტკიცებლად.",
+                courseId: course.Id,
+                targetPage: "admin");
+        }
 
         return new InstructorCourseItemDto
         {
@@ -716,12 +725,13 @@ public class InstructorCourseService : IInstructorCourseService
 
         if (course.IsPublished)
         {
-            await _notificationService.NotifyAllUsersAsync(
+            await _notificationService.NotifyCourseStudentsAsync(
+                course.Id,
                 NotificationType.CourseUpdated,
                 "კურსი განახლდა",
                 $"კურსი «{course.Title}» განახლდა (დაემატა ან შეიცვალა მასალები).",
-                courseId: course.Id,
-                targetPage: "course-detail");
+                targetPage: "course-detail",
+                deduplicateWindow: TimeSpan.FromMinutes(60));
         }
 
         var totalLessonsCount = await _context.Lessons.CountAsync(l => l.Section != null && l.Section.CourseId == course.Id);
