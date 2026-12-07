@@ -3,7 +3,7 @@ import {
   Play, Pause, RotateCcw, RotateCw, Volume2, Volume1, VolumeX, 
   Maximize, Minimize, Settings, Check, Loader2, Hand,
   Tv, Film, SlidersHorizontal, Sparkles, Shield, ShieldAlert, Lock,
-  ChevronRight, ChevronLeft, ListVideo, Eye, EyeOff
+  ChevronRight, ChevronLeft, ListVideo
 } from 'lucide-react';
 import { api, resolveAuthorizedMediaUrl } from '../services/api';
 import { PlayerAiHandRaiseChat } from './player/PlayerAiHandRaiseChat';
@@ -68,9 +68,9 @@ export default function BunnyPlayer({
   const [showSettingsMenu, setShowSettingsMenu] = useState(false);
   const [settingsPanel, setSettingsPanel] = useState('main'); // 'main' | 'quality' | 'speed'
   const [showChaptersMenu, setShowChaptersMenu] = useState(false);
-  const [showProgressBar, setShowProgressBar] = useState(() => {
+  const [showChapterSegments, setShowChapterSegments] = useState(() => {
     try {
-      return window.localStorage.getItem('totc_player_show_progress_bar') !== 'false';
+      return window.localStorage.getItem('totc_player_chapter_segments') !== 'false';
     } catch {
       return true;
     }
@@ -718,11 +718,12 @@ export default function BunnyPlayer({
     setSettingsPanel('main');
   }, [lessonId]);
 
-  const handleToggleProgressBar = useCallback(() => {
-    setShowProgressBar((prev) => {
+  const handleToggleChapterSegments = useCallback(() => {
+    setShowChapterSegments((prev) => {
       const next = !prev;
+      if (!next) setShowChaptersMenu(false);
       try {
-        window.localStorage.setItem('totc_player_show_progress_bar', String(next));
+        window.localStorage.setItem('totc_player_chapter_segments', String(next));
       } catch {}
       return next;
     });
@@ -1251,15 +1252,14 @@ export default function BunnyPlayer({
       <div 
         className={`absolute bottom-0 inset-x-0 z-20 px-2.5 sm:px-6 pb-2.5 sm:pb-4 pt-10 sm:pt-16 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-all duration-300 ${showControls || !isPlaying || showAiChat || showChaptersMenu || showSettingsMenu || hasMediaError ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
       >
-        {/* Scrubber Progress Bar (YouTube-style segmented when chapters exist; toggleable from Settings) */}
-        {showProgressBar && (
+        {/* Scrubber Progress Bar (always visible; YouTube-style chapter segments toggleable from Settings) */}
         <div 
           onClick={handleScrubberChange}
           onMouseMove={handleScrubberMouseMove}
           onMouseLeave={handleScrubberMouseLeave}
           className="relative h-4 cursor-pointer mb-1.5 sm:mb-2.5 group/bar flex items-center"
         >
-          {chapterSegments.length > 0 ? (
+          {showChapterSegments && chapterSegments.length > 0 ? (
             <>
               {chapterSegments.map((seg, idx) => {
                 const isLast = idx === chapterSegments.length - 1;
@@ -1328,10 +1328,10 @@ export default function BunnyPlayer({
             <div 
               className="absolute bottom-full mb-2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg bg-slate-950/95 border border-white/15 shadow-2xl pointer-events-none flex flex-col items-center gap-0.5 max-w-[230px] z-30"
               style={{
-                left: `${hoveredSegment ? Math.min(88, Math.max(12, hoverPosition)) : Math.min(94, Math.max(6, hoverPosition))}%`,
+                left: `${showChapterSegments && hoveredSegment ? Math.min(88, Math.max(12, hoverPosition)) : Math.min(94, Math.max(6, hoverPosition))}%`,
               }}
             >
-              {hoveredSegment && (
+              {showChapterSegments && hoveredSegment && (
                 <span className="text-[11px] font-bold text-white truncate max-w-[205px]">
                   {hoveredSegment.shortTitle || hoveredSegment.title}
                 </span>
@@ -1342,7 +1342,6 @@ export default function BunnyPlayer({
             </div>
           )}
         </div>
-        )}
 
         {/* Control Buttons Row */}
         <div className="flex items-center justify-between gap-2 text-white text-sm">
@@ -1412,7 +1411,7 @@ export default function BunnyPlayer({
             </div>
 
             {/* Active Chapter Pill + Chapters Popover (YouTube-style) */}
-            {normalizedChapters.length > 0 ? (
+            {showChapterSegments && normalizedChapters.length > 0 ? (
               <div className="relative min-w-0 flex-initial">
                 <button
                   type="button"
@@ -1478,7 +1477,7 @@ export default function BunnyPlayer({
                   </div>
                 )}
               </div>
-            ) : hasAiAccess && onGenerateChapters ? (
+            ) : showChapterSegments && hasAiAccess && onGenerateChapters ? (
               <button
                 type="button"
                 onClick={(e) => {
@@ -1563,28 +1562,24 @@ export default function BunnyPlayer({
                         <span className="text-[#00CBB8] text-[9px]">{selectedQuality.toUpperCase()} • {playbackSpeed}x</span>
                       </div>
 
-                      {/* Progress Bar Visibility Toggle */}
+                      {/* Chapter Segmentation Toggle */}
                       <button
                         type="button"
-                        onClick={handleToggleProgressBar}
+                        onClick={handleToggleChapterSegments}
                         className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
                       >
                         <span className="flex items-center gap-2">
-                          {showProgressBar ? (
-                            <Eye className="w-3.5 h-3.5 text-[#00CBB8]" />
-                          ) : (
-                            <EyeOff className="w-3.5 h-3.5 text-slate-400" />
-                          )}
-                          <span>პროგრეს ბარი</span>
+                          <ListVideo className={`w-3.5 h-3.5 ${showChapterSegments ? 'text-[#00CBB8]' : 'text-slate-400'}`} />
+                          <span>თავებად დაყოფა</span>
                         </span>
                         <span
                           className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                            showProgressBar ? 'bg-[#00CBB8]' : 'bg-white/20'
+                            showChapterSegments ? 'bg-[#00CBB8]' : 'bg-white/20'
                           }`}
                         >
                           <span
                             className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                              showProgressBar ? 'translate-x-4' : 'translate-x-1'
+                              showChapterSegments ? 'translate-x-4' : 'translate-x-1'
                             }`}
                           />
                         </span>
