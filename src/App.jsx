@@ -1070,6 +1070,7 @@ export default function App() {
             <BlogDetailPage
               setActivePage={handleSafePageTransition}
               post={selectedBlogPost}
+              currentUser={currentUser}
             />
           )}
 

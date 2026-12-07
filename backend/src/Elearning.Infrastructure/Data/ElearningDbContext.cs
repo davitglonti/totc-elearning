@@ -54,6 +54,7 @@ public class ElearningDbContext : DbContext
     public DbSet<UserPaymentMethod> UserPaymentMethods => Set<UserPaymentMethod>();
     public DbSet<UserDevice> UserDevices => Set<UserDevice>();
     public DbSet<UserSecurityEvent> UserSecurityEvents => Set<UserSecurityEvent>();
+    public DbSet<BlogPostLike> BlogPostLikes => Set<BlogPostLike>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -724,6 +725,21 @@ public class ElearningDbContext : DbContext
             entity.HasOne(e => e.User)
                   .WithMany()
                   .HasForeignKey(e => e.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // BlogPostLike: unique like per (PostSlug, UserId)
+        modelBuilder.Entity<BlogPostLike>(entity =>
+        {
+            entity.Property(b => b.PostSlug).IsRequired().HasMaxLength(180);
+            entity.Property(b => b.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(64);
+
+            entity.HasIndex(b => new { b.PostSlug, b.UserId }).IsUnique();
+            entity.HasIndex(b => b.PostSlug);
+
+            entity.HasOne(b => b.User)
+                  .WithMany()
+                  .HasForeignKey(b => b.UserId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
     }

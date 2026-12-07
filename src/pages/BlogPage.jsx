@@ -1,9 +1,26 @@
-import React from 'react';
-import { Calendar, Clock, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Calendar, Clock, ArrowRight, ThumbsUp } from 'lucide-react';
 import { BLOG_POSTS } from '../data/blogPosts';
+import { api } from '../services/api';
 
 export default function BlogPage({ setActivePage }) {
   const posts = BLOG_POSTS;
+  const [likeCounts, setLikeCounts] = useState({});
+
+  useEffect(() => {
+    let mounted = true;
+    api.blog
+      .getLikesSummary()
+      .then((res) => {
+        if (mounted && res?.counts) {
+          setLikeCounts(res.counts);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const handlePostClick = (post) => {
     setActivePage('blog-detail', post);
@@ -57,6 +74,10 @@ export default function BlogPage({ setActivePage }) {
               <span className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5" /> {posts[0].readTime}
               </span>
+              <span>•</span>
+              <span className="flex items-center gap-1 text-totc-teal font-semibold">
+                <ThumbsUp className="w-3.5 h-3.5" /> {likeCounts[posts[0].slug] || 0}
+              </span>
             </div>
             <div className="pt-2">
               <span className="inline-flex items-center gap-1.5 text-totc-teal font-semibold text-sm group-hover:translate-x-1 transition-transform">
@@ -96,8 +117,13 @@ export default function BlogPage({ setActivePage }) {
               </div>
 
               <div className="p-6 pt-0 border-t border-[#E2E8F0] mt-4 flex items-center justify-between text-xs text-totc-gray">
-                <span>{p.date}</span>
-                <span className="font-semibold text-totc-teal flex items-center gap-1">
+                <div className="flex items-center gap-3 pt-4">
+                  <span>{p.date}</span>
+                  <span className="inline-flex items-center gap-1 text-totc-teal font-semibold">
+                    <ThumbsUp className="w-3 h-3" /> {likeCounts[p.slug] || 0}
+                  </span>
+                </div>
+                <span className="font-semibold text-totc-teal flex items-center gap-1 pt-4">
                   ვრცლად <ArrowRight className="w-3 h-3" />
                 </span>
               </div>

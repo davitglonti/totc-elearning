@@ -23,6 +23,7 @@ import { corporateInquiriesApi } from './api/corporateInquiriesApi';
 import { adminOrganizationsApi, companyApi } from './api/organizationsApi';
 import { aiApi } from './api/aiApi';
 import { notificationsApi } from './api/notificationsApi';
+import { blogApi } from './api/blogApi';
 
 export {
   request,
@@ -52,6 +53,7 @@ export {
   companyApi,
   aiApi,
   notificationsApi,
+  blogApi,
 };
 
 export const api = {
@@ -75,6 +77,7 @@ export const api = {
   company: companyApi,
   ai: aiApi,
   notifications: notificationsApi,
+  blog: blogApi,
 };
 
 export default api;

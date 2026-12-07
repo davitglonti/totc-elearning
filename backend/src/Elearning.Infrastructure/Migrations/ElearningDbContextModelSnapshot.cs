@@ -76,6 +76,50 @@ namespace Elearning.Infrastructure.Migrations
                     b.ToTable("AiUsageLogs");
                 });
 
+            modelBuilder.Entity("Elearning.Domain.Entities.BlogPostLike", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("PostSlug")
+                        .IsRequired()
+                        .HasMaxLength(180)
+                        .HasColumnType("character varying(180)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostSlug");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("PostSlug", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("BlogPostLikes");
+                });
+
             modelBuilder.Entity("Elearning.Domain.Entities.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2368,6 +2412,17 @@ namespace Elearning.Infrastructure.Migrations
                 });
 
             modelBuilder.Entity("Elearning.Domain.Entities.AiUsageLog", b =>
+                {
+                    b.HasOne("Elearning.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Elearning.Domain.Entities.BlogPostLike", b =>
                 {
                     b.HasOne("Elearning.Domain.Entities.User", "User")
                         .WithMany()
