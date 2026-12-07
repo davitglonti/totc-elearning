@@ -195,14 +195,61 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
             .AsNoTracking()
             .FirstOrDefaultAsync(a => a.LessonId == lessonId);
 
-        var existingQuestions = await _context.StudentFlashcards
-            .AsNoTracking()
+        var existingUserCards = await _context.StudentFlashcards
             .Where(f => f.UserId == userId && f.LessonId == lessonId)
-            .Select(f => f.Question)
             .ToListAsync();
-        var existingSet = new HashSet<string>(existingQuestions, StringComparer.OrdinalIgnoreCase);
 
-        var generatedDrafts = await GenerateDraftFlashcardsAsync(lesson, analysis);
+        // Clean up unstudied legacy robotic fallback cards when user explicitly refreshes
+        var legacyUnstudied = existingUserCards
+            .Where(f => f.Repetitions == 0 && f.Question.Contains("მთავარი დანიშნულება ლექციაში"))
+            .ToList();
+        if (legacyUnstudied.Count > 0)
+        {
+            _context.StudentFlashcards.RemoveRange(legacyUnstudied);
+            await _context.SaveChangesAsync();
+            foreach (var rem in legacyUnstudied)
+            {
+                existingUserCards.Remove(rem);
+            }
+        }
+
+        var existingSet = new HashSet<string>(existingUserCards.Select(f => f.Question), StringComparer.OrdinalIgnoreCase);
+
+        List<DraftFlashcard> generatedDrafts;
+        if (existingUserCards.Count == 0)
+        {
+            // Reuse cached lesson flashcards generated once for any previous user (0 Gemini tokens)
+            var sharedLessonCards = await _context.StudentFlashcards
+                .AsNoTracking()
+                .Where(f => f.LessonId == lessonId
+                    && f.SourceType == "VideoAnalysis"
+                    && !f.Question.Contains("მთავარი დანიშნულება ლექციაში"))
+                .OrderByDescending(f => f.CreatedAt)
+                .Take(20)
+                .ToListAsync();
+
+            var dedupedShared = sharedLessonCards
+                .GroupBy(c => c.Question.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Select(g => g.First())
+                .Take(5)
+                .Select(c => new DraftFlashcard
+                {
+                    Question = c.Question,
+                    Answer = c.Answer,
+                    Explanation = c.Explanation,
+                    TopicTag = c.TopicTag,
+                    TimestampSeconds = c.TimestampSeconds
+                })
+                .ToList();
+
+            generatedDrafts = dedupedShared.Count > 0
+                ? dedupedShared
+                : await GenerateDraftFlashcardsAsync(lesson, analysis);
+        }
+        else
+        {
+            generatedDrafts = await GenerateDraftFlashcardsAsync(lesson, analysis);
+        }
         var added = new List<StudentFlashcard>();
         var now = DateTime.UtcNow;
 
