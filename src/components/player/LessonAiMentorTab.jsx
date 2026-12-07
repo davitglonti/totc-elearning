@@ -458,8 +458,8 @@ export function LessonAiMentorTab({
                 className="px-3 py-1.5 rounded-full bg-amber-400/10 hover:bg-amber-400/20 border border-amber-400/30 text-[11px] font-bold text-amber-700 inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 title="პროექტის შეცვლა ან ნახვა"
               >
-                <Rocket className="w-3 h-3 text-amber-700" />
-                <span className="truncate max-w-[180px]">{project.projectTitle}</span>
+                <Rocket className="w-3 h-3 text-amber-700 shrink-0" />
+                <span className="truncate max-w-[260px]">{project.projectTitle}</span>
               </button>
             ) : (
               <button
@@ -568,15 +568,31 @@ export function LessonAiMentorTab({
                       <span>{analysis.sourceType === 'GeminiVideoFile' ? 'მულტიმოდალური ვიდეო-ანალიზი' : 'გაკვეთილის ანალიზი'}</span>
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleSaveNoteAtTimestamp('summary', `🤖 ვიდეოს შეჯამება:\n${analysis.summary}`, 0)}
-                    disabled={savedTimestampMap['summary']}
-                    className="px-3.5 py-1.5 rounded-full bg-[#EAEDFF] hover:bg-[#E2E7FF] border border-[#E2E8F0] text-[11px] font-bold text-[#131B2E] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 transition-colors"
-                  >
-                    <BookmarkPlus className="w-3.5 h-3.5 text-totc-cyan" />
-                    <span>{savedTimestampMap['summary'] ? 'შენახულია ჩანაწერებში ✓' : 'შეჯამების შენახვა'}</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCreateAiNoteAtCurrentTime}
+                      disabled={generatingInstantNote}
+                      className="px-3 py-1.5 rounded-full bg-[#EEF2FF] hover:bg-[#E2E7FF] border border-[#4F46E5]/25 text-[11px] font-bold text-[#3525CD] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                      title="AI კონსპექტის ჩანიშვნა ვიდეოს მიმდინარე წამზე"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>
+                        {generatingInstantNote
+                          ? 'იქმნება...'
+                          : `AI ჩანაწერი • ${formatSeconds ? formatSeconds(Math.floor(currentVideoTime || 0)) : '00:00'}`}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveNoteAtTimestamp('summary', `🤖 ვიდეოს შეჯამება:\n${analysis.summary}`, 0)}
+                      disabled={savedTimestampMap['summary']}
+                      className="px-3.5 py-1.5 rounded-full bg-[#EAEDFF] hover:bg-[#E2E7FF] border border-[#E2E8F0] text-[11px] font-bold text-[#131B2E] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 transition-colors"
+                    >
+                      <BookmarkPlus className="w-3.5 h-3.5 text-totc-cyan" />
+                      <span>{savedTimestampMap['summary'] ? 'შენახულია ჩანაწერებში ✓' : 'შეჯამების შენახვა'}</span>
+                    </button>
+                  </div>
                 </div>
 
                 <p className="text-xs sm:text-[13px] text-[#131B2E] leading-relaxed whitespace-pre-wrap">
@@ -597,17 +613,15 @@ export function LessonAiMentorTab({
                         <FileText className="w-3.5 h-3.5" />
                         <span>ვიდეოდან ამოღებული სრული ტექსტი (Transcript)</span>
                       </span>
-                      {analysis.transcriptFileName && (
-                        <span className="font-mono text-[10px] px-2 py-0.5 rounded-md bg-[#F2F3FF] border border-[#E2E8F0] text-[#464555]">
-                          {analysis.transcriptFileName}
-                        </span>
-                      )}
+                      <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F2F3FF] border border-[#E2E8F0] text-[#464555] group-open:bg-[#EEF2FF] group-open:text-[#3525CD]">
+                        ტექსტის ნახვა / კოპირება
+                      </span>
                     </summary>
                     <div className="mt-2.5 relative">
                       <button
                         type="button"
                         onClick={handleCopyTranscript}
-                        className="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-[#EAEDFF] hover:bg-slate-700 border border-[#E2E8F0] text-[10px] font-bold text-[#131B2E] inline-flex items-center gap-1 cursor-pointer"
+                        className="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-[#EAEDFF] hover:bg-[#E2E7FF] border border-[#E2E8F0] text-[10px] font-bold text-[#131B2E] inline-flex items-center gap-1 cursor-pointer transition-colors"
                       >
                         {copiedTranscript ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                         <span>{copiedTranscript ? 'დაკოპირდა' : 'კოპირება'}</span>
@@ -618,26 +632,6 @@ export function LessonAiMentorTab({
                     </div>
                   </details>
                 )}
-              </div>
-
-              {/* Instant AI Note at Current Player Time */}
-              <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 text-xs text-[#464555]">
-                  <span className="px-2.5 py-1 rounded-full bg-[#EEF2FF] border border-[#4F46E5]/25 font-mono text-[#4F46E5] font-bold inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {formatSeconds ? formatSeconds(Math.floor(currentVideoTime || 0)) : '00:00'}
-                  </span>
-                  <span>ჩაინიშნე კონსპექტი ზუსტად ამ წამზე</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCreateAiNoteAtCurrentTime}
-                  disabled={generatingInstantNote}
-                  className="px-4 py-2 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#3525CD] hover:brightness-110 text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-md shadow-cyan-500/15"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>{generatingInstantNote ? 'იქმნება ჩანაწერი...' : 'ჩანაწერი ამ წამზე'}</span>
-                </button>
               </div>
 
               {/* Cached Lecture Cheat Sheet */}
@@ -699,19 +693,26 @@ export function LessonAiMentorTab({
                 )}
               </div>
 
-              {/* Vertical Chapter Timeline for Key Timestamps */}
+              {/* Collapsible Vertical Chapter Timeline for Key Timestamps */}
               {Array.isArray(analysis.keyTimestamps) && analysis.keyTimestamps.length > 0 && (
-                <div className="space-y-3 pt-1">
-                  <p className="text-[11px] font-bold text-[#464555] uppercase tracking-wider">
-                    ვიდეოს მთავარი მომენტები (Timestamps)
-                  </p>
-                  <div className="space-y-2.5 relative before:absolute before:left-[17px] before:top-4 before:bottom-4 before:w-[1px] before:bg-[#E2E8F0]">
+                <details className="rounded-2xl bg-[#FAF8FF] border border-[#E2E8F0] p-4 group">
+                  <summary className="text-xs font-bold text-[#131B2E] cursor-pointer select-none flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-[#4F46E5]" />
+                      <span>ვიდეოს მთავარი მომენტები ({analysis.keyTimestamps.length})</span>
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#4F46E5] px-2.5 py-0.5 rounded-full bg-[#EEF2FF] border border-[#4F46E5]/20">
+                      <span className="group-open:hidden">გაშლა</span>
+                      <span className="hidden group-open:inline">ჩაკეცვა</span>
+                    </span>
+                  </summary>
+                  <div className="mt-4 space-y-2.5 relative before:absolute before:left-[17px] before:top-4 before:bottom-4 before:w-[1px] before:bg-[#E2E8F0]">
                     {analysis.keyTimestamps.map((ts, idx) => (
                       <div
                         key={idx}
-                        className="relative pl-10 group"
+                        className="relative pl-10 group/ts"
                       >
-                        <span className="absolute left-3 top-4 w-2.5 h-2.5 rounded-full bg-[#4F46E5] ring-4 ring-[#F2F3FF] group-hover:scale-125 transition-transform" />
+                        <span className="absolute left-3 top-4 w-2.5 h-2.5 rounded-full bg-[#4F46E5] ring-4 ring-[#F2F3FF] group-hover/ts:scale-125 transition-transform" />
                         <div className="p-3.5 rounded-2xl bg-[#F2F3FF] hover:bg-white border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -731,7 +732,7 @@ export function LessonAiMentorTab({
                             type="button"
                             onClick={() => handleSaveNoteAtTimestamp(`ts_${idx}`, `⏱️ ${ts.title}: ${ts.note || ''}`, ts.seconds)}
                             disabled={savedTimestampMap[`ts_${idx}`]}
-                            className="px-3.5 py-1.5 rounded-full bg-[#F2F3FF] hover:bg-white/15 border border-[#E2E8F0] text-[11px] font-bold text-[#131B2E] inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-60 transition-colors"
+                            className="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#EEF2FF] border border-[#E2E8F0] text-[11px] font-bold text-[#131B2E] inline-flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-60 transition-colors"
                           >
                             <BookmarkPlus className="w-3.5 h-3.5 text-totc-cyan" />
                             <span>{savedTimestampMap[`ts_${idx}`] ? 'ჩანაწერებშია ✓' : '+ ჩანაწერად შენახვა'}</span>
@@ -740,7 +741,7 @@ export function LessonAiMentorTab({
                       </div>
                     ))}
                   </div>
-                </div>
+                </details>
               )}
             </div>
           )}
