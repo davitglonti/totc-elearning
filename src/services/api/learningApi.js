@@ -1,4 +1,5 @@
 import { request } from './httpClient';
+import { withAchievementCheck } from '../../utils/achievementEvents';
 
 export const enrollmentsApi = {
   async getMyCourses() {
@@ -6,9 +7,11 @@ export const enrollmentsApi = {
   },
 
   async enroll(courseId) {
-    return request(`/courses/${courseId}/enroll`, {
-      method: 'POST',
-    });
+    return withAchievementCheck(
+      request(`/courses/${courseId}/enroll`, {
+        method: 'POST',
+      })
+    );
   },
 };
 
@@ -18,13 +21,14 @@ export const learningApi = {
   },
 
   async completeLesson(lessonId, lastWatchedPositionSeconds = 0, markAsComplete = true) {
-    return request(`/lessons/${lessonId}/complete`, {
+    const req = request(`/lessons/${lessonId}/complete`, {
       method: 'POST',
       body: JSON.stringify({
         lastWatchedPositionSeconds,
         markAsComplete,
       }),
     });
+    return markAsComplete ? withAchievementCheck(req) : req;
   },
 
   async recordWatchTime(courseId, lessonId, watchedSeconds, options = {}, currentPositionSeconds = null) {
@@ -36,11 +40,12 @@ export const learningApi = {
     if (typeof currentPositionSeconds === 'number' && Number.isFinite(currentPositionSeconds) && currentPositionSeconds >= 0) {
       payload.currentPositionSeconds = Math.floor(currentPositionSeconds);
     }
-    return request('/learning/watch-time', {
+    const req = request('/learning/watch-time', {
       method: 'POST',
       body: JSON.stringify(payload),
       ...options,
     });
+    return options?.keepalive ? req : withAchievementCheck(req);
   },
 
   async getStudentWatchStats() {
@@ -52,13 +57,15 @@ export const learningApi = {
   },
 
   async addLessonNote(lessonId, videoTimestampSeconds, content) {
-    return request(`/lessons/${lessonId}/notes`, {
-      method: 'POST',
-      body: JSON.stringify({
-        videoTimestampSeconds: Math.max(0, Math.floor(videoTimestampSeconds || 0)),
-        content,
-      }),
-    });
+    return withAchievementCheck(
+      request(`/lessons/${lessonId}/notes`, {
+        method: 'POST',
+        body: JSON.stringify({
+          videoTimestampSeconds: Math.max(0, Math.floor(videoTimestampSeconds || 0)),
+          content,
+        }),
+      })
+    );
   },
 
   async deleteLessonNote(lessonId, noteId) {
@@ -72,13 +79,15 @@ export const learningApi = {
   },
 
   async rateLesson(lessonId, { rating, comment } = {}) {
-    return request(`/lessons/${lessonId}/rating`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        rating,
-        ...(comment !== undefined ? { comment } : {}),
-      }),
-    });
+    return withAchievementCheck(
+      request(`/lessons/${lessonId}/rating`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          rating,
+          ...(comment !== undefined ? { comment } : {}),
+        }),
+      })
+    );
   },
 
   async heartbeatPlaybackSession({ sessionId, mountId = null, courseId = null, lessonId = null, forceTakeover = false } = {}) {
@@ -130,9 +139,11 @@ export const quizzesApi = {
   },
 
   async submit(quizId, answers, { isTimedOut = false, strikeCount = 0 } = {}) {
-    return request(`/quizzes/${quizId}/submit`, {
-      method: 'POST',
-      body: JSON.stringify({ answers, isTimedOut, strikeCount }),
-    });
+    return withAchievementCheck(
+      request(`/quizzes/${quizId}/submit`, {
+        method: 'POST',
+        body: JSON.stringify({ answers, isTimedOut, strikeCount }),
+      })
+    );
   },
 };

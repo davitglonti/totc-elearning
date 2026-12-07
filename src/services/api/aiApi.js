@@ -1,4 +1,5 @@
 import { request } from './httpClient';
+import { withAchievementCheck } from '../../utils/achievementEvents';
 
 export const aiApi = {
   async getStatus() {
@@ -6,36 +7,42 @@ export const aiApi = {
   },
 
   async chat(courseId, lessonId, message, history = []) {
-    return request('/ai/chat', {
-      method: 'POST',
-      body: JSON.stringify({
-        courseId: courseId || null,
-        lessonId: lessonId || null,
-        message,
-        history,
-      }),
-    });
+    return withAchievementCheck(
+      request('/ai/chat', {
+        method: 'POST',
+        body: JSON.stringify({
+          courseId: courseId || null,
+          lessonId: lessonId || null,
+          message,
+          history,
+        }),
+      })
+    );
   },
 
   async summarizeLesson(courseId, lessonId) {
-    return request('/ai/summarize', {
-      method: 'POST',
-      body: JSON.stringify({
-        courseId: courseId || null,
-        lessonId,
-      }),
-    });
+    return withAchievementCheck(
+      request('/ai/summarize', {
+        method: 'POST',
+        body: JSON.stringify({
+          courseId: courseId || null,
+          lessonId,
+        }),
+      })
+    );
   },
 
   async explainQuiz(courseId, lessonId, mistakes) {
-    return request('/ai/explain-quiz', {
-      method: 'POST',
-      body: JSON.stringify({
-        courseId: courseId || null,
-        lessonId: lessonId || null,
-        mistakes,
-      }),
-    });
+    return withAchievementCheck(
+      request('/ai/explain-quiz', {
+        method: 'POST',
+        body: JSON.stringify({
+          courseId: courseId || null,
+          lessonId: lessonId || null,
+          mistakes,
+        }),
+      })
+    );
   },
 
   async getLessonAnalysis(lessonId) {
@@ -43,13 +50,15 @@ export const aiApi = {
   },
 
   async analyzeLessonVideo(lessonId, forceRefresh = false, manualTranscript = null) {
-    return request(`/ai/lessons/${lessonId}/analyze`, {
-      method: 'POST',
-      body: JSON.stringify({
-        forceRefresh,
-        manualTranscript: manualTranscript || null,
-      }),
-    });
+    return withAchievementCheck(
+      request(`/ai/lessons/${lessonId}/analyze`, {
+        method: 'POST',
+        body: JSON.stringify({
+          forceRefresh,
+          manualTranscript: manualTranscript || null,
+        }),
+      })
+    );
   },
 
   async analyzeVideoUrl(videoUrl, lessonTitle = '', durationMinutes = 10) {
@@ -64,12 +73,14 @@ export const aiApi = {
   },
 
   async generateTimestampNote(lessonId, seconds) {
-    return request(`/ai/lessons/${lessonId}/timestamp-note`, {
-      method: 'POST',
-      body: JSON.stringify({
-        seconds: Math.max(0, Math.floor(seconds || 0)),
-      }),
-    });
+    return withAchievementCheck(
+      request(`/ai/lessons/${lessonId}/timestamp-note`, {
+        method: 'POST',
+        body: JSON.stringify({
+          seconds: Math.max(0, Math.floor(seconds || 0)),
+        }),
+      })
+    );
   },
 
   async getLessonCheatSheet(lessonId) {
@@ -105,23 +116,29 @@ export const aiApi = {
   },
 
   async generateLessonTask(lessonId) {
-    return request(`/ai/lessons/${lessonId}/task/generate`, {
-      method: 'POST',
-    });
+    return withAchievementCheck(
+      request(`/ai/lessons/${lessonId}/task/generate`, {
+        method: 'POST',
+      })
+    );
   },
 
   async submitLessonTask(lessonId, submission) {
-    return request(`/ai/lessons/${lessonId}/task/submit`, {
-      method: 'POST',
-      body: JSON.stringify({ submission }),
-    });
+    return withAchievementCheck(
+      request(`/ai/lessons/${lessonId}/task/submit`, {
+        method: 'POST',
+        body: JSON.stringify({ submission }),
+      })
+    );
   },
 
   async generateLessonQuiz(lessonId, questionCount = 4) {
-    return request(`/ai/lessons/${lessonId}/quiz/generate`, {
-      method: 'POST',
-      body: JSON.stringify({ questionCount }),
-    });
+    return withAchievementCheck(
+      request(`/ai/lessons/${lessonId}/quiz/generate`, {
+        method: 'POST',
+        body: JSON.stringify({ questionCount }),
+      })
+    );
   },
 
   async generateDraftQuiz({ questionCount = 4, fallbackTitle = '', fallbackVideoUrl = '', fallbackContentText = '' }) {
@@ -141,10 +158,12 @@ export const aiApi = {
   },
 
   async reviewFlashcard(flashcardId, quality) {
-    return request(`/ai/flashcards/${flashcardId}/review`, {
-      method: 'POST',
-      body: JSON.stringify({ quality }),
-    });
+    return withAchievementCheck(
+      request(`/ai/flashcards/${flashcardId}/review`, {
+        method: 'POST',
+        body: JSON.stringify({ quality }),
+      })
+    );
   },
 
   async getLessonFlashcards(lessonId) {
@@ -152,9 +171,11 @@ export const aiApi = {
   },
 
   async generateLessonFlashcards(lessonId) {
-    return request(`/ai/lessons/${lessonId}/flashcards/generate`, {
-      method: 'POST',
-    });
+    return withAchievementCheck(
+      request(`/ai/lessons/${lessonId}/flashcards/generate`, {
+        method: 'POST',
+      })
+    );
   },
 
   async getSkillGapRadar(courseId = null, forceRefresh = false) {

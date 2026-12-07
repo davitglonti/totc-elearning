@@ -15,10 +15,22 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
   const [courses, setCourses] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedLevelNumber, setSelectedLevelNumber] = useState(null);
+  const [selectedLevelNumber, setSelectedLevelNumber] = useState(() => {
+    try {
+      const raw = sessionStorage.getItem('totc_focus_level_number');
+      if (raw) {
+        sessionStorage.removeItem('totc_focus_level_number');
+        const num = Number(raw);
+        if (Number.isFinite(num) && num > 0) return num;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  });
   const [filterTab, setFilterTab] = useState('all');
   const [copiedBadgeKey, setCopiedBadgeKey] = useState(null);
-  const [focusedBadgeKey] = useState(() => {
+  const [focusedBadgeKey, setFocusedBadgeKey] = useState(() => {
     try {
       const k = sessionStorage.getItem('totc_focus_badge_key');
       if (k) sessionStorage.removeItem('totc_focus_badge_key');
@@ -48,10 +60,32 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
   useEffect(() => {
     loadData();
     const handleRefresh = () => loadData();
+    const handleLiveStats = (e) => {
+      if (e?.detail) setWatchStats(e.detail);
+    };
+    const handleFocusRequest = () => {
+      try {
+        const k = sessionStorage.getItem('totc_focus_badge_key');
+        if (k) {
+          sessionStorage.removeItem('totc_focus_badge_key');
+          setFocusedBadgeKey(k);
+        }
+        const lvl = sessionStorage.getItem('totc_focus_level_number');
+        if (lvl) {
+          sessionStorage.removeItem('totc_focus_level_number');
+          const num = Number(lvl);
+          if (Number.isFinite(num) && num > 0) setSelectedLevelNumber(num);
+        }
+      } catch {}
+    };
     window.addEventListener('totc-lesson-completed', handleRefresh);
+    window.addEventListener('totc-achievements-updated', handleLiveStats);
+    window.addEventListener('totc-achievements-focus-changed', handleFocusRequest);
     window.addEventListener('focus', handleRefresh);
     return () => {
       window.removeEventListener('totc-lesson-completed', handleRefresh);
+      window.removeEventListener('totc-achievements-updated', handleLiveStats);
+      window.removeEventListener('totc-achievements-focus-changed', handleFocusRequest);
       window.removeEventListener('focus', handleRefresh);
     };
   }, []);

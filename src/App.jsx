@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import LandingPage from './pages/LandingPage';
 import ErrorBoundary from './components/common/ErrorBoundary';
+import AchievementUnlockToast from './components/common/AchievementUnlockToast';
 import { AuthProvider } from './context/AuthContext';
 import { AuthModal, VideoModal, AssessmentModal } from './components/Modals';
 import { api } from './services/api';
@@ -1174,6 +1175,16 @@ export default function App() {
       <AssessmentModal
         isOpen={assessmentModalOpen}
         onClose={() => setAssessmentModalOpen(false)}
+      />
+
+      <AchievementUnlockToast
+        currentUser={currentUser}
+        activePage={activePage}
+        onOpenAchievements={() => {
+          handleSafePageTransition('achievements');
+          window.dispatchEvent(new CustomEvent('totc-achievements-focus-changed'));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
     </div>
   );
