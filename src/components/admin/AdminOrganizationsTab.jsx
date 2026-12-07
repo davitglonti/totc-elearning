@@ -1583,7 +1583,7 @@ export function AdminOrganizationsTab({
   return (
     <div className="space-y-6">
       {/* Top Telemetry KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-[#EEF2FF] flex items-center justify-center text-totc-teal shrink-0">
             <Building2 className="w-6 h-6" />

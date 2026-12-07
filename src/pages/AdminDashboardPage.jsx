@@ -993,10 +993,10 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
           <main className="flex-1 min-w-0 space-y-6">
             
             {/* Top Workspace Header Bar + Integrated Sub-Tabs */}
-            <div className="bg-white p-6 sm:p-7 rounded-[26px] border border-[#E2E8F0] shadow-sm space-y-5">
+            <div className="bg-white p-4 sm:p-6 md:p-7 rounded-2xl sm:rounded-[26px] border border-[#E2E8F0] shadow-sm space-y-4 sm:space-y-5">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-wider">
                     <span className="text-slate-400">ადმინ პანელი</span>
                     <ChevronRight className="w-3 h-3 text-slate-300" />
                     <span className={currentSection.subTabs.length > 0 ? 'text-slate-500' : 'text-totc-teal font-extrabold'}>
@@ -1009,9 +1009,9 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                       </>
                     )}
                   </div>
-                  <h1 className="font-poppins font-black text-2xl sm:text-3xl text-totc-navy flex items-center gap-3">
-                    <CurrentTabIcon className="w-7 h-7 text-totc-teal shrink-0" />
-                    <span>{activeTabMeta.title}</span>
+                  <h1 className="font-poppins font-black text-xl sm:text-2xl md:text-3xl text-totc-navy flex items-center gap-2.5 sm:gap-3">
+                    <CurrentTabIcon className="w-6 h-6 sm:w-7 sm:h-7 text-totc-teal shrink-0" />
+                    <span className="break-words">{activeTabMeta.title}</span>
                   </h1>
                   <p className="text-xs sm:text-sm text-totc-gray max-w-2xl">
                     {activeTabMeta.description}
@@ -1144,44 +1144,44 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
 
             {/* If on Overview tab, show the 4 Real Metric Stat Cards */}
             {activeTab === 'overview' && (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
-                    <Users className="w-6 h-6" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-5">
+                <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-3.5 sm:gap-4 min-w-0">
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+                    <Users className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
-                  <div>
-                    <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">სულ მომხმარებელი</p>
-                    <h3 className="font-poppins font-black text-2xl text-totc-navy">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] sm:text-xs font-semibold text-totc-gray uppercase tracking-wider">სულ მომხმარებელი</p>
+                    <h3 className="font-poppins font-black text-xl sm:text-2xl text-totc-navy">
                       {stats ? stats.totalUsers : <span className="animate-pulse">...</span>}
                     </h3>
-                    <p className="text-[11px] text-indigo-600 font-medium">
+                    <p className="text-[11px] text-indigo-600 font-medium break-words">
                       {stats ? `${stats.proSubscribers} Pro წევრი • ${stats.totalOrganizations || 0} ორგანიზაცია (${stats.organizationStudentsCount || 0} სტუდენტი)` : ''}
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
-                    <DollarSign className="w-6 h-6" />
+                <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-3.5 sm:gap-4 min-w-0">
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600 shrink-0">
+                    <DollarSign className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
-                  <div>
-                    <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">მთლიანი შემოსავალი</p>
-                    <h3 className="font-poppins font-black text-2xl text-emerald-600">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] sm:text-xs font-semibold text-totc-gray uppercase tracking-wider">მთლიანი შემოსავალი</p>
+                    <h3 className="font-poppins font-black text-xl sm:text-2xl text-emerald-600">
                       {stats ? `₾${Number(stats.totalRevenue).toLocaleString()}` : <span className="animate-pulse">...</span>}
                     </h3>
-                    <p className="text-[11px] text-totc-gray font-medium">
+                    <p className="text-[11px] text-totc-gray font-medium break-words">
                       {stats ? `${ordersList.filter(o => String(o.paymentStatus).toLowerCase() === 'paid').length} დადასტურებული ტრანზაქცია` : ''}
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] flex items-center justify-center text-totc-teal shrink-0">
-                    <BookOpen className="w-6 h-6" />
+                <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-3.5 sm:gap-4 min-w-0">
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#EEF2FF] flex items-center justify-center text-totc-teal shrink-0">
+                    <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
-                  <div>
-                    <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">კატალოგი და რიგი</p>
-                    <h3 className="font-poppins font-black text-2xl text-totc-navy">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] sm:text-xs font-semibold text-totc-gray uppercase tracking-wider">კატალოგი და რიგი</p>
+                    <h3 className="font-poppins font-black text-xl sm:text-2xl text-totc-navy">
                       {stats ? `${stats.publishedCourses} აქტიური` : <span className="animate-pulse">...</span>}
                     </h3>
                     <p className="text-[11px] text-amber-600 font-bold">
@@ -1190,17 +1190,17 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                   </div>
                 </div>
 
-                <div className="bg-white p-6 rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
-                    <Server className="w-6 h-6" />
+                <div className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-[24px] border border-[#E2E8F0] shadow-sm flex items-center gap-3.5 sm:gap-4 min-w-0">
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
+                    <Server className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
-                  <div>
-                    <p className="text-xs font-semibold text-totc-gray uppercase tracking-wider">სერვერის სტატუსი</p>
-                    <h3 className="font-poppins font-black text-lg text-emerald-600 flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] sm:text-xs font-semibold text-totc-gray uppercase tracking-wider">სერვერის სტატუსი</p>
+                    <h3 className="font-poppins font-black text-base sm:text-lg text-emerald-600 flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
                       <span>აქტიური (200 OK)</span>
                     </h3>
-                    <p className="text-[11px] text-totc-gray font-medium">
+                    <p className="text-[11px] text-totc-gray font-medium truncate">
                       {stats?.dbEngine || 'SQLite'}
                     </p>
                   </div>
