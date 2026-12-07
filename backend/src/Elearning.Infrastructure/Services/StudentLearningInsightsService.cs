@@ -739,21 +739,28 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
 
     private async Task<List<DraftFlashcard>> GenerateDraftFlashcardsAsync(Lesson lesson, LessonAiAnalysis? analysis)
     {
-        var apiKey = await ResolveGeminiApiKeyAsync();
+        var (apiKey, model) = await ResolveGeminiConfigAsync();
         if (!string.IsNullOrWhiteSpace(apiKey) && analysis != null)
         {
             try
             {
-                var prompt = $@"შექმენი ზუსტად 4 მოკლე სასწავლო ფლეშ-ბარათი ქართულ ენაზე შემდეგი ლექციისთვის.
+                var transcriptSnippet = string.IsNullOrWhiteSpace(analysis.TranscriptText)
+                    ? string.Empty
+                    : (analysis.TranscriptText.Length > 2500 ? analysis.TranscriptText[..2500] : analysis.TranscriptText);
+                var prompt = $@"შექმენი ზუსტად 4 მაღალი ხარისხის, ბუნებრივი სასწავლო ფლეშ-ბარათი ქართულ ენაზე შემდეგი ლექციის მასალიდან.
+კითხვა უნდა იყოს მოკლე, კონკრეტული და სააზროვნო (არ გამოიყენო შაბლონური ფრაზები 'რა არის ...-ის მთავარი დანიშნულება ლექციაში').
+პასუხი უნდა იყოს ლაკონური (1-3 წინადადება), გასაგები და პრაქტიკული.
+
 ლექცია: {lesson.Title}
 შეჯამება: {analysis.Summary}
 საკითხები: {analysis.TopicsAndKeyPoints}
+ტრანსკრიპტი: {transcriptSnippet}
 მომენტები JSON: {analysis.KeyTimestampsJson}
 
 დააბრუნე მხოლოდ სუფთა JSON მასივი ამ ფორმატით (სხვა ტექსტის გარეშე):
 [{{""question"":""..."",""answer"":""..."",""explanation"":""..."",""topicTag"":""..."",""timestampSeconds"":0}}]";
 
-                var raw = await CallGeminiTextAsync(apiKey, prompt);
+                var raw = await CallGeminiTextAsync(apiKey, model, prompt);
                 if (!string.IsNullOrWhiteSpace(raw))
                 {
                     var cleaned = raw.Trim();
@@ -787,7 +794,7 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
             if (string.IsNullOrWhiteSpace(m.Title)) continue;
             drafts.Add(new DraftFlashcard
             {
-                Question = $"რა არის „{m.Title}“-ის მთავარი დანიშნულება ლექციაში „{lesson.Title}“?",
+                Question = $"რას მოიცავს და როგორ მუშაობს „{m.Title}“?",
                 Answer = string.IsNullOrWhiteSpace(m.Description) ? (analysis?.Summary ?? lesson.ContentText ?? m.Title) : m.Description,
                 Explanation = analysis?.PracticeConcept,
                 TopicTag = lesson.Section?.Title ?? lesson.Title,
@@ -824,7 +831,7 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
 
     private async Task<string?> TryGenerateAiCoachingSummaryAsync(List<SkillGapTopicDto> topics)
     {
-        var apiKey = await ResolveGeminiApiKeyAsync();
+        var (apiKey, model) = await ResolveGeminiConfigAsync();
         if (string.IsNullOrWhiteSpace(apiKey)) return null;
 
         try
@@ -834,7 +841,7 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
 {brief}
 დაწერე მაქსიმუმ 2 მოკლე, პრაქტიკული წინადადება ქართულად: რა იცის კარგად და კონკრეტულად რომელი თემის გამეორებით დაიწყოს დღეს.";
 
-            return await CallGeminiTextAsync(apiKey, prompt);
+            return await CallGeminiTextAsync(apiKey, model, prompt);
         }
         catch
         {
@@ -842,22 +849,48 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
         }
     }
 
-    private async Task<string> ResolveGeminiApiKeyAsync()
+    private async Task<(string ApiKey, string Model)> ResolveGeminiConfigAsync()
     {
+        var defaultModel = (_configuration["Gemini:Model"] ?? "gemini-2.5-flash").Trim();
+        var aiJsonSetting = await _context.SiteSettings
+            .AsNoTracking()
+            .FirstOrDefaultAsync(s => s.Key == "AiSettingsJson");
+
+        if (!string.IsNullOrWhiteSpace(aiJsonSetting?.Value))
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(aiJsonSetting.Value);
+                var root = doc.RootElement;
+                var jsonKey = root.TryGetProperty("ApiKey", out var kProp) ? kProp.GetString() : null;
+                var jsonModel = root.TryGetProperty("Model", out var mProp) ? mProp.GetString() : null;
+                var resolvedModel = !string.IsNullOrWhiteSpace(jsonModel) ? jsonModel.Trim() : defaultModel;
+                if (!string.IsNullOrWhiteSpace(jsonKey))
+                {
+                    return (jsonKey.Trim(), resolvedModel);
+                }
+            }
+            catch
+            {
+                // Ignore malformed JSON and fall back below
+            }
+        }
+
         var dbSetting = await _context.SiteSettings
             .AsNoTracking()
             .FirstOrDefaultAsync(s => s.Key == "Ai:ApiKey");
 
         if (!string.IsNullOrWhiteSpace(dbSetting?.Value))
-            return dbSetting.Value.Trim();
+            return (dbSetting.Value.Trim(), defaultModel);
 
-        return (_configuration["Gemini:ApiKey"] ?? _configuration["GEMINI_API_KEY"] ?? string.Empty).Trim();
+        var envKey = (_configuration["Gemini:ApiKey"] ?? _configuration["GEMINI_API_KEY"] ?? string.Empty).Trim();
+        return (envKey, defaultModel);
     }
 
-    private async Task<string?> CallGeminiTextAsync(string apiKey, string prompt)
+    private async Task<string?> CallGeminiTextAsync(string apiKey, string model, string prompt)
     {
-        var model = (_configuration["Gemini:Model"] ?? "gemini-2.5-flash").Trim();
-        var url = $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(model)}:generateContent?key={Uri.EscapeDataString(apiKey)}";
+        var activeModel = string.IsNullOrWhiteSpace(model) ? "gemini-2.5-flash" : model.Trim();
+        var url = $"https://generativelanguage.googleapis.com/v1beta/models/{Uri.EscapeDataString(activeModel)}:generateContent?key={Uri.EscapeDataString(apiKey)}";
 
         var payload = new
         {

@@ -1175,10 +1175,10 @@ export function LessonAiMentorTab({
               </div>
               <div className="min-w-0">
                 <h5 className="font-bold text-sm text-[#131B2E]">
-                  ლექციის Flashcards (SM-2 გამეორება)
+                  სასწავლო ბარათები (Flashcards)
                 </h5>
                 <p className="text-xs text-[#464555] leading-relaxed">
-                  შექმენი ბარათები ამ ლექციიდან — გადატრიალე, შეაფასე ცოდნა და ისინი ავტომატურად აისახება შენს დაშბორდზე.
+                  გადაიმეორე ლექციის მთავარი საკითხები მოკლე კითხვა-პასუხის ბარათებით და შეამოწმე ცოდნა.
                 </p>
               </div>
             </div>
@@ -1204,7 +1204,7 @@ export function LessonAiMentorTab({
               className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#4F46E5] to-[#3525CD] hover:brightness-110 text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 disabled:opacity-50 shrink-0 cursor-pointer shadow-sm"
             >
               <Sparkles className={`w-3.5 h-3.5 ${generatingFlashcards ? 'animate-spin' : ''}`} />
-              <span>{generatingFlashcards ? 'იქმნება...' : lessonFlashcards.length > 0 ? 'ახალი ბარათების დამატება' : 'Flashcard-ების შექმნა'}</span>
+              <span>{generatingFlashcards ? 'იქმნება...' : lessonFlashcards.length > 0 ? 'ბარათების განახლება' : 'ბარათების შექმნა'}</span>
             </button>
           </div>
 
@@ -1219,7 +1219,7 @@ export function LessonAiMentorTab({
               <Brain className="w-8 h-8 text-[#4F46E5] mx-auto" />
               <h6 className="font-bold text-sm text-[#131B2E]">ამ ლექციაზე ბარათები ჯერ არ შექმნილა</h6>
               <p className="text-xs text-[#464555] max-w-md mx-auto leading-relaxed">
-                დააჭირე ზემოთ ღილაკს „Flashcard-ების შექმნა“ — AI შეადგენს მთავარ საკითხებს ვიდეოს ანალიზიდან და ქვიზიდან.
+                დააჭირე „ბარათების შექმნა“-ს — AI შეადგენს მოკლე კითხვა-პასუხის ბარათებს ლექციის მასალიდან.
               </p>
             </div>
           ) : (
