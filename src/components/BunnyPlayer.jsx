@@ -719,6 +719,7 @@ export default function BunnyPlayer({
   }, [lessonId]);
 
   const handleToggleChapterSegments = useCallback(() => {
+    if (!hasAiAccess) return;
     setShowChapterSegments((prev) => {
       const next = !prev;
       if (!next) setShowChaptersMenu(false);
@@ -728,7 +729,9 @@ export default function BunnyPlayer({
       return next;
     });
     resetControlsTimeout();
-  }, [resetControlsTimeout]);
+  }, [hasAiAccess, resetControlsTimeout]);
+
+  const effectiveShowChapterSegments = Boolean(hasAiAccess && showChapterSegments);
 
   const captureCurrentVideoSecond = useCallback(() => {
     const sec = Math.max(0, Math.floor(videoRef.current?.currentTime ?? currentTime ?? 0));
@@ -1259,7 +1262,7 @@ export default function BunnyPlayer({
           onMouseLeave={handleScrubberMouseLeave}
           className="relative h-4 cursor-pointer mb-1.5 sm:mb-2.5 group/bar flex items-center"
         >
-          {showChapterSegments && chapterSegments.length > 0 ? (
+          {effectiveShowChapterSegments && chapterSegments.length > 0 ? (
             <>
               {chapterSegments.map((seg, idx) => {
                 const isLast = idx === chapterSegments.length - 1;
@@ -1328,10 +1331,10 @@ export default function BunnyPlayer({
             <div 
               className="absolute bottom-full mb-2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg bg-slate-950/95 border border-white/15 shadow-2xl pointer-events-none flex flex-col items-center gap-0.5 max-w-[230px] z-30"
               style={{
-                left: `${showChapterSegments && hoveredSegment ? Math.min(88, Math.max(12, hoverPosition)) : Math.min(94, Math.max(6, hoverPosition))}%`,
+                left: `${effectiveShowChapterSegments && hoveredSegment ? Math.min(88, Math.max(12, hoverPosition)) : Math.min(94, Math.max(6, hoverPosition))}%`,
               }}
             >
-              {showChapterSegments && hoveredSegment && (
+              {effectiveShowChapterSegments && hoveredSegment && (
                 <span className="text-[11px] font-bold text-white truncate max-w-[205px]">
                   {hoveredSegment.shortTitle || hoveredSegment.title}
                 </span>
@@ -1411,7 +1414,7 @@ export default function BunnyPlayer({
             </div>
 
             {/* Active Chapter Pill + Chapters Popover (YouTube-style) */}
-            {showChapterSegments && normalizedChapters.length > 0 ? (
+            {effectiveShowChapterSegments && normalizedChapters.length > 0 ? (
               <div className="relative min-w-0 flex-initial">
                 <button
                   type="button"
@@ -1477,7 +1480,7 @@ export default function BunnyPlayer({
                   </div>
                 )}
               </div>
-            ) : showChapterSegments && hasAiAccess && onGenerateChapters ? (
+            ) : effectiveShowChapterSegments && onGenerateChapters ? (
               <button
                 type="button"
                 onClick={(e) => {
@@ -1562,28 +1565,63 @@ export default function BunnyPlayer({
                         <span className="text-[#00CBB8] text-[9px]">{selectedQuality.toUpperCase()} • {playbackSpeed}x</span>
                       </div>
 
-                      {/* Chapter Segmentation Toggle */}
-                      <button
-                        type="button"
-                        onClick={handleToggleChapterSegments}
-                        className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
-                      >
-                        <span className="flex items-center gap-2">
-                          <ListVideo className={`w-3.5 h-3.5 ${showChapterSegments ? 'text-[#00CBB8]' : 'text-slate-400'}`} />
-                          <span>თავებად დაყოფა</span>
-                        </span>
-                        <span
-                          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                            showChapterSegments ? 'bg-[#00CBB8]' : 'bg-white/20'
-                          }`}
+                      {/* Chapter Segmentation Toggle (Locked with PRO info when !hasAiAccess) */}
+                      {hasAiAccess ? (
+                        <button
+                          type="button"
+                          onClick={handleToggleChapterSegments}
+                          className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
                         >
+                          <span className="flex items-center gap-2">
+                            <ListVideo className={`w-3.5 h-3.5 ${showChapterSegments ? 'text-[#00CBB8]' : 'text-slate-400'}`} />
+                            <span>თავებად დაყოფა</span>
+                          </span>
                           <span
-                            className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                              showChapterSegments ? 'translate-x-4' : 'translate-x-1'
+                            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                              showChapterSegments ? 'bg-[#00CBB8]' : 'bg-white/20'
                             }`}
-                          />
-                        </span>
-                      </button>
+                          >
+                            <span
+                              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                                showChapterSegments ? 'translate-x-4' : 'translate-x-1'
+                              }`}
+                            />
+                          </span>
+                        </button>
+                      ) : (
+                        <div
+                          className="w-full px-2.5 py-2 rounded-xl bg-amber-500/10 border border-amber-400/20 space-y-1"
+                          title="ხელმისაწვდომია AI Pro გამომწერებისთვის"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-300 opacity-85 cursor-not-allowed">
+                            <span className="flex items-center gap-1.5 min-w-0">
+                              <Lock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                              <span className="truncate">თავებად დაყოფა</span>
+                              <span className="text-[9px] px-1 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30 leading-none shrink-0">
+                                PRO
+                              </span>
+                            </span>
+                            <span className="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-white/10 opacity-50">
+                              <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-slate-300 translate-x-1" />
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-[10px] text-amber-200/90 leading-snug">
+                            <span>მხოლოდ AI Pro გამომწერებისთვის</span>
+                            {onRequireAiPro && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setShowSettingsMenu(false);
+                                  onRequireAiPro();
+                                }}
+                                className="text-[#00CBB8] hover:underline font-bold shrink-0 cursor-pointer"
+                              >
+                                გააქტიურება →
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
 
                       {/* Quality Submenu Trigger */}
                       <button
