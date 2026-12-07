@@ -586,24 +586,14 @@ export default function PartnersPage({ setActivePage, currentUser }) {
               />
 
               <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div
-                      className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-xs tracking-wider shadow-md shrink-0 group-hover:scale-105 transition-transform"
-                      style={{
-                        background: `linear-gradient(135deg, ${partner.accentFrom}, ${partner.accentTo})`,
-                      }}
-                    >
-                      {partner.monogram}
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="font-poppins font-extrabold text-base sm:text-lg text-[#131B2E] group-hover:text-[#3525CD] transition-colors truncate">
-                        {partner.name}
-                      </h3>
-                      <p className="text-[11px] font-medium text-[#777587] truncate">
-                        {partner.englishName}
-                      </p>
-                    </div>
+                <div className="flex items-center justify-between gap-3">
+                  <div
+                    className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-xs tracking-wider shadow-md shrink-0 group-hover:scale-105 transition-transform"
+                    style={{
+                      background: `linear-gradient(135deg, ${partner.accentFrom}, ${partner.accentTo})`,
+                    }}
+                  >
+                    {partner.monogram}
                   </div>
 
                   <span
@@ -611,6 +601,15 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                   >
                     {partner.tier}
                   </span>
+                </div>
+
+                <div>
+                  <h3 className="font-poppins font-extrabold text-base sm:text-lg text-[#131B2E] group-hover:text-[#3525CD] transition-colors leading-snug">
+                    {partner.name}
+                  </h3>
+                  <p className="text-[11px] font-medium text-[#777587] mt-0.5">
+                    {partner.englishName}
+                  </p>
                 </div>
 
                 <p className="text-xs sm:text-sm text-[#464555] leading-relaxed">
