@@ -535,7 +535,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
               კომპანიები და უნივერსიტეტები, რომლებიც გვენდობიან
             </h2>
             <p className="text-sm text-[#464555] max-w-2xl">
-              დააჭირეთ ნებისმიერ პარტნიორს ერთობლივი პროგრამების, დასაქმების შედეგებისა და თანამშრომლობის დეტალების სანახავად.
+              ქვეყნის წამყვანი ფინანსური, ტექნოლოგიური და აკადემიური ორგანიზაციები, რომლებიც TOTC-თან თანამშრომლობენ.
             </p>
           </div>
 
@@ -568,14 +568,14 @@ export default function PartnersPage({ setActivePage, currentUser }) {
           </div>
         </div>
 
-        {/* Partner Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Partner Grid — Clean Logo & Company Name Showcase */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredPartners.map((partner) => (
             <button
               key={partner.id}
               type="button"
               onClick={() => setSpotlightPartner(partner)}
-              className="group text-left bg-white rounded-[26px] p-6 border border-[#E2E8F0] hover:border-[#4F46E5]/50 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between gap-5 cursor-pointer relative overflow-hidden"
+              className="group bg-white rounded-[24px] p-6 border border-[#E2E8F0] hover:border-[#4F46E5]/50 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex items-center gap-4 text-left cursor-pointer relative overflow-hidden"
             >
               {/* Top subtle gradient stripe */}
               <div
@@ -585,58 +585,18 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                 }}
               />
 
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-xs tracking-wider shadow-md shrink-0 group-hover:scale-105 transition-transform"
-                    style={{
-                      background: `linear-gradient(135deg, ${partner.accentFrom}, ${partner.accentTo})`,
-                    }}
-                  >
-                    {partner.monogram}
-                  </div>
-
-                  <span
-                    className={`px-2.5 py-1 rounded-full border text-[10px] font-extrabold whitespace-nowrap shrink-0 ${partner.badgeBg}`}
-                  >
-                    {partner.tier}
-                  </span>
-                </div>
-
-                <div>
-                  <h3 className="font-poppins font-extrabold text-base sm:text-lg text-[#131B2E] group-hover:text-[#3525CD] transition-colors leading-snug">
-                    {partner.name}
-                  </h3>
-                  <p className="text-[11px] font-medium text-[#777587] mt-0.5">
-                    {partner.englishName}
-                  </p>
-                </div>
-
-                <p className="text-xs sm:text-sm text-[#464555] leading-relaxed">
-                  {partner.summary}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {partner.metrics.map((metric) => (
-                    <span
-                      key={metric}
-                      className="px-2.5 py-1 rounded-lg bg-[#FAF8FF] border border-[#E2E8F0] text-[11px] font-semibold text-[#131B2E]"
-                    >
-                      {metric}
-                    </span>
-                  ))}
-                </div>
+              <div
+                className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-sm tracking-wider shadow-md shrink-0 group-hover:scale-105 transition-transform"
+                style={{
+                  background: `linear-gradient(135deg, ${partner.accentFrom}, ${partner.accentTo})`,
+                }}
+              >
+                {partner.monogram}
               </div>
 
-              <div className="pt-4 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#777587]">
-                  {partner.categoryLabel} • {partner.since}-დან
-                </span>
-                <span className="inline-flex items-center gap-1 font-bold text-[#3525CD] group-hover:translate-x-0.5 transition-transform">
-                  <span>პროფილზე ნახვა</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
+              <h3 className="font-poppins font-extrabold text-base sm:text-lg text-[#131B2E] group-hover:text-[#3525CD] transition-colors leading-snug">
+                {partner.name}
+              </h3>
             </button>
           ))}
         </div>
