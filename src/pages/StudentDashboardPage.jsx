@@ -724,22 +724,38 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               <p className="text-[11px] text-[#777587]">კურსები, სერტიფიკატები და შესყიდვების ისტორია</p>
             </div>
 
-            {/* Search Input */}
-            <div className="relative w-full sm:w-72">
-              <Search className="w-4 h-4 text-[#777587] absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder={
-                  activeTab === 'certificates'
-                    ? "მოძებნეთ სერტიფიკატებში..."
-                    : activeTab === 'orders'
-                      ? "მოძებნეთ შეკვეთებში..."
-                      : "მოძებნეთ ჩემს კურსებში..."
-                }
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-xs sm:text-sm text-[#131B2E] focus:outline-none focus:border-[#4F46E5] focus:bg-white transition-colors"
-              />
+            {/* Search Input + Saved Wishlist Quick Toggle */}
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setActiveTab(activeTab === 'wishlist' ? 'all' : 'wishlist')}
+                className={`px-3 py-2 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 border cursor-pointer ${
+                  activeTab === 'wishlist'
+                    ? 'bg-rose-500 text-white border-rose-500 shadow-sm'
+                    : 'bg-[#FFF1F2] hover:bg-rose-100 text-rose-600 border-rose-200'
+                }`}
+                title="შენახული კურსების (Wishlist) ნახვა"
+              >
+                <Heart className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'wishlist' ? 'fill-white' : 'fill-rose-500/20'}`} />
+                <span>შენახული ({wishlistCourses.length})</span>
+              </button>
+
+              <div className="relative flex-1 sm:w-64">
+                <Search className="w-4 h-4 text-[#777587] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder={
+                    activeTab === 'certificates'
+                      ? "მოძებნეთ სერტიფიკატებში..."
+                      : activeTab === 'orders'
+                        ? "მოძებნეთ შეკვეთებში..."
+                        : "მოძებნეთ ჩემს კურსებში..."
+                  }
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-xs sm:text-sm text-[#131B2E] focus:outline-none focus:border-[#4F46E5] focus:bg-white transition-colors"
+                />
+              </div>
             </div>
           </div>
 
@@ -774,17 +790,6 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               }`}
             >
               დასრულებული ({completedCount})
-            </button>
-            <button
-              onClick={() => setActiveTab('wishlist')}
-              className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                activeTab === 'wishlist'
-                  ? 'bg-rose-500 text-white shadow-sm'
-                  : 'text-[#464555] hover:text-rose-600 hover:bg-white/60'
-              }`}
-            >
-              <Heart className={`w-3.5 h-3.5 shrink-0 ${activeTab === 'wishlist' ? 'fill-white' : ''}`} />
-              <span>შენახული ({wishlistCourses.length})</span>
             </button>
             <button
               onClick={() => setActiveTab('certificates')}
