@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Cpu,
   Globe2,
-  GraduationCap,
   Handshake,
   Layers,
   Loader2,
@@ -17,19 +16,9 @@ import {
   Rocket,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
   Users,
-  X,
 } from 'lucide-react';
 import { api } from '../services/api';
-
-const PARTNER_CATEGORIES = [
-  { id: 'all', label: 'ყველა პარტნიორი' },
-  { id: 'fintech', label: 'ფინტექი და ბანკინგი' },
-  { id: 'tech', label: 'ტექნოლოგიები & IT' },
-  { id: 'telecom', label: 'ტელეკომი & ბიზნესი' },
-  { id: 'academic', label: 'უნივერსიტეტები & კამპუსი' },
-];
 
 const PARTNERS_DATA = [
   {
@@ -289,8 +278,6 @@ const WORKFLOW_STEPS = [
 ];
 
 export default function PartnersPage({ setActivePage, currentUser }) {
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [spotlightPartner, setSpotlightPartner] = useState(null);
   const [featuredIndex, setFeaturedIndex] = useState(0);
 
   const formSectionRef = useRef(null);
@@ -306,19 +293,6 @@ export default function PartnersPage({ setActivePage, currentUser }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
-
-  const filteredPartners = useMemo(() => {
-    if (selectedCategory === 'all') return PARTNERS_DATA;
-    return PARTNERS_DATA.filter((p) => p.category === selectedCategory);
-  }, [selectedCategory]);
-
-  const categoryCounts = useMemo(() => {
-    const counts = { all: PARTNERS_DATA.length };
-    PARTNERS_DATA.forEach((p) => {
-      counts[p.category] = (counts[p.category] || 0) + 1;
-    });
-    return counts;
-  }, []);
 
   const heroFeatured = PARTNERS_DATA[featuredIndex % PARTNERS_DATA.length];
 
@@ -504,18 +478,10 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                   ))}
                 </div>
 
-                <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400 truncate max-w-[210px]">
+                <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                  <span className="text-[11px] text-slate-400 truncate">
                     {heroFeatured.quoteAuthor}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => setSpotlightPartner(heroFeatured)}
-                    className="text-xs font-bold text-[#6CF8BB] hover:text-white transition-colors inline-flex items-center gap-1 cursor-pointer shrink-0"
-                  >
-                    <span>დეტალურად</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
                 </div>
               </div>
             </div>
@@ -523,59 +489,27 @@ export default function PartnersPage({ setActivePage, currentUser }) {
         </div>
       </section>
 
-      {/* 2. INTERACTIVE PARTNER DIRECTORY */}
+      {/* 2. PARTNER DIRECTORY */}
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-16">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
-          <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-[#3525CD]">
-              <Globe2 className="w-3.5 h-3.5" />
-              <span>პარტნიორი ორგანიზაციები</span>
-            </span>
-            <h2 className="font-poppins font-black text-2xl sm:text-3xl text-[#131B2E]">
-              კომპანიები და უნივერსიტეტები, რომლებიც გვენდობიან
-            </h2>
-            <p className="text-sm text-[#464555] max-w-2xl">
-              ქვეყნის წამყვანი ფინანსური, ტექნოლოგიური და აკადემიური ორგანიზაციები, რომლებიც TOTC-თან თანამშრომლობენ.
-            </p>
-          </div>
-
-          {/* Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-2xl border border-[#E2E8F0] shadow-xs">
-            {PARTNER_CATEGORIES.map((cat) => {
-              const active = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    active
-                      ? 'bg-[#3525CD] text-white shadow-sm'
-                      : 'text-[#464555] hover:text-[#131B2E] hover:bg-[#F2F3FF]'
-                  }`}
-                >
-                  <span>{cat.label}</span>
-                  <span
-                    className={`px-1.5 py-0.5 rounded-md text-[10px] ${
-                      active ? 'bg-white/20 text-white' : 'bg-[#EAEDFF] text-[#3525CD]'
-                    }`}
-                  >
-                    {categoryCounts[cat.id] || 0}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="mb-8 space-y-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-[#3525CD]">
+            <Globe2 className="w-3.5 h-3.5" />
+            <span>პარტნიორი ორგანიზაციები</span>
+          </span>
+          <h2 className="font-poppins font-black text-2xl sm:text-3xl text-[#131B2E]">
+            კომპანიები და უნივერსიტეტები, რომლებიც გვენდობიან
+          </h2>
+          <p className="text-sm text-[#464555] max-w-2xl">
+            ქვეყნის წამყვანი ფინანსური, ტექნოლოგიური და აკადემიური ორგანიზაციები, რომლებიც TOTC-თან თანამშრომლობენ.
+          </p>
         </div>
 
         {/* Partner Grid — Clean Logo & Company Name Showcase */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredPartners.map((partner) => (
-            <button
+          {PARTNERS_DATA.map((partner) => (
+            <div
               key={partner.id}
-              type="button"
-              onClick={() => setSpotlightPartner(partner)}
-              className="group bg-white rounded-[24px] p-6 border border-[#E2E8F0] hover:border-[#4F46E5]/50 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex items-center gap-4 text-left cursor-pointer relative overflow-hidden"
+              className="group bg-white rounded-[24px] p-6 border border-[#E2E8F0] hover:border-[#4F46E5]/50 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex items-center gap-4 text-left relative overflow-hidden"
             >
               {/* Top subtle gradient stripe */}
               <div
@@ -597,7 +531,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
               <h3 className="font-poppins font-extrabold text-base sm:text-lg text-[#131B2E] group-hover:text-[#3525CD] transition-colors leading-snug">
                 {partner.name}
               </h3>
-            </button>
+            </div>
           ))}
         </div>
       </section>
@@ -928,107 +862,6 @@ export default function PartnersPage({ setActivePage, currentUser }) {
           </div>
         </div>
       </section>
-
-      {/* 6. PARTNER SPOTLIGHT DETAIL MODAL */}
-      {spotlightPartner && (
-        <div
-          className="fixed inset-0 z-[90] bg-[#131B2E]/60 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setSpotlightPartner(null)}
-        >
-          <div
-            className="w-full max-w-xl bg-white rounded-[28px] border border-[#E2E8F0] shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              className="p-6 text-white relative"
-              style={{
-                background: `linear-gradient(135deg, ${spotlightPartner.accentFrom}, ${spotlightPartner.accentTo})`,
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => setSpotlightPartner(null)}
-                aria-label="დახურვა"
-                className="absolute top-4 right-4 p-2 rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              <div className="flex items-center gap-4 pr-10">
-                <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md border border-white/25 flex items-center justify-center font-black text-base tracking-wider shrink-0">
-                  {spotlightPartner.monogram}
-                </div>
-                <div>
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold uppercase tracking-wider mb-1">
-                    {spotlightPartner.tier}
-                  </span>
-                  <h3 className="text-xl font-black">{spotlightPartner.name}</h3>
-                  <p className="text-xs text-white/85">
-                    {spotlightPartner.categoryLabel} • პარტნიორი {spotlightPartner.since}-დან
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-6 space-y-5">
-              <p className="text-sm text-[#464555] leading-relaxed">
-                {spotlightPartner.summary}
-              </p>
-
-              <div className="space-y-2">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-[#131B2E] flex items-center gap-1.5">
-                  <GraduationCap className="w-4 h-4 text-[#3525CD]" />
-                  <span>ერთობლივი პროგრამები და მიმართულებები</span>
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {spotlightPartner.jointPrograms.map((prog) => (
-                    <span
-                      key={prog}
-                      className="px-3 py-1.5 rounded-xl bg-[#EEF2FF] text-[#3525CD] text-xs font-bold"
-                    >
-                      {prog}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-[#FAF8FF] border border-[#E2E8F0] p-4 space-y-1.5">
-                <p className="text-xs sm:text-sm italic text-[#131B2E] leading-relaxed">
-                  „{spotlightPartner.quote}“
-                </p>
-                <p className="text-[11px] font-bold text-[#777587]">
-                  — {spotlightPartner.quoteAuthor}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSpotlightPartner(null);
-                    setActivePage('courses');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="px-5 py-2.5 rounded-full bg-[#F2F3FF] text-[#3525CD] hover:bg-[#E2E7FF] font-bold text-xs transition-colors cursor-pointer"
-                >
-                  შესაბამისი კურსების ნახვა
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSpotlightPartner(null);
-                    scrollToPartnershipForm('დასაქმების პარტნიორობა');
-                  }}
-                  className="px-5 py-2.5 rounded-full bg-[#3525CD] text-white hover:bg-[#4F46E5] font-bold text-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>მსგავსი პარტნიორობა</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
