@@ -78,10 +78,10 @@ export default function Footer({ setActivePage }) {
             <h3 className="text-base text-[#131B2E] font-semibold mb-1">კომპანიებისთვის</h3>
             <ul className="flex flex-col gap-2 text-sm text-[#464555]">
               {[
+                { label: 'პარტნიორები და ალიანსები', page: 'partners' },
                 { label: 'B2B Seats & გუნდური ლიცენზიები', page: 'corporate-inquiry' },
                 { label: 'კორპორატიული ტრენინგი', page: 'corporate-inquiry' },
                 { label: 'ინდუსტრიული სერტიფიკაცია', page: 'membership' },
-                { label: 'LMS ინტეგრაცია', page: 'corporate-inquiry' },
                 { label: 'HR რეპორტინგი', page: 'corporate-inquiry' },
               ].map((item) => (
                 <li

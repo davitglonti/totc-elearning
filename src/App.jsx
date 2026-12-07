@@ -57,6 +57,7 @@ const resolveInitialPageHint = () => {
   if (clean === '/settings') return 'settings';
   if (clean === '/admin' || clean.startsWith('/admin/')) return 'admin-dashboard';
   if (clean === '/membership') return 'membership';
+  if (clean === '/partners') return 'partners';
   if (clean === '/corporate-inquiry' || clean === '/corporateinquiry' || clean === '/enterprise') return 'corporate-inquiry';
   if (clean === '/blog') return 'blog';
   if (clean.startsWith('/blog/')) return 'blog-detail';
@@ -88,6 +89,7 @@ const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
 const InstructorProfilePage = lazy(() => import('./pages/InstructorProfilePage'));
 const CertificateDetailPage = lazy(() => import('./pages/CertificateDetailPage'));
 const CorporateInquiryPage = lazy(() => import('./pages/CorporateInquiryPage'));
+const PartnersPage = lazy(() => import('./pages/PartnersPage'));
 const CompanyDashboardPage = lazy(() => import('./pages/CompanyDashboardPage'));
 const InvitePage = lazy(() => import('./pages/InvitePage'));
 const UserSettingsPage = lazy(() => import('./pages/UserSettingsPage'));
@@ -177,6 +179,8 @@ const getPathForPage = (page, course, playCourse, instructor, extraToken, blogPo
       return '/admin';
     case 'membership':
       return '/membership';
+    case 'partners':
+      return '/partners';
     case 'corporate-inquiry':
     case 'corporate_inquiry':
       return '/corporate-inquiry';
@@ -571,6 +575,8 @@ export default function App() {
         navigateGuardedFromUrl('admin-dashboard');
       } else if (cleanPath === '/membership') {
         setActivePage('membership');
+      } else if (cleanPath === '/partners') {
+        setActivePage('partners');
       } else if (cleanPath === '/corporate-inquiry' || cleanPath === '/corporateinquiry' || cleanPath === '/enterprise') {
         setActivePage('corporate-inquiry');
       } else if (cleanPath.startsWith('/blog/')) {
@@ -1113,6 +1119,13 @@ export default function App() {
               openAuthModal={openAuthModal}
               currentUser={currentUser}
               onSubscriptionUpdated={(updatedUser) => setCurrentUser(updatedUser)}
+            />
+          )}
+
+          {activePage === 'partners' && (
+            <PartnersPage
+              setActivePage={handleSafePageTransition}
+              currentUser={currentUser}
             />
           )}
 

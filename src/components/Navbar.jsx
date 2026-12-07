@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   Menu, X, ChevronDown, BookOpen, User, CreditCard, 
-  LogOut, LayoutDashboard, Shield, Sparkles, Building2, Settings, Search, Loader2 
+  LogOut, LayoutDashboard, Shield, Sparkles, Building2, Settings, Search, Loader2, Handshake 
 } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import { api, resolveBackendUrl } from '../services/api';
@@ -95,6 +95,7 @@ export default function Navbar({
       { name: 'ადმინ პანელი', id: 'admin-dashboard' },
       { name: 'ჩემი სწავლა', id: 'dashboard' },
       { name: 'კურსები', id: 'courses' },
+      { name: 'პარტნიორები', id: 'partners' },
       { name: 'ბლოგი', id: 'blog' },
     ];
   } else if (currentUser?.role === 'Instructor') {
@@ -102,6 +103,7 @@ export default function Navbar({
       { name: 'ინსტრუქტორის სტუდია', id: 'instructor-dashboard' },
       { name: 'ჩემი სწავლა', id: 'dashboard' },
       { name: 'კურსები', id: 'courses' },
+      { name: 'პარტნიორები', id: 'partners' },
       { name: 'ბლოგი', id: 'blog' },
     ];
   } else {
@@ -110,6 +112,7 @@ export default function Navbar({
       { name: 'კურსები', id: 'courses' },
       ...(currentUser ? [{ name: 'ჩემი სწავლა', id: 'dashboard' }] : []),
       ...(!currentUser?.isOrgAdmin ? [{ name: 'გამოწერა', id: 'membership' }] : []),
+      { name: 'პარტნიორები', id: 'partners' },
       { name: 'ბლოგი', id: 'blog' },
     ];
   }
@@ -157,13 +160,14 @@ export default function Navbar({
               <button
                 key={link.id}
                 onClick={() => handleNavClick(link.id)}
-                className={`px-4 py-2 rounded-lg text-[13px] transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                className={`px-3 xl:px-4 py-2 rounded-lg text-[13px] transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                   isActive
                     ? 'bg-[#4F46E5] text-white font-semibold shadow-sm'
                     : 'text-[#464555] hover:text-[#131B2E] hover:bg-[#F2F3FF] font-semibold'
                 }`}
               >
                 {link.id === 'dashboard' && <BookOpen className="w-4 h-4" />}
+                {link.id === 'partners' && <Handshake className="w-4 h-4" />}
                 {link.id === 'company-dashboard' && <Building2 className="w-4 h-4" />}
                 <span>{link.name}</span>
               </button>
