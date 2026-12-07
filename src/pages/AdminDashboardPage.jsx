@@ -796,8 +796,8 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
   const CurrentTabIcon = activeTabMeta.icon;
 
   return (
-    <div className="pt-24 pb-24 bg-[#FAF8FF] min-h-screen">
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="pt-24 pb-24 bg-[#FAF8FF] min-h-screen overflow-x-hidden">
+      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 w-full min-w-0">
         
         {/* Mobile Header / Quick Switcher Bar (< lg) */}
         <div className="lg:hidden mb-6 bg-white p-4 rounded-[22px] border border-[#E2E8F0] shadow-sm flex items-center justify-between gap-3">
@@ -908,7 +908,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
         )}
 
         {/* Main 2-Column Dashboard Layout */}
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-stretch lg:items-start w-full min-w-0">
           
           {/* Desktop Left Sidebar (Sticky w-72 — Fits Comfortably Without Scrollbar) */}
           <aside className="hidden lg:block w-72 shrink-0 sticky top-24 self-start">
@@ -989,8 +989,8 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
             </div>
           </aside>
 
-          {/* Right Main Content Area (flex-1) */}
-          <main className="flex-1 min-w-0 space-y-6">
+          {/* Right Main Content Area (w-full on mobile, flex-1 on lg+) */}
+          <main className="w-full max-w-full lg:flex-1 min-w-0 space-y-6">
             
             {/* Top Workspace Header Bar + Integrated Sub-Tabs */}
             <div className="bg-white p-4 sm:p-6 md:p-7 rounded-2xl sm:rounded-[26px] border border-[#E2E8F0] shadow-sm space-y-4 sm:space-y-5">
