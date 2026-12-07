@@ -780,24 +780,39 @@ public class AuthService : IAuthService
             return;
         }
 
-        foreach (var invite in matchingInvites)
-        {
-            invite.UserId = user.Id;
-            invite.Status = OrganizationMemberStatus.Active;
-            invite.InviteToken = null;
-            invite.InviteExpiresAt = null;
-            invite.UpdatedAt = now;
+        // Enforce 1 user = max 1 active organization even if legacy concurrent invites exist
+        var alreadyActiveOrg = await _context.OrganizationMembers
+            .AsNoTracking()
+            .AnyAsync(m =>
+                !m.IsDeleted
+                && m.Status == OrganizationMemberStatus.Active
+                && (m.UserId == user.Id || m.Email.ToLower() == normalizedEmail));
 
-            _context.OrganizationAuditLogs.Add(new OrganizationAuditLog
-            {
-                OrganizationId = invite.OrganizationId,
-                ActorUserId = user.Id,
-                TargetEmail = normalizedEmail,
-                Action = OrganizationAuditAction.ActivatedMember,
-                Details = $"Activated {invite.OrgRole} membership for '{normalizedEmail}'.",
-                CreatedAt = now
-            });
+        if (alreadyActiveOrg)
+        {
+            return;
         }
+
+        var selectedInvite = (!string.IsNullOrEmpty(cleanToken)
+                ? matchingInvites.FirstOrDefault(m => m.InviteToken == cleanToken)
+                : null)
+            ?? matchingInvites.OrderByDescending(m => m.CreatedAt).First();
+
+        selectedInvite.UserId = user.Id;
+        selectedInvite.Status = OrganizationMemberStatus.Active;
+        selectedInvite.InviteToken = null;
+        selectedInvite.InviteExpiresAt = null;
+        selectedInvite.UpdatedAt = now;
+
+        _context.OrganizationAuditLogs.Add(new OrganizationAuditLog
+        {
+            OrganizationId = selectedInvite.OrganizationId,
+            ActorUserId = user.Id,
+            TargetEmail = normalizedEmail,
+            Action = OrganizationAuditAction.ActivatedMember,
+            Details = $"Activated {selectedInvite.OrgRole} membership for '{normalizedEmail}'.",
+            CreatedAt = now
+        });
 
         await _context.SaveChangesAsync();
     }

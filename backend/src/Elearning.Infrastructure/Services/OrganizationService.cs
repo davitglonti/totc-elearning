@@ -559,6 +559,8 @@ public class OrganizationService : IOrganizationService
             throw new InvalidOperationException("Invitations can only be resent for pending members.");
         }
 
+        await EnsureNoOtherOrganizationConflictAsync(org.Id, member.Email.Trim().ToLowerInvariant(), now);
+
         // If an expired pending invite freed its seat earlier, verify seat capacity before reactivating the invite
         if (member.ConsumesSeat && member.InviteExpiresAt.HasValue && EnsureUtc(member.InviteExpiresAt.Value) <= now)
         {
@@ -968,6 +970,8 @@ public class OrganizationService : IOrganizationService
         {
             ValidateAllowedDomain(normalizedEmail, org.AllowedDomain);
         }
+
+        await EnsureNoOtherOrganizationConflictAsync(org.Id, normalizedEmail, now);
 
         var existing = await _context.OrganizationMembers
             .FirstOrDefaultAsync(m =>
@@ -1584,6 +1588,35 @@ public class OrganizationService : IOrganizationService
         }
 
         return (activeSeats, pendingInvites, activeSeats + pendingInvites);
+    }
+
+    private async Task EnsureNoOtherOrganizationConflictAsync(Guid currentOrganizationId, string normalizedEmail, DateTime now)
+    {
+        var otherMemberships = await _context.OrganizationMembers
+            .AsNoTracking()
+            .Include(m => m.Organization)
+            .Where(m =>
+                m.OrganizationId != currentOrganizationId
+                && m.Email.ToLower() == normalizedEmail
+                && !m.IsDeleted
+                && m.Status != OrganizationMemberStatus.Revoked
+                && m.Organization != null
+                && !m.Organization.IsDeleted)
+            .ToListAsync();
+
+        var activeOther = otherMemberships.FirstOrDefault(m => m.Status == OrganizationMemberStatus.Active);
+        if (activeOther != null)
+        {
+            throw new InvalidOperationException(
+                $"მომხმარებელი '{normalizedEmail}' უკვე არის სხვა ორგანიზაციის ({activeOther.Organization!.Name}) აქტიური წევრი. ერთდროულად ორ ორგანიზაციაში წევრობა დაუშვებელია.");
+        }
+
+        var pendingOther = otherMemberships.FirstOrDefault(m => IsActivePendingInvite(m, now));
+        if (pendingOther != null)
+        {
+            throw new InvalidOperationException(
+                $"მომხმარებელს '{normalizedEmail}' უკვე გაგზავნილი აქვს აქტიური მოწვევა სხვა ორგანიზაციიდან ({pendingOther.Organization!.Name}). ერთდროულად ორი ორგანიზაციის მოწვევა დაუშვებელია.");
+        }
     }
 
     private static bool IsActivePendingInvite(OrganizationMember member, DateTime now)
