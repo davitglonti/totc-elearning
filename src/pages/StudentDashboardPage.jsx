@@ -743,11 +743,11 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </div>
           </div>
 
-          {/* Filter Tabs (Clean Single-Row Scrollable Strip) */}
-          <div className="flex items-center gap-1.5 p-1.5 bg-[#F2F3FF] border border-[#E2E8F0] rounded-xl overflow-x-auto no-scrollbar">
+          {/* Filter Tabs (Clean Wrapping Strip — No Clipped Tabs) */}
+          <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F2F3FF] border border-[#E2E8F0] rounded-xl">
             <button
               onClick={() => setActiveTab('all')}
-              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'all'
                   ? 'bg-[#4F46E5] text-white shadow-sm'
                   : 'text-[#464555] hover:text-[#131B2E] hover:bg-white/60'
@@ -757,7 +757,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </button>
             <button
               onClick={() => setActiveTab('in-progress')}
-              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'in-progress'
                   ? 'bg-[#4F46E5] text-white shadow-sm'
                   : 'text-[#464555] hover:text-[#131B2E] hover:bg-white/60'
@@ -767,7 +767,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </button>
             <button
               onClick={() => setActiveTab('completed')}
-              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'completed'
                   ? 'bg-[#4F46E5] text-white shadow-sm'
                   : 'text-[#464555] hover:text-[#131B2E] hover:bg-white/60'
@@ -777,7 +777,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </button>
             <button
               onClick={() => setActiveTab('wishlist')}
-              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 activeTab === 'wishlist'
                   ? 'bg-rose-500 text-white shadow-sm'
                   : 'text-[#464555] hover:text-rose-600 hover:bg-white/60'
@@ -788,7 +788,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </button>
             <button
               onClick={() => setActiveTab('certificates')}
-              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 activeTab === 'certificates'
                   ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 shadow-sm'
                   : 'text-[#464555] hover:text-amber-600 hover:bg-white/60'
@@ -799,7 +799,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </button>
             <button
               onClick={() => setActiveTab('orders')}
-              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 activeTab === 'orders'
                   ? 'bg-[#131B2E] text-white shadow-sm'
                   : 'text-[#464555] hover:text-[#131B2E] hover:bg-white/60'
@@ -1186,7 +1186,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                 })}
               </div>
             ) : (
-              <div className="bg-white rounded-[28px] p-12 text-center border border-[#E2E8F0] shadow-sm space-y-5 max-w-2xl mx-auto my-8">
+              <div className="bg-white rounded-3xl p-10 sm:p-12 text-center border border-[#E2E8F0] shadow-xs space-y-4">
                 <div className="w-20 h-20 rounded-full bg-slate-100 text-totc-navy mx-auto flex items-center justify-center">
                   <Receipt className="w-10 h-10 stroke-[1.5]" />
                 </div>
