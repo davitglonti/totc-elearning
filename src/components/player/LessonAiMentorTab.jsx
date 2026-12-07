@@ -1227,7 +1227,7 @@ export function LessonAiMentorTab({
               cards={lessonFlashcards}
               formatSeconds={formatSeconds}
               onJumpToTimestamp={(card) => {
-                if (handleSeekToTime && card.timestampSeconds > 0) {
+                if (handleSeekToTime && typeof card.timestampSeconds === 'number' && card.timestampSeconds >= 0) {
                   handleSeekToTime(card.timestampSeconds);
                 }
               }}

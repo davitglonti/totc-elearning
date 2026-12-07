@@ -33,6 +33,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const [hasAiAccess, setHasAiAccess] = useState(false);
   const [aiStatus, setAiStatus] = useState(null);
   const hasAppliedDefaultAiTabRef = useRef(false);
+  const videoSectionRef = useRef(null);
   const [courseSearchQuery, setCourseSearchQuery] = useState('');
   const [courseSearchResults, setCourseSearchResults] = useState([]);
   const [isSearchingCourse, setIsSearchingCourse] = useState(false);
@@ -1337,9 +1338,11 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   };
 
   const handleSeekToTime = (seconds) => {
-    setCurrentVideoTime(seconds);
-    setSeekRequest({ seconds, nonce: Date.now() });
+    const cleanSeconds = Math.max(0, Number(seconds || 0));
+    setCurrentVideoTime(cleanSeconds);
+    setSeekRequest({ seconds: cleanSeconds, nonce: Date.now() });
     setIsPlaying(true);
+    videoSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
 
   useEffect(() => {
@@ -1869,7 +1872,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                   </div>
                 </div>
               ) : (
-                <div className="relative group">
+                <div ref={videoSectionRef} className="relative group">
                   <div className="absolute -inset-1 rounded-[28px] bg-gradient-to-r from-totc-teal/20 via-cyan-500/10 to-indigo-500/20 blur-xl opacity-60 pointer-events-none" />
                   <div
                     onContextMenu={(e) => e.preventDefault()}

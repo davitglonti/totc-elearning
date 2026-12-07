@@ -120,12 +120,15 @@ export function FlipFlashcardDeck({
             goNext();
           }
         }}
-        className="w-full cursor-pointer outline-none group"
+        className="relative w-full cursor-pointer outline-none group pb-2"
         style={{ perspective: '1400px' }}
       >
+        {/* Layered depth card backing */}
+        <div className="pointer-events-none absolute inset-x-4 sm:inset-x-6 bottom-0 h-6 rounded-b-3xl bg-[#EEF2FF]/90 border border-[#C7C4D8]/60 -z-10 transition-transform duration-300 group-hover:translate-y-0.5" />
+
         <div
           className={`relative w-full transition-transform duration-500 ease-out ${
-            compact ? 'min-h-[230px] sm:min-h-[250px]' : 'min-h-[270px] sm:min-h-[320px]'
+            compact ? 'min-h-[250px] sm:min-h-[290px]' : 'min-h-[340px] sm:min-h-[410px]'
           }`}
           style={{
             transformStyle: 'preserve-3d',
@@ -134,7 +137,7 @@ export function FlipFlashcardDeck({
         >
           {/* FRONT FACE (Question) */}
           <div
-            className="absolute inset-0 rounded-3xl bg-white border border-[#E2E8F0] shadow-[0_10px_35px_-12px_rgba(19,27,46,0.12)] group-hover:shadow-[0_14px_40px_-12px_rgba(79,70,229,0.18)] p-4 sm:p-6 flex flex-col justify-between transition-shadow"
+            className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white via-white to-[#F5F4FF] border border-[#E2E8F0] shadow-[0_18px_48px_-14px_rgba(53,37,205,0.16)] group-hover:shadow-[0_22px_56px_-14px_rgba(79,70,229,0.24)] p-5 sm:p-8 flex flex-col justify-between transition-shadow"
             style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
           >
             {/* Card Top Action Bar */}
@@ -148,12 +151,16 @@ export function FlipFlashcardDeck({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   showHint
                     ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                    : 'text-[#464555] hover:bg-[#F2F3FF]'
+                    : 'bg-[#F2F3FF]/70 text-[#464555] hover:bg-[#E2E7FF]'
                 }`}
               >
                 <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
                 <span>მინიშნება</span>
               </button>
+
+              <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-[#EEF2FF] text-[#3525CD] text-[11px] font-bold tracking-wide">
+                კითხვა {currentIdx + 1} / {deck.length}
+              </span>
 
               <div className="flex items-center gap-1">
                 {typeof window !== 'undefined' && window.speechSynthesis && (
@@ -181,15 +188,15 @@ export function FlipFlashcardDeck({
             </div>
 
             {/* Centered Question */}
-            <div className="flex-1 flex flex-col items-center justify-center px-2 sm:px-6 py-4 text-center gap-3">
-              <p className={`${compact ? 'text-base sm:text-lg' : 'text-lg sm:text-2xl'} font-bold text-[#131B2E] leading-snug max-w-xl`}>
+            <div className="flex-1 flex flex-col items-center justify-center px-3 sm:px-10 py-6 text-center gap-4">
+              <p className={`${compact ? 'text-base sm:text-xl' : 'text-xl sm:text-[26px]'} font-extrabold text-[#131B2E] leading-snug max-w-2xl`}>
                 {activeCard.question}
               </p>
 
               {showHint && (
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs max-w-md animate-in fade-in"
+                  className="px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm max-w-lg animate-in fade-in"
                 >
                   💡 {hintText}
                 </div>
@@ -197,20 +204,20 @@ export function FlipFlashcardDeck({
             </div>
 
             {/* Subtle Bottom Flip Cue */}
-            <div className="flex items-center justify-between text-[11px] text-[#777587]">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#F2F3FF] text-[#464555] font-semibold truncate max-w-[190px]">
+            <div className="flex items-center justify-between text-[11px] sm:text-xs text-[#777587] pt-2 border-t border-[#F1F5F9]">
+              <span className="px-3 py-1 rounded-full bg-[#F2F3FF] text-[#464555] font-semibold truncate max-w-[220px]">
                 {activeCard.courseTitle || activeCard.topicTag || (activeCard.sourceType === 'QuizMistake' ? 'ქვიზის შეცდომიდან' : 'ლექციიდან')}
               </span>
-              <span className="inline-flex items-center gap-1 font-semibold text-[#4F46E5]">
-                <RotateCw className="w-3 h-3" />
-                <span>დააჭირე ამოსატრიალებლად</span>
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#4F46E5]">
+                <RotateCw className="w-3.5 h-3.5" />
+                <span>დააჭირე პასუხის სანახავად</span>
               </span>
             </div>
           </div>
 
           {/* BACK FACE (Answer) */}
           <div
-            className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white via-[#FAF8FF] to-[#EEF2FF] border-2 border-[#4F46E5]/30 shadow-[0_14px_40px_-12px_rgba(79,70,229,0.2)] p-4 sm:p-6 flex flex-col justify-between"
+            className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white via-[#F9F8FF] to-[#E8ECFF] border-2 border-[#4F46E5]/30 shadow-[0_20px_50px_-14px_rgba(79,70,229,0.22)] p-5 sm:p-8 flex flex-col justify-between"
             style={{
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
@@ -218,12 +225,19 @@ export function FlipFlashcardDeck({
             }}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#006C49] text-[11px] font-extrabold">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>სწორი პასუხი</span>
-              </span>
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#006C49] text-[11px] font-extrabold shrink-0">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>სწორი პასუხი</span>
+                </span>
+                {activeCard.topicTag && (
+                  <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-white/80 border border-[#E2E8F0] text-[#464555] text-[11px] font-semibold truncate max-w-[220px]">
+                    {activeCard.topicTag}
+                  </span>
+                )}
+              </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 shrink-0">
                 {typeof window !== 'undefined' && window.speechSynthesis && (
                   <button
                     type="button"
@@ -237,26 +251,26 @@ export function FlipFlashcardDeck({
               </div>
             </div>
 
-            <div className="flex-1 flex flex-col items-center justify-center px-2 sm:px-6 py-3 text-center gap-2.5 overflow-y-auto">
-              <p className={`${compact ? 'text-sm sm:text-lg' : 'text-base sm:text-xl'} font-bold text-[#131B2E] leading-snug max-w-xl`}>
+            <div className="flex-1 flex flex-col items-center justify-center px-3 sm:px-10 py-5 text-center gap-3 overflow-y-auto">
+              <p className={`${compact ? 'text-base sm:text-xl' : 'text-lg sm:text-2xl'} font-extrabold text-[#131B2E] leading-snug max-w-2xl`}>
                 {activeCard.answer}
               </p>
               {activeCard.explanation && (
-                <p className="text-xs text-[#464555] max-w-lg leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#464555] max-w-xl leading-relaxed bg-white/70 px-4 py-2.5 rounded-2xl border border-[#E2E8F0]/80">
                   {activeCard.explanation}
                 </p>
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              {onJumpToTimestamp && activeCard.lessonId && (activeCard.timestampSeconds > 0 || activeCard.lessonTitle) ? (
+            <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-[#4F46E5]/10">
+              {onJumpToTimestamp && (activeCard.lessonId || typeof activeCard.timestampSeconds === 'number') ? (
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onJumpToTimestamp(activeCard);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] text-[#3525CD] hover:bg-[#EEF2FF] font-bold cursor-pointer transition-colors truncate max-w-[260px]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#4F46E5] hover:bg-[#3525CD] text-white font-bold cursor-pointer transition-all shadow-sm truncate max-w-[260px]"
                 >
                   <Play className="w-3 h-3 fill-current shrink-0" />
                   <span className="truncate">
@@ -273,7 +287,7 @@ export function FlipFlashcardDeck({
               )}
 
               <span className="hidden sm:inline text-[#777587] font-semibold shrink-0">
-                {activeCard.intervalDays > 0 ? `შემდეგი: ${activeCard.intervalDays} დღეში` : 'დააჭირე კითხვაზე დასაბრუნებლად'}
+                {activeCard.intervalDays > 0 ? `შემდეგი გამეორება: ${activeCard.intervalDays} დღეში` : 'დააჭირე კითხვაზე დასაბრუნებლად'}
               </span>
             </div>
           </div>

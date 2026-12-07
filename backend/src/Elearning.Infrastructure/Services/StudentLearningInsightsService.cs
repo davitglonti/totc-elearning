@@ -213,6 +213,30 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
             }
         }
 
+        // Backfill missing video timestamps on existing cards from lesson KeyTimestamps
+        var lessonMoments = ParseKeyTimestamps(analysis?.KeyTimestampsJson);
+        if (lessonMoments.Count > 0 && existingUserCards.Any(c => c.TimestampSeconds <= 0))
+        {
+            var touchedTimestamps = false;
+            for (var i = 0; i < existingUserCards.Count; i++)
+            {
+                var c = existingUserCards[i];
+                if (c.TimestampSeconds <= 0)
+                {
+                    var matchedSec = FindBestTimestamp(lessonMoments, c.Question + " " + c.Answer, c.TopicTag, i) ?? 0;
+                    if (matchedSec > 0)
+                    {
+                        c.TimestampSeconds = matchedSec;
+                        touchedTimestamps = true;
+                    }
+                }
+            }
+            if (touchedTimestamps)
+            {
+                await _context.SaveChangesAsync();
+            }
+        }
+
         var existingSet = new HashSet<string>(existingUserCards.Select(f => f.Question), StringComparer.OrdinalIgnoreCase);
 
         List<DraftFlashcard> generatedDrafts;
@@ -786,6 +810,7 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
 
     private async Task<List<DraftFlashcard>> GenerateDraftFlashcardsAsync(Lesson lesson, LessonAiAnalysis? analysis)
     {
+        var moments = ParseKeyTimestamps(analysis?.KeyTimestampsJson);
         var (apiKey, model) = await ResolveGeminiConfigAsync();
         if (!string.IsNullOrWhiteSpace(apiKey) && analysis != null)
         {
@@ -797,6 +822,7 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
                 var prompt = $@"შექმენი ზუსტად 4 მაღალი ხარისხის, ბუნებრივი სასწავლო ფლეშ-ბარათი ქართულ ენაზე შემდეგი ლექციის მასალიდან.
 კითხვა უნდა იყოს მოკლე, კონკრეტული და სააზროვნო (არ გამოიყენო შაბლონური ფრაზები 'რა არის ...-ის მთავარი დანიშნულება ლექციაში').
 პასუხი უნდა იყოს ლაკონური (1-3 წინადადება), გასაგები და პრაქტიკული.
+თითოეული ბარათისთვის აუცილებლად მიუთითე `timestampSeconds` — იმ მომენტის ზუსტი წამი ქვემოთ მოცემული 'მომენტები JSON'-იდან, რომელსაც ეხება ეს კითხვა (არ დატოვო 0, თუ მომენტებში კონკრეტული დრო წერია).
 
 ლექცია: {lesson.Title}
 შეჯამება: {analysis.Summary}
@@ -805,7 +831,7 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
 მომენტები JSON: {analysis.KeyTimestampsJson}
 
 დააბრუნე მხოლოდ სუფთა JSON მასივი ამ ფორმატით (სხვა ტექსტის გარეშე):
-[{{""question"":""..."",""answer"":""..."",""explanation"":""..."",""topicTag"":""..."",""timestampSeconds"":0}}]";
+[{{""question"":""..."",""answer"":""..."",""explanation"":""..."",""topicTag"":""..."",""timestampSeconds"":48}}]";
 
                 var raw = await CallGeminiTextAsync(apiKey, model, prompt);
                 if (!string.IsNullOrWhiteSpace(raw))
@@ -822,7 +848,22 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
                         });
                         if (parsed != null && parsed.Count > 0)
                         {
-                            return parsed.Take(5).ToList();
+                            var finalCards = parsed.Take(5).ToList();
+                            if (moments.Count > 0)
+                            {
+                                for (var i = 0; i < finalCards.Count; i++)
+                                {
+                                    if (finalCards[i].TimestampSeconds <= 0)
+                                    {
+                                        finalCards[i].TimestampSeconds = FindBestTimestamp(
+                                            moments,
+                                            finalCards[i].Question + " " + finalCards[i].Answer,
+                                            finalCards[i].TopicTag,
+                                            i) ?? 0;
+                                    }
+                                }
+                            }
+                            return finalCards;
                         }
                     }
                 }
@@ -835,7 +876,6 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
 
         // Deterministic fallback from KeyTimestampsJson / Lesson Quiz / Summary
         var drafts = new List<DraftFlashcard>();
-        var moments = ParseKeyTimestamps(analysis?.KeyTimestampsJson);
         foreach (var m in moments.Take(4))
         {
             if (string.IsNullOrWhiteSpace(m.Title)) continue;
@@ -1087,7 +1127,7 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
         }
     }
 
-    private static int? FindBestTimestamp(List<TimestampMoment> moments, string? textHint, string? fallbackTopic)
+    private static int? FindBestTimestamp(List<TimestampMoment> moments, string? textHint, string? fallbackTopic, int fallbackIndex = 0)
     {
         if (moments.Count == 0) return null;
 
@@ -1112,7 +1152,8 @@ public class StudentLearningInsightsService : IStudentLearningInsightsService
             }
         }
 
-        return (best ?? moments[0]).Seconds;
+        var safeIdx = Math.Abs(fallbackIndex) % moments.Count;
+        return (best ?? moments[safeIdx]).Seconds;
     }
 
     private static Dictionary<Guid, Guid> DeserializeAnswers(string? json)
