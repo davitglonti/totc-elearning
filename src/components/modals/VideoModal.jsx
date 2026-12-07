@@ -69,6 +69,7 @@ export function VideoModal({
               moduleTitle={courseTitle || 'TOTC E-Learning'}
               autoPlay={true}
               currentUser={currentUser}
+              hasAiAccess={Boolean(currentUser?.hasAiAccess || (currentUser?.role || '').toLowerCase() === 'admin')}
             />
           ) : (
             <div className="flex flex-col items-center justify-center p-8 text-center text-white/80 space-y-3">

@@ -130,6 +130,7 @@ export function CourseReviewModal({
                       title={activeLesson.title}
                       moduleTitle={activeSection?.title}
                       autoPlay={false}
+                      hasAiAccess={true}
                     />
                   ) : (
                     <div className="p-8 text-center text-slate-400 space-y-2">

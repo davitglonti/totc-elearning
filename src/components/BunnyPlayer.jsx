@@ -27,7 +27,7 @@ export default function BunnyPlayer({
   seekTo = null,
   courseId = null,
   lessonId = null,
-  hasAiAccess = true,
+  hasAiAccess = false,
   onRequireAiPro = null,
   forcePause = false,
   chapters = [],
