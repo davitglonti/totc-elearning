@@ -4,11 +4,12 @@ import {
   CheckCircle, BookOpen, DollarSign, CreditCard, 
   RefreshCw, AlertCircle, X, ArrowUpRight, CheckSquare,
   Video, Layers, Settings as SettingsIcon, Layout, Bell, Sparkles, UserPlus,
-  Menu, ChevronRight, Database, Building2, Bot, ShieldAlert, Percent, Gift
+  Menu, ChevronRight, Database, Building2, Bot, ShieldAlert, Percent, Gift, Handshake
 } from 'lucide-react';
 import { api, getSwaggerUrl } from '../services/api';
 import { adminApi } from '../services/api/adminApi';
 import { useSettings, defaultHomeContent } from '../context/SettingsContext';
+import AdminPartnersTab from '../components/admin/AdminPartnersTab';
 
 import { 
   AdminOverviewTab,
@@ -654,6 +655,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       alertCount: 0,
       subTabs: [
         { id: 'home_cms', label: 'მთავარი გვერდის CMS', icon: Layout, count: null, alert: false },
+        { id: 'partners_cms', label: 'პარტნიორი კომპანიები', icon: Handshake, count: Array.isArray(globalSettings?.partners) ? globalSettings.partners.length : null, alert: false },
         { id: 'achievement_rewards', label: 'მიღწევების ჯილდოები', icon: Gift, count: null, alert: false },
         { id: 'branding_settings', label: 'ბრენდინგი & კონტაქტი', icon: SettingsIcon, count: null, alert: false },
       ],
@@ -749,6 +751,12 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       category: 'კონტენტი & ჯილდოები',
       description: 'მთავარი გვერდის სექციების, მიმართულებების, მენტორების, შეფასებებისა და FAQ-ს მართვა.',
       icon: Layout
+    },
+    partners_cms: {
+      title: 'პარტნიორი კომპანიების მართვა',
+      category: 'კონტენტი & ჯილდოები',
+      description: 'პარტნიორების გვერდზე გამოტანილი კომპანიების დამატება, რედაქტირება, ლოგოები და თანმიმდევრობა.',
+      icon: Handshake
     },
     achievement_rewards: {
       title: 'მიღწევების დონეები და ჯილდოები',
@@ -1329,6 +1337,10 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
         {/* Tab 9: AI Mentor Settings */}
         {activeTab === 'ai_settings' && (
           <AdminAiSettingsTab />
+        )}
+
+        {activeTab === 'partners_cms' && (
+          <AdminPartnersTab setActivePage={setActivePage} />
         )}
 
         {/* Tabs: Categories, Home CMS, Achievement Rewards, Branding Settings, Revenue Rules */}

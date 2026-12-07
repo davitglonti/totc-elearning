@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -18,190 +18,8 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { api } from '../services/api';
-
-const PARTNERS_DATA = [
-  {
-    id: 'bog',
-    name: 'საქართველოს ბანკი',
-    englishName: 'Bank of Georgia',
-    monogram: 'BOG',
-    category: 'fintech',
-    categoryLabel: 'ფინტექი და ბანკინგი',
-    tier: 'სტრატეგიული პარტნიორი',
-    since: '2023',
-    accentFrom: '#FF6B00',
-    accentTo: '#FF9E2C',
-    badgeBg: 'bg-orange-50 text-orange-700 border-orange-200',
-    summary:
-      'ერთობლივი Data Science და FinTech პროფესიული ტრეკები, სტიპენდიების პროგრამა და ტოპ კურსდამთავრებულთა სწრაფი დასაქმება.',
-    metrics: ['140+ დასაქმებული სტუდენტი', 'კორპორატიული აკადემია', 'Data & AI ტრეკი'],
-    jointPrograms: ['Python & Data Engineering', 'FinTech პროდუქტების მართვა', 'კიბერუსაფრთხოება'],
-    quote:
-      'TOTC-ის კურსდამთავრებულები რეალური პორტფოლიოთი და პრაქტიკული გამოცდილებით გამოირჩევიან, რაც გუნდში ინტეგრაციას მნიშვნელოვნად აჩქარებს.',
-    quoteAuthor: 'ტალანტების მოზიდვის და განვითარების დეპარტამენტი',
-  },
-  {
-    id: 'tbc',
-    name: 'TBC ბანკი',
-    englishName: 'TBC Tech & Academy',
-    monogram: 'TBC',
-    category: 'fintech',
-    categoryLabel: 'ფინტექი და ბანკინგი',
-    tier: 'დასაქმების პარტნიორი',
-    since: '2023',
-    accentFrom: '#00AEEF',
-    accentTo: '#2563EB',
-    badgeBg: 'bg-sky-50 text-sky-700 border-sky-200',
-    summary:
-      'სტაჟირებისა და Junior-to-Middle გადამზადების პროგრამები .NET, React და პროდუქტული დიზაინის მიმართულებით.',
-    metrics: ['180+ კურსდამთავრებული', 'Agile & UI/UX მენტორობა', 'B2B ლიცენზიები'],
-    jointPrograms: ['C# & .NET Web API არქიტექტურა', 'Product UI/UX სისტემები', 'Cloud Foundations'],
-    quote:
-      'პრაქტიკული დავალებები და AI მენტორის მხარდაჭერა სტუდენტებს სწავლის პროცესშივე საწარმოო სტანდარტებზე ამზადებს.',
-    quoteAuthor: 'TBC ტექნოლოგიური აკადემიის პარტნიორობა',
-  },
-  {
-    id: 'epam',
-    name: 'EPAM Systems',
-    englishName: 'Global Engineering Partner',
-    monogram: 'EPAM',
-    category: 'tech',
-    categoryLabel: 'ტექნოლოგიები & IT',
-    tier: 'ტექნოლოგიური ალიანსი',
-    since: '2024',
-    accentFrom: '#1E293B',
-    accentTo: '#4F46E5',
-    badgeBg: 'bg-indigo-50 text-[#3525CD] border-indigo-200',
-    summary:
-      'საერთაშორისო ინჟინერიის სტანდარტებით შედგენილი სილაბუსები, კოდის რევიუ სესიები და გლობალურ პროექტებში სტაჟირება.',
-    metrics: ['საერთაშორისო სტანდარტი', 'Senior Tech მენტორები', 'Capstone პროექტები'],
-    jointPrograms: ['Full-Stack TypeScript & React', 'Cloud & DevOps ინჟინერია', 'QA ავტომატიზაცია'],
-    quote:
-      'TOTC-თან თანამშრომლობით ვაძლიერებთ ადგილობრივ საინჟინრო ეკოსისტემას და ვამზადებთ გლობალური ბაზრისთვის მზა დეველოპერებს.',
-    quoteAuthor: 'EPAM Georgia Engineering Hub',
-  },
-  {
-    id: 'silknet',
-    name: 'სილქნეტი',
-    englishName: 'Silknet Enterprise',
-    monogram: 'SLK',
-    category: 'telecom',
-    categoryLabel: 'ტელეკომი & ბიზნესი',
-    tier: 'კორპორატიული პარტნიორი',
-    since: '2024',
-    accentFrom: '#0D9488',
-    accentTo: '#00C896',
-    badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    summary:
-      'თანამშრომელთა ციფრული ტრანსფორმაცია, ქსელური უსაფრთხოების და მონაცემთა ანალიტიკის უწყვეტი გადამზადება B2B პანელით.',
-    metrics: ['450+ გადამზადებული თანამშრომელი', 'HR ანალიტიკა', 'ციფრული უნარები'],
-    jointPrograms: ['SQL & BI ანალიტიკა', 'ქსელებისა და ინფრასტრუქტურის დაცვა', 'ლიდერობა ტექ-გუნდებში'],
-    quote:
-      'ერთიანი კორპორატიული პანელი საშუალებას გვაძლევს რეალურ დროში ვმართოთ გუნდების პროგრესი და სერტიფიცირება.',
-    quoteAuthor: 'კორპორატიული განვითარების მიმართულება',
-  },
-  {
-    id: 'tegeta',
-    name: 'თეგეტა ჰოლდინგი',
-    englishName: 'Tegeta Motors Group',
-    monogram: 'TGT',
-    category: 'telecom',
-    categoryLabel: 'ტელეკომი & ბიზნესი',
-    tier: 'კორპორატიული პარტნიორი',
-    since: '2024',
-    accentFrom: '#1D4ED8',
-    accentTo: '#38BDF8',
-    badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
-    summary:
-      'მენეჯმენტის, ERP სისტემებისა და B2B გაყიდვების გაძლიერებული კურსები ჰოლდინგის შვილობილი კომპანიებისთვის.',
-    metrics: ['300+ აქტიური ლიცენზია', 'ERP & ბიზნეს ანალიტიკა', 'სერთიფიცირებული გუნდი'],
-    jointPrograms: ['ბიზნეს პროცესების ოპტიმიზაცია', 'მონაცემებზე დაფუძნებული მენეჯმენტი', 'ციფრული მარკეტინგი'],
-    quote:
-      'თანამშრომლების გადამზადების სისწრაფე და პრაქტიკული ქეისები უშუალოდ აისახა ოპერაციულ ეფექტიანობაზე.',
-    quoteAuthor: 'Tegeta Academy & HR Team',
-  },
-  {
-    id: 'btu',
-    name: 'BTU უნივერსიტეტი',
-    englishName: 'Business & Technology University',
-    monogram: 'BTU',
-    category: 'academic',
-    categoryLabel: 'უნივერსიტეტები & კამპუსი',
-    tier: 'აკადემიური პარტნიორი',
-    since: '2023',
-    accentFrom: '#6D28D9',
-    accentTo: '#EC4899',
-    badgeBg: 'bg-purple-50 text-purple-700 border-purple-200',
-    summary:
-      'ერთობლივი სტუდენტური ჰაკათონები, ლექტორთა გამოცდილების გაზიარება და კარიერული ბუტკემპები ტექნოლოგიური ფაკულტეტისთვის.',
-    metrics: ['1,200+ ჩართული სტუდენტი', 'ერთობლივი ჰაკათონები', 'კარიერული დღეები'],
-    jointPrograms: ['AI & მანქანური სწავლება', 'სტარტაპ პროდუქტის შექმნა', 'პროფესიული პორტფოლიო'],
-    quote:
-      'ინდუსტრიაზე მორგებული პრაქტიკული მოდულები სტუდენტებს უნივერსიტეტიდანვე აძლევს რეალურ კარიერულ უპირატესობას.',
-    quoteAuthor: 'აკადემიური პარტნიორობის ოფისი',
-  },
-  {
-    id: 'kiu',
-    name: 'KIU კამპუსი',
-    englishName: 'Kutaisi International University',
-    monogram: 'KIU',
-    category: 'academic',
-    categoryLabel: 'უნივერსიტეტები & კამპუსი',
-    tier: 'აკადემიური პარტნიორი',
-    since: '2025',
-    accentFrom: '#0F172A',
-    accentTo: '#0EA5E9',
-    badgeBg: 'bg-cyan-50 text-cyan-800 border-cyan-200',
-    summary:
-      'კვლევითი ვორქშოფები, ალგორითმული აზროვნების გაძლიერება და სტუდენტური ინოვაციების საგრანტო მხარდაჭერა.',
-    metrics: ['სტემ ჰაკათონები', 'ალგორითმების ლაბი', 'საერთაშორისო მენტორები'],
-    jointPrograms: ['მათემატიკა AI-სთვის', 'სისტემური არქიტექტურა', 'Data Visualization'],
-    quote:
-      'ძლიერი თეორიული ბაზის და TOTC-ის ინდუსტრიული პრაქტიკის სინთეზი საუკეთესო შედეგებს იძლევა.',
-    quoteAuthor: 'კომპიუტერული მეცნიერებების მიმართულება',
-  },
-  {
-    id: 'leavingstone',
-    name: 'Leavingstone Tech',
-    englishName: 'Creative & Digital Partner',
-    monogram: 'LVS',
-    category: 'tech',
-    categoryLabel: 'ტექნოლოგიები & IT',
-    tier: 'ინდუსტრიული პარტნიორი',
-    since: '2024',
-    accentFrom: '#E11D48',
-    accentTo: '#F97316',
-    badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
-    summary:
-      'ბრიფებზე დაფუძნებული რეალური დავალებები UI/UX დიზაინისა და ციფრული მარკეტინგის სტუდენტებისთვის.',
-    metrics: ['რეალური კლიენტ-ბრიფები', 'პორტფოლიო რევიუ', 'კრეატიული მენტორობა'],
-    jointPrograms: ['UI/UX დიზაინ სისტემები', 'Performance მარკეტინგი', 'ბრენდის ციფრული სტრატეგია'],
-    quote:
-      'სტუდენტების მიერ შესრულებული ნამუშევრები რეგულარულად ხვდება ჩვენი სტაჟირების ფინალისტებში.',
-    quoteAuthor: 'დიზაინისა და ტექნოლოგიების გუნდი',
-  },
-  {
-    id: 'liberty',
-    name: 'ლიბერთი ბანკი',
-    englishName: 'Liberty Digital Hub',
-    monogram: 'LBT',
-    category: 'fintech',
-    categoryLabel: 'ფინტექი და ბანკინგი',
-    tier: 'კორპორატიული პარტნიორი',
-    since: '2025',
-    accentFrom: '#047857',
-    accentTo: '#34D399',
-    badgeBg: 'bg-teal-50 text-teal-800 border-teal-200',
-    summary:
-      'ციფრული ბანკინგის გუნდების კვალიფიკაციის ამაღლება, QA ინჟინერიისა და Frontend განვითარების ინტენსიური მოდულები.',
-    metrics: ['220+ სერტიფიკატი', 'QA & Frontend ტრეკი', 'გუნდური სწავლება'],
-    jointPrograms: ['ტესტირების ავტომატიზაცია', 'თანამედროვე JavaScript & React', 'ფინანსური ანალიტიკა'],
-    quote:
-      'ინდივიდუალურად მორგებული კორპორატიული გეგმები გვეხმარება ტექნიკური გუნდის სწრაფ მასშტაბირებაში.',
-    quoteAuthor: 'Liberty Digital Transformation',
-  },
-];
+import { api, resolveBackendUrl } from '../services/api';
+import { defaultPartners, useSettings } from '../context/SettingsContext';
 
 const PARTNERSHIP_MODELS = [
   {
@@ -278,7 +96,18 @@ const WORKFLOW_STEPS = [
 ];
 
 export default function PartnersPage({ setActivePage, currentUser }) {
+  const { settings } = useSettings();
   const [featuredIndex, setFeaturedIndex] = useState(0);
+
+  const activePartners = useMemo(() => {
+    const source = Array.isArray(settings?.partners) ? settings.partners : defaultPartners;
+    return source.filter((p) => p && p.isActive !== false);
+  }, [settings?.partners]);
+
+  const featuredPartners = useMemo(() => {
+    const f = activePartners.filter((p) => p.featured);
+    return f.length > 0 ? f : activePartners.slice(0, 5);
+  }, [activePartners]);
 
   const formSectionRef = useRef(null);
   const [formData, setFormData] = useState({
@@ -294,7 +123,10 @@ export default function PartnersPage({ setActivePage, currentUser }) {
   const [submitted, setSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
 
-  const heroFeatured = PARTNERS_DATA[featuredIndex % PARTNERS_DATA.length];
+  const heroFeatured =
+    featuredPartners.length > 0
+      ? featuredPartners[featuredIndex % featuredPartners.length]
+      : defaultPartners[0];
 
   const scrollToPartnershipForm = (presetType) => {
     if (presetType) {
@@ -432,14 +264,16 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                     <span>გამორჩეული პარტნიორი</span>
                   </span>
                   <div className="flex items-center gap-1.5">
-                    {PARTNERS_DATA.slice(0, 5).map((item, idx) => (
+                    {featuredPartners.slice(0, 5).map((item, idx) => (
                       <button
-                        key={item.id}
+                        key={item.id || idx}
                         type="button"
                         onClick={() => setFeaturedIndex(idx)}
                         aria-label={item.name}
                         className={`h-2 rounded-full transition-all cursor-pointer ${
-                          featuredIndex % 5 === idx ? 'w-6 bg-[#6CF8BB]' : 'w-2 bg-white/30 hover:bg-white/50'
+                          featuredIndex % Math.max(1, Math.min(5, featuredPartners.length)) === idx
+                            ? 'w-6 bg-[#6CF8BB]'
+                            : 'w-2 bg-white/30 hover:bg-white/50'
                         }`}
                       />
                     ))}
@@ -447,42 +281,56 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <div
-                    className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-base tracking-tight shadow-lg shrink-0"
-                    style={{
-                      background: `linear-gradient(135deg, ${heroFeatured.accentFrom}, ${heroFeatured.accentTo})`,
-                    }}
-                  >
-                    {heroFeatured.monogram}
-                  </div>
+                  {heroFeatured.logoUrl ? (
+                    <img
+                      src={resolveBackendUrl(heroFeatured.logoUrl)}
+                      alt={heroFeatured.name}
+                      className="w-14 h-14 rounded-2xl object-contain bg-white p-1.5 shadow-lg shrink-0"
+                    />
+                  ) : (
+                    <div
+                      className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-base tracking-tight shadow-lg shrink-0"
+                      style={{
+                        background: `linear-gradient(135deg, ${heroFeatured.accentFrom || '#3525CD'}, ${heroFeatured.accentTo || '#6366F1'})`,
+                      }}
+                    >
+                      {heroFeatured.monogram || heroFeatured.name?.slice(0, 3).toUpperCase()}
+                    </div>
+                  )}
                   <div className="min-w-0">
                     <h3 className="text-lg font-extrabold text-white truncate">{heroFeatured.name}</h3>
                     <p className="text-xs text-slate-300">
-                      {heroFeatured.categoryLabel} • პარტნიორი {heroFeatured.since}-დან
+                      {heroFeatured.categoryLabel || 'პარტნიორი კომპანია'} • პარტნიორი {heroFeatured.since || '2024'}-დან
                     </p>
                   </div>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-200 leading-relaxed line-clamp-3">
-                  „{heroFeatured.quote}“
-                </p>
+                {heroFeatured.quote && (
+                  <p className="text-xs sm:text-sm text-slate-200 leading-relaxed line-clamp-3">
+                    „{heroFeatured.quote}“
+                  </p>
+                )}
 
-                <div className="flex flex-wrap gap-2">
-                  {heroFeatured.metrics.map((m) => (
-                    <span
-                      key={m}
-                      className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10 text-[11px] font-semibold text-white"
-                    >
-                      {m}
+                {Array.isArray(heroFeatured.metrics) && heroFeatured.metrics.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {heroFeatured.metrics.map((m) => (
+                      <span
+                        key={m}
+                        className="px-2.5 py-1 rounded-lg bg-white/10 border border-white/10 text-[11px] font-semibold text-white"
+                      >
+                        {m}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {heroFeatured.quoteAuthor && (
+                  <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-400 truncate">
+                      {heroFeatured.quoteAuthor}
                     </span>
-                  ))}
-                </div>
-
-                <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
-                  <span className="text-[11px] text-slate-400 truncate">
-                    {heroFeatured.quoteAuthor}
-                  </span>
-                </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -506,27 +354,35 @@ export default function PartnersPage({ setActivePage, currentUser }) {
 
         {/* Partner Grid — Clean Logo & Company Name Showcase */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {PARTNERS_DATA.map((partner) => (
+          {activePartners.map((partner, idx) => (
             <div
-              key={partner.id}
+              key={partner.id || `${partner.name}_${idx}`}
               className="group bg-white rounded-[24px] p-6 border border-[#E2E8F0] hover:border-[#4F46E5]/50 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex items-center gap-4 text-left relative overflow-hidden"
             >
               {/* Top subtle gradient stripe */}
               <div
                 className="absolute top-0 left-0 right-0 h-1 opacity-85 group-hover:opacity-100 transition-opacity"
                 style={{
-                  background: `linear-gradient(90deg, ${partner.accentFrom}, ${partner.accentTo})`,
+                  background: `linear-gradient(90deg, ${partner.accentFrom || '#3525CD'}, ${partner.accentTo || '#6366F1'})`,
                 }}
               />
 
-              <div
-                className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-sm tracking-wider shadow-md shrink-0 group-hover:scale-105 transition-transform"
-                style={{
-                  background: `linear-gradient(135deg, ${partner.accentFrom}, ${partner.accentTo})`,
-                }}
-              >
-                {partner.monogram}
-              </div>
+              {partner.logoUrl ? (
+                <img
+                  src={resolveBackendUrl(partner.logoUrl)}
+                  alt={partner.name}
+                  className="w-14 h-14 rounded-2xl object-contain bg-white border border-[#E2E8F0] p-1.5 shadow-sm shrink-0 group-hover:scale-105 transition-transform"
+                />
+              ) : (
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-sm tracking-wider shadow-md shrink-0 group-hover:scale-105 transition-transform"
+                  style={{
+                    background: `linear-gradient(135deg, ${partner.accentFrom || '#3525CD'}, ${partner.accentTo || '#6366F1'})`,
+                  }}
+                >
+                  {partner.monogram || partner.name?.slice(0, 3).toUpperCase()}
+                </div>
+              )}
 
               <h3 className="font-poppins font-extrabold text-base sm:text-lg text-[#131B2E] group-hover:text-[#3525CD] transition-colors leading-snug">
                 {partner.name}

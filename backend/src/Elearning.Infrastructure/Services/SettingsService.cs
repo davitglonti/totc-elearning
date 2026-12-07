@@ -20,6 +20,147 @@ public class SettingsService : ISettingsService
     private const string KeyHomeContent = "SiteSetting:HomeContent";
     private const string KeyMembershipContent = "SiteSetting:MembershipContent";
     private const string KeyAchievementRewards = "SiteSetting:AchievementRewards";
+    private const string KeyPartners = "SiteSetting:Partners";
+
+    private static readonly string DefaultPartnersJson = """
+    [
+      {
+        "id": "bog",
+        "name": "საქართველოს ბანკი",
+        "monogram": "BOG",
+        "logoUrl": "",
+        "categoryLabel": "ფინტექი და ბანკინგი",
+        "since": "2023",
+        "accentFrom": "#FF6B00",
+        "accentTo": "#FF9E2C",
+        "featured": true,
+        "isActive": true,
+        "metrics": ["140+ დასაქმებული სტუდენტი", "კორპორატიული აკადემია", "Data & AI ტრეკი"],
+        "quote": "TOTC-ის კურსდამთავრებულები რეალური პორტფოლიოთი და პრაქტიკული გამოცდილებით გამოირჩევიან, რაც გუნდში ინტეგრაციას მნიშვნელოვნად აჩქარებს.",
+        "quoteAuthor": "ტალანტების მოზიდვის და განვითარების დეპარტამენტი"
+      },
+      {
+        "id": "tbc",
+        "name": "TBC ბანკი",
+        "monogram": "TBC",
+        "logoUrl": "",
+        "categoryLabel": "ფინტექი და ბანკინგი",
+        "since": "2023",
+        "accentFrom": "#00AEEF",
+        "accentTo": "#2563EB",
+        "featured": true,
+        "isActive": true,
+        "metrics": ["180+ კურსდამთავრებული", "Agile & UI/UX მენტორობა", "B2B ლიცენზიები"],
+        "quote": "პრაქტიკული დავალებები და AI მენტორის მხარდაჭერა სტუდენტებს სწავლის პროცესშივე საწარმოო სტანდარტებზე ამზადებს.",
+        "quoteAuthor": "TBC ტექნოლოგიური აკადემიის პარტნიორობა"
+      },
+      {
+        "id": "epam",
+        "name": "EPAM Systems",
+        "monogram": "EPAM",
+        "logoUrl": "",
+        "categoryLabel": "ტექნოლოგიები & IT",
+        "since": "2024",
+        "accentFrom": "#1E293B",
+        "accentTo": "#4F46E5",
+        "featured": true,
+        "isActive": true,
+        "metrics": ["საერთაშორისო სტანდარტი", "Senior Tech მენტორები", "Capstone პროექტები"],
+        "quote": "TOTC-თან თანამშრომლობით ვაძლიერებთ ადგილობრივ საინჟინრო ეკოსისტემას და ვამზადებთ გლობალური ბაზრისთვის მზა დეველოპერებს.",
+        "quoteAuthor": "EPAM Georgia Engineering Hub"
+      },
+      {
+        "id": "silknet",
+        "name": "სილქნეტი",
+        "monogram": "SLK",
+        "logoUrl": "",
+        "categoryLabel": "ტელეკომი & ბიზნესი",
+        "since": "2024",
+        "accentFrom": "#0D9488",
+        "accentTo": "#00C896",
+        "featured": true,
+        "isActive": true,
+        "metrics": ["450+ გადამზადებული თანამშრომელი", "HR ანალიტიკა", "ციფრული უნარები"],
+        "quote": "ერთიანი კორპორატიული პანელი საშუალებას გვაძლევს რეალურ დროში ვმართოთ გუნდების პროგრესი და სერტიფიცირება.",
+        "quoteAuthor": "კორპორატიული განვითარების მიმართულება"
+      },
+      {
+        "id": "tegeta",
+        "name": "თეგეტა ჰოლდინგი",
+        "monogram": "TGT",
+        "logoUrl": "",
+        "categoryLabel": "ტელეკომი & ბიზნესი",
+        "since": "2024",
+        "accentFrom": "#1D4ED8",
+        "accentTo": "#38BDF8",
+        "featured": true,
+        "isActive": true,
+        "metrics": ["300+ აქტიური ლიცენზია", "ERP & ბიზნეს ანალიტიკა", "სერთიფიცირებული გუნდი"],
+        "quote": "თანამშრომლების გადამზადების სისწრაფე და პრაქტიკული ქეისები უშუალოდ აისახა ოპერაციულ ეფექტიანობაზე.",
+        "quoteAuthor": "Tegeta Academy & HR Team"
+      },
+      {
+        "id": "btu",
+        "name": "BTU უნივერსიტეტი",
+        "monogram": "BTU",
+        "logoUrl": "",
+        "categoryLabel": "უნივერსიტეტები & კამპუსი",
+        "since": "2023",
+        "accentFrom": "#6D28D9",
+        "accentTo": "#EC4899",
+        "featured": false,
+        "isActive": true,
+        "metrics": ["1,200+ ჩართული სტუდენტი", "ერთობლივი ჰაკათონები", "კარიერული დღეები"],
+        "quote": "ინდუსტრიაზე მორგებული პრაქტიკული მოდულები სტუდენტებს უნივერსიტეტიდანვე აძლევს რეალურ კარიერულ უპირატესობას.",
+        "quoteAuthor": "აკადემიური პარტნიორობის ოფისი"
+      },
+      {
+        "id": "kiu",
+        "name": "KIU კამპუსი",
+        "monogram": "KIU",
+        "logoUrl": "",
+        "categoryLabel": "უნივერსიტეტები & კამპუსი",
+        "since": "2025",
+        "accentFrom": "#0F172A",
+        "accentTo": "#0EA5E9",
+        "featured": false,
+        "isActive": true,
+        "metrics": ["სტემ ჰაკათონები", "ალგორითმების ლაბი", "საერთაშორისო მენტორები"],
+        "quote": "ძლიერი თეორიული ბაზის და TOTC-ის ინდუსტრიული პრაქტიკის სინთეზი საუკეთესო შედეგებს იძლევა.",
+        "quoteAuthor": "კომპიუტერული მეცნიერებების მიმართულება"
+      },
+      {
+        "id": "leavingstone",
+        "name": "Leavingstone Tech",
+        "monogram": "LVS",
+        "logoUrl": "",
+        "categoryLabel": "ტექნოლოგიები & IT",
+        "since": "2024",
+        "accentFrom": "#E11D48",
+        "accentTo": "#F97316",
+        "featured": false,
+        "isActive": true,
+        "metrics": ["რეალური კლიენტ-ბრიფები", "პორტფოლიო რევიუ", "კრეატიული მენტორობა"],
+        "quote": "სტუდენტების მიერ შესრულებული ნამუშევრები რეგულარულად ხვდება ჩვენი სტაჟირების ფინალისტებში.",
+        "quoteAuthor": "დიზაინისა და ტექნოლოგიების გუნდი"
+      },
+      {
+        "id": "liberty",
+        "name": "ლიბერთი ბანკი",
+        "monogram": "LBT",
+        "logoUrl": "",
+        "categoryLabel": "ფინტექი და ბანკინგი",
+        "since": "2025",
+        "accentFrom": "#047857",
+        "accentTo": "#34D399",
+        "featured": false,
+        "isActive": true,
+        "metrics": ["220+ სერტიფიკატი", "QA & Frontend ტრეკი", "გუნდური სწავლება"],
+        "quote": "ინდივიდუალურად მორგებული კორპორატიული გეგმები გვეხმარება ტექნიკური გუნდის სწრაფ მასშტაბირებაში.",
+        "quoteAuthor": "Liberty Digital Transformation"
+      }
+    ]
+    """;
 
     // Revenue Sharing and Payout Rules
     private const string KeyInstructorReferralShare = "SiteSetting:InstructorReferralShare";
@@ -147,6 +288,9 @@ public class SettingsService : ISettingsService
                 ? DefaultMembershipContentJson
                 : dict[KeyMembershipContent],
             AchievementRewardsJson = dict.GetValueOrDefault(KeyAchievementRewards, string.Empty),
+            PartnersJson = string.IsNullOrWhiteSpace(dict.GetValueOrDefault(KeyPartners))
+                ? DefaultPartnersJson
+                : dict[KeyPartners],
 
             // Revenue and Payout configurations
             InstructorReferralShare = ParseIntOrDefault(KeyInstructorReferralShare, 80),
@@ -194,6 +338,7 @@ public class SettingsService : ISettingsService
         Upsert(KeyHomeContent, dto.HomeContentJson);
         Upsert(KeyMembershipContent, dto.MembershipContentJson);
         Upsert(KeyAchievementRewards, dto.AchievementRewardsJson);
+        Upsert(KeyPartners, dto.PartnersJson);
 
         // Revenue Share Settings
         if (dto.InstructorReferralShare.HasValue) Upsert(KeyInstructorReferralShare, dto.InstructorReferralShare.Value.ToString());

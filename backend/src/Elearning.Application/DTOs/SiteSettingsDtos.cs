@@ -12,6 +12,7 @@ public class SiteSettingsDto
     public string? HomeContentJson { get; set; }
     public string? MembershipContentJson { get; set; }
     public string? AchievementRewardsJson { get; set; }
+    public string? PartnersJson { get; set; }
 
     // Revenue Sharing and Payout Rules
     public int InstructorReferralShare { get; set; } = 80;
@@ -37,6 +38,7 @@ public class UpdateSiteSettingsDto
     public string? HomeContentJson { get; set; }
     public string? MembershipContentJson { get; set; }
     public string? AchievementRewardsJson { get; set; }
+    public string? PartnersJson { get; set; }
 
     // Revenue Sharing and Payout Rules
     public int? InstructorReferralShare { get; set; }

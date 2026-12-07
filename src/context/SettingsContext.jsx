@@ -344,9 +344,147 @@ const defaultSettings = {
     { levelNumber: 4, levelTitle: 'პროფესიონალი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 4-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
     { levelNumber: 5, levelTitle: 'TOTC ექსპერტი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 5-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
   ],
+  partners: [
+    {
+      id: 'bog',
+      name: 'საქართველოს ბანკი',
+      monogram: 'BOG',
+      logoUrl: '',
+      categoryLabel: 'ფინტექი და ბანკინგი',
+      since: '2023',
+      accentFrom: '#FF6B00',
+      accentTo: '#FF9E2C',
+      featured: true,
+      isActive: true,
+      metrics: ['140+ დასაქმებული სტუდენტი', 'კორპორატიული აკადემია', 'Data & AI ტრეკი'],
+      quote: 'TOTC-ის კურსდამთავრებულები რეალური პორტფოლიოთი და პრაქტიკული გამოცდილებით გამოირჩევიან, რაც გუნდში ინტეგრაციას მნიშვნელოვნად აჩქარებს.',
+      quoteAuthor: 'ტალანტების მოზიდვის და განვითარების დეპარტამენტი',
+    },
+    {
+      id: 'tbc',
+      name: 'TBC ბანკი',
+      monogram: 'TBC',
+      logoUrl: '',
+      categoryLabel: 'ფინტექი და ბანკინგი',
+      since: '2023',
+      accentFrom: '#00AEEF',
+      accentTo: '#2563EB',
+      featured: true,
+      isActive: true,
+      metrics: ['180+ კურსდამთავრებული', 'Agile & UI/UX მენტორობა', 'B2B ლიცენზიები'],
+      quote: 'პრაქტიკული დავალებები და AI მენტორის მხარდაჭერა სტუდენტებს სწავლის პროცესშივე საწარმოო სტანდარტებზე ამზადებს.',
+      quoteAuthor: 'TBC ტექნოლოგიური აკადემიის პარტნიორობა',
+    },
+    {
+      id: 'epam',
+      name: 'EPAM Systems',
+      monogram: 'EPAM',
+      logoUrl: '',
+      categoryLabel: 'ტექნოლოგიები & IT',
+      since: '2024',
+      accentFrom: '#1E293B',
+      accentTo: '#4F46E5',
+      featured: true,
+      isActive: true,
+      metrics: ['საერთაშორისო სტანდარტი', 'Senior Tech მენტორები', 'Capstone პროექტები'],
+      quote: 'TOTC-თან თანამშრომლობით ვაძლიერებთ ადგილობრივ საინჟინრო ეკოსისტემას და ვამზადებთ გლობალური ბაზრისთვის მზა დეველოპერებს.',
+      quoteAuthor: 'EPAM Georgia Engineering Hub',
+    },
+    {
+      id: 'silknet',
+      name: 'სილქნეტი',
+      monogram: 'SLK',
+      logoUrl: '',
+      categoryLabel: 'ტელეკომი & ბიზნესი',
+      since: '2024',
+      accentFrom: '#0D9488',
+      accentTo: '#00C896',
+      featured: true,
+      isActive: true,
+      metrics: ['450+ გადამზადებული თანამშრომელი', 'HR ანალიტიკა', 'ციფრული უნარები'],
+      quote: 'ერთიანი კორპორატიული პანელი საშუალებას გვაძლევს რეალურ დროში ვმართოთ გუნდების პროგრესი და სერტიფიცირება.',
+      quoteAuthor: 'კორპორატიული განვითარების მიმართულება',
+    },
+    {
+      id: 'tegeta',
+      name: 'თეგეტა ჰოლდინგი',
+      monogram: 'TGT',
+      logoUrl: '',
+      categoryLabel: 'ტელეკომი & ბიზნესი',
+      since: '2024',
+      accentFrom: '#1D4ED8',
+      accentTo: '#38BDF8',
+      featured: true,
+      isActive: true,
+      metrics: ['300+ აქტიური ლიცენზია', 'ERP & ბიზნეს ანალიტიკა', 'სერთიფიცირებული გუნდი'],
+      quote: 'თანამშრომლების გადამზადების სისწრაფე და პრაქტიკული ქეისები უშუალოდ აისახა ოპერაციულ ეფექტიანობაზე.',
+      quoteAuthor: 'Tegeta Academy & HR Team',
+    },
+    {
+      id: 'btu',
+      name: 'BTU უნივერსიტეტი',
+      monogram: 'BTU',
+      logoUrl: '',
+      categoryLabel: 'უნივერსიტეტები & კამპუსი',
+      since: '2023',
+      accentFrom: '#6D28D9',
+      accentTo: '#EC4899',
+      featured: false,
+      isActive: true,
+      metrics: ['1,200+ ჩართული სტუდენტი', 'ერთობლივი ჰაკათონები', 'კარიერული დღეები'],
+      quote: 'ინდუსტრიაზე მორგებული პრაქტიკული მოდულები სტუდენტებს უნივერსიტეტიდანვე აძლევს რეალურ კარიერულ უპირატესობას.',
+      quoteAuthor: 'აკადემიური პარტნიორობის ოფისი',
+    },
+    {
+      id: 'kiu',
+      name: 'KIU კამპუსი',
+      monogram: 'KIU',
+      logoUrl: '',
+      categoryLabel: 'უნივერსიტეტები & კამპუსი',
+      since: '2025',
+      accentFrom: '#0F172A',
+      accentTo: '#0EA5E9',
+      featured: false,
+      isActive: true,
+      metrics: ['სტემ ჰაკათონები', 'ალგორითმების ლაბი', 'საერთაშორისო მენტორები'],
+      quote: 'ძლიერი თეორიული ბაზის და TOTC-ის ინდუსტრიული პრაქტიკის სინთეზი საუკეთესო შედეგებს იძლევა.',
+      quoteAuthor: 'კომპიუტერული მეცნიერებების მიმართულება',
+    },
+    {
+      id: 'leavingstone',
+      name: 'Leavingstone Tech',
+      monogram: 'LVS',
+      logoUrl: '',
+      categoryLabel: 'ტექნოლოგიები & IT',
+      since: '2024',
+      accentFrom: '#E11D48',
+      accentTo: '#F97316',
+      featured: false,
+      isActive: true,
+      metrics: ['რეალური კლიენტ-ბრიფები', 'პორტფოლიო რევიუ', 'კრეატიული მენტორობა'],
+      quote: 'სტუდენტების მიერ შესრულებული ნამუშევრები რეგულარულად ხვდება ჩვენი სტაჟირების ფინალისტებში.',
+      quoteAuthor: 'დიზაინისა და ტექნოლოგიების გუნდი',
+    },
+    {
+      id: 'liberty',
+      name: 'ლიბერთი ბანკი',
+      monogram: 'LBT',
+      logoUrl: '',
+      categoryLabel: 'ფინტექი და ბანკინგი',
+      since: '2025',
+      accentFrom: '#047857',
+      accentTo: '#34D399',
+      featured: false,
+      isActive: true,
+      metrics: ['220+ სერტიფიკატი', 'QA & Frontend ტრეკი', 'გუნდური სწავლება'],
+      quote: 'ინდივიდუალურად მორგებული კორპორატიული გეგმები გვეხმარება ტექნიკური გუნდის სწრაფ მასშტაბირებაში.',
+      quoteAuthor: 'Liberty Digital Transformation',
+    },
+  ],
 };
 
 export const defaultAchievementRewards = defaultSettings.achievementRewards;
+export const defaultPartners = defaultSettings.partners;
 
 const SettingsContext = createContext({
   settings: defaultSettings,
@@ -356,6 +494,7 @@ const SettingsContext = createContext({
   updateHomeContent: async () => {},
   updateMembershipContent: async () => {},
   updateAchievementRewards: async () => {},
+  updatePartners: async () => {},
 });
 
 export function SettingsProvider({ children }) {
@@ -437,6 +576,18 @@ export function SettingsProvider({ children }) {
           }
         }
 
+        let parsedPartners = defaultSettings.partners;
+        if (data.partnersJson) {
+          try {
+            const rawPartners = JSON.parse(data.partnersJson);
+            if (Array.isArray(rawPartners)) {
+              parsedPartners = rawPartners;
+            }
+          } catch (e) {
+            console.warn('Could not parse partnersJson:', e.message);
+          }
+        }
+
         setSettings({
           logoUrl: data.logoUrl || '',
           siteName: data.siteName || 'TOTC',
@@ -457,6 +608,7 @@ export function SettingsProvider({ children }) {
           homeContent: parsedHome,
           membershipContent: parsedMembership,
           achievementRewards: parsedRewards,
+          partners: parsedPartners,
         });
       }
     } catch (err) {
@@ -483,6 +635,10 @@ export function SettingsProvider({ children }) {
     if (payload.achievementRewards) {
       payload.achievementRewardsJson = JSON.stringify(payload.achievementRewards);
       delete payload.achievementRewards;
+    }
+    if (payload.partners) {
+      payload.partnersJson = JSON.stringify(payload.partners);
+      delete payload.partners;
     }
     const updated = await api.settings.update(payload);
     await fetchSettings();
@@ -513,6 +669,14 @@ export function SettingsProvider({ children }) {
     return updated;
   };
 
+  const updatePartners = async (newPartners) => {
+    const updated = await api.settings.update({
+      partnersJson: JSON.stringify(newPartners),
+    });
+    await fetchSettings();
+    return updated;
+  };
+
   return (
     <SettingsContext.Provider
       value={{
@@ -523,6 +687,7 @@ export function SettingsProvider({ children }) {
         updateHomeContent,
         updateMembershipContent,
         updateAchievementRewards,
+        updatePartners,
       }}
     >
       {children}
