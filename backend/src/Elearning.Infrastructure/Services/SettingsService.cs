@@ -3,12 +3,17 @@ using Elearning.Application.Interfaces;
 using Elearning.Domain.Entities;
 using Elearning.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace Elearning.Infrastructure.Services;
 
 public class SettingsService : ISettingsService
 {
+    private const string SettingsCacheKey = "SiteSettings:CachedDto";
+    private static readonly TimeSpan SettingsCacheDuration = TimeSpan.FromMinutes(5);
+
     private readonly ElearningDbContext _context;
+    private readonly IMemoryCache? _cache;
 
     private const string KeyLogoUrl = "SiteSetting:LogoUrl";
     private const string KeySiteName = "SiteSetting:SiteName";
@@ -255,13 +260,19 @@ public class SettingsService : ISettingsService
     }
     """;
 
-    public SettingsService(ElearningDbContext context)
+    public SettingsService(ElearningDbContext context, IMemoryCache? cache = null)
     {
         _context = context;
+        _cache = cache;
     }
 
     public async Task<SiteSettingsDto> GetSettingsAsync()
     {
+        if (_cache != null && _cache.TryGetValue(SettingsCacheKey, out SiteSettingsDto? cached) && cached != null)
+        {
+            return cached;
+        }
+
         var settingsList = await _context.SiteSettings
             .AsNoTracking()
             .ToListAsync();
@@ -274,7 +285,7 @@ public class SettingsService : ISettingsService
         decimal ParseDecimalOrDefault(string key, decimal defaultVal) =>
             decimal.TryParse(dict.GetValueOrDefault(key), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var val) ? val : defaultVal;
 
-        return new SiteSettingsDto
+        var result = new SiteSettingsDto
         {
             LogoUrl = dict.GetValueOrDefault(KeyLogoUrl, string.Empty),
             SiteName = dict.GetValueOrDefault(KeySiteName, "TOTC"),
@@ -303,6 +314,9 @@ public class SettingsService : ISettingsService
             PayoutScheduleDays = dict.GetValueOrDefault(KeyPayoutScheduleDays, "5-10"),
             RefundBufferDays = ParseIntOrDefault(KeyRefundBufferDays, 14)
         };
+
+        _cache?.Set(SettingsCacheKey, result, SettingsCacheDuration);
+        return result;
     }
 
     public async Task<SiteSettingsDto> UpdateSettingsAsync(UpdateSiteSettingsDto dto)
@@ -352,6 +366,7 @@ public class SettingsService : ISettingsService
         if (dto.RefundBufferDays.HasValue) Upsert(KeyRefundBufferDays, dto.RefundBufferDays.Value.ToString());
 
         await _context.SaveChangesAsync();
+        _cache?.Remove(SettingsCacheKey);
 
         return await GetSettingsAsync();
     }

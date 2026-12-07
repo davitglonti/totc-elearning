@@ -1,26 +1,27 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { 
   ArrowLeft, CheckCircle, Award, Lock, Check, BookOpen, 
   HelpCircle, Download, MessageSquare, FileText, Sparkles, 
   Trophy, ArrowRight, Timer, ShieldCheck, Bot, Search, X, Play,
-  LayoutDashboard, GraduationCap, Building2, Tag, SkipBack, BadgeCheck, Star
+  LayoutDashboard, GraduationCap, Building2, Tag, SkipBack, BadgeCheck, Star, Loader2
 } from 'lucide-react';
 import NotificationBell from '../components/common/NotificationBell';
 import UserAccountMenu from '../components/common/UserAccountMenu';
 import { api, resolveAuthorizedMediaUrl, getCertificateDownloadUrl } from '../services/api';
 import BunnyPlayer from '../components/BunnyPlayer';
-import { 
-  useExamProctoring,
-  LessonOverviewTab,
-  LessonResourcesTab,
-  LessonQaTab,
-  LessonNotesTab,
-  LessonAiMentorTab,
-  ExamEnvironmentView,
-  PlayerCurriculumSidebar,
-  CourseCompletionModal,
-  LessonRatingWidget
-} from '../components/player';
+import { useExamProctoring } from '../components/player/useExamProctoring';
+import { LessonOverviewTab } from '../components/player/LessonOverviewTab';
+import { LessonResourcesTab } from '../components/player/LessonResourcesTab';
+import { LessonQaTab } from '../components/player/LessonQaTab';
+import { LessonNotesTab } from '../components/player/LessonNotesTab';
+import { ExamEnvironmentView } from '../components/player/ExamEnvironmentView';
+import { PlayerCurriculumSidebar } from '../components/player/PlayerCurriculumSidebar';
+import { CourseCompletionModal } from '../components/player/CourseCompletionModal';
+import { LessonRatingWidget } from '../components/player/LessonRatingWidget';
+
+const LessonAiMentorTab = lazy(() =>
+  import('../components/player/LessonAiMentorTab').then((m) => ({ default: m.LessonAiMentorTab || m.default }))
+);
 import { useLessonRatingsLive, getLiveLessonRating, isGuidValue } from '../hooks/useLessonRatingsLive';
 
 export default function CoursePlayerPage({ activeCourse, setActivePage, currentUser, onLogout }) {
@@ -2352,6 +2353,14 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                     )}
 
                     {activeTab === 'ai' && (
+                      <Suspense
+                        fallback={
+                          <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 flex items-center justify-center gap-2.5 text-xs font-bold text-[#464555]">
+                            <Loader2 className="w-4 h-4 animate-spin text-[#3525CD]" />
+                            <span>AI სტუდია იტვირთება...</span>
+                          </div>
+                        }
+                      >
                       <LessonAiMentorTab
                         courseId={activeCourse?.id}
                         lessonId={activeLesson?.id}
@@ -2387,6 +2396,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                           }
                         }}
                       />
+                      </Suspense>
                     )}
                   </>
                 )}

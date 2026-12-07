@@ -1,0 +1,1418 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Layers, Plus, Search, Edit3, Trash2, Layout, ExternalLink, RotateCcw,
+  Save, Home, Activity, Cloud, HelpCircle, School, Award, MessageSquare,
+  Newspaper, Sparkles, Image, Globe, Tag, Mail, Phone, X,
+  Percent, DollarSign, Calendar, Clock, ShieldCheck, Users, Crown, ShoppingCart,
+  Code, Camera, Briefcase, TrendingUp, Terminal, Cpu, Database, Palette, Music, Video,
+  BookOpen, PenTool, Upload, Loader2, Check, Gift
+} from 'lucide-react';
+import { api } from '../../../services/api';
+import { defaultHomeContent, defaultAchievementRewards, useSettings } from '../../../context/SettingsContext';
+
+export function AdminHomeCmsTab({
+  homeCmsForm,
+  savingHomeCms,
+  cmsSection,
+  setCmsSection,
+  handleSaveHomeCms,
+  handleResetHomeCms,
+  updateNestedCms,
+  updateDeepCms,
+  updateArrayCms,
+  updateBulletCms,
+  setActivePage,
+}) {
+  return (
+    <div className="space-y-8">
+      <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
+        
+        {/* Top Controls Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-6">
+          <div>
+            <h3 className="font-poppins font-bold text-xl text-totc-navy flex items-center gap-2">
+              <Layout className="w-5 h-5 text-totc-teal" />
+              <span>მთავარი გვერდის მართვა (Landing Page CMS)</span>
+            </h3>
+            <p className="text-xs text-totc-gray mt-1">
+              მართეთ Landing Page-ის ყველა სექცია, სათაური, ტექსტი, ღილაკი, სტატისტიკა და ილუსტრაცია ერთ სივრცეში. ცვლილებები მომენტალურად აისახება საიტზე.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setActivePage && setActivePage('home')}
+              className="px-4 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-totc-navy font-bold text-xs transition-all flex items-center gap-1.5"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-totc-teal" />
+              <span>მთავარი გვერდის ნახვა</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleResetHomeCms}
+              className="px-4 py-2.5 rounded-full bg-gray-100 hover:bg-rose-50 hover:text-rose-600 text-gray-600 font-bold text-xs transition-all flex items-center gap-1.5"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>სტანდარტულზე დაბრუნება</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSaveHomeCms}
+              disabled={savingHomeCms}
+              className="px-6 py-2.5 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-xs transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
+            >
+              <Save className="w-4 h-4" />
+              <span>{savingHomeCms ? 'ინახება...' : 'შენახვა და გააქტიურება'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Sub-Navigation Pills for CMS Sections (Wrapped Grid — No Horizontal Scroll Clutter) */}
+        <div className="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
+          {[
+            { id: 'hero', label: '1. Hero ბანერი', icon: Home },
+            { id: 'stats', label: '2. წარმატების სტატისტიკა', icon: Activity },
+            { id: 'cloudSoftware', label: '3. ღრუბლოვანი პროგრამა', icon: Cloud },
+            { id: 'whatIsTotc', label: '4. რა არის TOTC?', icon: HelpCircle },
+            { id: 'classroom', label: '5. ფიზიკური აუდიტორია', icon: School },
+            { id: 'features', label: '6. შესაძლებლობები', icon: Award },
+            { id: 'testimonials', label: '7. შეფასებები', icon: MessageSquare },
+            { id: 'news', label: '8. სიახლეების ბლოკი', icon: Newspaper },
+            { id: 'learningPaths', label: '9. მიმართულებები', icon: Layers },
+            { id: 'mentors', label: '10. ინსტრუქტორები', icon: Users },
+            { id: 'faq', label: '11. FAQ კითხვები', icon: HelpCircle },
+          ].map(sec => {
+            const SecIcon = sec.icon;
+            const isCurrent = cmsSection === sec.id;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => setCmsSection(sec.id)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
+                  isCurrent
+                    ? 'bg-totc-teal text-white shadow-sm'
+                    : 'bg-[#F2F3FF] text-totc-gray hover:text-totc-navy hover:bg-slate-100 border border-slate-200/60'
+                }`}
+              >
+                <SecIcon className="w-3.5 h-3.5" />
+                <span>{sec.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Form Content per Sub-section */}
+        <form onSubmit={handleSaveHomeCms} className="space-y-6 pt-2">
+          
+          {/* 1. HERO SECTION */}
+          {cmsSection === 'hero' && (
+            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex items-center justify-between">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <Home className="w-4 h-4 text-totc-teal" />
+                  <span>Hero ბანერის პარამეტრები (მთავარი ეკრანი)</span>
+                </h4>
+                <span className="text-[11px] font-semibold text-totc-gray">სექცია 1</span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">სათაურის 1-ლი ნაწილი (მუქი ლურჯი)</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.hero?.titlePart1 || ''}
+                    onChange={(e) => updateNestedCms('hero', 'titlePart1', e.target.value)}
+                    placeholder="ონლაინ სწავლა"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                  />
+                  <p className="text-[10px] text-totc-gray">გამოჩნდება მუქი ლურჯი შრიფტით.</p>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">სათაურის მე-2 ნაწილი (ნარინჯისფერი / ხაზგასმული)</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.hero?.titlePart2 || ''}
+                    onChange={(e) => updateNestedCms('hero', 'titlePart2', e.target.value)}
+                    placeholder="ახლა ბევრად მარტივია"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                  />
+                  <p className="text-[10px] text-totc-gray">გამოჩნდება ნარინჯისფერი აქცენტით.</p>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-totc-navy">Hero ქვესათაური / სრული აღწერა</label>
+                <textarea
+                  rows={3}
+                  value={homeCmsForm.hero?.description || ''}
+                  onChange={(e) => updateNestedCms('hero', 'description', e.target.value)}
+                  placeholder="TOTC არის თანამედროვე საგანმანათლებლო პლატფორმა..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">მთავარი ღილაკის ტექსტი (CTA 1)</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.hero?.button1Text || ''}
+                    onChange={(e) => updateNestedCms('hero', 'button1Text', e.target.value)}
+                    placeholder="შეუერთდი უფასოდ"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">მეორე ღილაკის ტექსტი (ვიდეო/ინსტრუქცია CTA 2)</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.hero?.button2Text || ''}
+                    onChange={(e) => updateNestedCms('hero', 'button2Text', e.target.value)}
+                    placeholder="ნახე როგორ მუშაობს"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-totc-navy">Hero სურათის ბმული (URL)</label>
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  <input
+                    type="text"
+                    value={homeCmsForm.hero?.imageUrl || ''}
+                    onChange={(e) => updateNestedCms('hero', 'imageUrl', e.target.value)}
+                    placeholder="/assets/hero_student_cards.png"
+                    className="flex-1 w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
+                  />
+                  <div className="w-16 h-12 rounded-lg bg-white border border-[#E2E8F0] overflow-hidden flex items-center justify-center shrink-0">
+                    <img
+                      src={homeCmsForm.hero?.imageUrl || '/assets/hero_student_cards.png'}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                      onError={(e) => { e.target.src = '/assets/hero_student_cards.png'; }}
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 pt-1">
+                  <span className="text-[10px] text-totc-gray">სწრაფი არჩევანი:</span>
+                  <button
+                    type="button"
+                    onClick={() => updateNestedCms('hero', 'imageUrl', '/assets/hero_student_cards.png')}
+                    className="px-2 py-0.5 rounded bg-white border border-[#E2E8F0] text-[10px] font-bold text-totc-navy hover:bg-gray-100"
+                  >
+                    სტანდარტული TOTC გრაფიკა
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 2. SUCCESS STATS SECTION */}
+          {cmsSection === 'stats' && (
+            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex items-center justify-between">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-totc-teal" />
+                  <span>წარმატების სტატისტიკა (Success Stats)</span>
+                </h4>
+                <span className="text-[11px] font-semibold text-totc-gray">სექცია 2</span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">სექციის სათაური</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.stats?.title || ''}
+                    onChange={(e) => updateNestedCms('stats', 'title', e.target.value)}
+                    placeholder="ჩვენი წარმატება"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">სექციის აღწერა</label>
+                  <textarea
+                    rows={2}
+                    value={homeCmsForm.stats?.description || ''}
+                    onChange={(e) => updateNestedCms('stats', 'description', e.target.value)}
+                    placeholder="ათასობით სტუდენტმა უკვე გაიუმჯობესა კარიერა..."
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-4 pt-2 border-t border-[#E2E8F0]/60">
+                <h5 className="font-poppins font-bold text-xs uppercase tracking-wider text-totc-navy">
+                  5 სტატისტიკური ბლოკი (რიცხვი და წარწერა)
+                </h5>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                  {(homeCmsForm.stats?.items || defaultHomeContent.stats.items).map((item, idx) => (
+                    <div key={idx} className="bg-white p-4 rounded-xl border border-[#E2E8F0] space-y-3 shadow-xs">
+                      <span className="text-[10px] font-bold text-totc-teal uppercase">ბლოკი #{idx + 1}</span>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-totc-navy">რიცხვი</label>
+                        <input
+                          type="text"
+                          value={item.number || ''}
+                          onChange={(e) => updateArrayCms('stats', 'items', idx, 'number', e.target.value)}
+                          placeholder="15K+"
+                          className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-black text-totc-navy focus:border-totc-teal outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-totc-navy">წარწერა</label>
+                        <input
+                          type="text"
+                          value={item.label || ''}
+                          onChange={(e) => updateArrayCms('stats', 'items', idx, 'label', e.target.value)}
+                          placeholder="აქტიური სტუდენტი"
+                          className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-[11px] font-medium text-totc-gray focus:border-totc-teal outline-none"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 3. CLOUD SOFTWARE SECTION */}
+          {cmsSection === 'cloudSoftware' && (
+            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex items-center justify-between">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <Cloud className="w-4 h-4 text-totc-teal" />
+                  <span>ღრუბლოვანი სასწავლო პროგრამა (All-in-One Cloud Software)</span>
+                </h4>
+                <span className="text-[11px] font-semibold text-totc-gray">სექცია 3</span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">სათაურის 1-ლი ნაწილი (მუქი ლურჯი)</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.cloudSoftware?.titlePart1 || ''}
+                    onChange={(e) => updateNestedCms('cloudSoftware', 'titlePart1', e.target.value)}
+                    placeholder="ყველაფერი ერთ"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">სათაურის მე-2 ნაწილი (ფირუზისფერი)</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.cloudSoftware?.titlePart2 || ''}
+                    onChange={(e) => updateNestedCms('cloudSoftware', 'titlePart2', e.target.value)}
+                    placeholder="ღრუბლოვან პროგრამაში"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-totc-navy">სექციის აღწერა</label>
+                <textarea
+                  rows={2}
+                  value={homeCmsForm.cloudSoftware?.description || ''}
+                  onChange={(e) => updateNestedCms('cloudSoftware', 'description', e.target.value)}
+                  placeholder="TOTC არის ერთიანი პლატფორმა..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
+                />
+              </div>
+
+              <div className="space-y-4 pt-2 border-t border-[#E2E8F0]/60">
+                <h5 className="font-poppins font-bold text-xs uppercase tracking-wider text-totc-navy">
+                  3 ფუნქციური ბარათი (Features Grid)
+                </h5>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {(homeCmsForm.cloudSoftware?.cards || defaultHomeContent.cloudSoftware.cards || []).map((feat, idx) => (
+                    <div key={idx} className="bg-white p-4 rounded-xl border border-[#E2E8F0] space-y-3 shadow-xs">
+                      <span className="text-[10px] font-bold text-totc-teal uppercase">ბარათი #{idx + 1}</span>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-totc-navy">სათაური</label>
+                        <input
+                          type="text"
+                          value={feat.title || ''}
+                          onChange={(e) => updateArrayCms('cloudSoftware', 'cards', idx, 'title', e.target.value)}
+                          placeholder="ბარათის სათაური"
+                          className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-bold text-totc-navy focus:border-totc-teal outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-totc-navy">აღწერა</label>
+                        <textarea
+                          rows={3}
+                          value={feat.desc || ''}
+                          onChange={(e) => updateArrayCms('cloudSoftware', 'cards', idx, 'desc', e.target.value)}
+                          placeholder="დეტალური აღწერა..."
+                          className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs text-totc-gray focus:border-totc-teal outline-none"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-totc-navy">ხატულის / სურათის URL</label>
+                        <input
+                          type="text"
+                          value={feat.icon || ''}
+                          onChange={(e) => updateArrayCms('cloudSoftware', 'cards', idx, 'icon', e.target.value)}
+                          placeholder="/assets/all_in_one_billing.png"
+                          className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-[11px] text-totc-navy focus:border-totc-teal outline-none"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 4. WHAT IS TOTC SECTION */}
+          {cmsSection === 'whatIsTotc' && (
+            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex items-center justify-between">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <HelpCircle className="w-4 h-4 text-totc-teal" />
+                  <span>რა არის TOTC? (What is TOTC Section)</span>
+                </h4>
+                <span className="text-[11px] font-semibold text-totc-gray">სექცია 4</span>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-totc-navy">სექციის სათაური</label>
+                <input
+                  type="text"
+                  value={homeCmsForm.whatIsTotc?.title || ''}
+                  onChange={(e) => updateNestedCms('whatIsTotc', 'title', e.target.value)}
+                  placeholder="რა არის TOTC?"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-totc-navy">სექციის სრული აღწერა</label>
+                <textarea
+                  rows={3}
+                  value={homeCmsForm.whatIsTotc?.description || ''}
+                  onChange={(e) => updateNestedCms('whatIsTotc', 'description', e.target.value)}
+                  placeholder="TOTC არის ინოვაციური საგანმანათლებლო პლატფორმა..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-[#E2E8F0]/60">
+                {/* Instructor Card */}
+                <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-4 shadow-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-totc-navy uppercase">1. ინსტრუქტორების ბარათი</span>
+                    <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">ლექტორები</span>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-totc-navy">ბარათის სათაური</label>
+                    <input
+                      type="text"
+                      value={homeCmsForm.whatIsTotc?.instructorCard?.title || ''}
+                      onChange={(e) => updateDeepCms('whatIsTotc', 'instructorCard', 'title', e.target.value)}
+                      placeholder="ინსტრუქტორებისთვის"
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-bold text-totc-navy focus:border-totc-teal outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-totc-navy">ღილაკის ტექსტი</label>
+                    <input
+                      type="text"
+                      value={homeCmsForm.whatIsTotc?.instructorCard?.buttonText || ''}
+                      onChange={(e) => updateDeepCms('whatIsTotc', 'instructorCard', 'buttonText', e.target.value)}
+                      placeholder="დაიწყე სწავლება დღესვე"
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs text-totc-navy focus:border-totc-teal outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-totc-navy">სურათის URL</label>
+                    <input
+                      type="text"
+                      value={homeCmsForm.whatIsTotc?.instructorCard?.image || ''}
+                      onChange={(e) => updateDeepCms('whatIsTotc', 'instructorCard', 'image', e.target.value)}
+                      placeholder="/assets/instructor_card.png"
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-[11px] text-totc-navy focus:border-totc-teal outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Student Card */}
+                <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-4 shadow-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-totc-navy uppercase">2. სტუდენტების ბარათი</span>
+                    <span className="px-2 py-0.5 rounded bg-cyan-50 text-cyan-700 text-[10px] font-bold">სტუდენტები</span>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-totc-navy">ბარათის სათაური</label>
+                    <input
+                      type="text"
+                      value={homeCmsForm.whatIsTotc?.studentCard?.title || ''}
+                      onChange={(e) => updateDeepCms('whatIsTotc', 'studentCard', 'title', e.target.value)}
+                      placeholder="სტუდენტებისთვის"
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-bold text-totc-navy focus:border-totc-teal outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-totc-navy">ღილაკის ტექსტი</label>
+                    <input
+                      type="text"
+                      value={homeCmsForm.whatIsTotc?.studentCard?.buttonText || ''}
+                      onChange={(e) => updateDeepCms('whatIsTotc', 'studentCard', 'buttonText', e.target.value)}
+                      placeholder="დაიწყე სწავლა ახლავე"
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs text-totc-navy focus:border-totc-teal outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-totc-navy">სურათის URL</label>
+                    <input
+                      type="text"
+                      value={homeCmsForm.whatIsTotc?.studentCard?.image || ''}
+                      onChange={(e) => updateDeepCms('whatIsTotc', 'studentCard', 'image', e.target.value)}
+                      placeholder="/assets/student_card.png"
+                      className="w-full px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-[11px] text-totc-navy focus:border-totc-teal outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 5. PHYSICAL CLASSROOM SECTION */}
+          {cmsSection === 'classroom' && (
+            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex items-center justify-between">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <School className="w-4 h-4 text-totc-teal" />
+                  <span>ფიზიკური აუდიტორიის ფუნქციონალი (Classroom Feature)</span>
+                </h4>
+                <span className="text-[11px] font-semibold text-totc-gray">სექცია 5</span>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-totc-navy">სექციის მთავარი სათაური</label>
+                <input
+                  type="text"
+                  value={homeCmsForm.classroom?.title || ''}
+                  onChange={(e) => updateNestedCms('classroom', 'title', e.target.value)}
+                  placeholder="ყველაფერი, რაც ფიზიკურ აუდიტორიაშია შესაძლებელი, ხელმისაწვდომია TOTC-ში"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-totc-navy">სრული აღწერა</label>
+                <textarea
+                  rows={3}
+                  value={homeCmsForm.classroom?.description || ''}
+                  onChange={(e) => updateNestedCms('classroom', 'description', e.target.value)}
+                  placeholder="TOTC-ის სასწავლო მართვის სისტემა ეხმარება ტრადიციულ და ონლაინ სკოლებს..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">ღილაკის წარწერა (CTA)</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.classroom?.buttonText || ''}
+                    onChange={(e) => updateNestedCms('classroom', 'buttonText', e.target.value)}
+                    placeholder="გაიგეთ მეტი"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">ილუსტრაციის / სურათის ბმული</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.classroom?.image || ''}
+                    onChange={(e) => updateNestedCms('classroom', 'image', e.target.value)}
+                    placeholder="/assets/classroom_feature.png"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 6. FEATURES SECTION */}
+          {cmsSection === 'features' && (
+            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex items-center justify-between">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <Award className="w-4 h-4 text-totc-teal" />
+                  <span>შესაძლებლობები და უპირატესობები (Features Showcase)</span>
+                </h4>
+                <span className="text-[11px] font-semibold text-totc-gray">სექცია 6</span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">სექციის სათაური</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.features?.title || ''}
+                    onChange={(e) => updateNestedCms('features', 'title', e.target.value)}
+                    placeholder="ჩვენი შესაძლებლობები"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">სექციის ქვესათაური / აღწერა</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.features?.description || ''}
+                    onChange={(e) => updateNestedCms('features', 'description', e.target.value)}
+                    placeholder="უნიკალური ფუნქციონალი, რომელიც სასწავლო პროცესს..."
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
+                  />
+                </div>
+              </div>
+
+              {/* Feature 1 Details & Bullets */}
+              <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-4 shadow-xs">
+                <span className="text-xs font-bold text-totc-teal uppercase">1. ინტერფეისის ფუნქციონალი & Bullet პუნქტები</span>
+                <div className="space-y-2">
+                  <label className="text-[11px] font-bold text-totc-navy">პირველი ფუნქციის სათაური</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.features?.feature1Title || ''}
+                    onChange={(e) => updateNestedCms('features', 'feature1Title', e.target.value)}
+                    placeholder="საკლასო ოთახზე მორგებული ინტერფეისი"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-bold text-totc-navy focus:border-totc-teal outline-none"
+                  />
+                </div>
+
+                <div className="space-y-3 pt-2">
+                  <label className="text-[11px] font-bold text-totc-navy">3 პუნქტი (Bullet Points):</label>
+                  {[0, 1, 2].map((idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-bold text-totc-gray shrink-0">
+                        {idx + 1}
+                      </span>
+                      <input
+                        type="text"
+                        value={homeCmsForm.features?.feature1Bullets?.[idx] || ''}
+                        onChange={(e) => updateBulletCms('features', 'feature1Bullets', idx, e.target.value)}
+                        placeholder={`პუნქტი ${idx + 1}`}
+                        className="flex-1 px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs text-totc-navy focus:border-totc-teal outline-none"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Feature 2 Details */}
+              <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] space-y-4 shadow-xs">
+                <span className="text-xs font-bold text-totc-teal uppercase">2. სასწავლო ინსტრუმენტების ფუნქციონალი</span>
+                <div className="space-y-2">
+                  <label className="text-[11px] font-bold text-totc-navy">მეორე ფუნქციის სათაური</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.features?.feature2Title || ''}
+                    onChange={(e) => updateNestedCms('features', 'feature2Title', e.target.value)}
+                    placeholder="ინსტრუმენტები ლექტორებისა და სტუდენტებისთვის"
+                    className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-bold text-totc-navy focus:border-totc-teal outline-none"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[11px] font-bold text-totc-navy">დეტალური აღწერა</label>
+                  <textarea
+                    rows={3}
+                    value={homeCmsForm.features?.feature2Description || ''}
+                    onChange={(e) => updateNestedCms('features', 'feature2Description', e.target.value)}
+                    placeholder="სისტემა გთავაზობთ სასწავლო ინსტრუმენტების დინამიურ ნაკრებს..."
+                    className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs text-totc-navy focus:border-totc-teal outline-none leading-relaxed"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 7. TESTIMONIALS SECTION */}
+          {cmsSection === 'testimonials' && (
+            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex items-center justify-between">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <MessageSquare className="w-4 h-4 text-totc-teal" />
+                  <span>შეფასებების სექცია (Testimonials)</span>
+                </h4>
+                <span className="text-[11px] font-semibold text-totc-gray">სექცია 7</span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">ბეიჯის წარწერა (მცირე სათაური)</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.testimonials?.badge || ''}
+                    onChange={(e) => updateNestedCms('testimonials', 'badge', e.target.value)}
+                    placeholder="შეფასებები"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold uppercase tracking-wider"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-totc-navy">მთავარი სათაური</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.testimonials?.title || ''}
+                    onChange={(e) => updateNestedCms('testimonials', 'title', e.target.value)}
+                    placeholder="რას ამბობენ ჩვენზე?"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-totc-navy">ტექსტი / აღწერა</label>
+                <textarea
+                  rows={3}
+                  value={homeCmsForm.testimonials?.description || ''}
+                  onChange={(e) => updateNestedCms('testimonials', 'description', e.target.value)}
+                  placeholder="TOTC-ს უკვე 100,000-ზე მეტი დადებითი შეფასება აქვს მთელი მსოფლიოდან..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
+                />
+              </div>
+
+              <div className="space-y-2 max-w-sm">
+                <label className="text-xs font-bold text-totc-navy">ღილაკის წარწერა (CTA)</label>
+                <input
+                  type="text"
+                  value={homeCmsForm.testimonials?.buttonText || ''}
+                  onChange={(e) => updateNestedCms('testimonials', 'buttonText', e.target.value)}
+                  placeholder="დაწერეთ შეფასება"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                />
+              </div>
+
+              <div className="pt-3 border-t border-[#E2E8F0] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-totc-navy">
+                    კურსდამთავრებულთა შეფასებები ({(homeCmsForm.testimonials?.items || defaultHomeContent.testimonials.items).length} / 10)
+                  </span>
+                  <button
+                    type="button"
+                    disabled={(homeCmsForm.testimonials?.items || defaultHomeContent.testimonials.items).length >= 10}
+                    onClick={() => {
+                      const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                        ? homeCmsForm.testimonials.items
+                        : defaultHomeContent.testimonials.items;
+                      if (base.length >= 10) return;
+                      updateNestedCms('testimonials', 'items', [
+                        ...base,
+                        {
+                          name: 'ახალი სტუდენტი',
+                          role: 'Developer @ Company',
+                          initials: 'ას',
+                          badge: 'ვერიფიცირებული',
+                          quote: '„შეფასების ტექსტი...“',
+                        },
+                      ]);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-totc-teal text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>შეფასების დამატება</span>
+                  </button>
+                </div>
+
+                {(homeCmsForm.testimonials?.items || defaultHomeContent.testimonials.items).map((rev, idx) => (
+                  <div key={idx} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-extrabold text-totc-navy">შეფასება #{idx + 1}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                            ? homeCmsForm.testimonials.items
+                            : defaultHomeContent.testimonials.items;
+                          updateNestedCms('testimonials', 'items', base.filter((_, i) => i !== idx));
+                        }}
+                        className="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <input
+                        type="text"
+                        placeholder="სახელი და გვარი"
+                        value={rev.name || ''}
+                        onChange={(e) => {
+                          const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                            ? [...homeCmsForm.testimonials.items]
+                            : [...defaultHomeContent.testimonials.items];
+                          const val = e.target.value;
+                          const initials = val.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('');
+                          base[idx] = { ...base[idx], name: val, initials: initials || base[idx].initials };
+                          updateNestedCms('testimonials', 'items', base);
+                        }}
+                        className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                      />
+                      <input
+                        type="text"
+                        placeholder="პოზიცია / კომპანია"
+                        value={rev.role || ''}
+                        onChange={(e) => {
+                          const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                            ? [...homeCmsForm.testimonials.items]
+                            : [...defaultHomeContent.testimonials.items];
+                          base[idx] = { ...base[idx], role: e.target.value };
+                          updateNestedCms('testimonials', 'items', base);
+                        }}
+                        className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="ბეჯი (მაგ. ვერიფიცირებული)"
+                        value={rev.badge || ''}
+                        onChange={(e) => {
+                          const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                            ? [...homeCmsForm.testimonials.items]
+                            : [...defaultHomeContent.testimonials.items];
+                          base[idx] = { ...base[idx], badge: e.target.value };
+                          updateNestedCms('testimonials', 'items', base);
+                        }}
+                        className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                      />
+                    </div>
+                    <textarea
+                      rows={2}
+                      placeholder="შეფასების ტექსტი"
+                      value={rev.quote || ''}
+                      onChange={(e) => {
+                        const base = Array.isArray(homeCmsForm.testimonials?.items) && homeCmsForm.testimonials.items.length > 0
+                          ? [...homeCmsForm.testimonials.items]
+                          : [...defaultHomeContent.testimonials.items];
+                        base[idx] = { ...base[idx], quote: e.target.value };
+                        updateNestedCms('testimonials', 'items', base);
+                      }}
+                      className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs text-totc-gray"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 8. LATEST NEWS SECTION */}
+          {cmsSection === 'news' && (
+            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex items-center justify-between">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <Newspaper className="w-4 h-4 text-totc-teal" />
+                  <span>სიახლეების ბლოკი (Latest News & Resources)</span>
+                </h4>
+                <span className="text-[11px] font-semibold text-totc-gray">სექცია 8</span>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-totc-navy">სექციის სათაური</label>
+                <input
+                  type="text"
+                  value={homeCmsForm.news?.title || ''}
+                  onChange={(e) => updateNestedCms('news', 'title', e.target.value)}
+                  placeholder="ბოლო სიახლეები და რესურსები"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-totc-navy">ქვესათაური / აღწერა</label>
+                <textarea
+                  rows={2}
+                  value={homeCmsForm.news?.description || ''}
+                  onChange={(e) => updateNestedCms('news', 'description', e.target.value)}
+                  placeholder="გაეცანით TOTC-ის განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში"
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* 9. LEARNING PATHS / CATEGORIES SECTION */}
+          {cmsSection === 'learningPaths' && (
+            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-totc-teal" />
+                  <span>სასწავლო მიმართულებები (4 ბარათი)</span>
+                </h4>
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
+                  <input
+                    type="checkbox"
+                    checked={homeCmsForm.learningPaths?.enabled !== false}
+                    onChange={(e) => updateNestedCms('learningPaths', 'enabled', e.target.checked)}
+                    className="accent-totc-teal"
+                  />
+                  <span>მთავარ გვერდზე ჩვენება</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">ზედა ბეჯი</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.learningPaths?.badge ?? defaultHomeContent.learningPaths.badge}
+                    onChange={(e) => updateNestedCms('learningPaths', 'badge', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">ღილაკის ტექსტი</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.learningPaths?.buttonText ?? defaultHomeContent.learningPaths.buttonText}
+                    onChange={(e) => updateNestedCms('learningPaths', 'buttonText', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-totc-navy">სექციის სათაური</label>
+                <input
+                  type="text"
+                  value={homeCmsForm.learningPaths?.title ?? defaultHomeContent.learningPaths.title}
+                  onChange={(e) => updateNestedCms('learningPaths', 'title', e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy font-semibold outline-none focus:border-totc-teal"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-totc-navy">აღწერა</label>
+                <textarea
+                  rows={2}
+                  value={homeCmsForm.learningPaths?.subtitle ?? defaultHomeContent.learningPaths.subtitle}
+                  onChange={(e) => updateNestedCms('learningPaths', 'subtitle', e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy outline-none focus:border-totc-teal"
+                />
+              </div>
+
+              <div className="pt-2 border-t border-[#E2E8F0] space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold text-totc-navy">ხელით მართული ბარათები (არასავალდებულო)</p>
+                    <p className="text-[11px] text-totc-gray">
+                      თუ ცარიელია, ავტომატურად აიღებს ბაზიდან 4 ყველაზე აქტიურ კატეგორიას. დამატების შემთხვევაში გამოჩნდება თქვენი ჩაწერილი ბარათები.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const prevCards = Array.isArray(homeCmsForm.learningPaths?.customCards)
+                        ? homeCmsForm.learningPaths.customCards
+                        : [];
+                      if (prevCards.length >= 4) return;
+                      updateNestedCms('learningPaths', 'customCards', [
+                        ...prevCards,
+                        {
+                          id: `path-${Date.now()}`,
+                          title: 'ახალი მიმართულება',
+                          categoryQuery: 'Development',
+                          subtitle: 'პრაქტიკული კურსები და სერტიფიკაცია',
+                          tagsText: 'React, Cloud, AI',
+                          colorKey: 'development',
+                        },
+                      ]);
+                    }}
+                    disabled={(homeCmsForm.learningPaths?.customCards?.length || 0) >= 4}
+                    className="px-3.5 py-2 rounded-xl bg-totc-teal text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>ბარათის დამატება ({homeCmsForm.learningPaths?.customCards?.length || 0}/4)</span>
+                  </button>
+                </div>
+
+                {(homeCmsForm.learningPaths?.customCards || []).map((card, idx) => (
+                  <div key={card.id || idx} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-extrabold text-totc-navy">ბარათი #{idx + 1}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = (homeCmsForm.learningPaths?.customCards || []).filter((_, i) => i !== idx);
+                          updateNestedCms('learningPaths', 'customCards', next);
+                        }}
+                        className="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <input
+                        type="text"
+                        placeholder="სათაური (მაგ. პროგრამირება & IT)"
+                        value={card.title || ''}
+                        onChange={(e) => {
+                          const next = [...(homeCmsForm.learningPaths?.customCards || [])];
+                          next[idx] = { ...next[idx], title: e.target.value };
+                          updateNestedCms('learningPaths', 'customCards', next);
+                        }}
+                        className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                      />
+                      <input
+                        type="text"
+                        placeholder="კატეგორიის ფილტრი (მაგ. Development)"
+                        value={card.categoryQuery || ''}
+                        onChange={(e) => {
+                          const next = [...(homeCmsForm.learningPaths?.customCards || [])];
+                          next[idx] = { ...next[idx], categoryQuery: e.target.value };
+                          updateNestedCms('learningPaths', 'customCards', next);
+                        }}
+                        className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                      />
+                      <select
+                        value={card.colorKey || 'development'}
+                        onChange={(e) => {
+                          const next = [...(homeCmsForm.learningPaths?.customCards || [])];
+                          next[idx] = { ...next[idx], colorKey: e.target.value };
+                          updateNestedCms('learningPaths', 'customCards', next);
+                        }}
+                        className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs bg-white"
+                      >
+                        <option value="development">იისფერი (Development)</option>
+                        <option value="design">ვარდისფერი (Design)</option>
+                        <option value="business">მწვანე (Business)</option>
+                        <option value="marketing">ნარინჯისფერი (Marketing)</option>
+                        <option value="photography">ცისფერი (Photo/Video)</option>
+                        <option value="data">მეწამული (Data & AI)</option>
+                      </select>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        placeholder="მოკლე აღწერა"
+                        value={card.subtitle || ''}
+                        onChange={(e) => {
+                          const next = [...(homeCmsForm.learningPaths?.customCards || [])];
+                          next[idx] = { ...next[idx], subtitle: e.target.value };
+                          updateNestedCms('learningPaths', 'customCards', next);
+                        }}
+                        className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="ტეგები მძიმით (მაგ. React, Node, Cloud)"
+                        value={card.tagsText || ''}
+                        onChange={(e) => {
+                          const next = [...(homeCmsForm.learningPaths?.customCards || [])];
+                          next[idx] = { ...next[idx], tagsText: e.target.value };
+                          updateNestedCms('learningPaths', 'customCards', next);
+                        }}
+                        className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 10. FEATURED MENTORS SECTION */}
+          {cmsSection === 'mentors' && (
+            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <Users className="w-4 h-4 text-totc-teal" />
+                  <span>ტოპ ინსტრუქტორების სექცია (Featured Mentors)</span>
+                </h4>
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
+                  <input
+                    type="checkbox"
+                    checked={homeCmsForm.mentors?.enabled !== false}
+                    onChange={(e) => updateNestedCms('mentors', 'enabled', e.target.checked)}
+                    className="accent-totc-teal"
+                  />
+                  <span>მთავარ გვერდზე ჩვენება</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">ზედა ბეჯი</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.mentors?.badge ?? defaultHomeContent.mentors.badge}
+                    onChange={(e) => updateNestedCms('mentors', 'badge', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">ვერიფიკაციის ბეჯი</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.mentors?.verificationText ?? defaultHomeContent.mentors.verificationText}
+                    onChange={(e) => updateNestedCms('mentors', 'verificationText', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-totc-navy">სექციის სათაური</label>
+                <input
+                  type="text"
+                  value={homeCmsForm.mentors?.title ?? defaultHomeContent.mentors.title}
+                  onChange={(e) => updateNestedCms('mentors', 'title', e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy font-semibold outline-none focus:border-totc-teal"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-totc-navy">აღწერა</label>
+                <textarea
+                  rows={2}
+                  value={homeCmsForm.mentors?.subtitle ?? defaultHomeContent.mentors.subtitle}
+                  onChange={(e) => updateNestedCms('mentors', 'subtitle', e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-totc-navy outline-none focus:border-totc-teal"
+                />
+              </div>
+
+              <div className="pt-2 border-t border-[#E2E8F0] space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => updateNestedCms('mentors', 'mode', 'auto')}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+                        (homeCmsForm.mentors?.mode || 'auto') === 'auto'
+                          ? 'bg-totc-teal text-white'
+                          : 'bg-white text-totc-gray border border-[#E2E8F0]'
+                      }`}
+                    >
+                      ავტომატური (კურსებიდან)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateNestedCms('mentors', 'mode', 'custom')}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${
+                        homeCmsForm.mentors?.mode === 'custom'
+                          ? 'bg-totc-teal text-white'
+                          : 'bg-white text-totc-gray border border-[#E2E8F0]'
+                      }`}
+                    >
+                      ხელით არჩეული სია
+                    </button>
+                  </div>
+
+                  {homeCmsForm.mentors?.mode === 'custom' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const prev = Array.isArray(homeCmsForm.mentors?.customMentors)
+                          ? homeCmsForm.mentors.customMentors
+                          : [];
+                        if (prev.length >= 4) return;
+                        updateNestedCms('mentors', 'customMentors', [
+                          ...prev,
+                          {
+                            id: `mentor-${Date.now()}`,
+                            fullName: 'ახალი მენტორი',
+                            headline: 'Senior Industry Expert',
+                            avatarUrl: '',
+                            coursesCount: 1,
+                            studentsCount: 0,
+                            averageRating: 5.0,
+                          },
+                        ]);
+                      }}
+                      disabled={(homeCmsForm.mentors?.customMentors?.length || 0) >= 4}
+                      className="px-3.5 py-2 rounded-xl bg-totc-navy text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>მენტორის დამატება ({homeCmsForm.mentors?.customMentors?.length || 0}/4)</span>
+                    </button>
+                  )}
+                </div>
+
+                {homeCmsForm.mentors?.mode === 'custom' &&
+                  (homeCmsForm.mentors?.customMentors || []).map((m, idx) => (
+                    <div key={m.id || idx} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-totc-navy">მენტორი #{idx + 1}</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = (homeCmsForm.mentors?.customMentors || []).filter((_, i) => i !== idx);
+                            updateNestedCms('mentors', 'customMentors', next);
+                          }}
+                          className="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          placeholder="სახელი და გვარი (პროფილზე გადასასვლელად)"
+                          value={m.fullName || ''}
+                          onChange={(e) => {
+                            const next = [...(homeCmsForm.mentors?.customMentors || [])];
+                            next[idx] = { ...next[idx], fullName: e.target.value };
+                            updateNestedCms('mentors', 'customMentors', next);
+                          }}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="პოზიცია / სპეციალიზაცია"
+                          value={m.headline || ''}
+                          onChange={(e) => {
+                            const next = [...(homeCmsForm.mentors?.customMentors || [])];
+                            next[idx] = { ...next[idx], headline: e.target.value };
+                            updateNestedCms('mentors', 'customMentors', next);
+                          }}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <input
+                          type="text"
+                          placeholder="ავატარის URL (არასავალდებულო)"
+                          value={m.avatarUrl || ''}
+                          onChange={(e) => {
+                            const next = [...(homeCmsForm.mentors?.customMentors || [])];
+                            next[idx] = { ...next[idx], avatarUrl: e.target.value };
+                            updateNestedCms('mentors', 'customMentors', next);
+                          }}
+                          className="sm:col-span-2 px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="კურსები"
+                          value={m.coursesCount ?? 1}
+                          onChange={(e) => {
+                            const next = [...(homeCmsForm.mentors?.customMentors || [])];
+                            next[idx] = { ...next[idx], coursesCount: Number(e.target.value) };
+                            updateNestedCms('mentors', 'customMentors', next);
+                          }}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                        />
+                        <input
+                          type="number"
+                          min="0"
+                          step="0.1"
+                          max="5"
+                          placeholder="რეიტინგი"
+                          value={m.averageRating ?? 5}
+                          onChange={(e) => {
+                            const next = [...(homeCmsForm.mentors?.customMentors || [])];
+                            next[idx] = { ...next[idx], averageRating: Number(e.target.value) };
+                            updateNestedCms('mentors', 'customMentors', next);
+                          }}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                        />
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
+
+          {/* 11. FAQ ACCORDION SECTION */}
+          {cmsSection === 'faq' && (
+            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <HelpCircle className="w-4 h-4 text-totc-teal" />
+                  <span>ხშირი კითხვები (FAQ აკორდეონი)</span>
+                </h4>
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
+                  <input
+                    type="checkbox"
+                    checked={homeCmsForm.faq?.enabled !== false}
+                    onChange={(e) => updateNestedCms('faq', 'enabled', e.target.checked)}
+                    className="accent-totc-teal"
+                  />
+                  <span>მთავარ გვერდზე ჩვენება</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">ზედა ბეჯი</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.faq?.badge ?? defaultHomeContent.faq.badge}
+                    onChange={(e) => updateNestedCms('faq', 'badge', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">სათაურის ნაწილი 1</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.faq?.title ?? defaultHomeContent.faq.title}
+                    onChange={(e) => updateNestedCms('faq', 'title', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">გამოკვეთილი ნაწილი</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.faq?.highlightTitle ?? defaultHomeContent.faq.highlightTitle}
+                    onChange={(e) => updateNestedCms('faq', 'highlightTitle', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-totc-navy">ქვესათაური</label>
+                <textarea
+                  rows={2}
+                  value={homeCmsForm.faq?.subtitle ?? defaultHomeContent.faq.subtitle}
+                  onChange={(e) => updateNestedCms('faq', 'subtitle', e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs outline-none focus:border-totc-teal"
+                />
+              </div>
+
+              <div className="pt-2 border-t border-[#E2E8F0] space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-totc-navy">
+                    კითხვების სია ({(homeCmsForm.faq?.items || defaultHomeContent.faq.items).length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const prev = Array.isArray(homeCmsForm.faq?.items) && homeCmsForm.faq.items.length > 0
+                        ? homeCmsForm.faq.items
+                        : defaultHomeContent.faq.items;
+                      updateNestedCms('faq', 'items', [
+                        ...prev,
+                        {
+                          id: `faq-${Date.now()}`,
+                          category: 'სწავლა & სერტიფიკატი',
+                          question: 'ახალი კითხვა?',
+                          answer: 'პასუხის ტექსტი...',
+                        },
+                      ]);
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-totc-teal text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>კითხვის დამატება</span>
+                  </button>
+                </div>
+
+                {(homeCmsForm.faq?.items || defaultHomeContent.faq.items).map((item, idx) => (
+                  <div key={item.id || idx} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <select
+                        value={item.category || 'სწავლა & სერტიფიკატი'}
+                        onChange={(e) => {
+                          const base = Array.isArray(homeCmsForm.faq?.items) && homeCmsForm.faq.items.length > 0
+                            ? [...homeCmsForm.faq.items]
+                            : [...defaultHomeContent.faq.items];
+                          base[idx] = { ...base[idx], category: e.target.value };
+                          updateNestedCms('faq', 'items', base);
+                        }}
+                        className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-bold bg-[#FAF8FF]"
+                      >
+                        <option value="სწავლა & სერტიფიკატი">სწავლა & სერტიფიკატი</option>
+                        <option value="ფასები & Pro">ფასები & Pro</option>
+                        <option value="B2B გუნდები">B2B გუნდები</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const base = Array.isArray(homeCmsForm.faq?.items) && homeCmsForm.faq.items.length > 0
+                            ? homeCmsForm.faq.items
+                            : defaultHomeContent.faq.items;
+                          updateNestedCms('faq', 'items', base.filter((_, i) => i !== idx));
+                        }}
+                        className="text-rose-600 hover:bg-rose-50 p-1.5 rounded-lg cursor-pointer"
+                        title="კითხვის წაშლა"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <input
+                      type="text"
+                      placeholder="კითხვა"
+                      value={item.question || ''}
+                      onChange={(e) => {
+                        const base = Array.isArray(homeCmsForm.faq?.items) && homeCmsForm.faq.items.length > 0
+                          ? [...homeCmsForm.faq.items]
+                          : [...defaultHomeContent.faq.items];
+                        base[idx] = { ...base[idx], question: e.target.value };
+                        updateNestedCms('faq', 'items', base);
+                      }}
+                      className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-bold text-totc-navy"
+                    />
+
+                    <textarea
+                      rows={2}
+                      placeholder="პასუხი"
+                      value={item.answer || ''}
+                      onChange={(e) => {
+                        const base = Array.isArray(homeCmsForm.faq?.items) && homeCmsForm.faq.items.length > 0
+                          ? [...homeCmsForm.faq.items]
+                          : [...defaultHomeContent.faq.items];
+                        base[idx] = { ...base[idx], answer: e.target.value };
+                        updateNestedCms('faq', 'items', base);
+                      }}
+                      className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs text-totc-gray"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Bottom Global Save Action */}
+          <div className="pt-4 flex items-center justify-between border-t border-[#E2E8F0]">
+            <div className="text-xs text-totc-gray font-medium">
+              ცვლილებების შენახვის შემდეგ ახალი კონტენტი მყისიერად გააქტიურდება Landing Page-ზე.
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleResetHomeCms}
+                className="px-4 py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs transition-all flex items-center gap-1.5"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>საწყისზე დაბრუნება</span>
+              </button>
+
+              <button
+                type="submit"
+                disabled={savingHomeCms}
+                className="px-8 py-3 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-xs transition-all shadow-md flex items-center gap-2 disabled:opacity-50"
+              >
+                <Save className="w-4 h-4" />
+                <span>{savingHomeCms ? 'ინახება...' : 'მთავარი გვერდის შენახვა და გააქტიურება'}</span>
+              </button>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  );
+}
+
+
+export default AdminHomeCmsTab;

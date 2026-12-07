@@ -1,0 +1,653 @@
+using System.Text;
+using System.Text.Json;
+using Elearning.Application.DTOs;
+using Elearning.Domain.Entities;
+using Elearning.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace Elearning.Infrastructure.Services;
+
+public partial class AiAssistantService
+{
+    public async Task<StudentCourseProjectDto?> GetCourseProjectAsync(Guid userId, Guid courseId)
+    {
+        var project = await _context.StudentCourseProjects.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.UserId == userId && p.CourseId == courseId);
+
+        if (project == null) return null;
+        return new StudentCourseProjectDto
+        {
+            CourseId = project.CourseId,
+            ProjectTitle = project.ProjectTitle,
+            ProjectDescription = project.ProjectDescription,
+            UpdatedAt = project.UpdatedAt ?? project.CreatedAt
+        };
+    }
+
+    public async Task<List<SuggestedProjectIdeaDto>> SuggestCourseProjectsAsync(Guid userId, Guid courseId)
+    {
+        var course = await _context.Courses.AsNoTracking()
+            .Include(c => c.Sections)
+                .ThenInclude(s => s.Lessons)
+            .FirstOrDefaultAsync(c => c.Id == courseId);
+        if (course == null) throw new KeyNotFoundException("კურსი ვერ მოიძებნა.");
+
+        var (config, apiKey, _) = await EnsureUserCanCallAiAsync(userId, courseId);
+
+        var syllabus = string.Join("\n", course.Sections
+            .OrderBy(s => s.OrderIndex)
+            .Select(s => $"- {s.Title}: " + string.Join(", ", s.Lessons.OrderBy(l => l.OrderIndex).Select(l => l.Title))));
+
+        var prompt =
+            $"კურსი: {course.Title} ({course.Level})\n" +
+            $"აღწერა: {course.Description}\n" +
+            $"სილაბუსი:\n{syllabus}\n\n" +
+            "შემოთავაზე 4 განსხვავებული, თანამედროვე და სტუდენტისთვის საინტერესო პრაქტიკული პროექტის იდეა ქართულ ენაზე, რომელსაც სტუდენტი ნაბიჯ-ნაბიჯ ააწყობს ამ კურსის გავლისას.\n" +
+            "მნიშვნელოვანია: მოერიდე ბანალურ Todo/საყიდლების სიის აპებს! იყოს რეალური და მრავალფეროვანი პროექტები (მაგ. მუსიკალური, ელ-კომერციის, ტურიზმის, ფინტექის, მედიის ან სხვა კურსთან შესაბამისი სფეროებიდან).\n" +
+            "დააბრუნე მხოლოდ JSON მასივი ფორმატით: [{\"title\":\"...\",\"description\":\"...\",\"difficulty\":\"საშუალო\"}]";
+
+        var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
+        var (jsonText, pt, ct) = await CallGeminiAsync(apiKey, config.Model, DefaultSystemPrompt, contents, responseMimeType: "application/json", maxOutputTokens: 1500);
+        await LogUsageAsync(userId, courseId, null, "SuggestProjects", config.Model, pt, ct);
+
+        var ideas = ParseJsonPayload<List<SuggestedProjectIdeaDto>>(jsonText);
+        if (ideas == null || ideas.Count == 0)
+        {
+            throw new InvalidOperationException("AI-მ პროექტის იდეების დაგენერირება ვერ შეძლო.");
+        }
+
+        return ideas.Take(5).ToList();
+    }
+
+    public async Task<StudentCourseProjectDto> SaveCourseProjectAsync(Guid userId, Guid courseId, SaveStudentCourseProjectDto dto)
+    {
+        var title = dto.ProjectTitle?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("პროექტის დასახელება სავალდებულოა.");
+        if (title.Length > 200)
+            throw new ArgumentException("პროექტის დასახელება არ უნდა აღემატებოდეს 200 სიმბოლოს.");
+
+        var courseExists = await _context.Courses.AsNoTracking().AnyAsync(c => c.Id == courseId);
+        if (!courseExists) throw new KeyNotFoundException("კურსი ვერ მოიძებნა.");
+
+        await EnsureUserCanReadLessonAiAsync(userId, courseId);
+
+        var existing = await _context.StudentCourseProjects
+            .FirstOrDefaultAsync(p => p.UserId == userId && p.CourseId == courseId);
+
+        if (existing == null)
+        {
+            existing = new StudentCourseProject
+            {
+                UserId = userId,
+                CourseId = courseId,
+                ProjectTitle = title,
+                ProjectDescription = (dto.ProjectDescription ?? string.Empty).Trim(),
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow
+            };
+            _context.StudentCourseProjects.Add(existing);
+        }
+        else
+        {
+            existing.ProjectTitle = title;
+            existing.ProjectDescription = (dto.ProjectDescription ?? string.Empty).Trim();
+            existing.UpdatedAt = DateTime.UtcNow;
+        }
+
+        await _context.SaveChangesAsync();
+
+        return new StudentCourseProjectDto
+        {
+            CourseId = existing.CourseId,
+            ProjectTitle = existing.ProjectTitle,
+            ProjectDescription = existing.ProjectDescription,
+            UpdatedAt = existing.UpdatedAt ?? existing.CreatedAt
+        };
+    }
+
+    public async Task<StudentLessonTaskDto?> GetLessonTaskAsync(Guid userId, Guid lessonId)
+    {
+        var task = await _context.StudentLessonTasks.AsNoTracking()
+            .FirstOrDefaultAsync(t => t.UserId == userId && t.LessonId == lessonId);
+        return task == null ? null : MapTaskDto(task);
+    }
+
+    public async Task<StudentLessonTaskDto> GenerateLessonTaskAsync(Guid userId, Guid lessonId)
+    {
+        var lesson = await _context.Lessons.AsNoTracking()
+            .Include(l => l.Section)
+                .ThenInclude(s => s!.Course)
+            .FirstOrDefaultAsync(l => l.Id == lessonId);
+        if (lesson == null || lesson.Section == null)
+            throw new KeyNotFoundException("გაკვეთილი ვერ მოიძებნა.");
+
+        var courseId = lesson.Section.CourseId;
+        var (config, apiKey, _) = await EnsureUserCanCallAiAsync(userId, courseId);
+
+        // Ensure cached video analysis (with extracted transcript) exists
+        var analysis = await _context.LessonAiAnalyses.AsNoTracking().FirstOrDefaultAsync(a => a.LessonId == lessonId);
+        if (analysis == null || (string.IsNullOrWhiteSpace(analysis.TranscriptText) && !string.IsNullOrWhiteSpace(lesson.VideoUrl)))
+        {
+            await AnalyzeLessonVideoAsync(userId, lessonId, new AnalyzeLessonVideoRequestDto { ForceRefresh = analysis != null });
+            analysis = await _context.LessonAiAnalyses.AsNoTracking().FirstOrDefaultAsync(a => a.LessonId == lessonId);
+        }
+
+        var project = await _context.StudentCourseProjects.AsNoTracking()
+            .FirstOrDefaultAsync(p => p.UserId == userId && p.CourseId == courseId);
+
+        var projectTitle = project?.ProjectTitle ?? "პერსონალური სასწავლო პროექტი";
+        var projectDesc = project?.ProjectDescription ?? "პრაქტიკული აპლიკაცია ვიდეოს თემებზე დაყრდნობით";
+
+        var previousTasks = await _context.StudentLessonTasks
+            .AsNoTracking()
+            .Include(t => t.Lesson)
+                .ThenInclude(l => l!.Section)
+            .Where(t => t.UserId == userId
+                && t.LessonId != lessonId
+                && t.Lesson != null
+                && t.Lesson.Section != null
+                && t.Lesson.Section.CourseId == courseId)
+            .OrderBy(t => t.Lesson!.Section!.OrderIndex)
+            .ThenBy(t => t.Lesson!.OrderIndex)
+            .Select(t => new { LessonTitle = t.Lesson!.Title, t.TaskTitle, t.TaskInstructions, t.IsCompleted })
+            .ToListAsync();
+
+        var continuityBlock = previousTasks.Count > 0
+            ? "წინა გაკვეთილებზე ამავე პროექტზე უკვე გაცემული ეტაპები (ახალი დავალება უნდა იყოს ამავე პროექტის, საქაღალდისა და ფაილების ლოგიკური გაგრძელება და განვითარება, და არა თავიდან დაწყება):\n" +
+              string.Join("\n", previousTasks.Select((t, i) =>
+              {
+                  var snippet = string.IsNullOrWhiteSpace(t.TaskInstructions)
+                      ? string.Empty
+                      : " — " + t.TaskInstructions.Replace("\r", " ").Replace("\n", " ").Trim();
+                  if (snippet.Length > 220) snippet = snippet[..220] + "...";
+                  return $"{i + 1}. [{t.LessonTitle}] {t.TaskTitle} ({(t.IsCompleted ? "შესრულებულია" : "მიმდინარე")}){snippet}";
+              })) +
+              "\n\n"
+            : string.Empty;
+
+        var savedTranscript = await ReadTranscriptFromFileOrDbAsync(analysis);
+        var isVideoAnalyzed = analysis != null && string.Equals(analysis.SourceType, "GeminiVideoFile", StringComparison.OrdinalIgnoreCase);
+        var sourceDesc = isVideoAnalyzed
+            ? $"ვიდეოდან ამოღებული სრული ტრანსკრიპტი:\n{savedTranscript}\n\n" +
+              $"ვიდეოს შეჯამება: {analysis!.Summary}\n" +
+              $"ვიდეოში ნაჩვენები/გაჟღერებული თემები: {analysis.TopicsAndKeyPoints}\n" +
+              $"მთავარი კონცეფცია: {analysis.PracticeConcept}"
+            : $"კურსი: {lesson.Section.Course?.Title}\n" +
+              $"გაკვეთილი: {lesson.Title}\n" +
+              $"ტრანსკრიპტი/მასალა: {savedTranscript}\n" +
+              $"შეჯამება: {analysis?.Summary}\n" +
+              $"თემები: {analysis?.TopicsAndKeyPoints}\n" +
+              $"კონცეფცია: {analysis?.PracticeConcept}";
+
+        var prompt =
+            $"{sourceDesc}\n\n" +
+            $"სტუდენტის არჩეული პროექტი: {projectTitle}\n" +
+            $"პროექტის აღწერა: {projectDesc}\n\n" +
+            $"{continuityBlock}" +
+            "შექმენი კონკრეტული, შესრულებადი პრაქტიკული დავალება გამართულ ქართულ ენაზე შემდეგი მკაცრი წესებით:\n" +
+            "1. მკაცრი თემატური საზღვრები: გამოიყენე მხოლოდ და მხოლოდ ის თეგები, ფაილები, ინსტრუმენტები და ცნებები, რაც უშუალოდ ამ ვიდეოშია ახსნილი. არავითარ შემთხვევაში არ გადაახტე წინ (მაგ. თუ ვიდეო მხოლოდ საქაღალდის, index.html-ის, UTF-8-ის და <title>-ის შექმნაზეა, არ მოითხოვო CSS, JavaScript, <audio>, API ან ბექენდი).\n" +
+            "2. პროფესიონალური დასახელებები და პროექტზე მორგება: ნუ დააკოპირებ ბრმად ვიდეოში ნახსენებ სადემონსტრაციო სახელებს (მაგ. 'მულტიმედია პროექტი'). საქაღალდის სახელები, ფაილების სახელები და ტექნიკური იდენტიფიკატორები აუცილებლად დაწერე სუფთა ინგლისურად, kebab-case სტილით (მაგ: `music-streaming-platform`, `index.html`) — არასოდეს გამოიყენო ლათინური ასოებით დაწერილი ქართული სიტყვები („Georglish“, მაგ. `musikaluri-proeqti`). ადამიანისთვის ხილული ტექსტი (მაგ. `<title>` ტეგის შიგთავსი) მოარგე სტუდენტის პროექტს გამართულ ქართულად (მაგ. `მუსიკალური სტრიმინგ პლატფორმა`).\n" +
+            "3. პროექტის უწყვეტი განვითარება: თუ წინა გაკვეთილებზე უკვე იყო ეტაპები, გააგრძელე და განავითარე ზუსტად იგივე ინგლისური სახელის მქონე საქაღალდე და ფაილები ამ ვიდეოს ახალი ცოდნით.\n" +
+            "4. მკაფიო ინსტრუქცია და შემოწმების ფორმატი: დაწერე მოკლე, ლოგიკური, ორთოგრაფიულად გამართული ნაბიჯები (1, 2, 3...) ზუსტად იმ თანმიმდევრობით, როგორც დეველოპერი მუშაობს. ბოლოს სთხოვე სტუდენტს, ქვედა ტექსტურ ველში ჩასვას თავისი კოდი/HTML ან ფაილების სტრუქტურა შესამოწმებლად (არ მოითხოვო სქრინშოტის ატვირთვა).\n" +
+            "დააბრუნე JSON: {\"taskTitle\":\"...\",\"taskInstructions\":\"ნაბიჯ-ნაბიჯ ინსტრუქცია ქართულად (1, 2, 3... პუნქტებად + რა კოდი/ტექსტი ჩასვას შესამოწმებლად)\"}";
+
+        var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
+        var (jsonText, pt, ct) = await CallGeminiAsync(apiKey, config.Model, DefaultSystemPrompt, contents, responseMimeType: "application/json", maxOutputTokens: 1600);
+        await LogUsageAsync(userId, courseId, lessonId, "GenerateTask", config.Model, pt, ct);
+
+        var parsed = ParseJsonPayload<GeneratedTaskJsonPayload>(jsonText) ?? new GeneratedTaskJsonPayload
+        {
+            TaskTitle = $"დავალება: {lesson.Title} ({projectTitle})",
+            TaskInstructions = jsonText
+        };
+
+        var existing = await _context.StudentLessonTasks
+            .FirstOrDefaultAsync(t => t.UserId == userId && t.LessonId == lessonId);
+
+        if (existing == null)
+        {
+            existing = new StudentLessonTask
+            {
+                UserId = userId,
+                LessonId = lessonId,
+                ProjectTitleSnapshot = projectTitle,
+                TaskTitle = (parsed.TaskTitle ?? lesson.Title).Trim(),
+                TaskInstructions = (parsed.TaskInstructions ?? string.Empty).Trim(),
+                IsCompleted = false,
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.StudentLessonTasks.Add(existing);
+        }
+        else
+        {
+            existing.ProjectTitleSnapshot = projectTitle;
+            existing.TaskTitle = (parsed.TaskTitle ?? lesson.Title).Trim();
+            existing.TaskInstructions = (parsed.TaskInstructions ?? string.Empty).Trim();
+            existing.StudentSubmission = null;
+            existing.AiFeedback = null;
+            existing.IsCompleted = false;
+            existing.CompletedAt = null;
+            existing.UpdatedAt = DateTime.UtcNow;
+        }
+
+        await _context.SaveChangesAsync();
+        return MapTaskDto(existing);
+    }
+
+    public async Task<StudentLessonTaskDto> SubmitLessonTaskAsync(Guid userId, Guid lessonId, SubmitLessonTaskDto dto)
+    {
+        var submission = dto.Submission?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(submission))
+            throw new ArgumentException("გთხოვთ შეიყვანოთ თქვენი პასუხი ან კოდი.");
+        if (submission.Length > 8000)
+            throw new ArgumentException("ნამუშევარი არ უნდა აღემატებოდეს 8000 სიმბოლოს.");
+
+        var task = await _context.StudentLessonTasks
+            .FirstOrDefaultAsync(t => t.UserId == userId && t.LessonId == lessonId);
+        if (task == null)
+            throw new KeyNotFoundException("ჯერ დააგენერირეთ გაკვეთილის დავალება.");
+
+        var lesson = await _context.Lessons.AsNoTracking()
+            .Include(l => l.Section)
+            .FirstOrDefaultAsync(l => l.Id == lessonId);
+        var courseId = lesson?.Section?.CourseId;
+        var (config, apiKey, _) = await EnsureUserCanCallAiAsync(userId, courseId);
+        var contextBlock = await BuildCourseLessonContextAsync(courseId, lessonId, userId, includeStudentProject: true);
+
+        var prompt =
+            $"დავალება ({task.ProjectTitleSnapshot}): {task.TaskTitle}\n" +
+            $"ინსტრუქცია:\n{task.TaskInstructions}\n\n" +
+            $"სტუდენტის წარმოდგენილი ნამუშევარი:\n{submission}\n\n" +
+            "შეაფასე სტუდენტის ნამუშევარი მეგობრულად და კონსტრუქციულად ქართულ ენაზე: " +
+            "აღნიშნე რა გააკეთა სწორად, და თუ რამე აკლია ან გაუმჯობესება სჭირდება, მიეცი კონკრეტული რჩევა.\n" +
+            "დააბრუნე JSON: {\"passed\": true/false, \"feedback\": \"დეტალური უკუკავშირი ქართულად\"}";
+
+        var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
+        var (jsonText, pt, ct) = await CallGeminiAsync(apiKey, config.Model, BuildSystemInstruction(config.SystemPrompt, contextBlock), contents, responseMimeType: "application/json", maxOutputTokens: 1500);
+        await LogUsageAsync(userId, courseId, lessonId, "SubmitTask", config.Model, pt, ct);
+
+        var parsed = ParseJsonPayload<TaskReviewJsonPayload>(jsonText) ?? new TaskReviewJsonPayload
+        {
+            Passed = true,
+            Feedback = jsonText
+        };
+
+        task.StudentSubmission = submission;
+        task.AiFeedback = (parsed.Feedback ?? string.Empty).Trim();
+        task.IsCompleted = parsed.Passed;
+        task.CompletedAt = parsed.Passed ? DateTime.UtcNow : null;
+        task.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+        return MapTaskDto(task);
+    }
+
+    public async Task<GeneratedLessonQuizDto> GenerateLessonQuizAsync(Guid userId, Guid? lessonId, GenerateQuizRequestDto dto)
+    {
+        var count = Math.Clamp(dto.QuestionCount, 2, 30);
+        Guid? courseId = null;
+        string lessonTitle = dto.FallbackTitle?.Trim() ?? "გაკვეთილის ტესტი";
+        string contextSummary = dto.FallbackContentText?.Trim() ?? string.Empty;
+
+        if (lessonId.HasValue && lessonId.Value != Guid.Empty)
+        {
+            var lesson = await _context.Lessons.AsNoTracking()
+                .Include(l => l.Section)
+                    .ThenInclude(s => s!.Course)
+                .FirstOrDefaultAsync(l => l.Id == lessonId.Value);
+
+            if (lesson != null)
+            {
+                courseId = lesson.Section?.CourseId;
+                lessonTitle = lesson.Title;
+                var analysis = await _context.LessonAiAnalyses.AsNoTracking().FirstOrDefaultAsync(a => a.LessonId == lesson.Id);
+                if (analysis == null || (string.IsNullOrWhiteSpace(analysis.TranscriptText) && !string.IsNullOrWhiteSpace(lesson.VideoUrl)))
+                {
+                    await AnalyzeLessonVideoAsync(userId, lesson.Id, new AnalyzeLessonVideoRequestDto { ForceRefresh = analysis != null });
+                    analysis = await _context.LessonAiAnalyses.AsNoTracking().FirstOrDefaultAsync(a => a.LessonId == lesson.Id);
+                }
+
+                var savedTranscript = await ReadTranscriptFromFileOrDbAsync(analysis);
+                var isVideoAnalyzed = analysis != null && string.Equals(analysis.SourceType, "GeminiVideoFile", StringComparison.OrdinalIgnoreCase);
+                contextSummary = isVideoAnalyzed
+                    ? $"ვიდეოდან ამოღებული სრული ტრანსკრიპტი და ტექსტი:\n{savedTranscript}\n\n" +
+                      $"ვიდეოს შეჯამება:\n{analysis!.Summary}\n\n" +
+                      $"თემები და დეტალები:\n{analysis.TopicsAndKeyPoints}\n\n" +
+                      $"დროის ნიშნულები: {analysis.KeyTimestampsJson}"
+                    : $"კურსი: {lesson.Section?.Course?.Title}\n" +
+                      $"გაკვეთილი: {lesson.Title}\n" +
+                      $"ტრანსკრიპტი/ტექსტი:\n{savedTranscript}\n\n" +
+                      $"ვიდეოს ანალიზი: {analysis?.Summary}\n" +
+                      $"თემები და პუნქტები: {analysis?.TopicsAndKeyPoints}\n" +
+                      $"დამატებითი მასალა: {lesson.ContentText}";
+            }
+        }
+
+        var (config, apiKey, _) = await EnsureUserCanCallAiAsync(userId, courseId);
+
+        if (string.IsNullOrWhiteSpace(contextSummary))
+        {
+            contextSummary = $"გაკვეთილის თემა: {lessonTitle}. ვიდეო: {dto.FallbackVideoUrl}";
+        }
+
+        var prompt =
+            $"{contextSummary}\n\n" +
+            $"მნიშვნელოვანი წესი: შეადგინე ზუსტად {count} სატესტო კითხვა (Multiple Choice) ქართულ ენაზე **მხოლოდ და უშუალოდ ზემოთ მოცემული ვიდეოს რეალური შინაარსის მიხედვით**! არ მოიგონო პროგრამირების ან სხვა თემის კითხვები, თუ ვიდეოში სხვა რამ ხდება (მაგ. სიმღერა, საუბარი, ისტორია ან სხვა სიუჟეტი).\n" +
+            "თითოეულ კითხვას ჰქონდეს ზუსტად 4 სავარაუდო პასუხი (options), სწორი პასუხის ინდექსი (correctIndex: 0..3) და მოკლე ახსნა (explanation).\n" +
+            "დააბრუნე მხოლოდ JSON: {\"title\":\"...\",\"questions\":[{\"questionText\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0,\"explanation\":\"...\"}]}";
+
+        var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
+        var quizSystem = "შენ ხარ საგანმანათლებლო ტესტების გენერატორი. კითხვებს ადგენ მხოლოდ მოცემულ ვიდეოზე/ტექსტზე დაყრდნობით. უპასუხე ქართულ ენაზე.";
+        var (jsonText, pt, ct) = await CallGeminiAsync(apiKey, config.Model, quizSystem, contents, responseMimeType: "application/json", maxOutputTokens: 2400);
+        await LogUsageAsync(userId, courseId, lessonId, "GenerateQuiz", config.Model, pt, ct);
+
+        var parsed = ParseJsonPayload<GeneratedQuizJsonPayload>(jsonText);
+        if (parsed == null || parsed.Questions == null || parsed.Questions.Count == 0)
+            throw new InvalidOperationException("AI-მ ტესტის კითხვების გენერირება ვერ შეძლო.");
+
+        var normalizedQuestions = parsed.Questions
+            .Where(q => !string.IsNullOrWhiteSpace(q.QuestionText) && q.Options != null && q.Options.Count >= 2)
+            .Select(q => new GeneratedQuizQuestionDto
+            {
+                QuestionText = q.QuestionText.Trim(),
+                Options = q.Options.Take(4).Select(o => o.Trim()).ToList(),
+                CorrectIndex = Math.Clamp(q.CorrectIndex, 0, Math.Min(3, q.Options.Count - 1)),
+                Explanation = (q.Explanation ?? string.Empty).Trim()
+            })
+            .ToList();
+
+        return new GeneratedLessonQuizDto
+        {
+            LessonId = lessonId ?? Guid.Empty,
+            Title = string.IsNullOrWhiteSpace(parsed.Title) ? $"AI ტესტი: {lessonTitle}" : parsed.Title.Trim(),
+            Questions = normalizedQuestions
+        };
+    }
+
+    public async Task EnsureLessonQuizBankAsync(Guid lessonId, Guid userId)
+    {
+        var lesson = await _context.Lessons
+            .Include(l => l.Section)
+            .FirstOrDefaultAsync(l => l.Id == lessonId);
+
+        if (lesson == null || string.Equals(lesson.LessonType, "Quiz", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var hasQuizQuestions = await _context.Quizzes
+            .AsNoTracking()
+            .Where(q => q.LessonId == lessonId)
+            .SelectMany(q => q.Questions)
+            .AnyAsync();
+
+        if (hasQuizQuestions)
+            return;
+
+        var config = await LoadInternalConfigAsync();
+        var apiKey = ResolveApiKey(config);
+        if (!config.IsEnabled || string.IsNullOrWhiteSpace(apiKey))
+            return;
+
+        var analysis = await _context.LessonAiAnalyses
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.LessonId == lessonId);
+
+        if (analysis != null && !string.IsNullOrWhiteSpace(analysis.TranscriptText))
+        {
+            await EnsureAutoLessonQuizBankAsync(
+                lesson,
+                analysis.TranscriptText,
+                analysis.Summary,
+                analysis.TopicsAndKeyPoints,
+                apiKey,
+                config.Model,
+                userId);
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(lesson.VideoUrl))
+        {
+            await AnalyzeLessonVideoAsync(userId, lessonId, new AnalyzeLessonVideoRequestDto());
+        }
+    }
+
+    public async Task<List<CourseSearchResultDto>> SearchCourseContentAsync(Guid userId, Guid courseId, string query)
+    {
+        var trimmed = (query ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(trimmed))
+            return new List<CourseSearchResultDto>();
+
+        var hasAccess = await _courseAccessService.HasCourseAccessAsync(userId, courseId);
+        if (!hasAccess)
+            throw new UnauthorizedAccessException("ამ კურსზე წვდომა არ გაქვთ.");
+
+        var lessons = await _context.Lessons.AsNoTracking()
+            .Include(l => l.Section)
+            .Where(l => l.Section != null && l.Section.CourseId == courseId)
+            .OrderBy(l => l.Section!.OrderIndex)
+            .ThenBy(l => l.OrderIndex)
+            .Select(l => new
+            {
+                l.Id,
+                l.Title,
+                l.VideoUrl,
+                l.ContentText,
+                SectionTitle = l.Section != null ? l.Section.Title : string.Empty
+            })
+            .ToListAsync();
+
+        var lessonIds = lessons.Select(l => l.Id).ToList();
+        var analysesByLesson = await _context.LessonAiAnalyses.AsNoTracking()
+            .Where(a => lessonIds.Contains(a.LessonId))
+            .ToDictionaryAsync(a => a.LessonId);
+
+        var results = new List<CourseSearchResultDto>();
+        var timestampRegex = new System.Text.RegularExpressions.Regex(@"\[(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\]");
+
+        foreach (var lesson in lessons)
+        {
+            analysesByLesson.TryGetValue(lesson.Id, out var analysis);
+            var hasRealVideo = !string.IsNullOrWhiteSpace(lesson.VideoUrl);
+
+            if (analysis != null && hasRealVideo)
+            {
+                if (!string.IsNullOrWhiteSpace(analysis.KeyTimestampsJson))
+                {
+                    try
+                    {
+                        var moments = JsonSerializer.Deserialize<List<VideoKeyTimestampDto>>(analysis.KeyTimestampsJson, JsonOptions) ?? new();
+                        foreach (var m in moments)
+                        {
+                            if ((m.Title?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                                (m.Note?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                                (m.Timestamp?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false))
+                            {
+                                results.Add(new CourseSearchResultDto
+                                {
+                                    LessonId = lesson.Id,
+                                    LessonTitle = lesson.Title,
+                                    SectionTitle = lesson.SectionTitle,
+                                    MatchType = "moment",
+                                    Snippet = string.IsNullOrWhiteSpace(m.Note) ? (m.Title ?? string.Empty) : $"{m.Title} — {m.Note}",
+                                    TimestampLabel = m.Timestamp,
+                                    Seconds = m.Seconds
+                                });
+                            }
+                        }
+                    }
+                    catch { /* ignore malformed json */ }
+                }
+
+                var transcript = await ReadTranscriptFromFileOrDbAsync(analysis);
+                if (!string.IsNullOrWhiteSpace(transcript))
+                {
+                    var lines = transcript.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+                    var transcriptMatches = 0;
+                    foreach (var rawLine in lines)
+                    {
+                        var line = rawLine.Trim();
+                        if (!line.Contains(trimmed, StringComparison.OrdinalIgnoreCase)) continue;
+
+                        int? seconds = null;
+                        string? tsLabel = null;
+                        var match = timestampRegex.Match(line);
+                        if (match.Success)
+                        {
+                            var hrs = match.Groups[1].Success ? int.Parse(match.Groups[1].Value) : 0;
+                            var mins = int.Parse(match.Groups[2].Value);
+                            var secs = int.Parse(match.Groups[3].Value);
+                            seconds = (hrs * 3600) + (mins * 60) + secs;
+                            tsLabel = hrs > 0 ? $"{hrs:00}:{mins:00}:{secs:00}" : $"{mins:00}:{secs:00}";
+                        }
+
+                        var snippet = line.Length > 180 ? line[..180] + "..." : line;
+                        results.Add(new CourseSearchResultDto
+                        {
+                            LessonId = lesson.Id,
+                            LessonTitle = lesson.Title,
+                            SectionTitle = lesson.SectionTitle,
+                            MatchType = "transcript",
+                            Snippet = snippet,
+                            TimestampLabel = tsLabel,
+                            Seconds = seconds
+                        });
+                        transcriptMatches++;
+                        if (transcriptMatches >= 3) break;
+                    }
+                }
+
+                if ((analysis.Summary?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                    (analysis.TopicsAndKeyPoints?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false))
+                {
+                    var source = (analysis.Summary?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false)
+                        ? analysis.Summary!
+                        : analysis.TopicsAndKeyPoints!;
+                    results.Add(new CourseSearchResultDto
+                    {
+                        LessonId = lesson.Id,
+                        LessonTitle = lesson.Title,
+                        SectionTitle = lesson.SectionTitle,
+                        MatchType = "summary",
+                        Snippet = source.Length > 180 ? source[..180] + "..." : source
+                    });
+                }
+            }
+
+            if (lesson.Title.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ||
+                (!string.IsNullOrWhiteSpace(lesson.ContentText) && lesson.ContentText.Contains(trimmed, StringComparison.OrdinalIgnoreCase)))
+            {
+                var snippet = !string.IsNullOrWhiteSpace(lesson.ContentText) && lesson.ContentText.Contains(trimmed, StringComparison.OrdinalIgnoreCase)
+                    ? (lesson.ContentText.Length > 180 ? lesson.ContentText[..180] + "..." : lesson.ContentText)
+                    : lesson.Title;
+                results.Add(new CourseSearchResultDto
+                {
+                    LessonId = lesson.Id,
+                    LessonTitle = lesson.Title,
+                    SectionTitle = lesson.SectionTitle,
+                    MatchType = "lesson",
+                    Snippet = snippet
+                });
+            }
+        }
+
+        return results.Take(40).ToList();
+    }
+
+    private async Task EnsureAutoLessonQuizBankAsync(
+        Lesson lesson,
+        string transcriptText,
+        string? summary,
+        string? topics,
+        string apiKey,
+        string model,
+        Guid userId)
+    {
+        if (string.Equals(lesson.LessonType, "Quiz", StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var existingQuiz = await _context.Quizzes
+            .Include(q => q.Questions)
+            .FirstOrDefaultAsync(q => q.LessonId == lesson.Id);
+
+        if (existingQuiz != null && existingQuiz.Questions.Count > 0)
+            return;
+
+        var contextSummary =
+            $"გაკვეთილი: {lesson.Title}\n\n" +
+            $"ვიდეოდან ამოღებული სრული ტრანსკრიპტი:\n{transcriptText}\n\n" +
+            $"შეჯამება:\n{summary}\n\n" +
+            $"ძირითადი თემები:\n{topics}";
+
+        var prompt =
+            $"{contextSummary}\n\n" +
+            "მნიშვნელოვანი წესი: შეადგინე 25 უნიკალური საგამოცდო კითხვა (Multiple Choice) ქართულ ენაზე **მხოლოდ და უშუალოდ ზემოთ მოცემული ვიდეოს რეალური შინაარსისა და ტრანსკრიპტის მიხედვით**! " +
+            "არ მოიგონო პროგრამირების ან სხვა თემის კითხვები, თუ ვიდეოში სხვა რამ ხდება. კითხვები იყოს მრავალფეროვანი, რათა გამოცდაზე შემთხვევითად შერჩეული 15 კითხვა სრულად ამოწმებდეს გაკვეთილის ცოდნას.\n" +
+            "თითოეულ კითხვას ჰქონდეს ზუსტად 4 სავარაუდო პასუხი (options), სწორი პასუხის ინდექსი (correctIndex: 0..3) და მოკლე ახსნა (explanation).\n" +
+            "დააბრუნე მხოლოდ JSON: {\"title\":\"...\",\"questions\":[{\"questionText\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0,\"explanation\":\"...\"}]}";
+
+        var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
+        var quizSystem = "შენ ხარ საგანმანათლებლო საგამოცდო კითხვების ბანკის გენერატორი. კითხვებს ადგენ მხოლოდ მოცემულ ვიდეოზე/ტრანსკრიპტზე დაყრდნობით. უპასუხე ქართულ ენაზე.";
+
+        var (jsonText, pt, ct) = await CallGeminiAsync(
+            apiKey,
+            model,
+            quizSystem,
+            contents,
+            responseMimeType: "application/json",
+            maxOutputTokens: 4500);
+
+        await LogUsageAsync(userId, lesson.Section?.CourseId, lesson.Id, "AutoQuizBank", model, pt, ct);
+
+        var parsed = ParseJsonPayload<GeneratedQuizJsonPayload>(jsonText);
+        if (parsed?.Questions == null || parsed.Questions.Count == 0)
+            return;
+
+        var validQuestions = parsed.Questions
+            .Where(q => !string.IsNullOrWhiteSpace(q.QuestionText) && q.Options != null && q.Options.Count >= 2)
+            .ToList();
+
+        if (validQuestions.Count == 0)
+            return;
+
+        var quiz = existingQuiz;
+        if (quiz == null)
+        {
+            quiz = new Quiz
+            {
+                Id = Guid.NewGuid(),
+                LessonId = lesson.Id,
+                Title = string.IsNullOrWhiteSpace(parsed.Title) ? $"გამოცდა: {lesson.Title}" : parsed.Title.Trim(),
+                Description = "AI-ის მიერ ვიდეოს შინაარსიდან ავტომატურად გენერირებული საგამოცდო კითხვების ბანკი (თითო მცდელობაზე შემთხვევითი 15 კითხვა).",
+                PassingScorePercentage = 70,
+                CreatedAt = DateTime.UtcNow
+            };
+            _context.Quizzes.Add(quiz);
+        }
+
+        for (var i = 0; i < validQuestions.Count; i++)
+        {
+            var q = validQuestions[i];
+            var options = q.Options.Take(4).Select(o => o.Trim()).ToList();
+            var correctIdx = Math.Clamp(q.CorrectIndex, 0, Math.Max(0, options.Count - 1));
+
+            var question = new QuizQuestion
+            {
+                Id = Guid.NewGuid(),
+                QuizId = quiz.Id,
+                QuestionText = q.QuestionText.Trim(),
+                Explanation = string.IsNullOrWhiteSpace(q.Explanation) ? string.Empty : q.Explanation.Trim(),
+                OrderIndex = i + 1,
+                Options = options.Select((optText, optIdx) => new QuizOption
+                {
+                    Id = Guid.NewGuid(),
+                    OptionText = optText,
+                    IsCorrect = optIdx == correctIdx
+                }).ToList()
+            };
+            _context.QuizQuestions.Add(question);
+        }
+
+        await _context.SaveChangesAsync();
+    }
+}

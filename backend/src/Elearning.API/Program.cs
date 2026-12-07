@@ -1,17 +1,11 @@
-using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
-using Elearning.API.Health;
-using Elearning.Application.Interfaces;
+using Elearning.API.Extensions;
 using Elearning.Infrastructure.Data;
 using Elearning.Infrastructure.Security;
-using Elearning.Infrastructure.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
 var isMigrateOnly = args.Any(a => string.Equals(a, "--migrate-only", StringComparison.OrdinalIgnoreCase));
@@ -108,117 +102,11 @@ if (isMigrateOnly)
     return;
 }
 
-// 2. Register Application and Infrastructure Services
-builder.Services.AddMemoryCache();
-builder.Services.AddSingleton<IPlaybackSessionService, PlaybackSessionService>();
-builder.Services.AddScoped<IDeviceSecurityService, DeviceSecurityService>();
-builder.Services.AddHttpClient("BunnyClient", client =>
-{
-    client.Timeout = TimeSpan.FromMinutes(30);
-});
-builder.Services.AddHttpClient();
-builder.Services.AddScoped<ITokenService, TokenService>();
-builder.Services.AddScoped<IAuthService, AuthService>();
-builder.Services.AddScoped<ICourseService, CourseService>();
-builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
-builder.Services.AddScoped<IPaymentService, PaymentService>();
-builder.Services.AddScoped<IPaymentMethodService, PaymentMethodService>();
-builder.Services.AddScoped<IRefundService, RefundService>();
-builder.Services.AddScoped<IMediaService, LocalMediaService>();
-builder.Services.AddScoped<ICertificateService, CertificateService>();
-builder.Services.AddScoped<IQuizService, QuizService>();
-builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
-builder.Services.AddScoped<IAdminService, AdminService>();
-builder.Services.AddScoped<IPromoCodeService, PromoCodeService>();
-builder.Services.AddScoped<ISettingsService, SettingsService>();
-builder.Services.AddScoped<IVideoService, VideoService>();
-builder.Services.AddScoped<IInstructorCourseService, InstructorCourseService>();
-builder.Services.AddScoped<IEmailService, EmailService>();
-builder.Services.AddScoped<IWatchTimeService, WatchTimeService>();
-builder.Services.AddScoped<ICourseAccessService, CourseAccessService>();
-builder.Services.AddScoped<IOrganizationService, OrganizationService>();
-builder.Services.AddSingleton<ILessonRatingBroadcaster, LessonRatingBroadcaster>();
-builder.Services.AddScoped<ILessonRatingService, LessonRatingService>();
-builder.Services.AddScoped<INotificationService, NotificationService>();
-builder.Services.AddHttpClient<IAiAssistantService, AiAssistantService>(client =>
-{
-    client.Timeout = TimeSpan.FromSeconds(150);
-});
-builder.Services.AddHttpClient<IStudentLearningInsightsService, StudentLearningInsightsService>(client =>
-{
-    client.Timeout = TimeSpan.FromSeconds(45);
-});
+// 2. Register Application, Infrastructure, Health Checks & Bunny Stream Services
+builder.Services.AddElearningApplicationServices(builder.Configuration);
 
-// Health Checks & Observability
-builder.Services.AddHealthChecks()
-    .AddCheck("self", () => HealthCheckResult.Healthy("TOTC LMS API is alive."), tags: new[] { "live" })
-    .AddCheck<DatabaseHealthCheck>("database", tags: new[] { "ready" });
-// 2. Validate and Register Bunny Stream Service
-var bunnyApiKey = builder.Configuration["BunnyStream:ApiKey"];
-var bunnyLibId = builder.Configuration["BunnyStream:LibraryId"];
-if (string.IsNullOrWhiteSpace(bunnyApiKey) || string.IsNullOrWhiteSpace(bunnyLibId))
-{
-    throw new InvalidOperationException(
-        "FATAL SECURITY CONFIGURATION ERROR: 'BunnyStream:ApiKey' or 'BunnyStream:LibraryId' is missing or unconfigured. " +
-        "Configure them via environment variables (BunnyStream__ApiKey, BunnyStream__LibraryId), .NET user-secrets, or appsettings.Local.json.");
-}
-builder.Services.AddSingleton<IBunnyStreamService, BunnyStreamService>();
-
-// 3. Configure JWT Authentication
-var jwtSecret = builder.Configuration["Jwt:Secret"];
-if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.Length < 32)
-{
-    throw new InvalidOperationException(
-        "FATAL SECURITY CONFIGURATION ERROR: 'Jwt:Secret' is missing, empty, or insecure (must be at least 32 characters). " +
-        "Configure 'Jwt:Secret' via environment variables (Jwt__Secret), .NET user-secrets, or appsettings.Local.json.");
-}
-var key = Encoding.UTF8.GetBytes(jwtSecret);
-
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-})
-.AddJwtBearer(options =>
-{
-    options.RequireHttpsMetadata = false;
-    options.SaveToken = true;
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(key),
-        ValidateIssuer = true,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "TOTC-LMS",
-        ValidateAudience = true,
-        ValidAudience = builder.Configuration["Jwt:Audience"] ?? "TOTC-Students",
-        ValidateLifetime = true,
-        ClockSkew = TimeSpan.Zero
-    };
-    options.Events = new JwtBearerEvents
-    {
-        OnTokenValidated = async context =>
-        {
-            var dbContext = context.HttpContext.RequestServices.GetRequiredService<ElearningDbContext>();
-            var deviceSecurity = context.HttpContext.RequestServices.GetService<IDeviceSecurityService>();
-            var (deviceId, userAgent, ipAddress) = Elearning.API.Security.HttpRequestContextHelper.Extract(context.HttpContext);
-            var (isValid, failureReason) = await JwtTokenValidationHelper.ValidateTokenAsync(
-                context.Principal,
-                dbContext,
-                context.HttpContext.RequestAborted,
-                deviceSecurity,
-                deviceId,
-                userAgent,
-                ipAddress);
-
-            if (!isValid)
-            {
-                context.Fail(failureReason ?? "Token is invalid or has been revoked.");
-            }
-        }
-    };
-});
-
-builder.Services.AddAuthorization();
+// 3. Configure JWT Authentication & Authorization
+builder.Services.AddElearningJwtAuthentication(builder.Configuration);
 
 // 4. Configure CORS (localhost origins allowed only in Development)
 var allowedOrigins = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
