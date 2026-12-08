@@ -2366,6 +2366,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                         lessonId={activeLesson?.id}
                         lessonTitle={activeLesson?.title}
                         hasVideo={Boolean(activeLesson?.videoUrl)}
+                        canRefreshMaterials={currentUser?.role === 'Admin' || currentUser?.role === 'Instructor'}
                         currentVideoTime={currentVideoTime}
                         handleSeekToTime={handleSeekToTime}
                         formatSeconds={formatSeconds}

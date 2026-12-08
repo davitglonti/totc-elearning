@@ -21,6 +21,7 @@ export function LessonAiMentorTab({
   lessonId,
   lessonTitle,
   hasVideo = true,
+  canRefreshMaterials = false,
   currentVideoTime = 0,
   handleSeekToTime,
   formatSeconds,
@@ -698,6 +699,7 @@ export function LessonAiMentorTab({
               <LessonStudyMaterialsCard
                 lessonId={lessonId}
                 initialMaterials={analysis?.studyMaterials || null}
+                canRefresh={canRefreshMaterials}
               />
 
               {/* Collapsible Vertical Chapter Timeline for Key Timestamps */}

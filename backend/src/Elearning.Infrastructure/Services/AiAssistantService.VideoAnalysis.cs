@@ -25,7 +25,7 @@ public partial class AiAssistantService
         if (entity == null) return null;
 
         var result = MapAnalysisDto(entity);
-        result.StudyMaterials = await TryReadCachedStudyMaterialsAsync(lessonId, lesson.VideoUrl);
+        result.StudyMaterials = await TryReadCachedStudyMaterialsAsync(lessonId, lesson.VideoUrl, entity.StudyMaterialsJson);
         return result;
     }
 
@@ -71,7 +71,7 @@ public partial class AiAssistantService
                 }
             }
             var cachedResult = MapAnalysisDto(existing);
-            cachedResult.StudyMaterials = await TryReadCachedStudyMaterialsAsync(lessonId, effectiveVideoUrl);
+            cachedResult.StudyMaterials = await TryReadCachedStudyMaterialsAsync(lessonId, effectiveVideoUrl, existing.StudyMaterialsJson);
             return cachedResult;
         }
 
@@ -200,6 +200,7 @@ public partial class AiAssistantService
             existing.SourceType = sourceType;
             existing.AnalyzedVideoUrl = effectiveVideoUrl;
             existing.CheatSheetJson = null;
+            existing.StudyMaterialsJson = null;
             existing.AnalyzedAt = DateTime.UtcNow;
             existing.UpdatedAt = DateTime.UtcNow;
         }
@@ -232,7 +233,7 @@ public partial class AiAssistantService
         }
 
         var finalDto = MapAnalysisDto(existing);
-        finalDto.StudyMaterials = preGeneratedMaterials ?? await TryReadCachedStudyMaterialsAsync(lessonId, effectiveVideoUrl);
+        finalDto.StudyMaterials = preGeneratedMaterials ?? await TryReadCachedStudyMaterialsAsync(lessonId, effectiveVideoUrl, existing.StudyMaterialsJson);
         return finalDto;
     }
 
@@ -358,25 +359,34 @@ public partial class AiAssistantService
         var caller = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
         var allowRefresh = forceRefresh && caller != null && (caller.Role == UserRole.Admin || caller.Role == UserRole.Instructor);
 
+        var analysis = await _context.LessonAiAnalyses
+            .FirstOrDefaultAsync(a => a.LessonId == lessonId);
+
         if (!allowRefresh)
         {
-            var cached = await TryReadCachedStudyMaterialsAsync(lessonId, effectiveVideoUrl);
+            var cached = await TryReadCachedStudyMaterialsAsync(lessonId, effectiveVideoUrl, analysis?.StudyMaterialsJson);
             if (cached != null)
+            {
+                if (analysis != null && string.IsNullOrWhiteSpace(analysis.StudyMaterialsJson))
+                {
+                    analysis.StudyMaterialsJson = SerializeStudyMaterialsEnvelope(effectiveVideoUrl, cached);
+                    analysis.UpdatedAt = DateTime.UtcNow;
+                    await _context.SaveChangesAsync();
+                }
                 return cached;
+            }
         }
 
         var (config, apiKey, _) = await EnsureUserCanCallAiAsync(userId, courseId, enforceDailyLimit: false);
 
-        var analysis = await _context.LessonAiAnalyses.AsNoTracking()
-            .FirstOrDefaultAsync(a => a.LessonId == lessonId);
         if (analysis == null)
         {
             await AnalyzeLessonVideoAsync(userId, lessonId, new AnalyzeLessonVideoRequestDto { VideoUrl = videoUrlOverride });
-            analysis = await _context.LessonAiAnalyses.AsNoTracking()
+            analysis = await _context.LessonAiAnalyses
                 .FirstOrDefaultAsync(a => a.LessonId == lessonId);
         }
 
-        var savedTranscript = await ReadTranscriptFromFileOrDbAsync(analysis);
+        var savedTranscript = CondenseTranscriptForAnalysisPrompt(await ReadTranscriptFromFileOrDbAsync(analysis), 22000);
         var hasRealTranscript = !string.IsNullOrWhiteSpace(savedTranscript);
         var courseTitle = lesson.Section?.Course?.Title ?? string.Empty;
         var sourceText = hasRealTranscript
@@ -388,16 +398,18 @@ public partial class AiAssistantService
             "კრიტიკული წესები:\n" +
             "1) ზუსტად განსაზღვრე რა რეალურ სასწავლო თემაზეა ზემოთ მოცემული ვიდეოს ტრანსკრიპტი. არ გამოიგონო სხვა თემა!\n" +
             "2) თუ ვიდეო საერთოდ არ არის სასწავლო ლექცია (მაგ., მხოლოდ მუსიკა/სიმღერაა და სასწავლო თემა არ არსებობს), დააბრუნე: " +
-            "{\"domainType\":\"general\",\"title\":\"ამ ვიდეოში სასწავლო თემა არ იძებნება\",\"examples\":[{\"title\":\"ვიდეოს რეალური შინაარსი\",\"kind\":\"case\",\"summary\":\"მოკლედ აღწერე რა არის სინამდვილეში ვიდეოში და რომ სასწავლო თემა მასში არ განიხილება.\",\"codeSnippet\":null,\"codeLanguage\":null,\"badExample\":null,\"goodExample\":null,\"steps\":[]}],\"commonPitfalls\":[],\"keyTerms\":[]}\n" +
-            "3) თუ ვიდეოში რეალური სასწავლო თემაა — **თავად მოიფიქრე სრულიად ახალი, ორიგინალური და იდეალური პრაქტიკული მაგალითები ზუსტად იმავე თემაზე** (ნუ გადმოაკოპირებ სიტყვასიტყვით ვიდეოში უკვე ნაჩვენებ მაგალითს — შექმენი დამატებითი, პრაქტიკული და სტუდენტისთვის მაქსიმალურად გამოსადეგი ახალი მაგალითები იმავე კონცეფციის გასამყარებლად!):\n" +
+            "{\"domainType\":\"general\",\"title\":\"ამ ვიდეოში სასწავლო თემა არ იძებნება\",\"examples\":[{\"title\":\"ვიდეოს რეალური შინაარსი\",\"kind\":\"case\",\"summary\":\"მოკლედ აღწერე რა არის სინამდვილეში ვიდეოში და რომ სასწავლო თემა მასში არ განიხილება.\",\"codeSnippet\":null,\"codeLanguage\":null,\"badExample\":null,\"goodExample\":null,\"steps\":[],\"answerOrResult\":null,\"explanation\":null}],\"commonPitfalls\":[],\"keyTerms\":[]}\n" +
+            "3) თუ ვიდეოში რეალური სასწავლო თემაა — **თავად მოიფიქრე 5 ან 6 სრულიად ახალი, ორიგინალური და მრავალფეროვანი პრაქტიკული მაგალითი ზუსტად იმავე თემაზე** (მარტივი საბაზისო მაგალითებიდან დაწყებული რეალური პრაქტიკული და საყურადღებო/საფრთხილო ქეისებით დამთავრებული! ნუ გადმოაკოპირებ ვიდეოში ნაჩვენებ მაგალითებს — მოიფიქრე ახლები იმავე თემის გასამყარებლად!):\n" +
             "- domainType: აირჩიე ერთი — \"programming\" (თუ კოდირება/IT-ია), \"design\" (თუ UI/UX ან გრაფიკული დიზაინია), \"business\" (თუ მარკეტინგი/ბიზნესი/მენეჯმენტია), ან \"general\" (სხვა სფერო).\n" +
             "- title: მოკლე, მკაფიო სათაური ქართულად ვიდეოს რეალური თემის მიხედვით.\n" +
-            "- examples: 2 ან 3 შენ მიერ მოფიქრებული, სრულიად ახალი და კონკრეტული პრაქტიკული მაგალითი იმავე თემაზე:\n" +
-            "  * თუ domainType == \"programming\": გამოიყენე kind=\"code\", შეავსე codeSnippet (სუფთა, მუშა, რეალურ ცხოვრებაში გამოსაყენებელი კოდი), codeLanguage (მაგ: html, css, js, csharp, python) და მოკლე summary.\n" +
-            "  * თუ domainType == \"design\" ან \"business\" ან \"general\": არ დაწერო კოდი! გამოიყენე kind=\"comparison\" (შეავსე badExample = არასწორი ვარიანტი და goodExample = სწორი ვარიანტი) ან kind=\"case\" / \"template\" (შეავსე summary და steps: 3-4 კონკრეტული პრაქტიკული ნაბიჯი/პარამეტრი).\n" +
+            "- examples: **ზუსტად 5 ან 6** შენ მიერ მოფიქრებული, პრაქტიკული მაგალითი, და თითოეულს აუცილებლად ჰქონდეს თავისი პასუხი და ახსნა:\n" +
+            "  * თუ domainType == \"programming\": გამოიყენე kind=\"code\", შეავსე codeSnippet (სუფთა, მუშა კოდი), codeLanguage (მაგ: html, css, js, csharp, python) და მოკლე summary.\n" +
+            "  * თუ domainType == \"design\" ან \"business\" ან \"general\": არ დაწერო კოდი! გამოიყენე kind=\"comparison\" (badExample და goodExample) ან kind=\"case\" / \"template\" (summary და steps: 3-4 კონკრეტული ნაბიჯი/პარამეტრი).\n" +
+            "  * answerOrResult (აუცილებელი ყველა 5-6 მაგალითისთვის!): რა არის კოდის ზუსტი შედეგი / კონსოლის პასუხი ან პრაქტიკული ქეისის საბოლოო პასუხი/გადაწყვეტა (მაგ: \"შედეგი: true — ორივე მნიშვნელობა და ტიპი ემთხვევა\" ან კონკრეტული ეფექტი).\n" +
+            "  * explanation (აუცილებელი ყველა 5-6 მაგალითისთვის!): 2-3 გამართული ქართული წინადადებით დეტალური, გასაგები ახსნა — რატომ ვიღებთ ზუსტად ამ შედეგს და რას უნდა მივაქციოთ ყურადღება.\n" +
             "- commonPitfalls: 2 ან 3 რეალური შეცდომა, რასაც დამწყებები ზუსტად ამ თემაზე უშვებენ ({ \"mistake\": \"...\", \"fix\": \"როგორ ავირიდოთ თავიდან\" }).\n" +
             "- keyTerms: 3-დან 5-მდე მნიშვნელოვანი ტერმინი ამ თემის გასაღრმავებლად ({ \"term\": \"ტერმინი\", \"explanation\": \"მოკლე ახსნა ქართულად\", \"searchHint\": \"საძიებო ფრაზა ოფიციალურ დოკუმენტაციაში, ლინკის გარეშე\" }). არასოდეს მოიგონო URL ლინკები!\n" +
-            "დააბრუნე მხოლოდ JSON: {\"domainType\":\"...\",\"title\":\"...\",\"examples\":[{\"title\":\"...\",\"kind\":\"code|case|template|comparison\",\"summary\":\"...\",\"codeSnippet\":null,\"codeLanguage\":null,\"badExample\":null,\"goodExample\":null,\"steps\":[]}],\"commonPitfalls\":[{\"mistake\":\"...\",\"fix\":\"...\"}],\"keyTerms\":[{\"term\":\"...\",\"explanation\":\"...\",\"searchHint\":\"...\"}]}";
+            "დააბრუნე მხოლოდ JSON: {\"domainType\":\"...\",\"title\":\"...\",\"examples\":[{\"title\":\"...\",\"kind\":\"code|case|template|comparison\",\"summary\":\"...\",\"codeSnippet\":null,\"codeLanguage\":null,\"badExample\":null,\"goodExample\":null,\"steps\":[],\"answerOrResult\":\"...\",\"explanation\":\"...\"}],\"commonPitfalls\":[{\"mistake\":\"...\",\"fix\":\"...\"}],\"keyTerms\":[{\"term\":\"...\",\"explanation\":\"...\",\"searchHint\":\"...\"}]}";
 
         var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
         var (jsonText, pt, ct) = await CallGeminiAsync(
@@ -406,7 +418,7 @@ public partial class AiAssistantService
             DefaultSystemPrompt,
             contents,
             responseMimeType: "application/json",
-            maxOutputTokens: 2000);
+            maxOutputTokens: 4200);
         await LogUsageAsync(userId, courseId, lessonId, "StudyMaterials", config.Model, pt, ct);
 
         var parsed = ParseJsonPayload<LessonStudyMaterialsDto>(jsonText) ?? new LessonStudyMaterialsDto
@@ -422,7 +434,7 @@ public partial class AiAssistantService
             Title = string.IsNullOrWhiteSpace(parsed.Title) ? $"{lesson.Title} — პრაქტიკული მაგალითები" : parsed.Title.Trim(),
             Examples = (parsed.Examples ?? new())
                 .Where(e => !string.IsNullOrWhiteSpace(e.Title) || !string.IsNullOrWhiteSpace(e.Summary))
-                .Take(4)
+                .Take(6)
                 .Select(e => new StudyExampleItemDto
                 {
                     Title = (e.Title ?? string.Empty).Trim(),
@@ -432,7 +444,9 @@ public partial class AiAssistantService
                     CodeLanguage = string.IsNullOrWhiteSpace(e.CodeLanguage) ? null : e.CodeLanguage.Trim(),
                     BadExample = string.IsNullOrWhiteSpace(e.BadExample) ? null : e.BadExample.Trim(),
                     GoodExample = string.IsNullOrWhiteSpace(e.GoodExample) ? null : e.GoodExample.Trim(),
-                    Steps = (e.Steps ?? new()).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).Take(6).ToList()
+                    Steps = (e.Steps ?? new()).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).Take(6).ToList(),
+                    AnswerOrResult = string.IsNullOrWhiteSpace(e.AnswerOrResult) ? null : e.AnswerOrResult.Trim(),
+                    Explanation = string.IsNullOrWhiteSpace(e.Explanation) ? null : e.Explanation.Trim()
                 })
                 .ToList(),
             CommonPitfalls = (parsed.CommonPitfalls ?? new())
@@ -456,6 +470,14 @@ public partial class AiAssistantService
                 .ToList(),
             IsCached = false
         };
+
+        var serializedEnvelope = SerializeStudyMaterialsEnvelope(effectiveVideoUrl, normalized);
+        if (analysis != null)
+        {
+            analysis.StudyMaterialsJson = serializedEnvelope;
+            analysis.UpdatedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+        }
 
         await SaveCachedStudyMaterialsAsync(lessonId, effectiveVideoUrl, normalized);
         return normalized;

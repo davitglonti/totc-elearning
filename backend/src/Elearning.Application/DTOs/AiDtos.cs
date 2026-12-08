@@ -126,6 +126,8 @@ public class StudyExampleItemDto
     public string? BadExample { get; set; }
     public string? GoodExample { get; set; }
     public List<string> Steps { get; set; } = new();
+    public string? AnswerOrResult { get; set; }
+    public string? Explanation { get; set; }
 }
 
 public class StudyPitfallItemDto

@@ -805,6 +805,8 @@ public partial class AiAssistantService
         public LessonStudyMaterialsDto Data { get; set; } = new();
     }
 
+    private const string StudyMaterialsCachePrefix = "v4:";
+
     private static string GetStudyMaterialsCacheFilePath(Guid lessonId)
     {
         var dir = Path.Combine(Directory.GetCurrentDirectory(), "protected_uploads", "transcripts");
@@ -812,15 +814,13 @@ public partial class AiAssistantService
         return Path.Combine(dir, $"materials_{lessonId:N}.json");
     }
 
-    private static async Task<LessonStudyMaterialsDto?> TryReadCachedStudyMaterialsAsync(Guid lessonId, string? videoUrl)
+    private static LessonStudyMaterialsDto? TryDeserializeStudyMaterialsEnvelope(Guid lessonId, string? videoUrl, string? json)
     {
-        var path = GetStudyMaterialsCacheFilePath(lessonId);
-        if (!File.Exists(path)) return null;
+        if (string.IsNullOrWhiteSpace(json)) return null;
 
-        var expectedKey = $"v3:{ComputeShortVideoKey(videoUrl)}";
+        var expectedKey = $"{StudyMaterialsCachePrefix}{ComputeShortVideoKey(videoUrl)}";
         try
         {
-            var json = await File.ReadAllTextAsync(path, Encoding.UTF8);
             var env = JsonSerializer.Deserialize<CachedStudyMaterialsEnvelope>(json, JsonOptions);
             if (env?.Data != null && string.Equals(env.VideoKey, expectedKey, StringComparison.Ordinal))
             {
@@ -833,17 +833,39 @@ public partial class AiAssistantService
         return null;
     }
 
+    private static string SerializeStudyMaterialsEnvelope(string? videoUrl, LessonStudyMaterialsDto data)
+    {
+        var env = new CachedStudyMaterialsEnvelope
+        {
+            VideoKey = $"{StudyMaterialsCachePrefix}{ComputeShortVideoKey(videoUrl)}",
+            Data = data
+        };
+        return JsonSerializer.Serialize(env, JsonOptions);
+    }
+
+    private static async Task<LessonStudyMaterialsDto?> TryReadCachedStudyMaterialsAsync(Guid lessonId, string? videoUrl, string? dbJson = null)
+    {
+        var fromDb = TryDeserializeStudyMaterialsEnvelope(lessonId, videoUrl, dbJson);
+        if (fromDb != null) return fromDb;
+
+        var path = GetStudyMaterialsCacheFilePath(lessonId);
+        if (!File.Exists(path)) return null;
+
+        try
+        {
+            var json = await File.ReadAllTextAsync(path, Encoding.UTF8);
+            return TryDeserializeStudyMaterialsEnvelope(lessonId, videoUrl, json);
+        }
+        catch { }
+        return null;
+    }
+
     private static async Task SaveCachedStudyMaterialsAsync(Guid lessonId, string? videoUrl, LessonStudyMaterialsDto data)
     {
         try
         {
             var path = GetStudyMaterialsCacheFilePath(lessonId);
-            var env = new CachedStudyMaterialsEnvelope
-            {
-                VideoKey = $"v3:{ComputeShortVideoKey(videoUrl)}",
-                Data = data
-            };
-            var json = JsonSerializer.Serialize(env, JsonOptions);
+            var json = SerializeStudyMaterialsEnvelope(videoUrl, data);
             await File.WriteAllTextAsync(path, json, Encoding.UTF8);
         }
         catch { }

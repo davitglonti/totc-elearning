@@ -20,5 +20,6 @@ public class LessonAiAnalysis : BaseEntity
     public string SourceType { get; set; } = "LessonContext"; // "GeminiVideoFile" | "LessonContext" | "ManualTranscript"
     public string? AnalyzedVideoUrl { get; set; }
     public string? CheatSheetJson { get; set; }
+    public string? StudyMaterialsJson { get; set; }
     public DateTime AnalyzedAt { get; set; } = DateTime.UtcNow;
 }
