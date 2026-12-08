@@ -27,11 +27,11 @@ public class AiMediaPipelineTests
         [45:00] შეჯამება
         """;
 
-        var window = AiAssistantService.ExtractTranscriptWindow(transcript, targetSeconds: 24 * 60 + 15, radiusSeconds: 90, durationMinutes: 60);
+        var window = AiAssistantService.ExtractTranscriptWindow(transcript, targetSeconds: 24 * 60 + 15, durationMinutes: 60);
 
         Assert.Contains("[23:30]", window);
         Assert.Contains("[24:15]", window);
-        Assert.Contains("[25:10]", window);
+        Assert.DoesNotContain("[25:10]", window);
         Assert.DoesNotContain("[00:10]", window);
         Assert.DoesNotContain("[45:00]", window);
     }

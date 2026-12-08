@@ -493,9 +493,14 @@ public partial class AiAssistantService
             analysis = await _context.LessonAiAnalyses.AsNoTracking().FirstOrDefaultAsync(a => a.LessonId == lessonId);
         }
 
-        // 3. Extract ONLY the +-90s transcript window around the clicked moment (~20x fewer tokens on 1h lectures)
+        // 3. Extract ONLY the previous 90s (+15s buffer) transcript window around the clicked moment
         var fullTranscript = await ReadFullTranscriptForWindowAsync(analysis);
-        var windowTranscript = ExtractTranscriptWindow(fullTranscript, safeSeconds, TimestampWindowRadiusSeconds, lesson.DurationMinutes);
+        var windowTranscript = ExtractTranscriptWindow(
+            fullTranscript,
+            safeSeconds,
+            TimestampLookbackSeconds,
+            lesson.DurationMinutes,
+            TimestampLookaheadSeconds);
 
         // 4. Capture 1 single JPEG frame at the exact second (~258 tokens) so AI also sees on-screen code/slides
         var frameBase64 = await TryCaptureVideoFrameBase64Async(lesson.VideoUrl, safeSeconds);
@@ -512,7 +517,7 @@ public partial class AiAssistantService
             focusedContext.AppendLine($"მოკლე შეჯამება: {analysis.Summary}");
         if (!string.IsNullOrWhiteSpace(windowTranscript))
         {
-            focusedContext.AppendLine($"\nვიდეოს ტრანსკრიპტის მონაკვეთი ({formattedTime}-ის გარშემო ±90 წამი):");
+            focusedContext.AppendLine($"\nვიდეოს წინა 90 წამის ტრანსკრიპტი ({formattedTime}-მდე):");
             focusedContext.AppendLine(windowTranscript);
         }
         else if (!string.IsNullOrWhiteSpace(lesson.ContentText))
@@ -520,15 +525,21 @@ public partial class AiAssistantService
             focusedContext.AppendLine($"\nგაკვეთილის მასალა: {lesson.ContentText}");
         }
 
+        var styleRules =
+            "მკაცრი სტილის წესები:\n" +
+            "- არ დაიწყო მისალმებით (არ დაწერო „გამარჯობა“, „მოგესალმები“ და მსგავსი).\n" +
+            "- არ მიმართო სტუდენტს მეორე პირში თითქოს მან გააკეთა ეს მოქმედება (არ დაწერო „შენ გახსენი“, „შენი საქაღალდე“).\n" +
+            "- დაწერე უშუალოდ მესამე პირში, როგორც ლექციის მიმდინარეობის ზუსტი ახსნა (მაგ: „ამ მომენტში ლექტორი...“, „ვიდეოს ამ მონაკვეთში ნაჩვენებია...“).\n" +
+            "- არ ახსენო სტუდენტის ინდივიდუალური პროექტი ან დავალება.\n" +
+            "- დაწერე მოკლე, 2-4 წინადადებიანი ზუსტი, საქმიანი განმარტება ქართულ ენაზე.";
+
         var prompt = !string.IsNullOrWhiteSpace(frameBase64)
-            ? $"სტუდენტი უყურებს ვიდეოს დროის ნიშნულზე {formattedTime}. მიმაგრებულია ამ წამის ეკრანის კადრი და ±90 წამის ტრანსკრიპტი. " +
-              "ახსენი ზუსტად ის ნაბიჯი, კოდი, სლაიდი ან კონცეფცია, რაც ეკრანზე ჩანს და ამ მონაკვეთში იხსნება. " +
-              "არავითარ შემთხვევაში არ ახსენო და არ დაუკავშირო სტუდენტის ინდივიდუალური პროექტი ან დავალება. " +
-              "დაუწერე მოკლე, 2-4 წინადადებიანი ზუსტი განმარტება ქართულ ენაზე."
-            : $"სტუდენტი უყურებს ვიდეოს დროის ნიშნულზე {formattedTime}. " +
-              "ახსენი მხოლოდ და უშუალოდ ის ნაბიჯი, კოდი ან კონცეფცია, რაც ვიდეოს ამ მონაკვეთში ხდება და იხსნება (დაეყრდენი მხოლოდ მოცემულ ±90 წამის ტრანსკრიპტს). " +
-              "არავითარ შემთხვევაში არ ახსენო და არ დაუკავშირო სტუდენტის ინდივიდუალური პროექტი ან დავალება. " +
-              "დაუწერე მოკლე, 2-4 წინადადებიანი ზუსტი განმარტება ქართულ ენაზე.";
+            ? $"ლექციის დროის ნიშნულია {formattedTime}. მიმაგრებულია ამ წამის ეკრანის კადრი და წინა 90 წამის ტრანსკრიპტი.\n" +
+              "ახსენი ზუსტად ის ნაბიჯი, კოდი, ფაილი ან კონცეფცია, რასაც ლექტორი ამ მომენტში ეკრანზე აკეთებს და ხსნის.\n" +
+              styleRules
+            : $"ლექციის დროის ნიშნულია {formattedTime}. მოცემულია წინა 90 წამის ტრანსკრიპტი.\n" +
+              "ახსენი ზუსტად ის ნაბიჯი, კოდი ან კონცეფცია, რასაც ლექტორი ვიდეოს ამ მონაკვეთში ხსნის.\n" +
+              styleRules;
 
         var parts = new List<object>();
         if (!string.IsNullOrWhiteSpace(frameBase64))

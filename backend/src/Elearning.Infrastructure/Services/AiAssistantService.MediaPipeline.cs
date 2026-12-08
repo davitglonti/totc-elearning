@@ -14,7 +14,8 @@ namespace Elearning.Infrastructure.Services;
 public partial class AiAssistantService
 {
     private const int AudioChunkDurationSeconds = 900; // 15-minute chunks for long lectures
-    private const int TimestampWindowRadiusSeconds = 90; // +-90s transcript window
+    private const int TimestampLookbackSeconds = 90; // Previous 90s of lecture transcript
+    private const int TimestampLookaheadSeconds = 15; // Small +15s buffer so we don't spoil future steps
     private const int TimestampCacheBucketSeconds = 30; // 30s cache bucket per moment
     private static readonly ConcurrentDictionary<Guid, SemaphoreSlim> TimestampCacheLocks = new();
     private static readonly Regex TimestampLineRegex = new(
@@ -567,16 +568,21 @@ public partial class AiAssistantService
     }
 
     /// <summary>
-    /// Extracts only the +-radiusSeconds window around targetSeconds from a timestamped transcript,
-    /// cutting input tokens by ~20x on 1-hour lectures while focusing AI on the exact moment.
+    /// Extracts the transcript window [targetSeconds - lookbackSeconds, targetSeconds + lookaheadSeconds]
+    /// (default: previous 90s + 15s around the current moment) so AI has full prior context without spoiling later steps.
     /// </summary>
-    public static string ExtractTranscriptWindow(string fullTranscript, int targetSeconds, int radiusSeconds = TimestampWindowRadiusSeconds, int durationMinutes = 0)
+    public static string ExtractTranscriptWindow(
+        string fullTranscript,
+        int targetSeconds,
+        int lookbackSeconds = TimestampLookbackSeconds,
+        int durationMinutes = 0,
+        int lookaheadSeconds = TimestampLookaheadSeconds)
     {
         if (string.IsNullOrWhiteSpace(fullTranscript))
             return string.Empty;
 
-        var minSec = Math.Max(0, targetSeconds - radiusSeconds);
-        var maxSec = targetSeconds + radiusSeconds;
+        var minSec = Math.Max(0, targetSeconds - lookbackSeconds);
+        var maxSec = targetSeconds + lookaheadSeconds;
 
         var lines = fullTranscript.Replace("\r\n", "\n").Split('\n');
         var windowLines = new List<string>();
@@ -710,7 +716,7 @@ public partial class AiAssistantService
         if (!File.Exists(path)) return null;
 
         var bucket = Math.Max(0, seconds) / TimestampCacheBucketSeconds;
-        var cacheKey = $"{ComputeShortVideoKey(videoUrl)}:{bucket}";
+        var cacheKey = $"v2:{ComputeShortVideoKey(videoUrl)}:{bucket}";
 
         var sem = TimestampCacheLocks.GetOrAdd(lessonId, _ => new SemaphoreSlim(1, 1));
         await sem.WaitAsync();
@@ -734,7 +740,7 @@ public partial class AiAssistantService
         if (string.IsNullOrWhiteSpace(reply)) return;
         var path = GetTimestampCacheFilePath(lessonId);
         var bucket = Math.Max(0, seconds) / TimestampCacheBucketSeconds;
-        var cacheKey = $"{ComputeShortVideoKey(videoUrl)}:{bucket}";
+        var cacheKey = $"v2:{ComputeShortVideoKey(videoUrl)}:{bucket}";
 
         var sem = TimestampCacheLocks.GetOrAdd(lessonId, _ => new SemaphoreSlim(1, 1));
         await sem.WaitAsync();
