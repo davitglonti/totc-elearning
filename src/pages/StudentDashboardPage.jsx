@@ -7,7 +7,7 @@ import {
   Bot, Gift, Flame, Video, Heart
 } from 'lucide-react';
 import { api, getCertificateDownloadUrl, resolveBackendUrl, resolveAuthorizedMediaUrl } from '../services/api';
-import StudentAchievementsSection from '../components/student/StudentAchievementsSection';
+import StudentAchievementsSection, { EarnedBadgesShowcaseBar } from '../components/student/StudentAchievementsSection';
 import { getWishlistCourses, toggleWishlistCourse, subscribeWishlistChanges } from '../utils/wishlist';
 
 function formatWatchedTime(seconds) {
@@ -302,6 +302,15 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenAchievementsPage = (badgeKey) => {
+    try {
+      if (badgeKey) sessionStorage.setItem('totc_focus_badge_key', badgeKey);
+      else sessionStorage.removeItem('totc_focus_badge_key');
+    } catch {}
+    setActivePage('achievements');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="min-h-screen bg-[#FAF8FF] pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-10">
       <div className="max-w-[1440px] mx-auto">
@@ -437,6 +446,13 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </div>
           </div>
         </div>
+
+        {/* Earned Badges Trophy Showcase across all completed levels */}
+        <EarnedBadgesShowcaseBar
+          watchStats={watchStats}
+          totalCompletedLessons={totalCompletedLessons}
+          onOpenAchievementsPage={handleOpenAchievementsPage}
+        />
 
         {/* Featured "Continue Learning" Banner with Video Resume Spot & Other Watched Courses */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -1692,14 +1708,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               watchStats={watchStats}
               totalCompletedLessons={totalCompletedLessons}
               certificatesCount={certificates.length || completedCount}
-              onOpenAchievementsPage={(badgeKey) => {
-                try {
-                  if (badgeKey) sessionStorage.setItem('totc_focus_badge_key', badgeKey);
-                  else sessionStorage.removeItem('totc_focus_badge_key');
-                } catch {}
-                setActivePage('achievements');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onOpenAchievementsPage={handleOpenAchievementsPage}
             />
 
             {/* Live Q&A Card */}
