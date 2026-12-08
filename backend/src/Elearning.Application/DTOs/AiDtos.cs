@@ -111,6 +111,7 @@ public class LessonAiAnalysisDto
     public string PracticeConcept { get; set; } = string.Empty;
     public List<VideoKeyTimestampDto> KeyTimestamps { get; set; } = new();
     public LessonCheatSheetDto? CheatSheet { get; set; }
+    public LessonStudyMaterialsDto? StudyMaterials { get; set; }
     public string SourceType { get; set; } = "LessonContext";
     public DateTime AnalyzedAt { get; set; }
 }

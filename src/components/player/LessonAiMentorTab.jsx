@@ -695,7 +695,10 @@ export function LessonAiMentorTab({
               </div>
 
               {/* Cached Adaptive Study Materials & Practical Examples */}
-              <LessonStudyMaterialsCard lessonId={lessonId} />
+              <LessonStudyMaterialsCard
+                lessonId={lessonId}
+                initialMaterials={analysis?.studyMaterials || null}
+              />
 
               {/* Collapsible Vertical Chapter Timeline for Key Timestamps */}
               {Array.isArray(analysis.keyTimestamps) && analysis.keyTimestamps.length > 0 && (

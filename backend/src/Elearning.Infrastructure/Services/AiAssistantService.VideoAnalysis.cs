@@ -22,7 +22,11 @@ public partial class AiAssistantService
 
         var entity = await _context.LessonAiAnalyses.AsNoTracking()
             .FirstOrDefaultAsync(a => a.LessonId == lessonId);
-        return entity == null ? null : MapAnalysisDto(entity);
+        if (entity == null) return null;
+
+        var result = MapAnalysisDto(entity);
+        result.StudyMaterials = await TryReadCachedStudyMaterialsAsync(lessonId, lesson.VideoUrl);
+        return result;
     }
 
     public async Task<LessonAiAnalysisDto> AnalyzeLessonVideoAsync(Guid userId, Guid lessonId, AnalyzeLessonVideoRequestDto dto)
@@ -62,7 +66,9 @@ public partial class AiAssistantService
                     _logger.LogWarning(ex, "Auto quiz bank check failed for cached lesson {LessonId}", lessonId);
                 }
             }
-            return MapAnalysisDto(existing);
+            var cachedResult = MapAnalysisDto(existing);
+            cachedResult.StudyMaterials = await TryReadCachedStudyMaterialsAsync(lessonId, lesson.VideoUrl);
+            return cachedResult;
         }
 
         string? uploadedFileUri = null;
@@ -231,6 +237,7 @@ public partial class AiAssistantService
         InvalidateTimestampNoteCache(lessonId);
         await LogUsageAsync(userId, courseId, lessonId, "AnalyzeVideo", config.Model, promptTokens, completionTokens);
 
+        LessonStudyMaterialsDto? preGeneratedMaterials = null;
         if (hasRealVideoContent && !string.IsNullOrWhiteSpace(transcriptText))
         {
             try
@@ -241,9 +248,21 @@ public partial class AiAssistantService
             {
                 _logger.LogWarning(ex, "Auto quiz bank generation failed for lesson {LessonId}", lessonId);
             }
+
+            // Pre-generate & cache adaptive study materials ONCE right after real video transcript extraction
+            try
+            {
+                preGeneratedMaterials = await GetOrGenerateLessonStudyMaterialsAsync(userId, lessonId, forceRefresh: false);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Auto study materials pre-generation failed for lesson {LessonId}", lessonId);
+            }
         }
 
-        return MapAnalysisDto(existing);
+        var finalDto = MapAnalysisDto(existing);
+        finalDto.StudyMaterials = preGeneratedMaterials ?? await TryReadCachedStudyMaterialsAsync(lessonId, lesson.VideoUrl);
+        return finalDto;
     }
 
     public async Task<LessonCheatSheetDto> GetOrGenerateLessonCheatSheetAsync(Guid userId, Guid lessonId)
@@ -391,17 +410,18 @@ public partial class AiAssistantService
 
         var prompt =
             $"{sourceText}\n\n" +
-            "კრიტიკული წესი: დაეყრდენი მხოლოდ და უშუალოდ ზემოთ მოცემულ ვიდეოს რეალურ შინაარსს/ტრანსკრიპტს! არასოდეს მოიგონო ზოგადი რჩევები ან მაგალითები (მაგ., VS Code-ის დაყენება, განრიგის შედგენა და ა.შ.), თუ ეს უშუალოდ ვიდეოში არ ისწავლება!\n" +
-            "თუ ვიდეო არ არის სასწავლო ლექცია (მაგ., მხოლოდ სიმღერაა, მუსიკაა, ტესტური ჩანაწერია ან სასწავლო კონცეფციები საერთოდ არ განიხილება), დააბრუნე: " +
-            "{\"domainType\":\"general\",\"title\":\"ამ ვიდეოში სასწავლო მაგალითები არ იძებნება\",\"examples\":[{\"title\":\"ვიდეოს რეალური შინაარსი\",\"kind\":\"case\",\"summary\":\"მოკლედ აღწერე რა არის სინამდვილეში ვიდეოში (მაგ., მუსიკალური კლიპი/სიმღერა) და რომ პრაქტიკული სასწავლო მასალა მასში არ არის.\",\"codeSnippet\":null,\"codeLanguage\":null,\"badExample\":null,\"goodExample\":null,\"steps\":[]}],\"commonPitfalls\":[],\"keyTerms\":[]}\n\n" +
-            "ხოლო თუ ვიდეოში რეალური სასწავლო მასალაა, შექმენი „დამატებითი სასწავლო მასალები და პრაქტიკული მაგალითები“ გამართულ ქართულ ენაზე, მკაცრად ვიდეოში ახსნილი თემის მიხედვით:\n" +
+            "კრიტიკული წესები:\n" +
+            "1) ზუსტად განსაზღვრე რა რეალურ სასწავლო თემაზეა ზემოთ მოცემული ვიდეოს ტრანსკრიპტი. არ გამოიგონო სხვა თემა!\n" +
+            "2) თუ ვიდეო საერთოდ არ არის სასწავლო ლექცია (მაგ., მხოლოდ მუსიკა/სიმღერაა და სასწავლო თემა არ არსებობს), დააბრუნე: " +
+            "{\"domainType\":\"general\",\"title\":\"ამ ვიდეოში სასწავლო თემა არ იძებნება\",\"examples\":[{\"title\":\"ვიდეოს რეალური შინაარსი\",\"kind\":\"case\",\"summary\":\"მოკლედ აღწერე რა არის სინამდვილეში ვიდეოში და რომ სასწავლო თემა მასში არ განიხილება.\",\"codeSnippet\":null,\"codeLanguage\":null,\"badExample\":null,\"goodExample\":null,\"steps\":[]}],\"commonPitfalls\":[],\"keyTerms\":[]}\n" +
+            "3) თუ ვიდეოში რეალური სასწავლო თემაა — **თავად მოიფიქრე სრულიად ახალი, ორიგინალური და იდეალური პრაქტიკული მაგალითები ზუსტად იმავე თემაზე** (ნუ გადმოაკოპირებ სიტყვასიტყვით ვიდეოში უკვე ნაჩვენებ მაგალითს — შექმენი დამატებითი, პრაქტიკული და სტუდენტისთვის მაქსიმალურად გამოსადეგი ახალი მაგალითები იმავე კონცეფციის გასამყარებლად!):\n" +
             "- domainType: აირჩიე ერთი — \"programming\" (თუ კოდირება/IT-ია), \"design\" (თუ UI/UX ან გრაფიკული დიზაინია), \"business\" (თუ მარკეტინგი/ბიზნესი/მენეჯმენტია), ან \"general\" (სხვა სფერო).\n" +
             "- title: მოკლე, მკაფიო სათაური ქართულად ვიდეოს რეალური თემის მიხედვით.\n" +
-            "- examples: 2 ან 3 კონკრეტული, პრაქტიკული მაგალითი უშუალოდ ვიდეოში ახსნილი კონცეფციიდან:\n" +
-            "  * თუ domainType == \"programming\": გამოიყენე kind=\"code\", შეავსე codeSnippet (სუფთა, მუშა კოდი), codeLanguage (მაგ: html, css, js, csharp, python) და მოკლე summary.\n" +
+            "- examples: 2 ან 3 შენ მიერ მოფიქრებული, სრულიად ახალი და კონკრეტული პრაქტიკული მაგალითი იმავე თემაზე:\n" +
+            "  * თუ domainType == \"programming\": გამოიყენე kind=\"code\", შეავსე codeSnippet (სუფთა, მუშა, რეალურ ცხოვრებაში გამოსაყენებელი კოდი), codeLanguage (მაგ: html, css, js, csharp, python) და მოკლე summary.\n" +
             "  * თუ domainType == \"design\" ან \"business\" ან \"general\": არ დაწერო კოდი! გამოიყენე kind=\"comparison\" (შეავსე badExample = არასწორი ვარიანტი და goodExample = სწორი ვარიანტი) ან kind=\"case\" / \"template\" (შეავსე summary და steps: 3-4 კონკრეტული პრაქტიკული ნაბიჯი/პარამეტრი).\n" +
-            "- commonPitfalls: 2 ან 3 რეალური შეცდომა, რასაც დამწყებები უშუალოდ ამ ვიდეოში ახსნილ თემაზე უშვებენ ({ \"mistake\": \"...\", \"fix\": \"როგორ ავირიდოთ თავიდან\" }).\n" +
-            "- keyTerms: 3-დან 5-მდე მნიშვნელოვანი ტერმინი უშუალოდ ამ ვიდეოდან ({ \"term\": \"ტერმინი\", \"explanation\": \"მოკლე ახსნა ქართულად\", \"searchHint\": \"საძიებო ფრაზა ოფიციალურ დოკუმენტაციაში, ლინკის გარეშე\" }). არასოდეს მოიგონო URL ლინკები!\n" +
+            "- commonPitfalls: 2 ან 3 რეალური შეცდომა, რასაც დამწყებები ზუსტად ამ თემაზე უშვებენ ({ \"mistake\": \"...\", \"fix\": \"როგორ ავირიდოთ თავიდან\" }).\n" +
+            "- keyTerms: 3-დან 5-მდე მნიშვნელოვანი ტერმინი ამ თემის გასაღრმავებლად ({ \"term\": \"ტერმინი\", \"explanation\": \"მოკლე ახსნა ქართულად\", \"searchHint\": \"საძიებო ფრაზა ოფიციალურ დოკუმენტაციაში, ლინკის გარეშე\" }). არასოდეს მოიგონო URL ლინკები!\n" +
             "დააბრუნე მხოლოდ JSON: {\"domainType\":\"...\",\"title\":\"...\",\"examples\":[{\"title\":\"...\",\"kind\":\"code|case|template|comparison\",\"summary\":\"...\",\"codeSnippet\":null,\"codeLanguage\":null,\"badExample\":null,\"goodExample\":null,\"steps\":[]}],\"commonPitfalls\":[{\"mistake\":\"...\",\"fix\":\"...\"}],\"keyTerms\":[{\"term\":\"...\",\"explanation\":\"...\",\"searchHint\":\"...\"}]}";
 
         var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };

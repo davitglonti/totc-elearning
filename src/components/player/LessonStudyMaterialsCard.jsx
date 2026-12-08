@@ -40,17 +40,17 @@ const DOMAIN_META = {
   },
 };
 
-export default function LessonStudyMaterialsCard({ lessonId }) {
-  const [materials, setMaterials] = useState(null);
+export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = null }) {
+  const [materials, setMaterials] = useState(initialMaterials);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [copiedIdx, setCopiedIdx] = useState(null);
 
   useEffect(() => {
-    setMaterials(null);
+    setMaterials(initialMaterials || null);
     setError('');
     setCopiedIdx(null);
-  }, [lessonId]);
+  }, [lessonId, initialMaterials]);
 
   const handleLoad = async () => {
     if (!isGuidValue(lessonId) || loading) return;

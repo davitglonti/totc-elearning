@@ -804,7 +804,7 @@ public partial class AiAssistantService
         var path = GetStudyMaterialsCacheFilePath(lessonId);
         if (!File.Exists(path)) return null;
 
-        var expectedKey = $"v2:{ComputeShortVideoKey(videoUrl)}";
+        var expectedKey = $"v3:{ComputeShortVideoKey(videoUrl)}";
         try
         {
             var json = await File.ReadAllTextAsync(path, Encoding.UTF8);
@@ -827,7 +827,7 @@ public partial class AiAssistantService
             var path = GetStudyMaterialsCacheFilePath(lessonId);
             var env = new CachedStudyMaterialsEnvelope
             {
-                VideoKey = $"v2:{ComputeShortVideoKey(videoUrl)}",
+                VideoKey = $"v3:{ComputeShortVideoKey(videoUrl)}",
                 Data = data
             };
             var json = JsonSerializer.Serialize(env, JsonOptions);
