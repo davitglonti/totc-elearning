@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Elearning.API.Extensions;
@@ -7,6 +8,7 @@ using Elearning.Infrastructure.Data;
 using Elearning.Infrastructure.Security;
 using Elearning.Infrastructure.Services;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
@@ -153,6 +155,13 @@ bool IsOriginAllowed(string? origin)
     return allowedOrigins.Contains(origin);
 }
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -164,12 +173,25 @@ builder.Services.AddCors(options =>
     });
 });
 
+static string ResolveClientIpKey(HttpContext httpContext)
+{
+    var forwarded = httpContext.Request.Headers["X-Real-IP"].FirstOrDefault()
+        ?? httpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',')[0].Trim();
+    if (!string.IsNullOrWhiteSpace(forwarded))
+        return forwarded;
+    return httpContext.Connection.RemoteIpAddress?.ToString() ?? "global";
+}
+
 // 4b. Configure API Rate Limiting Policies
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     options.OnRejected = async (context, token) =>
     {
+        if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+        {
+            context.HttpContext.Response.Headers.RetryAfter = Math.Max(1, (int)Math.Ceiling(retryAfter.TotalSeconds)).ToString();
+        }
         context.HttpContext.Response.ContentType = "application/problem+json";
         await context.HttpContext.Response.WriteAsJsonAsync(new
         {
@@ -181,35 +203,52 @@ builder.Services.AddRateLimiter(options =>
         }, cancellationToken: token);
     };
 
-    // Global policy: 100 requests per minute per IP
+    // Global policy: 400 requests per minute per authenticated user / real client IP
+    // Video/media range streaming, SSE streams, static uploads, and health probes are exempt so playback never exhausts API quota.
     options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "global",
+    {
+        var path = httpContext.Request.Path.Value ?? string.Empty;
+        if (path.StartsWith("/api/media/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/health", StringComparison.OrdinalIgnoreCase)
+            || path.Equals("/api/ratings/stream", StringComparison.OrdinalIgnoreCase))
+        {
+            return RateLimitPartition.GetNoLimiter("exempt-media-and-health");
+        }
+
+        var userKey = httpContext.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+        var partitionKey = !string.IsNullOrWhiteSpace(userKey)
+            ? $"user:{userKey}"
+            : $"ip:{ResolveClientIpKey(httpContext)}";
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: partitionKey,
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 100,
+                PermitLimit = 400,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            });
+    });
+
+    // Auth policy: 15 requests per minute per real client IP (protects login & register from credential stuffing)
+    options.AddPolicy("auth-policy", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: ResolveClientIpKey(httpContext),
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 15,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
 
-    // Auth policy: 10 requests per minute per IP (protects login & register from credential stuffing)
-    options.AddPolicy("auth-policy", httpContext =>
+    // Payment policy: 10 requests per minute per real client IP (protects checkout & webhook)
+    options.AddPolicy("payment-policy", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous-auth",
+            partitionKey: ResolveClientIpKey(httpContext),
             factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 10,
-                Window = TimeSpan.FromMinutes(1),
-                QueueLimit = 0
-            }));
-
-    // Payment policy: 5 requests per minute per IP (protects checkout & webhook)
-    options.AddPolicy("payment-policy", httpContext =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous-payment",
-            factory: _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = 5,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
@@ -388,8 +427,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+app.UseForwardedHeaders();
 app.UseRouting();
 app.UseCors("AllowFrontend");
+app.UseAuthentication();
 app.UseRateLimiter();
 
 // 8. Strict /uploads/ allowlist: allow only safe public raster images directly; block SVG/HTML/JS/PDF/ZIP/video (RFC 7807 403)
@@ -437,7 +478,6 @@ app.UseStaticFiles(new StaticFileOptions
     }
 });
 
-app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
