@@ -67,6 +67,23 @@ public class AdminOrganizationsController : BaseApiController
     }
 
     /// <summary>
+    /// Enable or disable AI Pro access for an organization's active licensed members.
+    /// </summary>
+    [HttpPatch("{id:guid}/ai-access")]
+    [ProducesResponseType(typeof(OrganizationSummaryDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetAiAccess(Guid id, [FromBody] SetOrganizationAiAccessDto dto)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        return await ExecuteSafeAsync(async () =>
+        {
+            var updated = await _organizationService.SetOrganizationAiAccessAsync(id, dto.IncludesAiAccess, CurrentUserId.Value);
+            return Ok(updated);
+        });
+    }
+
+    /// <summary>
     /// Add or remove an OrgAdmin (HR representative) for a B2B organization.
     /// </summary>
     [HttpPost("{id:guid}/admins")]

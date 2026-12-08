@@ -352,6 +352,7 @@ public class SubscriptionService : ISubscriptionService
                 OrganizationId = o.Id,
                 OrganizationName = o.Name,
                 IsActive = o.IsActive,
+                IncludesAiAccess = o.IncludesAiAccess,
                 SeatLimit = o.SeatLimit,
                 SubscriptionEndAt = o.SubscriptionEndAt
             })
@@ -365,6 +366,19 @@ public class SubscriptionService : ISubscriptionService
                 && DateTime.SpecifyKind(m.Organization.SubscriptionEndAt, DateTimeKind.Utc) > now)
             .Select(m => m.Organization!)
             .FirstOrDefault();
+
+        var activeAiOrg = activeMemberships
+            .Where(m =>
+                (m.ConsumesSeat || m.OrgRole == OrganizationRole.OrgAdmin)
+                && m.Organization!.IsActive
+                && m.Organization.IncludesAiAccess
+                && DateTime.SpecifyKind(m.Organization.SubscriptionStartAt, DateTimeKind.Utc) <= now
+                && DateTime.SpecifyKind(m.Organization.SubscriptionEndAt, DateTimeKind.Utc) > now)
+            .OrderByDescending(m => m.Organization!.SubscriptionEndAt)
+            .Select(m => m.Organization!)
+            .FirstOrDefault();
+
+        var effectiveAiActive = hasActiveAiSub || activeAiOrg != null;
 
         var successfulReferralsCount = await _context.Users
             .AsNoTracking()
@@ -381,9 +395,13 @@ public class SubscriptionService : ISubscriptionService
             IsSubscribed = hasActiveCourseSub,
             SubscriptionPlan = user.SubscriptionPlan,
             SubscriptionExpiresAt = user.SubscriptionExpiresAt,
-            HasAiSubscription = hasActiveAiSub,
-            AiSubscriptionPlan = user.AiSubscriptionPlan,
-            AiSubscriptionExpiresAt = user.AiSubscriptionExpiresAt,
+            HasAiSubscription = effectiveAiActive,
+            AiSubscriptionPlan = hasActiveAiSub
+                ? user.AiSubscriptionPlan
+                : (activeAiOrg != null ? "B2B Enterprise AI Pro" : user.AiSubscriptionPlan),
+            AiSubscriptionExpiresAt = hasActiveAiSub
+                ? user.AiSubscriptionExpiresAt
+                : (activeAiOrg?.SubscriptionEndAt ?? user.AiSubscriptionExpiresAt),
             ReferralCode = user.ReferralCode,
             HasPendingReferralBonus = user.ReferredByUserId.HasValue && !user.ReferralRewardClaimed,
             ReferralRewardClaimed = user.ReferralRewardClaimed,
@@ -506,7 +524,11 @@ public class SubscriptionService : ISubscriptionService
 
         var now = DateTime.UtcNow;
         var isActive = user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > now);
-        var isAiActive = user.HasAiSubscription && (user.AiSubscriptionExpiresAt == null || user.AiSubscriptionExpiresAt > now);
+        var personalAiActive = user.HasAiSubscription && (user.AiSubscriptionExpiresAt == null || user.AiSubscriptionExpiresAt > now);
+        var orgAiExpiry = personalAiActive
+            ? null
+            : await CourseAccessService.GetActiveOrganizationAiExpiryAsync(_context, userId);
+        var isAiActive = personalAiActive || orgAiExpiry.HasValue;
 
         return new SubscriptionStatusDto
         {
@@ -514,8 +536,10 @@ public class SubscriptionService : ISubscriptionService
             Plan = user.SubscriptionPlan ?? "None",
             ExpiresAt = user.SubscriptionExpiresAt,
             HasAiSubscription = isAiActive,
-            AiPlan = user.AiSubscriptionPlan ?? "None",
-            AiExpiresAt = user.AiSubscriptionExpiresAt
+            AiPlan = personalAiActive
+                ? (user.AiSubscriptionPlan ?? "None")
+                : (orgAiExpiry.HasValue ? "B2B Enterprise AI Pro" : (user.AiSubscriptionPlan ?? "None")),
+            AiExpiresAt = personalAiActive ? user.AiSubscriptionExpiresAt : (orgAiExpiry ?? user.AiSubscriptionExpiresAt)
         };
     }
 }

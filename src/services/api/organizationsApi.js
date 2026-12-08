@@ -22,6 +22,13 @@ export const adminOrganizationsApi = {
     });
   },
 
+  async setAiAccess(id, includesAiAccess) {
+    return request(`/admin/organizations/${id}/ai-access`, {
+      method: 'PATCH',
+      body: JSON.stringify({ includesAiAccess: Boolean(includesAiAccess) }),
+    });
+  },
+
   async manageAdmin(id, payload) {
     return request(`/admin/organizations/${id}/admins`, {
       method: 'POST',

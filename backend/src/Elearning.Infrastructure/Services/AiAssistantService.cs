@@ -79,7 +79,7 @@ public partial class AiAssistantService : IAiAssistantService
         var config = await LoadInternalConfigAsync();
         var effectiveLimit = await ResolveEffectiveDailyLimitAsync(userId, config.DailyLimitPerUser);
         var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
-        var hasAccess = user != null && HasAiAccess(user, config.RequireAiSubscription);
+        var hasAccess = user != null && await HasAiAccessAsync(user, config.RequireAiSubscription);
         var usedToday = await CountUserRequestsTodayAsync(userId);
         var remaining = Math.Max(0, effectiveLimit - usedToday);
 
@@ -301,7 +301,7 @@ public partial class AiAssistantService : IAiAssistantService
         if (user == null)
             throw new UnauthorizedAccessException("მომხმარებელი ვერ მოიძებნა.");
 
-        if (!HasAiAccess(user, config.RequireAiSubscription))
+        if (!await HasAiAccessAsync(user, config.RequireAiSubscription))
             throw new UnauthorizedAccessException("AI ასისტენტის გამოსაყენებლად საჭიროა Pro + AI პაკეტი.");
 
         if (courseId.HasValue && courseId.Value != Guid.Empty && user.Role != UserRole.Admin)
@@ -335,6 +335,14 @@ public partial class AiAssistantService : IAiAssistantService
             throw new InvalidOperationException($"დღიური ლიმიტი ({config.DailyLimitPerUser} მოთხოვნა) ამოიწურა. კვოტა განახლდება ღამის 12:00 საათზე.");
 
         return (config, apiKey, usedToday);
+    }
+
+    private async Task<bool> HasAiAccessAsync(User user, bool requireSubscription)
+    {
+        if (HasAiAccess(user, requireSubscription))
+            return true;
+
+        return await CourseAccessService.HasActiveOrganizationAiAccessAsync(_context, user.Id);
     }
 
     private static bool HasAiAccess(User user, bool requireSubscription)

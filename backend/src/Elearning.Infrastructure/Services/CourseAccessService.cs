@@ -143,4 +143,37 @@ public class CourseAccessService : ICourseAccessService
 
         return (false, selectedCourseIds, selectedCategoryIds);
     }
+
+    public static async Task<DateTime?> GetActiveOrganizationAiExpiryAsync(
+        ElearningDbContext context,
+        Guid userId,
+        CancellationToken cancellationToken = default)
+    {
+        if (userId == Guid.Empty)
+            return null;
+
+        var now = DateTime.UtcNow;
+        return await context.OrganizationMembers
+            .AsNoTracking()
+            .Where(m =>
+                m.UserId == userId
+                && (m.ConsumesSeat || m.OrgRole == OrganizationRole.OrgAdmin)
+                && m.Status == OrganizationMemberStatus.Active
+                && !m.IsDeleted
+                && m.Organization != null
+                && m.Organization.IsActive
+                && !m.Organization.IsDeleted
+                && m.Organization.IncludesAiAccess
+                && m.Organization.SubscriptionStartAt <= now
+                && m.Organization.SubscriptionEndAt > now)
+            .OrderByDescending(m => m.Organization!.SubscriptionEndAt)
+            .Select(m => (DateTime?)m.Organization!.SubscriptionEndAt)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public static async Task<bool> HasActiveOrganizationAiAccessAsync(
+        ElearningDbContext context,
+        Guid userId,
+        CancellationToken cancellationToken = default)
+        => (await GetActiveOrganizationAiExpiryAsync(context, userId, cancellationToken)).HasValue;
 }

@@ -113,6 +113,7 @@ public class OrganizationService : IOrganizationService
             SubscriptionStartAt = startAt,
             SubscriptionEndAt = endAt,
             IsActive = dto.IsActive,
+            IncludesAiAccess = dto.IncludesAiAccess,
             AllowedDomain = normalizedDomain,
             CreatedAt = now
         };
@@ -237,6 +238,7 @@ public class OrganizationService : IOrganizationService
         org.SubscriptionStartAt = startAt;
         org.SubscriptionEndAt = endAt;
         org.IsActive = dto.IsActive;
+        org.IncludesAiAccess = dto.IncludesAiAccess;
         org.AllowedDomain = normalizedDomain;
         org.UpdatedAt = now;
 
@@ -297,8 +299,8 @@ public class OrganizationService : IOrganizationService
             .FirstOrDefaultAsync() ?? "admin";
 
         var auditDetails = previousSeatLimit != org.SeatLimit
-            ? $"Updated seat limit from {previousSeatLimit} to {org.SeatLimit} (AccessType: {accessType}, IsActive: {org.IsActive})."
-            : $"Updated organization license configuration (SeatLimit: {org.SeatLimit}, AccessType: {accessType}, IsActive: {org.IsActive}).";
+            ? $"Updated seat limit from {previousSeatLimit} to {org.SeatLimit} (AccessType: {accessType}, IsActive: {org.IsActive}, AI Pro: {org.IncludesAiAccess})."
+            : $"Updated organization license configuration (SeatLimit: {org.SeatLimit}, AccessType: {accessType}, IsActive: {org.IsActive}, AI Pro: {org.IncludesAiAccess}).";
 
         AddAuditLog(
             org.Id,
@@ -306,6 +308,38 @@ public class OrganizationService : IOrganizationService
             actorEmail,
             OrganizationAuditAction.UpdatedSeatLimit,
             auditDetails,
+            now);
+
+        await _context.SaveChangesAsync();
+        return await GetOrganizationSummaryByIdAsync(org.Id);
+    }
+
+    public async Task<OrganizationSummaryDto> SetOrganizationAiAccessAsync(Guid organizationId, bool includesAiAccess, Guid actorUserId)
+    {
+        var org = await _context.Organizations.FirstOrDefaultAsync(o => o.Id == organizationId);
+        if (org == null)
+        {
+            throw new KeyNotFoundException("Organization not found.");
+        }
+
+        var now = DateTime.UtcNow;
+        org.IncludesAiAccess = includesAiAccess;
+        org.UpdatedAt = now;
+
+        var actorEmail = await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == actorUserId)
+            .Select(u => u.Email)
+            .FirstOrDefaultAsync() ?? "admin";
+
+        AddAuditLog(
+            org.Id,
+            actorUserId,
+            actorEmail,
+            OrganizationAuditAction.UpdatedSeatLimit,
+            includesAiAccess
+                ? $"Enabled B2B AI Pro access for organization '{org.Name}'."
+                : $"Disabled B2B AI Pro access for organization '{org.Name}'.",
             now);
 
         await _context.SaveChangesAsync();
@@ -422,6 +456,7 @@ public class OrganizationService : IOrganizationService
             OrganizationId = verifiedOrg.Id,
             OrganizationName = verifiedOrg.Name,
             IsActive = verifiedOrg.IsActive,
+            IncludesAiAccess = verifiedOrg.IncludesAiAccess,
             AccessType = verifiedOrg.AccessType.ToString(),
             AllowedDomain = verifiedOrg.AllowedDomain,
             SubscriptionStartAt = verifiedOrg.SubscriptionStartAt,
@@ -1203,6 +1238,7 @@ public class OrganizationService : IOrganizationService
             OrganizationId = o.Id,
             OrganizationName = o.Name,
             IsActive = o.IsActive,
+            IncludesAiAccess = o.IncludesAiAccess,
             SeatLimit = o.SeatLimit,
             SubscriptionEndAt = o.SubscriptionEndAt
         }).ToList();
@@ -1446,6 +1482,7 @@ public class OrganizationService : IOrganizationService
             SubscriptionStartAt = org.SubscriptionStartAt,
             SubscriptionEndAt = org.SubscriptionEndAt,
             IsActive = org.IsActive,
+            IncludesAiAccess = org.IncludesAiAccess,
             AllowedDomain = org.AllowedDomain,
             BillingModel = org.BillingModel.ToString(),
             PricePerSeatMonthly = org.PricePerSeatMonthly,

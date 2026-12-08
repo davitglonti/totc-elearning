@@ -842,6 +842,7 @@ public class AuthService : IAuthService
                 OrganizationId = o.Id,
                 OrganizationName = o.Name,
                 IsActive = o.IsActive,
+                IncludesAiAccess = o.IncludesAiAccess,
                 SeatLimit = o.SeatLimit,
                 SubscriptionEndAt = o.SubscriptionEndAt
             })
@@ -855,6 +856,20 @@ public class AuthService : IAuthService
                 && EnsureUtc(m.Organization.SubscriptionEndAt) > now)
             .Select(m => m.Organization!)
             .FirstOrDefault();
+
+        var activeAiOrg = activeMemberships
+            .Where(m =>
+                (m.ConsumesSeat || m.OrgRole == OrganizationRole.OrgAdmin)
+                && m.Organization!.IsActive
+                && m.Organization.IncludesAiAccess
+                && EnsureUtc(m.Organization.SubscriptionStartAt) <= now
+                && EnsureUtc(m.Organization.SubscriptionEndAt) > now)
+            .OrderByDescending(m => m.Organization!.SubscriptionEndAt)
+            .Select(m => m.Organization!)
+            .FirstOrDefault();
+
+        var personalAiActive = user.HasAiSubscription && (user.AiSubscriptionExpiresAt == null || user.AiSubscriptionExpiresAt > now);
+        var hasEffectiveAiSubscription = personalAiActive || activeAiOrg != null;
 
         var successfulReferralsCount = await _context.Users
             .AsNoTracking()
@@ -875,9 +890,13 @@ public class AuthService : IAuthService
             IsSubscribed = user.IsSubscribed && (user.SubscriptionExpiresAt == null || user.SubscriptionExpiresAt > now),
             SubscriptionPlan = user.SubscriptionPlan,
             SubscriptionExpiresAt = user.SubscriptionExpiresAt,
-            HasAiSubscription = user.HasAiSubscription && (user.AiSubscriptionExpiresAt == null || user.AiSubscriptionExpiresAt > now),
-            AiSubscriptionPlan = user.AiSubscriptionPlan,
-            AiSubscriptionExpiresAt = user.AiSubscriptionExpiresAt,
+            HasAiSubscription = hasEffectiveAiSubscription,
+            AiSubscriptionPlan = personalAiActive
+                ? user.AiSubscriptionPlan
+                : (activeAiOrg != null ? "B2B Enterprise AI Pro" : user.AiSubscriptionPlan),
+            AiSubscriptionExpiresAt = personalAiActive
+                ? user.AiSubscriptionExpiresAt
+                : (activeAiOrg?.SubscriptionEndAt ?? user.AiSubscriptionExpiresAt),
             ReferralCode = user.ReferralCode,
             HasPendingReferralBonus = user.ReferredByUserId.HasValue && !user.ReferralRewardClaimed,
             ReferralRewardClaimed = user.ReferralRewardClaimed,

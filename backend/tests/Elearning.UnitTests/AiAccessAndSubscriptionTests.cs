@@ -552,4 +552,77 @@ public class AiAccessAndSubscriptionTests
         second.Title.Should().Be("HTML კონსპექტი");
         second.QuickRules.Should().ContainSingle();
     }
+
+    [Fact]
+    public async Task B2BOrganizationAiAccess_GrantsAndRevokesAiProImmediatelyForActiveMembers()
+    {
+        using var context = CreateDbContext();
+        var admin = new User { Id = Guid.NewGuid(), Email = "b2b-admin@totc.com", FullName = "SuperAdmin", Role = UserRole.Admin };
+        var employee = new User { Id = Guid.NewGuid(), Email = "employee@magti.ge", FullName = "B2B Employee", Role = UserRole.Student };
+        var now = DateTime.UtcNow;
+        var org = new Organization
+        {
+            Id = Guid.NewGuid(),
+            Name = "MagtiCorp",
+            SeatLimit = 10,
+            AccessType = OrganizationAccessType.AllCourses,
+            IsActive = true,
+            IncludesAiAccess = false,
+            SubscriptionStartAt = now.AddDays(-5),
+            SubscriptionEndAt = now.AddDays(30)
+        };
+        var member = new OrganizationMember
+        {
+            Id = Guid.NewGuid(),
+            OrganizationId = org.Id,
+            Organization = org,
+            UserId = employee.Id,
+            Email = employee.Email,
+            OrgRole = OrganizationRole.Employee,
+            ConsumesSeat = true,
+            Status = OrganizationMemberStatus.Active
+        };
+        context.Users.AddRange(admin, employee);
+        context.Organizations.Add(org);
+        context.OrganizationMembers.Add(member);
+        context.SiteSettings.Add(new SiteSetting
+        {
+            Key = "AiSettingsJson",
+            Value = JsonSerializer.Serialize(new { IsEnabled = true, DailyLimitPerUser = 30, RequireAiSubscription = true, Model = "gemini-2.5-flash-lite" })
+        });
+        await context.SaveChangesAsync();
+
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Gemini:ApiKey"] = "test-key" })
+            .Build();
+        var aiService = new AiAssistantService(
+            context,
+            new HttpClient(new MockGeminiHandler("{}")),
+            config,
+            new StubCourseAccessService(),
+            NullLogger<AiAssistantService>.Instance);
+
+        var orgService = new OrganizationService(
+            context,
+            new Moq.Mock<IEmailService>().Object,
+            NullLogger<OrganizationService>.Instance);
+
+        // 1. Initially IncludesAiAccess = false -> B2B employee has no AI Pro access
+        var beforeStatus = await aiService.GetUserStatusAsync(employee.Id);
+        beforeStatus.HasAccess.Should().BeFalse();
+
+        // 2. SuperAdmin enables AI Pro access on the B2B organization
+        var enabledSummary = await orgService.SetOrganizationAiAccessAsync(org.Id, true, admin.Id);
+        enabledSummary.IncludesAiAccess.Should().BeTrue();
+
+        var activeStatus = await aiService.GetUserStatusAsync(employee.Id);
+        activeStatus.HasAccess.Should().BeTrue();
+
+        // 3. SuperAdmin disables AI Pro access -> employee access revoked immediately
+        var disabledSummary = await orgService.SetOrganizationAiAccessAsync(org.Id, false, admin.Id);
+        disabledSummary.IncludesAiAccess.Should().BeFalse();
+
+        var afterStatus = await aiService.GetUserStatusAsync(employee.Id);
+        afterStatus.HasAccess.Should().BeFalse();
+    }
 }

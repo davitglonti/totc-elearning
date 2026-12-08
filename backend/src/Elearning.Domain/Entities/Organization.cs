@@ -14,6 +14,7 @@ public class Organization : BaseEntity
     public DateTime SubscriptionStartAt { get; set; }
     public DateTime SubscriptionEndAt { get; set; }
     public bool IsActive { get; set; } = true;
+    public bool IncludesAiAccess { get; set; } = false;
     public string? AllowedDomain { get; set; }
 
     // B2B Active-Seat / Contract Billing Configuration

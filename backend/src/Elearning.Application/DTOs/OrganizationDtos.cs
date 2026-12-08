@@ -14,6 +14,7 @@ public class OrganizationSummaryDto
     public DateTime SubscriptionStartAt { get; set; }
     public DateTime SubscriptionEndAt { get; set; }
     public bool IsActive { get; set; }
+    public bool IncludesAiAccess { get; set; }
     public string? AllowedDomain { get; set; }
     public string BillingModel { get; set; } = "PrepaidSeats";
     public decimal PricePerSeatMonthly { get; set; }
@@ -62,6 +63,7 @@ public class CreateOrganizationDto
     public DateTime SubscriptionStartAt { get; set; }
     public DateTime SubscriptionEndAt { get; set; }
     public bool IsActive { get; set; } = true;
+    public bool IncludesAiAccess { get; set; } = false;
 
     [MaxLength(120)]
     public string? AllowedDomain { get; set; }
@@ -97,6 +99,7 @@ public class UpdateOrganizationDto
     public DateTime? SubscriptionStartAt { get; set; }
     public DateTime SubscriptionEndAt { get; set; }
     public bool IsActive { get; set; }
+    public bool IncludesAiAccess { get; set; } = false;
 
     [MaxLength(120)]
     public string? AllowedDomain { get; set; }
@@ -126,11 +129,17 @@ public class ManageOrganizationAdminDto
     public bool ConsumesSeat { get; set; } = false;
 }
 
+public class SetOrganizationAiAccessDto
+{
+    public bool IncludesAiAccess { get; set; }
+}
+
 public class ManagedOrganizationSummaryDto
 {
     public Guid OrganizationId { get; set; }
     public string OrganizationName { get; set; } = string.Empty;
     public bool IsActive { get; set; }
+    public bool IncludesAiAccess { get; set; }
     public int SeatLimit { get; set; }
     public DateTime SubscriptionEndAt { get; set; }
 }
@@ -140,6 +149,7 @@ public class CompanyDashboardDto
     public Guid OrganizationId { get; set; }
     public string OrganizationName { get; set; } = string.Empty;
     public bool IsActive { get; set; }
+    public bool IncludesAiAccess { get; set; }
     public string AccessType { get; set; } = "AllCourses";
     public string? AllowedDomain { get; set; }
     public DateTime SubscriptionStartAt { get; set; }

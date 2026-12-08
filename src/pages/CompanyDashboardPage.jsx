@@ -23,6 +23,7 @@ import {
   ChevronDown,
   X,
   Receipt,
+  Bot,
   CreditCard,
   TrendingDown
 } from 'lucide-react';
@@ -523,6 +524,13 @@ export default function CompanyDashboardPage({ currentUser, setActivePage, onLog
                       : 'AllCourses • ყველა კურსი'}
                   </span>
                 </span>
+
+                {dashboard?.includesAiAccess && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-[#3525CD] border border-indigo-200 text-xs font-black">
+                    <Bot className="w-3.5 h-3.5" />
+                    <span>AI Pro მოდელი ჩართულია</span>
+                  </span>
+                )}
 
                 {dashboard?.allowedDomain && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold">

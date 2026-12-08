@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import {
   Building2, Users, Plus, Search, Edit3, Shield, UserPlus,
   Trash2, Globe, Calendar, BookOpen, Sparkles, CheckCircle,
-  AlertCircle, Clock, X, Check, Mail, Layers, Receipt, CreditCard, RefreshCw
+  AlertCircle, Clock, X, Check, Mail, Layers, Receipt, CreditCard, RefreshCw, Bot
 } from 'lucide-react';
 import { adminOrganizationsApi } from '../../services/api/organizationsApi';
 
@@ -151,6 +151,7 @@ function buildInitialFormState(org = null) {
       subscriptionStartAt: toDateInputValue(org.subscriptionStartAt),
       subscriptionEndAt: toDateInputValue(org.subscriptionEndAt),
       isActive: Boolean(org.isActive),
+      includesAiAccess: Boolean(org.includesAiAccess),
       allowedDomain: org.allowedDomain || '',
       courseIds: Array.isArray(org.courseIds) ? org.courseIds : [],
       categoryIds: Array.isArray(org.categoryIds) ? org.categoryIds : [],
@@ -170,6 +171,7 @@ function buildInitialFormState(org = null) {
     subscriptionStartAt: startDate,
     subscriptionEndAt: endDate,
     isActive: true,
+    includesAiAccess: false,
     allowedDomain: '',
     courseIds: [],
     categoryIds: [],
@@ -345,6 +347,7 @@ function OrganizationFormModal({
       subscriptionStartAt: toUtcStartIso(form.subscriptionStartAt),
       subscriptionEndAt: toUtcEndIso(form.subscriptionEndAt),
       isActive: Boolean(form.isActive),
+      includesAiAccess: Boolean(form.includesAiAccess),
       allowedDomain: trimmedDomain || null,
       courseIds: form.accessType === 'SelectedCourses' ? form.courseIds : [],
       categoryIds: form.accessType === 'SelectedCategories' ? form.categoryIds : [],
@@ -521,6 +524,38 @@ function OrganizationFormModal({
                 />
               </div>
             </div>
+          </div>
+
+          {/* AI Pro License Toggle */}
+          <div className="p-4 rounded-2xl border border-[#E2E8F0] bg-gradient-to-r from-[#FAF8FF] to-[#EEF2FF]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                form.includesAiAccess ? 'bg-[#4F46E5] text-white' : 'bg-slate-200 text-slate-500'
+              }`}>
+                <Bot className="w-4 h-4" />
+              </div>
+              <div>
+                <p className="text-xs font-black text-totc-navy">
+                  AI Pro მოდელზე წვდომა (B2B ლიცენზია)
+                </p>
+                <p className="text-[11px] text-totc-gray leading-relaxed mt-0.5">
+                  ჩართვის შემთხვევაში კომპანიის ყველა აქტიურ წევრს ავტომატურად გაეხსნება AI ვიდეო-მენტორი, დავალებები, ქვიზები და Flashcards.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleFieldChange('includesAiAccess', !form.includesAiAccess)}
+              className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all shrink-0 inline-flex items-center gap-1.5 cursor-pointer border ${
+                form.includesAiAccess
+                  ? 'bg-[#4F46E5] text-white border-[#4F46E5] shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-300 hover:border-[#4F46E5]'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{form.includesAiAccess ? 'AI Pro ჩართულია' : 'AI Pro გამორთულია'}</span>
+            </button>
           </div>
 
           {/* Billing Model & Seat Pricing */}
@@ -1495,6 +1530,34 @@ export function AdminOrganizationsTab({
   const [formModal, setFormModal] = useState({ isOpen: false, mode: 'create', org: null });
   const [manageAdminsOrgId, setManageAdminsOrgId] = useState(null);
   const [invoicesOrgId, setInvoicesOrgId] = useState(null);
+  const [togglingAiOrgId, setTogglingAiOrgId] = useState(null);
+
+  const handleToggleOrganizationAiAccess = async (org) => {
+    if (!org?.id || togglingAiOrgId) return;
+    const nextValue = !org.includesAiAccess;
+    setTogglingAiOrgId(org.id);
+    try {
+      await adminOrganizationsApi.setAiAccess(org.id, nextValue);
+      if (setActionMessage) {
+        setActionMessage({
+          type: 'success',
+          text: nextValue
+            ? `✓ „${org.name}“-ს გაეხსნა AI Pro მოდელზე წვდომა!`
+            : `✓ „${org.name}“-ს შეუჩერდა AI Pro მოდელზე წვდომა.`,
+        });
+      }
+      if (onRefresh) await onRefresh();
+    } catch (err) {
+      if (setActionMessage) {
+        setActionMessage({
+          type: 'error',
+          text: err?.message || 'AI Pro წვდომის შეცვლა ვერ მოხერხდა.',
+        });
+      }
+    } finally {
+      setTogglingAiOrgId(null);
+    }
+  };
 
   const courseTitleMap = useMemo(() => {
     const map = new Map();
@@ -1800,6 +1863,18 @@ export function AdminOrganizationsTab({
                           </span>
                         )}
 
+                        {org.includesAiAccess ? (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-indigo-50 text-[#3525CD] border border-indigo-200 inline-flex items-center gap-1">
+                            <Bot className="w-3 h-3" />
+                            <span>AI Pro ჩართულია</span>
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500 border border-slate-200 inline-flex items-center gap-1">
+                            <Bot className="w-3 h-3" />
+                            <span>AI Pro გამორთულია</span>
+                          </span>
+                        )}
+
                         {org.allowedDomain ? (
                           <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200 inline-flex items-center gap-1">
                             <Globe className="w-3 h-3 text-totc-teal" />
@@ -1833,6 +1908,27 @@ export function AdminOrganizationsTab({
 
                   {/* Card Actions */}
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleToggleOrganizationAiAccess(org)}
+                      disabled={togglingAiOrgId === org.id}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                        org.includesAiAccess
+                          ? 'bg-[#4F46E5] text-white border-[#4F46E5] hover:bg-[#3525CD]'
+                          : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#4F46E5] hover:text-[#3525CD]'
+                      }`}
+                      title={org.includesAiAccess ? 'დააჭირეთ AI Pro წვდომის გამოსართავად' : 'დააჭირეთ AI Pro წვდომის გასახსნელად'}
+                    >
+                      <Bot className="w-3.5 h-3.5" />
+                      <span>
+                        {togglingAiOrgId === org.id
+                          ? 'ინახება...'
+                          : org.includesAiAccess
+                          ? 'AI Pro: ჩართულია'
+                          : 'AI Pro ჩართვა'}
+                      </span>
+                    </button>
+
                     <button
                       type="button"
                       onClick={() => setInvoicesOrgId(org.id)}

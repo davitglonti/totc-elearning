@@ -11,6 +11,7 @@ public interface IOrganizationService
     Task<List<OrganizationSummaryDto>> GetAllOrganizationsAsync();
     Task<OrganizationSummaryDto> CreateOrganizationAsync(CreateOrganizationDto dto, Guid actorUserId);
     Task<OrganizationSummaryDto> UpdateOrganizationAsync(Guid organizationId, UpdateOrganizationDto dto, Guid actorUserId);
+    Task<OrganizationSummaryDto> SetOrganizationAiAccessAsync(Guid organizationId, bool includesAiAccess, Guid actorUserId);
     Task<OrganizationSummaryDto> ManageOrganizationAdminAsync(Guid organizationId, ManageOrganizationAdminDto dto, Guid actorUserId);
     Task<List<OrganizationInvoiceDto>> GetOrganizationInvoicesAsync(Guid organizationId);
 
