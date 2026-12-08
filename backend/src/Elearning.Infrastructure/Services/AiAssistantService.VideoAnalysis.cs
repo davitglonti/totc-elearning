@@ -383,21 +383,25 @@ public partial class AiAssistantService
         }
 
         var savedTranscript = await ReadTranscriptFromFileOrDbAsync(analysis);
+        var hasRealTranscript = !string.IsNullOrWhiteSpace(savedTranscript);
         var courseTitle = lesson.Section?.Course?.Title ?? string.Empty;
-        var sourceText = !string.IsNullOrWhiteSpace(savedTranscript)
-            ? $"კურსი: {courseTitle}\nგაკვეთილი: {lesson.Title}\nშეჯამება: {analysis?.Summary}\nთემები: {analysis?.TopicsAndKeyPoints}\nტრანსკრიპტი:\n{savedTranscript}"
+        var sourceText = hasRealTranscript
+            ? $"ვიდეოდან ამოღებული რეალური ტრანსკრიპტი:\n{savedTranscript}\n\nვიდეოს შეჯამება: {analysis?.Summary}\nვიდეოს თემები: {analysis?.TopicsAndKeyPoints}"
             : $"კურსი: {courseTitle}\nგაკვეთილი: {lesson.Title}\nშინაარსი: {lesson.ContentText}\nშეჯამება: {analysis?.Summary}";
 
         var prompt =
             $"{sourceText}\n\n" +
-            "შექმენი ამ გაკვეთილისთვის „დამატებითი სასწავლო მასალები და პრაქტიკული მაგალითები“ გამართულ ქართულ ენაზე, მკაცრად კურსის თემატიკაზე მორგებული ფორმატით:\n" +
+            "კრიტიკული წესი: დაეყრდენი მხოლოდ და უშუალოდ ზემოთ მოცემულ ვიდეოს რეალურ შინაარსს/ტრანსკრიპტს! არასოდეს მოიგონო ზოგადი რჩევები ან მაგალითები (მაგ., VS Code-ის დაყენება, განრიგის შედგენა და ა.შ.), თუ ეს უშუალოდ ვიდეოში არ ისწავლება!\n" +
+            "თუ ვიდეო არ არის სასწავლო ლექცია (მაგ., მხოლოდ სიმღერაა, მუსიკაა, ტესტური ჩანაწერია ან სასწავლო კონცეფციები საერთოდ არ განიხილება), დააბრუნე: " +
+            "{\"domainType\":\"general\",\"title\":\"ამ ვიდეოში სასწავლო მაგალითები არ იძებნება\",\"examples\":[{\"title\":\"ვიდეოს რეალური შინაარსი\",\"kind\":\"case\",\"summary\":\"მოკლედ აღწერე რა არის სინამდვილეში ვიდეოში (მაგ., მუსიკალური კლიპი/სიმღერა) და რომ პრაქტიკული სასწავლო მასალა მასში არ არის.\",\"codeSnippet\":null,\"codeLanguage\":null,\"badExample\":null,\"goodExample\":null,\"steps\":[]}],\"commonPitfalls\":[],\"keyTerms\":[]}\n\n" +
+            "ხოლო თუ ვიდეოში რეალური სასწავლო მასალაა, შექმენი „დამატებითი სასწავლო მასალები და პრაქტიკული მაგალითები“ გამართულ ქართულ ენაზე, მკაცრად ვიდეოში ახსნილი თემის მიხედვით:\n" +
             "- domainType: აირჩიე ერთი — \"programming\" (თუ კოდირება/IT-ია), \"design\" (თუ UI/UX ან გრაფიკული დიზაინია), \"business\" (თუ მარკეტინგი/ბიზნესი/მენეჯმენტია), ან \"general\" (სხვა სფერო).\n" +
-            "- title: მოკლე, მკაფიო სათაური ქართულად.\n" +
-            "- examples: 2 ან 3 ძალიან კონკრეტული, პრაქტიკული მაგალითი:\n" +
+            "- title: მოკლე, მკაფიო სათაური ქართულად ვიდეოს რეალური თემის მიხედვით.\n" +
+            "- examples: 2 ან 3 კონკრეტული, პრაქტიკული მაგალითი უშუალოდ ვიდეოში ახსნილი კონცეფციიდან:\n" +
             "  * თუ domainType == \"programming\": გამოიყენე kind=\"code\", შეავსე codeSnippet (სუფთა, მუშა კოდი), codeLanguage (მაგ: html, css, js, csharp, python) და მოკლე summary.\n" +
             "  * თუ domainType == \"design\" ან \"business\" ან \"general\": არ დაწერო კოდი! გამოიყენე kind=\"comparison\" (შეავსე badExample = არასწორი ვარიანტი და goodExample = სწორი ვარიანტი) ან kind=\"case\" / \"template\" (შეავსე summary და steps: 3-4 კონკრეტული პრაქტიკული ნაბიჯი/პარამეტრი).\n" +
-            "- commonPitfalls: 2 ან 3 რეალური შეცდომა, რასაც დამწყებები ამ თემაზე უშვებენ ({ \"mistake\": \"...\", \"fix\": \"როგორ ავირიდოთ თავიდან\" }).\n" +
-            "- keyTerms: 3-დან 5-მდე მნიშვნელოვანი ტერმინი ან გასაღრმავებელი თემა ({ \"term\": \"ტერმინი\", \"explanation\": \"მოკლე ახსნა ქართულად\", \"searchHint\": \"საძიებო ფრაზა ოფიციალურ დოკუმენტაციაში, ლინკის გარეშე\" }). არასოდეს მოიგონო URL ლინკები!\n" +
+            "- commonPitfalls: 2 ან 3 რეალური შეცდომა, რასაც დამწყებები უშუალოდ ამ ვიდეოში ახსნილ თემაზე უშვებენ ({ \"mistake\": \"...\", \"fix\": \"როგორ ავირიდოთ თავიდან\" }).\n" +
+            "- keyTerms: 3-დან 5-მდე მნიშვნელოვანი ტერმინი უშუალოდ ამ ვიდეოდან ({ \"term\": \"ტერმინი\", \"explanation\": \"მოკლე ახსნა ქართულად\", \"searchHint\": \"საძიებო ფრაზა ოფიციალურ დოკუმენტაციაში, ლინკის გარეშე\" }). არასოდეს მოიგონო URL ლინკები!\n" +
             "დააბრუნე მხოლოდ JSON: {\"domainType\":\"...\",\"title\":\"...\",\"examples\":[{\"title\":\"...\",\"kind\":\"code|case|template|comparison\",\"summary\":\"...\",\"codeSnippet\":null,\"codeLanguage\":null,\"badExample\":null,\"goodExample\":null,\"steps\":[]}],\"commonPitfalls\":[{\"mistake\":\"...\",\"fix\":\"...\"}],\"keyTerms\":[{\"term\":\"...\",\"explanation\":\"...\",\"searchHint\":\"...\"}]}";
 
         var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
