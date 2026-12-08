@@ -137,16 +137,29 @@ public partial class AiAssistantService
             completionTokens += tCt;
         }
 
-        // STEP 2: Run structured AI analysis grounded on the extracted transcript (condensed if >28k chars for long lectures)
+        // STEP 2: Extract adaptive visual keyframes (scene-change + interval fallback) so AI also sees on-screen code/slides
+        var visualKeyframes = hasRealVideoContent && !string.IsNullOrWhiteSpace(lesson.VideoUrl)
+            ? await TryExtractAdaptiveKeyframesAsync(lesson.VideoUrl, lesson.DurationMinutes)
+            : new List<(int Seconds, string Timestamp, string Base64Jpeg)>();
+
+        // Run structured AI analysis grounded on the extracted transcript + adaptive screen keyframes
         var promptTranscript = CondenseTranscriptForAnalysisPrompt(extractedTranscript);
-        var prompt = BuildVideoAnalysisJsonPrompt(lesson, promptTranscript, hasRealVideoContent);
+        var prompt = BuildVideoAnalysisJsonPrompt(lesson, promptTranscript, hasRealVideoContent, visualKeyframes.Count);
         var analysisSystemPrompt = hasRealVideoContent
-            ? "შენ ხარ ზუსტი ვიდეო-ანალიზატორი. გააანალიზე მხოლოდ მოცემული ვიდეო-ტრანსკრიპტი და არასოდეს მოიგონო თემები, რაც ტრანსკრიპტში არ წერია. უპასუხე ქართულ ენაზე."
+            ? "შენ ხარ ზუსტი ვიდეო-ანალიზატორი. გააანალიზე მხოლოდ მოცემული ვიდეო-ტრანსკრიპტი და მიმაგრებული ეკრანის კადრები; არასოდეს მოიგონო თემები, რაც ვიდეოში არ არის. უპასუხე ქართულ ენაზე."
             : DefaultSystemPrompt;
+
+        var analysisParts = new List<object>();
+        foreach (var kf in visualKeyframes)
+        {
+            analysisParts.Add(new { text = $"[ეკრანის კადრი {kf.Timestamp}]" });
+            analysisParts.Add(new { inlineData = new { mimeType = "image/jpeg", data = kf.Base64Jpeg } });
+        }
+        analysisParts.Add(new { text = prompt });
 
         var analysisContents = new List<object>
         {
-            new { role = "user", parts = new[] { new { text = prompt } } }
+            new { role = "user", parts = analysisParts }
         };
 
         var (jsonText, aPt, aCt) = await CallGeminiAsync(

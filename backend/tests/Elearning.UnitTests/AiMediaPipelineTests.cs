@@ -35,4 +35,34 @@ public class AiMediaPipelineTests
         Assert.DoesNotContain("[00:10]", window);
         Assert.DoesNotContain("[45:00]", window);
     }
+
+    [Fact]
+    public void CalculateAdaptiveFrameBudget_ScalesWithVideoLength()
+    {
+        Assert.Equal(8, AiAssistantService.CalculateAdaptiveFrameBudget(180));   // 3 min
+        Assert.Equal(12, AiAssistantService.CalculateAdaptiveFrameBudget(1800)); // 30 min
+        Assert.Equal(16, AiAssistantService.CalculateAdaptiveFrameBudget(3600)); // 60 min
+    }
+
+    [Fact]
+    public void SelectSmartKeyframeTimestamps_DownsamplesDenseScenesEvenly()
+    {
+        var scenes = Enumerable.Range(1, 40).Select(i => i * 80).ToList(); // 40 scenes across ~53 min
+        var picked = AiAssistantService.SelectSmartKeyframeTimestamps(scenes, durationSeconds: 3600, targetCount: 16);
+
+        Assert.Equal(16, picked.Count);
+        Assert.Equal(80, picked.First());
+        Assert.InRange(picked.Last(), 3100, 3200);
+    }
+
+    [Fact]
+    public void SelectSmartKeyframeTimestamps_FillsStaticVideosWithIntervalFallback()
+    {
+        var scenes = new List<int> { 120 }; // Only 1 scene change in a 30-min talking-head video
+        var picked = AiAssistantService.SelectSmartKeyframeTimestamps(scenes, durationSeconds: 1800, targetCount: 12);
+
+        Assert.Equal(12, picked.Count);
+        Assert.Contains(120, picked);
+        Assert.True(picked.SequenceEqual(picked.OrderBy(x => x)));
+    }
 }

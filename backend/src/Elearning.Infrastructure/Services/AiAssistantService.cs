@@ -469,28 +469,34 @@ public partial class AiAssistantService : IAiAssistantService
         return $"{basePrompt}\n\n--- კურსის, ვიდეოსა და სტუდენტის პროექტის კონტექსტი ---\n{contextBlock}";
     }
 
-    private static string BuildVideoAnalysisJsonPrompt(Lesson lesson, string? manualTranscript, bool hasRealVideoFile)
+    private static string BuildVideoAnalysisJsonPrompt(Lesson lesson, string? manualTranscript, bool hasRealVideoFile, int visualKeyframeCount = 0)
     {
         var duration = lesson.DurationMinutes > 0 ? lesson.DurationMinutes : 10;
+        var timestampRangeHint = duration >= 25 ? "6-10" : "4-6";
         var extra = !string.IsNullOrWhiteSpace(manualTranscript)
             ? $"\nვიდეოს ტრანსკრიპტი/აღწერა:\n{manualTranscript.Trim()}"
             : string.Empty;
 
         if (hasRealVideoFile)
         {
+            var visualHint = visualKeyframeCount > 0
+                ? $"ასევე მიმაგრებულია ვიდეოდან სმარტ-პრინციპით ამოღებული {visualKeyframeCount} ეკრანის კადრი თავისი [MM:SS] დროით. გაითვალისწინე ეკრანზე ნაჩვენები კოდი, სლაიდები, დიაგრამები და ინსტრუმენტებიც!\n"
+                : string.Empty;
+
             return
                 $"ქვემოთ მოცემულია ვიდეოდან ამოღებული სრული ტრანსკრიპტი:\n{manualTranscript}\n\n" +
-                $"კრიტიკული წესი: გააანალიზე მხოლოდ და უშუალოდ ზემოთ მოცემული ვიდეოს ტრანსკრიპტი. არ მოიგონო ისეთი თემები, რაც ტრანსკრიპტში არ არის!\n" +
+                visualHint +
+                $"კრიტიკული წესი: გააანალიზე მხოლოდ და უშუალოდ ზემოთ მოცემული ვიდეოს ტრანსკრიპტი{(visualKeyframeCount > 0 ? " და მიმაგრებული ეკრანის კადრები" : "")}. არ მოიგონო ისეთი თემები, რაც ვიდეოში არ არის!\n" +
                 "დააბრუნე სტრუქტურირებული ანალიზი ქართულ ენაზე მხოლოდ JSON ფორმატით:\n" +
                 "{\n" +
                 "  \"summary\": \"ვიდეოს რეალური შინაარსის ზუსტი შეჯამება (3-5 წინადადება)\",\n" +
-                "  \"topicsAndKeyPoints\": \"ტრანსკრიპტში არსებული კონკრეტული თემები, ფრაზები, სიმღერის ტექსტი ან სცენები\",\n" +
+                "  \"topicsAndKeyPoints\": \"ტრანსკრიპტსა და ეკრანზე ნაჩვენები კონკრეტული თემები, კოდი, ინსტრუმენტები და ნაბიჯები\",\n" +
                 "  \"practiceConcept\": \"მთავარი იდეა ან პრაქტიკული დასკვნა უშუალოდ ამ ვიდეოდან\",\n" +
                 "  \"keyTimestamps\": [\n" +
-                "    { \"timestamp\": \"00:15\", \"seconds\": 15, \"title\": \"მომენტის სათაური\", \"note\": \"რა ხდება/ისმის ამ წამზე ვიდეოში\" }\n" +
+                "    { \"timestamp\": \"00:15\", \"seconds\": 15, \"title\": \"მომენტის სათაური\", \"note\": \"რა ხდება/ჩანს/ისმის ამ წამზე ვიდეოში\" }\n" +
                 "  ]\n" +
                 "}\n" +
-                $"შექმენი 4-6 ზუსტი keyTimestamps პუნქტი ტრანსკრიპტში მითითებული დროების მიხედვით.";
+                $"შექმენი {timestampRangeHint} ზუსტი keyTimestamps პუნქტი ტრანსკრიპტსა და ეკრანის კადრებში მითითებული დროების მიხედვით.";
         }
 
         return
