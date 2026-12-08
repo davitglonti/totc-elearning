@@ -73,40 +73,29 @@ public partial class AiAssistantService
         string extractedTranscript = (dto.ManualTranscript ?? string.Empty).Trim();
         bool hasRealVideoContent = false;
 
-        // Smart multi-tier media pipeline:
-        // 1) Bunny Stream WebVTT captions (~100x fewer tokens, 0 media download)
-        // 2) ffmpeg mono 32kbps MP3 audio-only in 15-min chunks (~9x fewer tokens, supports 1-3+ hour lectures)
-        // 3) Legacy Gemini Video Files API fallback (when ffmpeg is unavailable and file <= 150 MB)
+        // Smart media pipeline:
+        // 1) ffmpeg mono 32kbps MP3 audio-only in 15-min chunks (~9x fewer tokens, supports 1-3+ hour lectures)
+        // 2) Legacy Gemini Video Files API fallback (when ffmpeg is unavailable and file <= 150 MB)
         if (string.IsNullOrWhiteSpace(extractedTranscript) && !string.IsNullOrWhiteSpace(lesson.VideoUrl))
         {
-            var bunnyCaptions = await TryFetchBunnyCaptionsAsync(lesson.VideoUrl);
-            if (!string.IsNullOrWhiteSpace(bunnyCaptions))
+            var audioResult = await TryExtractAndTranscribeAudioChunksAsync(apiKey, config.Model, lesson.VideoUrl, lesson.Id.ToString("N"));
+            if (audioResult.HasValue && !string.IsNullOrWhiteSpace(audioResult.Value.Transcript))
             {
-                extractedTranscript = bunnyCaptions;
-                sourceType = "BunnyCaptions";
+                extractedTranscript = audioResult.Value.Transcript;
+                promptTokens += audioResult.Value.PromptTokens;
+                completionTokens += audioResult.Value.CompletionTokens;
+                sourceType = "GeminiAudioChunks";
                 hasRealVideoContent = true;
             }
             else
             {
-                var audioResult = await TryExtractAndTranscribeAudioChunksAsync(apiKey, config.Model, lesson.VideoUrl, lesson.Id.ToString("N"));
-                if (audioResult.HasValue && !string.IsNullOrWhiteSpace(audioResult.Value.Transcript))
+                var videoUploadResult = await TryUploadLessonVideoToGeminiAsync(apiKey, lesson.VideoUrl, lesson.Id.ToString("N"));
+                if (videoUploadResult.HasValue)
                 {
-                    extractedTranscript = audioResult.Value.Transcript;
-                    promptTokens += audioResult.Value.PromptTokens;
-                    completionTokens += audioResult.Value.CompletionTokens;
-                    sourceType = "GeminiAudioChunks";
+                    uploadedFileUri = videoUploadResult.Value.FileUri;
+                    uploadedMime = videoUploadResult.Value.MimeType;
+                    sourceType = "GeminiVideoFile";
                     hasRealVideoContent = true;
-                }
-                else
-                {
-                    var videoUploadResult = await TryUploadLessonVideoToGeminiAsync(apiKey, lesson.VideoUrl, lesson.Id.ToString("N"));
-                    if (videoUploadResult.HasValue)
-                    {
-                        uploadedFileUri = videoUploadResult.Value.FileUri;
-                        uploadedMime = videoUploadResult.Value.MimeType;
-                        sourceType = "GeminiVideoFile";
-                        hasRealVideoContent = true;
-                    }
                 }
             }
         }

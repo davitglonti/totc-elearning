@@ -6,25 +6,6 @@ namespace Elearning.UnitTests;
 public class AiMediaPipelineTests
 {
     [Fact]
-    public void ParseWebVttToTimestampedTranscript_ParsesCuesAndStripsTags()
-    {
-        var vtt = """
-        WEBVTT
-
-        00:00:05.000 --> 00:00:12.000
-        <b>გამარჯობა</b>, დღეს ვსწავლობთ React-ს.
-
-        01:02:15.500 --> 01:02:22.000
-        აქ ვაწყობთ useEffect hook-ს.
-        """;
-
-        var parsed = AiAssistantService.ParseWebVttToTimestampedTranscript(vtt);
-
-        Assert.Contains("[00:05] გამარჯობა, დღეს ვსწავლობთ React-ს.", parsed);
-        Assert.Contains("[62:15] აქ ვაწყობთ useEffect hook-ს.", parsed);
-    }
-
-    [Fact]
     public void ShiftTranscriptTimestamps_ShiftsByChunkOffsetCorrectly()
     {
         var chunk = "[00:10] დასაწყისი\n[02:45] მთავარი მაგალითი";
