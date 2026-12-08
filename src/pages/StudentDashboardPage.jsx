@@ -447,13 +447,6 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
           </div>
         </div>
 
-        {/* Earned Badges Trophy Showcase across all completed levels */}
-        <EarnedBadgesShowcaseBar
-          watchStats={watchStats}
-          totalCompletedLessons={totalCompletedLessons}
-          onOpenAchievementsPage={handleOpenAchievementsPage}
-        />
-
         {/* Featured "Continue Learning" Banner with Video Resume Spot & Other Watched Courses */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-8 space-y-8">
@@ -1490,6 +1483,13 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             </div>
           </div>
         )}
+
+            {/* Earned Badges & Rewards Showcase (balances bottom-left space cleanly) */}
+            <EarnedBadgesShowcaseBar
+              watchStats={watchStats}
+              totalCompletedLessons={totalCompletedLessons}
+              onOpenAchievementsPage={handleOpenAchievementsPage}
+            />
 
           </div>
 
