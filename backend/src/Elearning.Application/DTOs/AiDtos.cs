@@ -115,6 +115,42 @@ public class LessonAiAnalysisDto
     public DateTime AnalyzedAt { get; set; }
 }
 
+public class StudyExampleItemDto
+{
+    public string Title { get; set; } = string.Empty;
+    public string Kind { get; set; } = "case"; // "code" | "case" | "template" | "comparison"
+    public string Summary { get; set; } = string.Empty;
+    public string? CodeSnippet { get; set; }
+    public string? CodeLanguage { get; set; }
+    public string? BadExample { get; set; }
+    public string? GoodExample { get; set; }
+    public List<string> Steps { get; set; } = new();
+}
+
+public class StudyPitfallItemDto
+{
+    public string Mistake { get; set; } = string.Empty;
+    public string Fix { get; set; } = string.Empty;
+}
+
+public class StudyTermItemDto
+{
+    public string Term { get; set; } = string.Empty;
+    public string Explanation { get; set; } = string.Empty;
+    public string? SearchHint { get; set; }
+}
+
+public class LessonStudyMaterialsDto
+{
+    public Guid LessonId { get; set; }
+    public string DomainType { get; set; } = "general"; // "programming" | "design" | "business" | "general"
+    public string Title { get; set; } = string.Empty;
+    public List<StudyExampleItemDto> Examples { get; set; } = new();
+    public List<StudyPitfallItemDto> CommonPitfalls { get; set; } = new();
+    public List<StudyTermItemDto> KeyTerms { get; set; } = new();
+    public bool IsCached { get; set; }
+}
+
 public class AnalyzeLessonVideoRequestDto
 {
     public bool ForceRefresh { get; set; } = false;

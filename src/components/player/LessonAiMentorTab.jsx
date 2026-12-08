@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api';
 import FlipFlashcardDeck from '../common/FlipFlashcardDeck';
+import LessonStudyMaterialsCard from './LessonStudyMaterialsCard';
 
 const QUICK_PROMPTS = [
   'ამიხსენი ეს ვიდეო მარტივი სიტყვებით',
@@ -692,6 +693,9 @@ export function LessonAiMentorTab({
                   </div>
                 )}
               </div>
+
+              {/* Cached Adaptive Study Materials & Practical Examples */}
+              <LessonStudyMaterialsCard lessonId={lessonId} />
 
               {/* Collapsible Vertical Chapter Timeline for Key Timestamps */}
               {Array.isArray(analysis.keyTimestamps) && analysis.keyTimestamps.length > 0 && (

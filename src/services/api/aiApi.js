@@ -87,6 +87,11 @@ export const aiApi = {
     return request(`/ai/lessons/${lessonId}/cheat-sheet`);
   },
 
+  async getLessonStudyMaterials(lessonId, forceRefresh = false) {
+    const qs = forceRefresh ? '?forceRefresh=true' : '';
+    return request(`/ai/lessons/${lessonId}/study-materials${qs}`);
+  },
+
   async getCourseProject(courseId) {
     return request(`/ai/courses/${courseId}/project`);
   },

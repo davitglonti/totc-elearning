@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Elearning.Application.DTOs;
 using Elearning.Domain.Entities;
 using Microsoft.Extensions.Logging;
 
@@ -774,6 +775,63 @@ public partial class AiAssistantService
         {
             var path = GetTimestampCacheFilePath(lessonId);
             if (File.Exists(path)) File.Delete(path);
+        }
+        catch { }
+
+        try
+        {
+            var matPath = GetStudyMaterialsCacheFilePath(lessonId);
+            if (File.Exists(matPath)) File.Delete(matPath);
+        }
+        catch { }
+    }
+
+    private sealed class CachedStudyMaterialsEnvelope
+    {
+        public string VideoKey { get; set; } = string.Empty;
+        public LessonStudyMaterialsDto Data { get; set; } = new();
+    }
+
+    private static string GetStudyMaterialsCacheFilePath(Guid lessonId)
+    {
+        var dir = Path.Combine(Directory.GetCurrentDirectory(), "protected_uploads", "transcripts");
+        if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+        return Path.Combine(dir, $"materials_{lessonId:N}.json");
+    }
+
+    private static async Task<LessonStudyMaterialsDto?> TryReadCachedStudyMaterialsAsync(Guid lessonId, string? videoUrl)
+    {
+        var path = GetStudyMaterialsCacheFilePath(lessonId);
+        if (!File.Exists(path)) return null;
+
+        var expectedKey = ComputeShortVideoKey(videoUrl);
+        try
+        {
+            var json = await File.ReadAllTextAsync(path, Encoding.UTF8);
+            var env = JsonSerializer.Deserialize<CachedStudyMaterialsEnvelope>(json, JsonOptions);
+            if (env?.Data != null && string.Equals(env.VideoKey, expectedKey, StringComparison.Ordinal))
+            {
+                env.Data.LessonId = lessonId;
+                env.Data.IsCached = true;
+                return env.Data;
+            }
+        }
+        catch { }
+        return null;
+    }
+
+    private static async Task SaveCachedStudyMaterialsAsync(Guid lessonId, string? videoUrl, LessonStudyMaterialsDto data)
+    {
+        try
+        {
+            var path = GetStudyMaterialsCacheFilePath(lessonId);
+            var env = new CachedStudyMaterialsEnvelope
+            {
+                VideoKey = ComputeShortVideoKey(videoUrl),
+                Data = data
+            };
+            var json = JsonSerializer.Serialize(env, JsonOptions);
+            await File.WriteAllTextAsync(path, json, Encoding.UTF8);
         }
         catch { }
     }

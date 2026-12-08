@@ -88,6 +88,14 @@ public class AiController : BaseApiController
         => ExecuteAiActionAsync(() => _aiService.GetOrGenerateLessonCheatSheetAsync(CurrentUserId!.Value, lessonId));
 
     /// <summary>
+    /// Returns cached adaptive study materials &amp; practical examples for a lesson, or generates and caches them once for all students.
+    /// </summary>
+    [HttpGet("lessons/{lessonId:guid}/study-materials")]
+    [ProducesResponseType(typeof(LessonStudyMaterialsDto), StatusCodes.Status200OK)]
+    public Task<IActionResult> GetOrGenerateLessonStudyMaterials(Guid lessonId, [FromQuery] bool forceRefresh = false)
+        => ExecuteAiActionAsync(() => _aiService.GetOrGenerateLessonStudyMaterialsAsync(CurrentUserId!.Value, lessonId, forceRefresh));
+
+    /// <summary>
     /// Extracts transcript and runs AI analysis directly from an uploaded video URL (for instructors before saving a lesson).
     /// </summary>
     [Authorize(Roles = "Instructor,Admin")]

@@ -18,6 +18,7 @@ public interface IAiAssistantService
     Task<LessonAiAnalysisDto?> GetLessonAnalysisAsync(Guid userId, Guid lessonId);
     Task<LessonAiAnalysisDto> AnalyzeLessonVideoAsync(Guid userId, Guid lessonId, AnalyzeLessonVideoRequestDto dto);
     Task<LessonCheatSheetDto> GetOrGenerateLessonCheatSheetAsync(Guid userId, Guid lessonId);
+    Task<LessonStudyMaterialsDto> GetOrGenerateLessonStudyMaterialsAsync(Guid userId, Guid lessonId, bool forceRefresh = false);
     Task<LessonAiAnalysisDto> AnalyzeVideoUrlAsync(Guid userId, ExtractVideoUrlRequestDto dto);
     Task PreAnalyzeCourseVideosAsync(Guid courseId, Guid triggeredByUserId);
     Task<AiResponseDto> GenerateTimestampNoteAsync(Guid userId, Guid lessonId, int seconds);

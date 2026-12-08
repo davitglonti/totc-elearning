@@ -349,6 +349,119 @@ public partial class AiAssistantService
         };
     }
 
+    public async Task<LessonStudyMaterialsDto> GetOrGenerateLessonStudyMaterialsAsync(Guid userId, Guid lessonId, bool forceRefresh = false)
+    {
+        var lesson = await _context.Lessons.AsNoTracking()
+            .Include(l => l.Section)
+                .ThenInclude(s => s!.Course)
+            .FirstOrDefaultAsync(l => l.Id == lessonId);
+        if (lesson == null)
+            throw new KeyNotFoundException("გაკვეთილი ვერ მოიძებნა.");
+
+        var courseId = lesson.Section?.CourseId;
+        await EnsureUserCanReadLessonAiAsync(userId, courseId);
+
+        var caller = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+        var allowRefresh = forceRefresh && caller != null && (caller.Role == UserRole.Admin || caller.Role == UserRole.Instructor);
+
+        if (!allowRefresh)
+        {
+            var cached = await TryReadCachedStudyMaterialsAsync(lessonId, lesson.VideoUrl);
+            if (cached != null)
+                return cached;
+        }
+
+        var (config, apiKey, _) = await EnsureUserCanCallAiAsync(userId, courseId, enforceDailyLimit: false);
+
+        var analysis = await _context.LessonAiAnalyses.AsNoTracking()
+            .FirstOrDefaultAsync(a => a.LessonId == lessonId);
+        if (analysis == null)
+        {
+            await AnalyzeLessonVideoAsync(userId, lessonId, new AnalyzeLessonVideoRequestDto());
+            analysis = await _context.LessonAiAnalyses.AsNoTracking()
+                .FirstOrDefaultAsync(a => a.LessonId == lessonId);
+        }
+
+        var savedTranscript = await ReadTranscriptFromFileOrDbAsync(analysis);
+        var courseTitle = lesson.Section?.Course?.Title ?? string.Empty;
+        var sourceText = !string.IsNullOrWhiteSpace(savedTranscript)
+            ? $"კურსი: {courseTitle}\nგაკვეთილი: {lesson.Title}\nშეჯამება: {analysis?.Summary}\nთემები: {analysis?.TopicsAndKeyPoints}\nტრანსკრიპტი:\n{savedTranscript}"
+            : $"კურსი: {courseTitle}\nგაკვეთილი: {lesson.Title}\nშინაარსი: {lesson.ContentText}\nშეჯამება: {analysis?.Summary}";
+
+        var prompt =
+            $"{sourceText}\n\n" +
+            "შექმენი ამ გაკვეთილისთვის „დამატებითი სასწავლო მასალები და პრაქტიკული მაგალითები“ გამართულ ქართულ ენაზე, მკაცრად კურსის თემატიკაზე მორგებული ფორმატით:\n" +
+            "- domainType: აირჩიე ერთი — \"programming\" (თუ კოდირება/IT-ია), \"design\" (თუ UI/UX ან გრაფიკული დიზაინია), \"business\" (თუ მარკეტინგი/ბიზნესი/მენეჯმენტია), ან \"general\" (სხვა სფერო).\n" +
+            "- title: მოკლე, მკაფიო სათაური ქართულად.\n" +
+            "- examples: 2 ან 3 ძალიან კონკრეტული, პრაქტიკული მაგალითი:\n" +
+            "  * თუ domainType == \"programming\": გამოიყენე kind=\"code\", შეავსე codeSnippet (სუფთა, მუშა კოდი), codeLanguage (მაგ: html, css, js, csharp, python) და მოკლე summary.\n" +
+            "  * თუ domainType == \"design\" ან \"business\" ან \"general\": არ დაწერო კოდი! გამოიყენე kind=\"comparison\" (შეავსე badExample = არასწორი ვარიანტი და goodExample = სწორი ვარიანტი) ან kind=\"case\" / \"template\" (შეავსე summary და steps: 3-4 კონკრეტული პრაქტიკული ნაბიჯი/პარამეტრი).\n" +
+            "- commonPitfalls: 2 ან 3 რეალური შეცდომა, რასაც დამწყებები ამ თემაზე უშვებენ ({ \"mistake\": \"...\", \"fix\": \"როგორ ავირიდოთ თავიდან\" }).\n" +
+            "- keyTerms: 3-დან 5-მდე მნიშვნელოვანი ტერმინი ან გასაღრმავებელი თემა ({ \"term\": \"ტერმინი\", \"explanation\": \"მოკლე ახსნა ქართულად\", \"searchHint\": \"საძიებო ფრაზა ოფიციალურ დოკუმენტაციაში, ლინკის გარეშე\" }). არასოდეს მოიგონო URL ლინკები!\n" +
+            "დააბრუნე მხოლოდ JSON: {\"domainType\":\"...\",\"title\":\"...\",\"examples\":[{\"title\":\"...\",\"kind\":\"code|case|template|comparison\",\"summary\":\"...\",\"codeSnippet\":null,\"codeLanguage\":null,\"badExample\":null,\"goodExample\":null,\"steps\":[]}],\"commonPitfalls\":[{\"mistake\":\"...\",\"fix\":\"...\"}],\"keyTerms\":[{\"term\":\"...\",\"explanation\":\"...\",\"searchHint\":\"...\"}]}";
+
+        var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
+        var (jsonText, pt, ct) = await CallGeminiAsync(
+            apiKey,
+            config.Model,
+            DefaultSystemPrompt,
+            contents,
+            responseMimeType: "application/json",
+            maxOutputTokens: 2000);
+        await LogUsageAsync(userId, courseId, lessonId, "StudyMaterials", config.Model, pt, ct);
+
+        var parsed = ParseJsonPayload<LessonStudyMaterialsDto>(jsonText) ?? new LessonStudyMaterialsDto
+        {
+            DomainType = "general",
+            Title = $"{lesson.Title} — პრაქტიკული მაგალითები"
+        };
+
+        var normalized = new LessonStudyMaterialsDto
+        {
+            LessonId = lessonId,
+            DomainType = string.IsNullOrWhiteSpace(parsed.DomainType) ? "general" : parsed.DomainType.Trim().ToLowerInvariant(),
+            Title = string.IsNullOrWhiteSpace(parsed.Title) ? $"{lesson.Title} — პრაქტიკული მაგალითები" : parsed.Title.Trim(),
+            Examples = (parsed.Examples ?? new())
+                .Where(e => !string.IsNullOrWhiteSpace(e.Title) || !string.IsNullOrWhiteSpace(e.Summary))
+                .Take(4)
+                .Select(e => new StudyExampleItemDto
+                {
+                    Title = (e.Title ?? string.Empty).Trim(),
+                    Kind = string.IsNullOrWhiteSpace(e.Kind) ? "case" : e.Kind.Trim().ToLowerInvariant(),
+                    Summary = (e.Summary ?? string.Empty).Trim(),
+                    CodeSnippet = string.IsNullOrWhiteSpace(e.CodeSnippet) ? null : e.CodeSnippet.Trim(),
+                    CodeLanguage = string.IsNullOrWhiteSpace(e.CodeLanguage) ? null : e.CodeLanguage.Trim(),
+                    BadExample = string.IsNullOrWhiteSpace(e.BadExample) ? null : e.BadExample.Trim(),
+                    GoodExample = string.IsNullOrWhiteSpace(e.GoodExample) ? null : e.GoodExample.Trim(),
+                    Steps = (e.Steps ?? new()).Where(s => !string.IsNullOrWhiteSpace(s)).Select(s => s.Trim()).Take(6).ToList()
+                })
+                .ToList(),
+            CommonPitfalls = (parsed.CommonPitfalls ?? new())
+                .Where(p => !string.IsNullOrWhiteSpace(p.Mistake))
+                .Take(4)
+                .Select(p => new StudyPitfallItemDto
+                {
+                    Mistake = p.Mistake.Trim(),
+                    Fix = (p.Fix ?? string.Empty).Trim()
+                })
+                .ToList(),
+            KeyTerms = (parsed.KeyTerms ?? new())
+                .Where(t => !string.IsNullOrWhiteSpace(t.Term))
+                .Take(6)
+                .Select(t => new StudyTermItemDto
+                {
+                    Term = t.Term.Trim(),
+                    Explanation = (t.Explanation ?? string.Empty).Trim(),
+                    SearchHint = string.IsNullOrWhiteSpace(t.SearchHint) ? null : t.SearchHint.Trim()
+                })
+                .ToList(),
+            IsCached = false
+        };
+
+        await SaveCachedStudyMaterialsAsync(lessonId, lesson.VideoUrl, normalized);
+        return normalized;
+    }
+
     public async Task<LessonAiAnalysisDto> AnalyzeVideoUrlAsync(Guid userId, ExtractVideoUrlRequestDto dto)
     {
         var videoUrl = dto.VideoUrl?.Trim() ?? string.Empty;
