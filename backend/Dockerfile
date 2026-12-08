@@ -29,8 +29,8 @@ RUN dotnet publish "Elearning.API.csproj" \
 FROM mcr.microsoft.com/dotnet/aspnet:9.0-alpine AS final
 WORKDIR /app
 
-# Install curl for container healthcheck
-RUN apk add --no-cache curl
+# Install curl for container healthcheck and ffmpeg for audio-only AI transcription & single-frame capture
+RUN apk add --no-cache curl ffmpeg
 
 # Copy published application from build stage
 COPY --from=build /app/publish .
