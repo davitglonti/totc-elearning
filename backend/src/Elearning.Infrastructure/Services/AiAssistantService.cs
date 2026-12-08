@@ -922,7 +922,12 @@ public partial class AiAssistantService : IAiAssistantService
         TaskInstructions = entity.TaskInstructions,
         StudentSubmission = entity.StudentSubmission,
         AiFeedback = entity.AiFeedback,
+        ScoreOutOf10 = entity.ScoreOutOf10,
+        AiImprovementSuggestions = entity.AiImprovementSuggestions,
         IsCompleted = entity.IsCompleted,
+        IsLocked = entity.IsCompleted
+            || !string.IsNullOrWhiteSpace(entity.StudentSubmission)
+            || !string.IsNullOrWhiteSpace(entity.AiFeedback),
         CompletedAt = entity.CompletedAt
     };
 
@@ -1013,7 +1018,9 @@ public partial class AiAssistantService : IAiAssistantService
     private sealed class TaskReviewJsonPayload
     {
         public bool Passed { get; set; }
+        public int? Score { get; set; }
         public string? Feedback { get; set; }
+        public string? ImprovementSuggestions { get; set; }
     }
 
     private sealed class GeneratedQuizJsonPayload

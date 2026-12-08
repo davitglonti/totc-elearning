@@ -199,7 +199,10 @@ public class StudentLessonTaskDto
     public string TaskInstructions { get; set; } = string.Empty;
     public string? StudentSubmission { get; set; }
     public string? AiFeedback { get; set; }
+    public int? ScoreOutOf10 { get; set; }
+    public string? AiImprovementSuggestions { get; set; }
     public bool IsCompleted { get; set; }
+    public bool IsLocked { get; set; }
     public DateTime? CompletedAt { get; set; }
 }
 

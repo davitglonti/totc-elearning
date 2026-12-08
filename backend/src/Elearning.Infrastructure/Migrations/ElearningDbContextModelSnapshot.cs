@@ -1801,6 +1801,9 @@ namespace Elearning.Infrastructure.Migrations
                     b.Property<string>("AiFeedback")
                         .HasColumnType("text");
 
+                    b.Property<string>("AiImprovementSuggestions")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("CompletedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1827,6 +1830,9 @@ namespace Elearning.Infrastructure.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<int?>("ScoreOutOf10")
+                        .HasColumnType("integer");
 
                     b.Property<string>("StudentSubmission")
                         .HasColumnType("text");

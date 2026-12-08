@@ -625,4 +625,67 @@ public class AiAccessAndSubscriptionTests
         var afterStatus = await aiService.GetUserStatusAsync(employee.Id);
         afterStatus.HasAccess.Should().BeFalse();
     }
+
+    [Fact]
+    public async Task SubmitLessonTaskAsync_GradesOutOf10_SavesImprovementAdvice_AndBlocksSecondUpload()
+    {
+        using var context = CreateDbContext();
+        var instructor = new User { Id = Guid.NewGuid(), Email = "task-inst@totc.com", FullName = "Inst", Role = UserRole.Instructor };
+        var student = new User { Id = Guid.NewGuid(), Email = "task-stu@totc.com", FullName = "Student", Role = UserRole.Student, HasAiSubscription = true };
+        var course = new Course { Id = Guid.NewGuid(), Title = "JS Operators", Price = 0, InstructorId = instructor.Id, Instructor = instructor, IsPublished = true };
+        var section = new Section { Id = Guid.NewGuid(), CourseId = course.Id, Course = course, Title = "Module 1", OrderIndex = 1 };
+        var lesson = new Lesson { Id = Guid.NewGuid(), SectionId = section.Id, Section = section, Title = "Comparison", VideoUrl = "/uploads/v.mp4", OrderIndex = 1 };
+        context.Users.AddRange(instructor, student);
+        context.Courses.Add(course);
+        context.Sections.Add(section);
+        context.Lessons.Add(lesson);
+        context.Enrollments.Add(new Enrollment { Id = Guid.NewGuid(), UserId = student.Id, CourseId = course.Id });
+        context.StudentLessonTasks.Add(new StudentLessonTask
+        {
+            Id = Guid.NewGuid(),
+            UserId = student.Id,
+            LessonId = lesson.Id,
+            ProjectTitleSnapshot = "Smart Cafe",
+            TaskTitle = "Comparison & Boolean",
+            TaskInstructions = "1. გამოიყენე === და <="
+        });
+        context.SiteSettings.Add(new SiteSetting
+        {
+            Key = "AiSettingsJson",
+            Value = JsonSerializer.Serialize(new { IsEnabled = true, DailyLimitPerUser = 30, RequireAiSubscription = true, Model = "gemini-2.5-flash-lite" })
+        });
+        await context.SaveChangesAsync();
+
+        var reviewJson = "{\"passed\":true,\"score\":8,\"feedback\":\"კარგად გაართვი თავი შედარების ოპერატორებს.\",\"improvementSuggestions\":\"დაამატე canOrder ცვლადი და console.log შედეგი.\"}";
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Gemini:ApiKey"] = "test-key" })
+            .Build();
+        var aiService = new AiAssistantService(
+            context,
+            new HttpClient(new MockGeminiHandler(reviewJson)),
+            config,
+            new StubCourseAccessService(),
+            NullLogger<AiAssistantService>.Instance);
+
+        var submitted = await aiService.SubmitLessonTaskAsync(student.Id, lesson.Id, new SubmitLessonTaskDto
+        {
+            Submission = "const isOpen = true; console.log(5 > 3);"
+        });
+
+        submitted.IsCompleted.Should().BeTrue();
+        submitted.IsLocked.Should().BeTrue();
+        submitted.ScoreOutOf10.Should().Be(8);
+        submitted.AiImprovementSuggestions.Should().Contain("canOrder");
+
+        // Second submission attempt must be rejected
+        var secondAttempt = async () => await aiService.SubmitLessonTaskAsync(student.Id, lesson.Id, new SubmitLessonTaskDto
+        {
+            Submission = "const canOrder = true;"
+        });
+        await secondAttempt.Should().ThrowAsync<InvalidOperationException>();
+
+        // Regenerate task attempt after grading must also be rejected
+        var regenerateAttempt = async () => await aiService.GenerateLessonTaskAsync(student.Id, lesson.Id);
+        await regenerateAttempt.Should().ThrowAsync<InvalidOperationException>();
+    }
 }

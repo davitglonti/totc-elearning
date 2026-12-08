@@ -124,6 +124,17 @@ public partial class AiAssistantService
             throw new KeyNotFoundException("გაკვეთილი ვერ მოიძებნა.");
 
         var courseId = lesson.Section.CourseId;
+
+        var existingSubmittedTask = await _context.StudentLessonTasks.AsNoTracking()
+            .FirstOrDefaultAsync(t => t.UserId == userId && t.LessonId == lessonId);
+        if (existingSubmittedTask != null &&
+            (existingSubmittedTask.IsCompleted
+             || !string.IsNullOrWhiteSpace(existingSubmittedTask.StudentSubmission)
+             || !string.IsNullOrWhiteSpace(existingSubmittedTask.AiFeedback)))
+        {
+            throw new InvalidOperationException("ეს დავალება უკვე ჩაბარებული და შეფასებულია — ხელახლა ატვირთვა და შეცვლა დახურულია.");
+        }
+
         var (config, apiKey, _) = await EnsureUserCanCallAiAsync(userId, courseId);
 
         // Ensure cached video analysis (with extracted transcript) exists
@@ -228,6 +239,8 @@ public partial class AiAssistantService
             existing.TaskInstructions = (parsed.TaskInstructions ?? string.Empty).Trim();
             existing.StudentSubmission = null;
             existing.AiFeedback = null;
+            existing.ScoreOutOf10 = null;
+            existing.AiImprovementSuggestions = null;
             existing.IsCompleted = false;
             existing.CompletedAt = null;
             existing.UpdatedAt = DateTime.UtcNow;
@@ -250,6 +263,14 @@ public partial class AiAssistantService
         if (task == null)
             throw new KeyNotFoundException("ჯერ დააგენერირეთ გაკვეთილის დავალება.");
 
+        // Single-submission lock: prevent second upload / re-grading once submitted & graded
+        if (task.IsCompleted
+            || !string.IsNullOrWhiteSpace(task.StudentSubmission)
+            || !string.IsNullOrWhiteSpace(task.AiFeedback))
+        {
+            throw new InvalidOperationException("ეს დავალება უკვე ჩაბარებული და შეფასებულია — მეორედ ატვირთვა შეზღუდულია.");
+        }
+
         var lesson = await _context.Lessons.AsNoTracking()
             .Include(l => l.Section)
             .FirstOrDefaultAsync(l => l.Id == lessonId);
@@ -261,24 +282,41 @@ public partial class AiAssistantService
             $"დავალება ({task.ProjectTitleSnapshot}): {task.TaskTitle}\n" +
             $"ინსტრუქცია:\n{task.TaskInstructions}\n\n" +
             $"სტუდენტის წარმოდგენილი ნამუშევარი:\n{submission}\n\n" +
-            "შეაფასე სტუდენტის ნამუშევარი მეგობრულად და კონსტრუქციულად ქართულ ენაზე: " +
-            "აღნიშნე რა გააკეთა სწორად, და თუ რამე აკლია ან გაუმჯობესება სჭირდება, მიეცი კონკრეტული რჩევა.\n" +
-            "დააბრუნე JSON: {\"passed\": true/false, \"feedback\": \"დეტალური უკუკავშირი ქართულად\"}";
+            "შეაფასე სტუდენტის ნამუშევარი ობიექტურად, მეგობრულად და კონსტრუქციულად ქართულ ენაზე:\n" +
+            "1) score (მთელი რიცხვი 1-დან 10-მდე):\n" +
+            "   - 9–10: ყველა მოთხოვნილი პუნქტი ზუსტად, სუფთად და სრულად არის შესრულებული.\n" +
+            "   - 7–8: ძირითადი ნაწილი კარგია, მაგრამ მცირე დეტალი, პუნქტი ან სისუფთავე აკლია.\n" +
+            "   - 5–6: ნაწილობრივ სწორია, მაგრამ მნიშვნელოვანი ნაბიჯები ან ლოგიკა გამორჩენილია.\n" +
+            "   - 1–4: დავალების მოთხოვნებს არ პასუხობს ან სერიოზული შეცდომებია.\n" +
+            "2) passed: true თუ score >= 6, წინააღმდეგ შემთხვევაში false.\n" +
+            "3) feedback: 2–3 წინადადებით კონკრეტული შეფასება — რა გააკეთა სტუდენტმა კარგად და როგორ პასუხობს დავალებას.\n" +
+            "4) improvementSuggestions: აუცილებლად ჩამოაყალიბე „რა იქნებოდა უფრო კარგი“ — 2–3 კონკრეტული, პრაქტიკული რჩევა (რა დეტალის დამატება, კოდის/სტრუქტურის დახვეწა, edge-case-ის გათვალისწინება ან უკეთესი მიდგომა გახდიდა ნამუშევარს უფრო პროფესიონალურს; მაქსიმალური ქულის შემთხვევაშიც კი მიეცი 1 სასარგებლო შემდეგი დონის რჩევა).\n" +
+            "დააბრუნე მხოლოდ JSON: {\"passed\": true, \"score\": 8, \"feedback\": \"...\", \"improvementSuggestions\": \"...\"}";
 
         var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
-        var (jsonText, pt, ct) = await CallGeminiAsync(apiKey, config.Model, BuildSystemInstruction(config.SystemPrompt, contextBlock), contents, responseMimeType: "application/json", maxOutputTokens: 1500);
+        var (jsonText, pt, ct) = await CallGeminiAsync(apiKey, config.Model, BuildSystemInstruction(config.SystemPrompt, contextBlock), contents, responseMimeType: "application/json", maxOutputTokens: 1800);
         await LogUsageAsync(userId, courseId, lessonId, "SubmitTask", config.Model, pt, ct);
 
         var parsed = ParseJsonPayload<TaskReviewJsonPayload>(jsonText) ?? new TaskReviewJsonPayload
         {
             Passed = true,
+            Score = 8,
             Feedback = jsonText
         };
 
+        var normalizedScore = parsed.Score.HasValue
+            ? Math.Clamp(parsed.Score.Value, 1, 10)
+            : (parsed.Passed ? 8 : 4);
+        var passed = parsed.Score.HasValue ? normalizedScore >= 6 : parsed.Passed;
+
         task.StudentSubmission = submission;
         task.AiFeedback = (parsed.Feedback ?? string.Empty).Trim();
-        task.IsCompleted = parsed.Passed;
-        task.CompletedAt = parsed.Passed ? DateTime.UtcNow : null;
+        task.ScoreOutOf10 = normalizedScore;
+        task.AiImprovementSuggestions = string.IsNullOrWhiteSpace(parsed.ImprovementSuggestions)
+            ? null
+            : parsed.ImprovementSuggestions.Trim();
+        task.IsCompleted = passed;
+        task.CompletedAt = passed ? DateTime.UtcNow : null;
         task.UpdatedAt = DateTime.UtcNow;
 
         await _context.SaveChangesAsync();
