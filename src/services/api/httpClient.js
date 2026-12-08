@@ -79,9 +79,8 @@ export async function request(endpoint, options = {}) {
     headers,
   });
 
-  const data = await response.json().catch(() => ({}));
-
   if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
     if (
       response.status === 401 &&
       token &&
@@ -96,5 +95,18 @@ export async function request(endpoint, options = {}) {
     throw new Error(errorMsg);
   }
 
-  return data;
+  if (response.status === 204 || response.status === 205) {
+    return null;
+  }
+
+  const rawText = await response.text().catch(() => '');
+  if (!rawText || !rawText.trim()) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    return null;
+  }
 }
