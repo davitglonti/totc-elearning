@@ -156,6 +156,9 @@ public class AnalyzeLessonVideoRequestDto
 {
     public bool ForceRefresh { get; set; } = false;
     public string? ManualTranscript { get; set; }
+    public string? VideoUrl { get; set; }
+    public string? LessonTitle { get; set; }
+    public int? DurationMinutes { get; set; }
 }
 
 public class ExtractVideoUrlRequestDto
@@ -215,6 +218,7 @@ public class GeneratedLessonQuizDto
 {
     public Guid LessonId { get; set; }
     public string Title { get; set; } = string.Empty;
+    public string? TranscriptText { get; set; }
     public List<GeneratedQuizQuestionDto> Questions { get; set; } = new();
 }
 

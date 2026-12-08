@@ -23,6 +23,19 @@ public partial class AiAssistantService
         @"\[(?<h>\d{1,2}:)?(?<m>\d{1,2}):(?<s>\d{2})\]",
         RegexOptions.Compiled);
 
+    public static bool IsRealVideoSourceType(string? sourceType)
+        => string.Equals(sourceType, "GeminiVideoFile", StringComparison.OrdinalIgnoreCase)
+           || string.Equals(sourceType, "GeminiAudioChunks", StringComparison.OrdinalIgnoreCase);
+
+    public static bool LooksLikeRealTranscript(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+
+        var trimmed = text.Trim();
+        return TimestampLineRegex.IsMatch(trimmed) || trimmed.Length >= 400;
+    }
+
     private static string? ExtractBunnyVideoGuid(string rawVideoUrl)
     {
         var trimmed = rawVideoUrl.Trim();

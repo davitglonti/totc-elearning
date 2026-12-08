@@ -65,4 +65,23 @@ public class AiMediaPipelineTests
         Assert.Contains(120, picked);
         Assert.True(picked.SequenceEqual(picked.OrderBy(x => x)));
     }
+
+    [Fact]
+    public void IsRealVideoSourceType_RecognizesBothAudioChunksAndLegacyVideoFile()
+    {
+        Assert.True(AiAssistantService.IsRealVideoSourceType("GeminiAudioChunks"));
+        Assert.True(AiAssistantService.IsRealVideoSourceType("GeminiVideoFile"));
+        Assert.False(AiAssistantService.IsRealVideoSourceType("LessonContext"));
+        Assert.False(AiAssistantService.IsRealVideoSourceType("ManualTranscript"));
+        Assert.False(AiAssistantService.IsRealVideoSourceType(null));
+    }
+
+    [Fact]
+    public void LooksLikeRealTranscript_DistinguishesShortDescriptionsFromTimestampedTranscripts()
+    {
+        Assert.False(AiAssistantService.LooksLikeRealTranscript("ლექციაში განვიხილავთ ოპერატორებს"));
+        Assert.False(AiAssistantService.LooksLikeRealTranscript("   "));
+        Assert.True(AiAssistantService.LooksLikeRealTranscript("[00:12] განვიხილოთ Comparison ოპერატორები == და ==="));
+        Assert.True(AiAssistantService.LooksLikeRealTranscript(new string('ა', 450)));
+    }
 }

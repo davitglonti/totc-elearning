@@ -402,7 +402,7 @@ public partial class AiAssistantService : IAiAssistantService
             var analysis = await _context.LessonAiAnalyses.AsNoTracking()
                 .FirstOrDefaultAsync(a => a.LessonId == lessonId.Value);
 
-            if (analysis != null && string.Equals(analysis.SourceType, "GeminiVideoFile", StringComparison.OrdinalIgnoreCase))
+            if (analysis != null && IsRealVideoSourceType(analysis.SourceType))
             {
                 sb.Clear();
                 if (includeStudentProject && courseId.HasValue && courseId.Value != Guid.Empty && userId.HasValue && userId.Value != Guid.Empty)

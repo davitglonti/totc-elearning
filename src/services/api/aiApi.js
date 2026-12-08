@@ -49,13 +49,16 @@ export const aiApi = {
     return request(`/ai/lessons/${lessonId}/analysis`);
   },
 
-  async analyzeLessonVideo(lessonId, forceRefresh = false, manualTranscript = null) {
+  async analyzeLessonVideo(lessonId, forceRefresh = false, manualTranscript = null, overrides = null) {
     return withAchievementCheck(
       request(`/ai/lessons/${lessonId}/analyze`, {
         method: 'POST',
         body: JSON.stringify({
           forceRefresh,
           manualTranscript: manualTranscript || null,
+          videoUrl: overrides?.videoUrl || null,
+          lessonTitle: overrides?.lessonTitle || null,
+          durationMinutes: overrides?.durationMinutes || null,
         }),
       })
     );
@@ -137,11 +140,16 @@ export const aiApi = {
     );
   },
 
-  async generateLessonQuiz(lessonId, questionCount = 4) {
+  async generateLessonQuiz(lessonId, questionCount = 4, overrides = null) {
     return withAchievementCheck(
       request(`/ai/lessons/${lessonId}/quiz/generate`, {
         method: 'POST',
-        body: JSON.stringify({ questionCount }),
+        body: JSON.stringify({
+          questionCount,
+          fallbackTitle: overrides?.fallbackTitle || null,
+          fallbackVideoUrl: overrides?.fallbackVideoUrl || null,
+          fallbackContentText: overrides?.fallbackContentText || null,
+        }),
       })
     );
   },

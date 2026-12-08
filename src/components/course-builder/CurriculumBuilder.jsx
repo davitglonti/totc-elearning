@@ -25,9 +25,11 @@ export function CurriculumBuilder({
   uploadNotice,
   setUploadNotice,
   uploadingProgressMap,
+  analyzingAiMap = {},
   uploadNotices,
   setUploadNotices,
   handleVideoUpload,
+  handleRetryAiAnalysis,
   uploadingResourceKey,
   handleResourceUpload,
   handleRemoveResource,
@@ -446,9 +448,11 @@ export function CurriculumBuilder({
                               uploadNotice={uploadNotice}
                               setUploadNotice={setUploadNotice}
                               uploadingProgressMap={uploadingProgressMap}
+                              analyzingAiMap={analyzingAiMap}
                               uploadNotices={uploadNotices}
                               setUploadNotices={setUploadNotices}
                               handleVideoUpload={handleVideoUpload}
+                              handleRetryAiAnalysis={handleRetryAiAnalysis}
                               uploadingResourceKey={uploadingResourceKey}
                               handleResourceUpload={handleResourceUpload}
                               handleRemoveResource={handleRemoveResource}
@@ -471,6 +475,7 @@ export function CurriculumBuilder({
                               handleRemoveQuizOption={handleRemoveQuizOption}
                               handleQuizOptionChange={handleQuizOptionChange}
                               handleSetCorrectOption={handleSetCorrectOption}
+                              isAiAnalyzing={Boolean(analyzingAiMap?.[`${sIdx}-${lIdx}`])}
                             />
                           </div>
                         )}

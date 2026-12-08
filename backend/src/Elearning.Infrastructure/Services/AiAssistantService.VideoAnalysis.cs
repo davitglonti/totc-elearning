@@ -42,20 +42,24 @@ public partial class AiAssistantService
         var courseId = lesson.Section.CourseId;
         var (config, apiKey, _) = await EnsureUserCanCallAiAsync(userId, courseId);
 
-        if (string.IsNullOrWhiteSpace(lesson.VideoUrl) && string.IsNullOrWhiteSpace(dto.ManualTranscript))
-            throw new InvalidOperationException("ამ გაკვეთილზე ვიდეო არ არის ატვირთული.");
-
         var existing = await _context.LessonAiAnalyses.FirstOrDefaultAsync(a => a.LessonId == lessonId);
         var caller = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
         var canForceRefresh = caller != null && (caller.Role == UserRole.Admin || caller.Role == UserRole.Instructor);
+        var effectiveVideoUrl = canForceRefresh && !string.IsNullOrWhiteSpace(dto.VideoUrl)
+            ? dto.VideoUrl.Trim()
+            : lesson.VideoUrl;
+
+        if (string.IsNullOrWhiteSpace(effectiveVideoUrl) && string.IsNullOrWhiteSpace(dto.ManualTranscript))
+            throw new InvalidOperationException("ამ გაკვეთილზე ვიდეო არ არის ატვირთული.");
+
         var allowForceRefresh = dto.ForceRefresh && canForceRefresh;
 
-        var videoChanged = existing != null && !string.IsNullOrWhiteSpace(lesson.VideoUrl) &&
-                           !string.Equals(existing.AnalyzedVideoUrl, lesson.VideoUrl, StringComparison.OrdinalIgnoreCase);
-        var needsTranscriptExtraction = existing != null && string.IsNullOrWhiteSpace(existing.TranscriptText) && !string.IsNullOrWhiteSpace(lesson.VideoUrl);
+        var videoChanged = existing != null && !string.IsNullOrWhiteSpace(effectiveVideoUrl) &&
+                           !string.Equals(existing.AnalyzedVideoUrl, effectiveVideoUrl, StringComparison.OrdinalIgnoreCase);
+        var needsTranscriptExtraction = existing != null && string.IsNullOrWhiteSpace(existing.TranscriptText) && !string.IsNullOrWhiteSpace(effectiveVideoUrl);
         if (existing != null && !allowForceRefresh && !videoChanged && !needsTranscriptExtraction && (string.IsNullOrWhiteSpace(dto.ManualTranscript) || !canForceRefresh))
         {
-            if (!string.IsNullOrWhiteSpace(lesson.VideoUrl) && !string.IsNullOrWhiteSpace(existing.TranscriptText))
+            if (!string.IsNullOrWhiteSpace(effectiveVideoUrl) && !string.IsNullOrWhiteSpace(existing.TranscriptText))
             {
                 try
                 {
@@ -67,90 +71,57 @@ public partial class AiAssistantService
                 }
             }
             var cachedResult = MapAnalysisDto(existing);
-            cachedResult.StudyMaterials = await TryReadCachedStudyMaterialsAsync(lessonId, lesson.VideoUrl);
+            cachedResult.StudyMaterials = await TryReadCachedStudyMaterialsAsync(lessonId, effectiveVideoUrl);
             return cachedResult;
         }
 
-        string? uploadedFileUri = null;
-        string? uploadedMime = null;
         string sourceType = !string.IsNullOrWhiteSpace(dto.ManualTranscript) ? "ManualTranscript" : "LessonContext";
         int promptTokens = 0;
         int completionTokens = 0;
         string extractedTranscript = (dto.ManualTranscript ?? string.Empty).Trim();
         bool hasRealVideoContent = false;
+        var effectiveTitle = canForceRefresh && !string.IsNullOrWhiteSpace(dto.LessonTitle)
+            ? dto.LessonTitle.Trim()
+            : lesson.Title;
+        var effectiveDuration = canForceRefresh && dto.DurationMinutes.HasValue && dto.DurationMinutes.Value > 0
+            ? dto.DurationMinutes.Value
+            : lesson.DurationMinutes;
 
-        // Smart media pipeline:
-        // 1) ffmpeg mono 32kbps MP3 audio-only in 15-min chunks (~9x fewer tokens, supports 1-3+ hour lectures)
-        // 2) Legacy Gemini Video Files API fallback (when ffmpeg is unavailable and file <= 150 MB)
-        if (string.IsNullOrWhiteSpace(extractedTranscript) && !string.IsNullOrWhiteSpace(lesson.VideoUrl))
+        var visualKeyframes = new List<(int Seconds, string Timestamp, string Base64Jpeg)>();
+
+        if (string.IsNullOrWhiteSpace(extractedTranscript) && !string.IsNullOrWhiteSpace(effectiveVideoUrl))
         {
-            var audioResult = await TryExtractAndTranscribeAudioChunksAsync(apiKey, config.Model, lesson.VideoUrl, lesson.Id.ToString("N"));
-            if (audioResult.HasValue && !string.IsNullOrWhiteSpace(audioResult.Value.Transcript))
-            {
-                extractedTranscript = audioResult.Value.Transcript;
-                promptTokens += audioResult.Value.PromptTokens;
-                completionTokens += audioResult.Value.CompletionTokens;
-                sourceType = "GeminiAudioChunks";
-                hasRealVideoContent = true;
-            }
-            else
-            {
-                var videoUploadResult = await TryUploadLessonVideoToGeminiAsync(apiKey, lesson.VideoUrl, lesson.Id.ToString("N"));
-                if (videoUploadResult.HasValue)
-                {
-                    uploadedFileUri = videoUploadResult.Value.FileUri;
-                    uploadedMime = videoUploadResult.Value.MimeType;
-                    sourceType = "GeminiVideoFile";
-                    hasRealVideoContent = true;
-                }
-            }
-        }
-
-        // Legacy STEP 1 fallback (only when video was uploaded directly because ffmpeg/captions were unavailable)
-        if (!string.IsNullOrWhiteSpace(uploadedFileUri) && string.IsNullOrWhiteSpace(extractedTranscript))
-        {
-            var transcriptPrompt =
-                "უყურე და მოუსმინე ამ ვიდეო ფაილს თავიდან ბოლომდე. " +
-                "ამოიღე და ჩამოწერე ვიდეოში არსებული სრული ტექსტი/ტრანსკრიპტი დროის ნიშნულებით ([00:00] ფორმატში): " +
-                "ჩაწერე ყველა ნათქვამი ფრაზა, სიმღერის ტექსტი (ორიგინალ ენაზე + ქართული თარგმანი/შინაარსი), ეკრანზე ნაჩვენები წარწერები, კოდი ან ვიზუალური მოქმედებები. " +
-                "არ გამოტოვო არაფერი და არ მოიგონო ისეთი რამ, რაც ვიდეოში არ არის!";
-
-            var transcriptContents = new List<object>
-            {
-                new
-                {
-                    role = "user",
-                    parts = new object[]
-                    {
-                        new { fileData = new { mimeType = uploadedMime ?? "video/mp4", fileUri = uploadedFileUri } },
-                        new { text = transcriptPrompt }
-                    }
-                }
-            };
-
-            var transcriptSystem =
-                "შენ ხარ პროფესიონალი ვიდეო-ტრანსკრიბერი. ამოიღე სრული სიტყვასიტყვითი ტექსტი და ვიზუალური/აუდიო აღწერა მხოლოდ ამ ვიდეოდან.";
-
-            var (rawTranscript, tPt, tCt) = await CallGeminiAsync(
+            var mediaResult = await ExtractTranscriptAndKeyframesAsync(
                 apiKey,
                 config.Model,
-                transcriptSystem,
-                transcriptContents,
-                maxOutputTokens: 3000);
+                effectiveVideoUrl,
+                effectiveDuration,
+                lesson.Id.ToString("N"));
 
-            extractedTranscript = rawTranscript.Trim();
-            promptTokens += tPt;
-            completionTokens += tCt;
+            if (mediaResult.HasRealVideo)
+            {
+                extractedTranscript = mediaResult.Transcript;
+                sourceType = mediaResult.SourceType;
+                promptTokens += mediaResult.PromptTokens;
+                completionTokens += mediaResult.CompletionTokens;
+                visualKeyframes = mediaResult.VisualKeyframes;
+                hasRealVideoContent = true;
+            }
         }
 
-        // STEP 2: Extract adaptive visual keyframes (scene-change + interval fallback) so AI also sees on-screen code/slides
-        var visualKeyframes = hasRealVideoContent && !string.IsNullOrWhiteSpace(lesson.VideoUrl)
-            ? await TryExtractAdaptiveKeyframesAsync(lesson.VideoUrl, lesson.DurationMinutes)
-            : new List<(int Seconds, string Timestamp, string Base64Jpeg)>();
+        var lessonForPrompt = new Lesson
+        {
+            Id = lesson.Id,
+            Title = effectiveTitle,
+            DurationMinutes = effectiveDuration,
+            ContentText = lesson.ContentText,
+            VideoUrl = effectiveVideoUrl,
+            Section = lesson.Section
+        };
 
         // Run structured AI analysis grounded on the extracted transcript + adaptive screen keyframes
         var promptTranscript = CondenseTranscriptForAnalysisPrompt(extractedTranscript);
-        var prompt = BuildVideoAnalysisJsonPrompt(lesson, promptTranscript, hasRealVideoContent, visualKeyframes.Count);
+        var prompt = BuildVideoAnalysisJsonPrompt(lessonForPrompt, promptTranscript, hasRealVideoContent, visualKeyframes.Count);
         var analysisSystemPrompt = hasRealVideoContent
             ? "შენ ხარ ზუსტი ვიდეო-ანალიზატორი. გააანალიზე მხოლოდ მოცემული ვიდეო-ტრანსკრიპტი და მიმაგრებული ეკრანის კადრები; არასოდეს მოიგონო თემები, რაც ვიდეოში არ არის. უპასუხე ქართულ ენაზე."
             : DefaultSystemPrompt;
@@ -186,7 +157,7 @@ public partial class AiAssistantService
             PracticeConcept = lesson.Title
         };
 
-        var sanitizedTimestamps = NormalizeTimestamps(parsed.KeyTimestamps, lesson.DurationMinutes);
+        var sanitizedTimestamps = NormalizeTimestamps(parsed.KeyTimestamps, effectiveDuration);
         var timestampsJson = JsonSerializer.Serialize(sanitizedTimestamps, JsonOptions);
         var transcriptText = !string.IsNullOrWhiteSpace(extractedTranscript)
             ? extractedTranscript
@@ -212,7 +183,7 @@ public partial class AiAssistantService
                 PracticeConcept = (parsed.PracticeConcept ?? string.Empty).Trim(),
                 KeyTimestampsJson = timestampsJson,
                 SourceType = sourceType,
-                AnalyzedVideoUrl = lesson.VideoUrl,
+                AnalyzedVideoUrl = effectiveVideoUrl,
                 AnalyzedAt = DateTime.UtcNow,
                 CreatedAt = DateTime.UtcNow
             };
@@ -227,7 +198,7 @@ public partial class AiAssistantService
             existing.PracticeConcept = (parsed.PracticeConcept ?? string.Empty).Trim();
             existing.KeyTimestampsJson = timestampsJson;
             existing.SourceType = sourceType;
-            existing.AnalyzedVideoUrl = lesson.VideoUrl;
+            existing.AnalyzedVideoUrl = effectiveVideoUrl;
             existing.CheatSheetJson = null;
             existing.AnalyzedAt = DateTime.UtcNow;
             existing.UpdatedAt = DateTime.UtcNow;
@@ -252,7 +223,7 @@ public partial class AiAssistantService
             // Pre-generate & cache adaptive study materials ONCE right after real video transcript extraction
             try
             {
-                preGeneratedMaterials = await GetOrGenerateLessonStudyMaterialsAsync(userId, lessonId, forceRefresh: false);
+                preGeneratedMaterials = await GetOrGenerateLessonStudyMaterialsCoreAsync(userId, lessonId, effectiveVideoUrl, forceRefresh: false);
             }
             catch (Exception ex)
             {
@@ -261,7 +232,7 @@ public partial class AiAssistantService
         }
 
         var finalDto = MapAnalysisDto(existing);
-        finalDto.StudyMaterials = preGeneratedMaterials ?? await TryReadCachedStudyMaterialsAsync(lessonId, lesson.VideoUrl);
+        finalDto.StudyMaterials = preGeneratedMaterials ?? await TryReadCachedStudyMaterialsAsync(lessonId, effectiveVideoUrl);
         return finalDto;
     }
 
@@ -368,7 +339,10 @@ public partial class AiAssistantService
         };
     }
 
-    public async Task<LessonStudyMaterialsDto> GetOrGenerateLessonStudyMaterialsAsync(Guid userId, Guid lessonId, bool forceRefresh = false)
+    public Task<LessonStudyMaterialsDto> GetOrGenerateLessonStudyMaterialsAsync(Guid userId, Guid lessonId, bool forceRefresh = false)
+        => GetOrGenerateLessonStudyMaterialsCoreAsync(userId, lessonId, videoUrlOverride: null, forceRefresh);
+
+    private async Task<LessonStudyMaterialsDto> GetOrGenerateLessonStudyMaterialsCoreAsync(Guid userId, Guid lessonId, string? videoUrlOverride, bool forceRefresh)
     {
         var lesson = await _context.Lessons.AsNoTracking()
             .Include(l => l.Section)
@@ -380,12 +354,13 @@ public partial class AiAssistantService
         var courseId = lesson.Section?.CourseId;
         await EnsureUserCanReadLessonAiAsync(userId, courseId);
 
+        var effectiveVideoUrl = !string.IsNullOrWhiteSpace(videoUrlOverride) ? videoUrlOverride.Trim() : lesson.VideoUrl;
         var caller = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
         var allowRefresh = forceRefresh && caller != null && (caller.Role == UserRole.Admin || caller.Role == UserRole.Instructor);
 
         if (!allowRefresh)
         {
-            var cached = await TryReadCachedStudyMaterialsAsync(lessonId, lesson.VideoUrl);
+            var cached = await TryReadCachedStudyMaterialsAsync(lessonId, effectiveVideoUrl);
             if (cached != null)
                 return cached;
         }
@@ -396,7 +371,7 @@ public partial class AiAssistantService
             .FirstOrDefaultAsync(a => a.LessonId == lessonId);
         if (analysis == null)
         {
-            await AnalyzeLessonVideoAsync(userId, lessonId, new AnalyzeLessonVideoRequestDto());
+            await AnalyzeLessonVideoAsync(userId, lessonId, new AnalyzeLessonVideoRequestDto { VideoUrl = videoUrlOverride });
             analysis = await _context.LessonAiAnalyses.AsNoTracking()
                 .FirstOrDefaultAsync(a => a.LessonId == lessonId);
         }
@@ -482,8 +457,80 @@ public partial class AiAssistantService
             IsCached = false
         };
 
-        await SaveCachedStudyMaterialsAsync(lessonId, lesson.VideoUrl, normalized);
+        await SaveCachedStudyMaterialsAsync(lessonId, effectiveVideoUrl, normalized);
         return normalized;
+    }
+
+    private async Task<(bool HasRealVideo, string Transcript, string SourceType, int PromptTokens, int CompletionTokens, List<(int Seconds, string Timestamp, string Base64Jpeg)> VisualKeyframes)> ExtractTranscriptAndKeyframesAsync(
+        string apiKey,
+        string model,
+        string videoUrl,
+        int durationMinutes,
+        string displayTag)
+    {
+        var sourceType = "LessonContext";
+        var extractedTranscript = string.Empty;
+        int promptTokens = 0;
+        int completionTokens = 0;
+        bool hasRealVideo = false;
+
+        var audioResult = await TryExtractAndTranscribeAudioChunksAsync(apiKey, model, videoUrl, displayTag);
+        if (audioResult.HasValue && !string.IsNullOrWhiteSpace(audioResult.Value.Transcript))
+        {
+            extractedTranscript = audioResult.Value.Transcript;
+            promptTokens += audioResult.Value.PromptTokens;
+            completionTokens += audioResult.Value.CompletionTokens;
+            sourceType = "GeminiAudioChunks";
+            hasRealVideo = true;
+        }
+        else
+        {
+            var videoUploadResult = await TryUploadLessonVideoToGeminiAsync(apiKey, videoUrl, displayTag);
+            if (videoUploadResult.HasValue)
+            {
+                sourceType = "GeminiVideoFile";
+                hasRealVideo = true;
+
+                var transcriptPrompt =
+                    "უყურე და მოუსმინე ამ ვიდეო ფაილს თავიდან ბოლომდე. " +
+                    "ამოიღე და ჩამოწერე ვიდეოში არსებული სრული ტექსტი/ტრანსკრიპტი დროის ნიშნულებით ([00:00] ფორმატში): " +
+                    "ჩაწერე ყველა ნათქვამი ფრაზა, სიმღერის ტექსტი (ორიგინალ ენაზე + ქართული თარგმანი/შინაარსი), ეკრანზე ნაჩვენები წარწერები, კოდი ან ვიზუალური მოქმედებები. " +
+                    "არ გამოტოვო არაფერი და არ მოიგონო ისეთი რამ, რაც ვიდეოში არ არის!";
+
+                var transcriptContents = new List<object>
+                {
+                    new
+                    {
+                        role = "user",
+                        parts = new object[]
+                        {
+                            new { fileData = new { mimeType = videoUploadResult.Value.MimeType, fileUri = videoUploadResult.Value.FileUri } },
+                            new { text = transcriptPrompt }
+                        }
+                    }
+                };
+
+                var transcriptSystem =
+                    "შენ ხარ პროფესიონალი ვიდეო-ტრანსკრიბერი. ამოიღე სრული სიტყვასიტყვითი ტექსტი და ვიზუალური/აუდიო აღწერა მხოლოდ ამ ვიდეოდან.";
+
+                var (rawTranscript, tPt, tCt) = await CallGeminiAsync(
+                    apiKey,
+                    model,
+                    transcriptSystem,
+                    transcriptContents,
+                    maxOutputTokens: 3000);
+
+                extractedTranscript = rawTranscript.Trim();
+                promptTokens += tPt;
+                completionTokens += tCt;
+            }
+        }
+
+        var visualKeyframes = hasRealVideo
+            ? await TryExtractAdaptiveKeyframesAsync(videoUrl, durationMinutes)
+            : new List<(int Seconds, string Timestamp, string Base64Jpeg)>();
+
+        return (hasRealVideo, extractedTranscript, sourceType, promptTokens, completionTokens, visualKeyframes);
     }
 
     public async Task<LessonAiAnalysisDto> AnalyzeVideoUrlAsync(Guid userId, ExtractVideoUrlRequestDto dto)
@@ -493,70 +540,61 @@ public partial class AiAssistantService
             throw new ArgumentException("ვიდეოს მისამართი სავალდებულოა.");
 
         var (config, apiKey, _) = await EnsureUserCanCallAiAsync(userId, null);
-
-        var uploadResult = await TryUploadLessonVideoToGeminiAsync(apiKey, videoUrl, $"draft_{Guid.NewGuid():N}");
-        if (!uploadResult.HasValue)
-            throw new InvalidOperationException("ვიდეო ფაილის ჩამოტვირთვა/ანალიზი ვერ მოხერხდა ამ მისამართიდან.");
-
-        var transcriptPrompt =
-            "უყურე და მოუსმინე ამ ვიდეო ფაილს თავიდან ბოლომდე. " +
-            "ამოიღე და ჩამოწერე ვიდეოში არსებული სრული ტექსტი/ტრანსკრიპტი დროის ნიშნულებით ([00:00] ფორმატში): " +
-            "ყველა ნათქვამი ფრაზა, სიმღერის ტექსტი, ეკრანზე ნაჩვენები წარწერები, კოდი ან მოქმედებები.";
-
-        var transcriptContents = new List<object>
-        {
-            new
-            {
-                role = "user",
-                parts = new object[]
-                {
-                    new { fileData = new { mimeType = uploadResult.Value.MimeType, fileUri = uploadResult.Value.FileUri } },
-                    new { text = transcriptPrompt }
-                }
-            }
-        };
-
-        var (extractedTranscript, tPt, tCt) = await CallGeminiAsync(
+        var durationMins = Math.Max(1, dto.DurationMinutes);
+        var mediaResult = await ExtractTranscriptAndKeyframesAsync(
             apiKey,
             config.Model,
-            "შენ ხარ პროფესიონალი ვიდეო-ტრანსკრიბერი. ამოიღე მხოლოდ რეალური ვიდეოდან ტექსტი.",
-            transcriptContents,
-            maxOutputTokens: 3000);
+            videoUrl,
+            durationMins,
+            $"draft_{Guid.NewGuid():N}");
+
+        if (!mediaResult.HasRealVideo)
+            throw new InvalidOperationException("ვიდეო ფაილის ჩამოტვირთვა/ანალიზი ვერ მოხერხდა ამ მისამართიდან.");
 
         var tempLesson = new Lesson
         {
             Id = Guid.Empty,
-            Title = dto.LessonTitle ?? "ვიდეო გაკვეთილი",
-            DurationMinutes = Math.Max(1, dto.DurationMinutes),
+            Title = string.IsNullOrWhiteSpace(dto.LessonTitle) ? "ვიდეო გაკვეთილი" : dto.LessonTitle.Trim(),
+            DurationMinutes = durationMins,
             VideoUrl = videoUrl
         };
-        var prompt = BuildVideoAnalysisJsonPrompt(tempLesson, extractedTranscript, true);
+        var promptTranscript = CondenseTranscriptForAnalysisPrompt(mediaResult.Transcript);
+        var prompt = BuildVideoAnalysisJsonPrompt(tempLesson, promptTranscript, true, mediaResult.VisualKeyframes.Count);
+
+        var analysisParts = new List<object>();
+        foreach (var kf in mediaResult.VisualKeyframes)
+        {
+            analysisParts.Add(new { text = $"[ეკრანის კადრი {kf.Timestamp}]" });
+            analysisParts.Add(new { inlineData = new { mimeType = "image/jpeg", data = kf.Base64Jpeg } });
+        }
+        analysisParts.Add(new { text = prompt });
+
         var (jsonText, aPt, aCt) = await CallGeminiAsync(
             apiKey,
             config.Model,
-            "შენ ხარ ზუსტი ვიდეო-ანალიზატორი. გააანალიზე მხოლოდ მოცემული ტრანსკრიპტი.",
-            new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } },
+            "შენ ხარ ზუსტი ვიდეო-ანალიზატორი. გააანალიზე მხოლოდ მოცემული ვიდეო-ტრანსკრიპტი და მიმაგრებული ეკრანის კადრები; არასოდეს მოიგონო თემები, რაც ვიდეოში არ არის. უპასუხე ქართულ ენაზე.",
+            new List<object> { new { role = "user", parts = analysisParts } },
             responseMimeType: "application/json",
-            maxOutputTokens: 2000);
+            maxOutputTokens: 2200);
 
         var parsed = ParseJsonPayload<VideoAnalysisJsonPayload>(jsonText) ?? new VideoAnalysisJsonPayload
         {
             Summary = jsonText,
-            TopicsAndKeyPoints = extractedTranscript
+            TopicsAndKeyPoints = mediaResult.Transcript
         };
 
         var timestamps = NormalizeTimestamps(parsed.KeyTimestamps, tempLesson.DurationMinutes);
-        await LogUsageAsync(userId, null, null, "ExtractVideoUrl", config.Model, tPt + aPt, tCt + aCt);
+        await LogUsageAsync(userId, null, null, "ExtractVideoUrl", config.Model, mediaResult.PromptTokens + aPt, mediaResult.CompletionTokens + aCt);
 
         return new LessonAiAnalysisDto
         {
             LessonId = Guid.Empty,
             Summary = (parsed.Summary ?? string.Empty).Trim(),
             TopicsAndKeyPoints = (parsed.TopicsAndKeyPoints ?? string.Empty).Trim(),
-            TranscriptText = extractedTranscript.Trim(),
+            TranscriptText = mediaResult.Transcript.Trim(),
             PracticeConcept = (parsed.PracticeConcept ?? string.Empty).Trim(),
             KeyTimestamps = timestamps,
-            SourceType = "GeminiVideoFile",
+            SourceType = mediaResult.SourceType,
             AnalyzedAt = DateTime.UtcNow
         };
     }

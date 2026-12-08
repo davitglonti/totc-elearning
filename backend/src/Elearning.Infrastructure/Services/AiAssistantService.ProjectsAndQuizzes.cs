@@ -168,7 +168,7 @@ public partial class AiAssistantService
             : string.Empty;
 
         var savedTranscript = await ReadTranscriptFromFileOrDbAsync(analysis);
-        var isVideoAnalyzed = analysis != null && string.Equals(analysis.SourceType, "GeminiVideoFile", StringComparison.OrdinalIgnoreCase);
+        var isVideoAnalyzed = analysis != null && IsRealVideoSourceType(analysis.SourceType);
         var sourceDesc = isVideoAnalyzed
             ? $"ვიდეოდან ამოღებული სრული ტრანსკრიპტი:\n{savedTranscript}\n\n" +
               $"ვიდეოს შეჯამება: {analysis!.Summary}\n" +
@@ -288,8 +288,9 @@ public partial class AiAssistantService
     {
         var count = Math.Clamp(dto.QuestionCount, 2, 30);
         Guid? courseId = null;
-        string lessonTitle = dto.FallbackTitle?.Trim() ?? "გაკვეთილის ტესტი";
+        string lessonTitle = string.IsNullOrWhiteSpace(dto.FallbackTitle) ? "გაკვეთილის ტესტი" : dto.FallbackTitle.Trim();
         string contextSummary = dto.FallbackContentText?.Trim() ?? string.Empty;
+        string? resolvedTranscript = LooksLikeRealTranscript(contextSummary) ? contextSummary : null;
 
         if (lessonId.HasValue && lessonId.Value != Guid.Empty)
         {
@@ -301,46 +302,93 @@ public partial class AiAssistantService
             if (lesson != null)
             {
                 courseId = lesson.Section?.CourseId;
-                lessonTitle = lesson.Title;
+                lessonTitle = string.IsNullOrWhiteSpace(dto.FallbackTitle) ? lesson.Title : dto.FallbackTitle.Trim();
+                var effectiveVideoUrl = !string.IsNullOrWhiteSpace(dto.FallbackVideoUrl)
+                    ? dto.FallbackVideoUrl.Trim()
+                    : (lesson.VideoUrl ?? string.Empty).Trim();
+
                 var analysis = await _context.LessonAiAnalyses.AsNoTracking().FirstOrDefaultAsync(a => a.LessonId == lesson.Id);
-                if (analysis == null || (string.IsNullOrWhiteSpace(analysis.TranscriptText) && !string.IsNullOrWhiteSpace(lesson.VideoUrl)))
+                var existingTranscript = await ReadTranscriptFromFileOrDbAsync(analysis);
+                var analysisCoversVideo = analysis != null &&
+                    (string.IsNullOrWhiteSpace(effectiveVideoUrl) ||
+                     string.Equals(analysis.AnalyzedVideoUrl, effectiveVideoUrl, StringComparison.OrdinalIgnoreCase));
+
+                if ((!analysisCoversVideo || string.IsNullOrWhiteSpace(existingTranscript))
+                    && !LooksLikeRealTranscript(dto.FallbackContentText)
+                    && !string.IsNullOrWhiteSpace(effectiveVideoUrl))
                 {
-                    await AnalyzeLessonVideoAsync(userId, lesson.Id, new AnalyzeLessonVideoRequestDto { ForceRefresh = analysis != null });
+                    await AnalyzeLessonVideoAsync(userId, lesson.Id, new AnalyzeLessonVideoRequestDto
+                    {
+                        ForceRefresh = analysis != null,
+                        VideoUrl = effectiveVideoUrl,
+                        LessonTitle = lessonTitle,
+                        DurationMinutes = lesson.DurationMinutes
+                    });
                     analysis = await _context.LessonAiAnalyses.AsNoTracking().FirstOrDefaultAsync(a => a.LessonId == lesson.Id);
+                    existingTranscript = await ReadTranscriptFromFileOrDbAsync(analysis);
                 }
 
-                var savedTranscript = await ReadTranscriptFromFileOrDbAsync(analysis);
-                var isVideoAnalyzed = analysis != null && string.Equals(analysis.SourceType, "GeminiVideoFile", StringComparison.OrdinalIgnoreCase);
+                var transcriptForQuiz = !string.IsNullOrWhiteSpace(existingTranscript)
+                    ? existingTranscript
+                    : (dto.FallbackContentText?.Trim() ?? string.Empty);
+                resolvedTranscript = LooksLikeRealTranscript(transcriptForQuiz) ? transcriptForQuiz : null;
+
+                var condensedTranscript = CondenseTranscriptForAnalysisPrompt(transcriptForQuiz, 22000);
+                var isVideoAnalyzed = analysis != null && IsRealVideoSourceType(analysis.SourceType);
                 contextSummary = isVideoAnalyzed
-                    ? $"ვიდეოდან ამოღებული სრული ტრანსკრიპტი და ტექსტი:\n{savedTranscript}\n\n" +
+                    ? $"კურსი: {lesson.Section?.Course?.Title}\n" +
+                      $"გაკვეთილი: {lessonTitle}\n" +
+                      (!string.IsNullOrWhiteSpace(lesson.ContentText) ? $"ლექტორის აღწერა: {lesson.ContentText}\n\n" : "\n") +
+                      $"ვიდეოდან ამოღებული სრული ტრანსკრიპტი:\n{condensedTranscript}\n\n" +
                       $"ვიდეოს შეჯამება:\n{analysis!.Summary}\n\n" +
                       $"თემები და დეტალები:\n{analysis.TopicsAndKeyPoints}\n\n" +
-                      $"დროის ნიშნულები: {analysis.KeyTimestampsJson}"
+                      (!string.IsNullOrWhiteSpace(analysis.PracticeConcept) ? $"მთავარი კონცეფცია: {analysis.PracticeConcept}" : string.Empty)
                     : $"კურსი: {lesson.Section?.Course?.Title}\n" +
-                      $"გაკვეთილი: {lesson.Title}\n" +
-                      $"ტრანსკრიპტი/ტექსტი:\n{savedTranscript}\n\n" +
+                      $"გაკვეთილი: {lessonTitle}\n" +
+                      $"ტრანსკრიპტი/ტექსტი:\n{condensedTranscript}\n\n" +
                       $"ვიდეოს ანალიზი: {analysis?.Summary}\n" +
                       $"თემები და პუნქტები: {analysis?.TopicsAndKeyPoints}\n" +
                       $"დამატებითი მასალა: {lesson.ContentText}";
             }
+        }
+        else if (!LooksLikeRealTranscript(dto.FallbackContentText) && !string.IsNullOrWhiteSpace(dto.FallbackVideoUrl))
+        {
+            var draftAnalysis = await AnalyzeVideoUrlAsync(userId, new ExtractVideoUrlRequestDto
+            {
+                VideoUrl = dto.FallbackVideoUrl.Trim(),
+                LessonTitle = lessonTitle,
+                DurationMinutes = 10
+            });
+            resolvedTranscript = draftAnalysis.TranscriptText;
+            var condensedDraftTranscript = CondenseTranscriptForAnalysisPrompt(draftAnalysis.TranscriptText, 22000);
+            contextSummary =
+                $"გაკვეთილი: {lessonTitle}\n" +
+                (!string.IsNullOrWhiteSpace(dto.FallbackContentText) ? $"ლექტორის აღწერა: {dto.FallbackContentText.Trim()}\n\n" : "\n") +
+                $"ვიდეოდან ამოღებული სრული ტრანსკრიპტი:\n{condensedDraftTranscript}\n\n" +
+                $"ვიდეოს შეჯამება:\n{draftAnalysis.Summary}\n\n" +
+                $"თემები და დეტალები:\n{draftAnalysis.TopicsAndKeyPoints}";
+        }
+        else if (!string.IsNullOrWhiteSpace(contextSummary))
+        {
+            contextSummary =
+                $"გაკვეთილი: {lessonTitle}\n\n" +
+                $"ვიდეოს ტრანსკრიპტი / შინაარსი:\n{CondenseTranscriptForAnalysisPrompt(contextSummary, 22000)}";
         }
 
         var (config, apiKey, _) = await EnsureUserCanCallAiAsync(userId, courseId);
 
         if (string.IsNullOrWhiteSpace(contextSummary))
         {
-            contextSummary = $"გაკვეთილის თემა: {lessonTitle}. ვიდეო: {dto.FallbackVideoUrl}";
+            contextSummary = $"გაკვეთილის თემა: {lessonTitle}.";
         }
 
-        var prompt =
-            $"{contextSummary}\n\n" +
-            $"მნიშვნელოვანი წესი: შეადგინე ზუსტად {count} სატესტო კითხვა (Multiple Choice) ქართულ ენაზე **მხოლოდ და უშუალოდ ზემოთ მოცემული ვიდეოს რეალური შინაარსის მიხედვით**! არ მოიგონო პროგრამირების ან სხვა თემის კითხვები, თუ ვიდეოში სხვა რამ ხდება (მაგ. სიმღერა, საუბარი, ისტორია ან სხვა სიუჟეტი).\n" +
-            "თითოეულ კითხვას ჰქონდეს ზუსტად 4 სავარაუდო პასუხი (options), სწორი პასუხის ინდექსი (correctIndex: 0..3) და მოკლე ახსნა (explanation).\n" +
-            "დააბრუნე მხოლოდ JSON: {\"title\":\"...\",\"questions\":[{\"questionText\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0,\"explanation\":\"...\"}]}";
+        var prompt = BuildQuizGenerationPrompt(contextSummary, count, forExamBank: false);
 
         var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
-        var quizSystem = "შენ ხარ საგანმანათლებლო ტესტების გენერატორი. კითხვებს ადგენ მხოლოდ მოცემულ ვიდეოზე/ტექსტზე დაყრდნობით. უპასუხე ქართულ ენაზე.";
-        var (jsonText, pt, ct) = await CallGeminiAsync(apiKey, config.Model, quizSystem, contents, responseMimeType: "application/json", maxOutputTokens: 2400);
+        var quizSystem =
+            "შენ ხარ უმაღლესი კლასის საგანმანათლებლო მეთოდისტი და ტესტების ავტორი. " +
+            "ქმნი მხოლოდ გააზრებულ, პრაქტიკულ, კონცეფციის გამამოწმებელ კითხვებს ზუსტად მოცემული ლექციის მიხედვით. უპასუხე გამართული ქართულით.";
+        var (jsonText, pt, ct) = await CallGeminiAsync(apiKey, config.Model, quizSystem, contents, responseMimeType: "application/json", maxOutputTokens: 2800);
         await LogUsageAsync(userId, courseId, lessonId, "GenerateQuiz", config.Model, pt, ct);
 
         var parsed = ParseJsonPayload<GeneratedQuizJsonPayload>(jsonText);
@@ -362,8 +410,33 @@ public partial class AiAssistantService
         {
             LessonId = lessonId ?? Guid.Empty,
             Title = string.IsNullOrWhiteSpace(parsed.Title) ? $"AI ტესტი: {lessonTitle}" : parsed.Title.Trim(),
+            TranscriptText = resolvedTranscript,
             Questions = normalizedQuestions
         };
+    }
+
+    private static string BuildQuizGenerationPrompt(string contextSummary, int count, bool forExamBank)
+    {
+        var examNote = forExamBank
+            ? "კითხვები იყოს თემატურად მრავალფეროვანი, რათა გამოცდაზე შემთხვევითად შერჩეული 15 კითხვა სრულად ამოწმებდეს ლექციის ყველა მთავარ საკითხს.\n"
+            : string.Empty;
+
+        return
+            $"{contextSummary}\n\n" +
+            $"დავალება: შეადგინე ზუსტად {count} მაღალი ხარისხის Multiple Choice კითხვა ქართულ ენაზე **მხოლოდ და უშუალოდ ზემოთ მოცემული ლექციის/ვიდეოს რეალური შინაარსის მიხედვით**!\n" +
+            examNote +
+            "მკაცრი პედაგოგიური წესები (დარღვევა დაუშვებელია):\n" +
+            "1. შინაარსობრივი სიზუსტე: არ მოიგონო ისეთი ტექნიკური დეტალები ან თემები, რაც ამ ლექციაში არ განხილულა. თუ ვიდეოში სიმღერა ან არასასწავლო მასალაა, ჰკითხე მხოლოდ იმაზე, რაც ვიდეოში რეალურად იყო.\n" +
+            "2. აკრძალულია ზედაპირული და „ფუჭი“ კითხვები! არ დასვა კითხვები სტილით: „რა ჰქვია ამ ლექციას?“, „რის შესახებ ვისაუბრეთ?“, „რომელ წუთზე თქვა ლექტორმა X?“ ან „რა პროგრამა ჩანს ფონზე?“.\n" +
+            "3. პრაქტიკული და კონცეპტუალური სიღრმე:\n" +
+            "   - თუ ლექცია ტექნიკურ/პროგრამირების თემაზეა (მაგ: ოპერატორები, ლოგიკა, HTML/CSS/JS/კოდი): დასვი კონკრეტული ამოცანები, კოდის/გამოსახულების შედეგის გამოცნობა, შეცდომის პოვნა, განსხვავებები და edge-case სცენარები, რაც უშუალოდ ამ ლექციაში იყო ნაჩვენები.\n" +
+            "   - თუ ლექცია დიზაინზე, ბიზნესზე ან ზოგად თემაზეა: დასვი რეალური ქეისები, პრინციპების გამოყენება, სწორი vs არასწორი გადაწყვეტილებების შედარება.\n" +
+            "4. თანაბარი და დამაჯერებელი 4 სავარაუდო პასუხი (options):\n" +
+            "   - აკრძალულია ბანალური ფრაზები („არასწორი ვარიანტი“, „ყველა ზემოთ ჩამოთვლილი“, „არცერთი“).\n" +
+            "   - ოთხივე ვარიანტი უნდა იყოს დაახლოებით ერთნაირი სიგრძის, სერიოზული და რეალისტური მოსატყუებელი ვარიანტებით, რათა სტუდენტმა ვერ გამოიცნოს პასუხი მხოლოდ სიგრძით ან ტონით.\n" +
+            "   - გადაანაწილე `correctIndex` (0, 1, 2, 3) თანაბრად სხვადასხვა კითხვაზე — ნუ დასვამ ყველა სწორ პასუხს 0 ინდექსზე.\n" +
+            "5. explanation: 1-2 მოკლე, გამართული ქართული წინადადებით ახსენი რატომაა სწორი არჩეული პასუხი და რატომ ცდება ტიპური ალტერნატივა.\n\n" +
+            "დააბრუნე მხოლოდ JSON: {\"title\":\"...\",\"questions\":[{\"questionText\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":1,\"explanation\":\"...\"}]}";
     }
 
     public async Task EnsureLessonQuizBankAsync(Guid lessonId, Guid userId)
@@ -573,21 +646,17 @@ public partial class AiAssistantService
         if (existingQuiz != null && existingQuiz.Questions.Count > 0)
             return;
 
+        var condensedTranscript = CondenseTranscriptForAnalysisPrompt(transcriptText, 22000);
         var contextSummary =
             $"გაკვეთილი: {lesson.Title}\n\n" +
-            $"ვიდეოდან ამოღებული სრული ტრანსკრიპტი:\n{transcriptText}\n\n" +
+            $"ვიდეოდან ამოღებული სრული ტრანსკრიპტი:\n{condensedTranscript}\n\n" +
             $"შეჯამება:\n{summary}\n\n" +
             $"ძირითადი თემები:\n{topics}";
 
-        var prompt =
-            $"{contextSummary}\n\n" +
-            "მნიშვნელოვანი წესი: შეადგინე 25 უნიკალური საგამოცდო კითხვა (Multiple Choice) ქართულ ენაზე **მხოლოდ და უშუალოდ ზემოთ მოცემული ვიდეოს რეალური შინაარსისა და ტრანსკრიპტის მიხედვით**! " +
-            "არ მოიგონო პროგრამირების ან სხვა თემის კითხვები, თუ ვიდეოში სხვა რამ ხდება. კითხვები იყოს მრავალფეროვანი, რათა გამოცდაზე შემთხვევითად შერჩეული 15 კითხვა სრულად ამოწმებდეს გაკვეთილის ცოდნას.\n" +
-            "თითოეულ კითხვას ჰქონდეს ზუსტად 4 სავარაუდო პასუხი (options), სწორი პასუხის ინდექსი (correctIndex: 0..3) და მოკლე ახსნა (explanation).\n" +
-            "დააბრუნე მხოლოდ JSON: {\"title\":\"...\",\"questions\":[{\"questionText\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":0,\"explanation\":\"...\"}]}";
+        var prompt = BuildQuizGenerationPrompt(contextSummary, 25, forExamBank: true);
 
         var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
-        var quizSystem = "შენ ხარ საგანმანათლებლო საგამოცდო კითხვების ბანკის გენერატორი. კითხვებს ადგენ მხოლოდ მოცემულ ვიდეოზე/ტრანსკრიპტზე დაყრდნობით. უპასუხე ქართულ ენაზე.";
+        var quizSystem = "შენ ხარ საგანმანათლებლო საგამოცდო კითხვების ბანკის ავტორი. კითხვებს ადგენ მხოლოდ მოცემულ ვიდეოზე/ტრანსკრიპტზე დაყრდნობით. უპასუხე გამართული ქართულით.";
 
         var (jsonText, pt, ct) = await CallGeminiAsync(
             apiKey,
@@ -595,7 +664,7 @@ public partial class AiAssistantService
             quizSystem,
             contents,
             responseMimeType: "application/json",
-            maxOutputTokens: 4500);
+            maxOutputTokens: 4800);
 
         await LogUsageAsync(userId, lesson.Section?.CourseId, lesson.Id, "AutoQuizBank", model, pt, ct);
 

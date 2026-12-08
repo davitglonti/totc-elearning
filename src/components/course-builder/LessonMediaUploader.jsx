@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   UploadCloud, Loader2, Video, Trash2,
-  Paperclip, FileText, CheckCircle2, ExternalLink
+  Paperclip, FileText, CheckCircle2, ExternalLink, Sparkles, RefreshCw
 } from 'lucide-react';
 import { resolveAuthorizedMediaUrl } from '../../services/api';
 
@@ -15,9 +15,11 @@ export function LessonMediaUploader({
   uploadNotice,
   setUploadNotice,
   uploadingProgressMap,
+  analyzingAiMap = {},
   uploadNotices,
   setUploadNotices,
   handleVideoUpload,
+  handleRetryAiAnalysis,
   uploadingResourceKey,
   handleResourceUpload,
   handleRemoveResource,
@@ -28,6 +30,8 @@ export function LessonMediaUploader({
 
   const isVideoUploading =
     (uploadingProgressMap && uploadingProgressMap[itemKey] !== undefined) || uploadingKey === itemKey;
+  const isAiAnalyzing = Boolean(analyzingAiMap && analyzingAiMap[itemKey]);
+  const hasTranscriptReady = Boolean(lesson?.aiTranscript && lesson.aiTranscript.trim().length > 0);
   const currentUploadProgress =
     uploadingProgressMap && uploadingProgressMap[itemKey] !== undefined
       ? uploadingProgressMap[itemKey]
@@ -68,10 +72,33 @@ export function LessonMediaUploader({
                 <span>ლექციის ვიდეო <span className="text-red-500">*</span></span>
               </div>
               {lesson.videoUrl && !isVideoUploading && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#006C49] text-[10px] font-bold">
-                  <CheckCircle2 className="w-3 h-3" />
-                  <span>{lesson.durationMinutes ? `${lesson.durationMinutes} წთ` : 'ატვირთულია'}</span>
-                </span>
+                <div className="flex items-center gap-1.5">
+                  {isAiAnalyzing ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-[#3525CD] text-[10px] font-bold">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      <span>AI ამუშავებს...</span>
+                    </span>
+                  ) : hasTranscriptReady ? (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#006C49] text-[10px] font-bold">
+                      <Sparkles className="w-3 h-3" />
+                      <span>AI მზადაა</span>
+                    </span>
+                  ) : handleRetryAiAnalysis ? (
+                    <button
+                      type="button"
+                      onClick={() => handleRetryAiAnalysis(sIdx, lIdx)}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-[#3525CD] text-[10px] font-bold transition-colors cursor-pointer"
+                      title="ვიდეოდან ტექსტის ამოღება და AI ანალიზის გაშვება"
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      <span>AI ანალიზი</span>
+                    </button>
+                  ) : null}
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-[#006C49] text-[10px] font-bold">
+                    <CheckCircle2 className="w-3 h-3" />
+                    <span>{lesson.durationMinutes ? `${lesson.durationMinutes} წთ` : 'ატვირთულია'}</span>
+                  </span>
+                </div>
               )}
             </div>
 
@@ -157,7 +184,11 @@ export function LessonMediaUploader({
                   </label>
                   <button
                     type="button"
-                    onClick={() => handleLessonChange(sIdx, lIdx, 'videoUrl', '')}
+                    onClick={() => {
+                      handleLessonChange(sIdx, lIdx, 'videoUrl', '');
+                      handleLessonChange(sIdx, lIdx, 'aiTranscript', '');
+                      handleLessonChange(sIdx, lIdx, 'aiTranscriptFile', '');
+                    }}
                     className="p-1.5 text-gray-400 hover:text-red-500 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
                     title="ვიდეოს წაშლა"
                   >
@@ -247,19 +278,40 @@ export function LessonMediaUploader({
       {!isQuizOnly && currentNotice && (
         <div
           className={`px-3 py-2 rounded-xl text-[11px] font-semibold flex items-center justify-between gap-2 ${
-            currentNotice.isSuccess
+            currentNotice.status === 'analyzing'
+              ? 'bg-indigo-50 border border-indigo-200 text-indigo-900'
+              : currentNotice.status === 'warning'
+              ? 'bg-amber-50 border border-amber-200 text-amber-900'
+              : currentNotice.isSuccess
               ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
               : 'bg-red-50 border border-red-200 text-red-800'
           }`}
         >
-          <span>{currentNotice.message}</span>
-          <button
-            type="button"
-            onClick={handleDismissNotice}
-            className="text-gray-400 hover:text-gray-600 text-xs font-bold cursor-pointer"
-          >
-            ✕
-          </button>
+          <span className="flex items-center gap-2 min-w-0">
+            {currentNotice.status === 'analyzing' && (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#4F46E5] shrink-0" />
+            )}
+            <span>{currentNotice.message}</span>
+          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            {currentNotice.status === 'warning' && handleRetryAiAnalysis && lesson?.videoUrl && !isAiAnalyzing && (
+              <button
+                type="button"
+                onClick={() => handleRetryAiAnalysis(sIdx, lIdx)}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-[10px] font-bold hover:bg-amber-100 cursor-pointer"
+              >
+                <RefreshCw className="w-3 h-3" />
+                <span>თავიდან</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleDismissNotice}
+              className="text-gray-400 hover:text-gray-600 text-xs font-bold cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
         </div>
       )}
 
