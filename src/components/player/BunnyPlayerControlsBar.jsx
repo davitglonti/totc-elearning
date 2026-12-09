@@ -2,7 +2,7 @@ import React from 'react';
 import {
   Play, Pause, Volume2, Volume1, VolumeX, Maximize, Minimize,
   RotateCcw, RotateCw, Settings, Check, Loader2, Tv, Hand,
-  ListVideo, ChevronRight, ChevronLeft, SlidersHorizontal, Lock
+  ListVideo, ChevronRight, ChevronLeft, SlidersHorizontal, Lock, Sparkles
 } from 'lucide-react';
 
 export function BunnyPlayerControlsBar({
@@ -97,7 +97,7 @@ export function BunnyPlayerControlsBar({
                       style={{ width: `${segBuffered}%` }}
                     />
                     <div
-                      className="absolute inset-y-0 left-0 bg-[#8B5CF6]"
+                      className="absolute inset-y-0 left-0 bg-white/95"
                       style={{ width: `${segPlayed}%` }}
                     />
                   </div>
@@ -106,7 +106,7 @@ export function BunnyPlayerControlsBar({
             })}
 
             <div
-              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-[0_0_12px_rgba(0,203,184,0.9)] border-2 border-[#8B5CF6] scale-0 group-hover/bar:scale-100 transition-transform duration-150 pointer-events-none z-10"
+              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.75)] border border-white/80 scale-0 group-hover/bar:scale-100 transition-transform duration-150 pointer-events-none z-10"
               style={{ left: `${progressPercent}%` }}
             />
           </>
@@ -117,10 +117,10 @@ export function BunnyPlayerControlsBar({
               style={{ width: `${bufferedPercent}%` }}
             />
             <div
-              className="relative h-full bg-[#8B5CF6] rounded-full"
+              className="relative h-full bg-white/95 rounded-full"
               style={{ width: `${progressPercent}%` }}
             >
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-[0_0_12px_rgba(0,203,184,0.9)] border-2 border-[#8B5CF6] scale-0 group-hover/bar:scale-100 transition-transform duration-150" />
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.75)] border border-white/80 scale-0 group-hover/bar:scale-100 transition-transform duration-150" />
             </div>
           </div>
         )}
@@ -138,7 +138,7 @@ export function BunnyPlayerControlsBar({
                 {hoveredSegment.shortTitle || hoveredSegment.title}
               </span>
             )}
-            <span className="text-[10px] font-mono font-bold text-[#8B5CF6]">
+            <span className="text-[10px] font-mono font-bold text-white/90">
               {formatTime(hoverTime)}
             </span>
           </div>
@@ -159,7 +159,7 @@ export function BunnyPlayerControlsBar({
 
           <button
             onClick={() => seekRelative(-10)}
-            className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-[#8B5CF6] hover:bg-white/10 transition-colors relative group/btn shrink-0"
+            className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors relative group/btn shrink-0"
             title="Rewind 10s (←)"
           >
             <RotateCcw className="w-4 h-4" />
@@ -168,7 +168,7 @@ export function BunnyPlayerControlsBar({
 
           <button
             onClick={() => seekRelative(10)}
-            className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-[#8B5CF6] hover:bg-white/10 transition-colors relative group/btn shrink-0"
+            className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors relative group/btn shrink-0"
             title="Forward 10s (→)"
           >
             <RotateCw className="w-4 h-4" />
@@ -197,7 +197,7 @@ export function BunnyPlayerControlsBar({
               step="0.05"
               value={isMuted ? 0 : volume}
               onChange={(e) => handleVolumeChange(e.target.value)}
-              className="hidden md:block w-14 xl:w-16 h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-[#8B5CF6] transition-all"
+              className="hidden md:block w-14 xl:w-16 h-1 bg-white/30 rounded-lg appearance-none cursor-pointer accent-white transition-all"
             />
           </div>
 
@@ -302,21 +302,26 @@ export function BunnyPlayerControlsBar({
               e.stopPropagation();
               handleToggleAiHandRaise();
             }}
-            className={`px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1 sm:gap-1.5 border cursor-pointer ${
+            className={`group/ai relative overflow-hidden px-2 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all duration-300 flex items-center gap-1.5 border cursor-pointer backdrop-blur-md ${
               showAiChat
-                ? 'bg-[#7C3AED] text-white border-[#7C3AED] shadow-[0_0_16px_rgba(79,70,229,0.55)]'
-                : 'bg-white/10 hover:bg-[#7C3AED]/85 text-white border-white/15 hover:border-[#7C3AED]'
+                ? 'bg-gradient-to-r from-[#6C2BFF] via-[#8B5CF6] to-[#C084FC] text-white border-white/40 shadow-[0_0_24px_rgba(139,92,246,0.65)] scale-[1.02]'
+                : 'bg-gradient-to-r from-[#0B0719]/90 via-[#1D1042]/85 to-[#2D146B]/85 hover:from-[#6C2BFF]/90 hover:to-[#A855F7]/90 text-white border-[#C084FC]/45 hover:border-white/50 shadow-[0_4px_18px_-4px_rgba(108,43,255,0.55)]'
             }`}
             title={hasAiAccess ? 'ხელის აწევა — ამ მონაკვეთის AI ახსნა' : 'AI ახსნა — ხელმისაწვდომია AI Pro პაკეტით'}
           >
-            {hasAiAccess ? (
-              <Hand className={`w-3.5 h-3.5 ${showAiChat ? 'text-white' : 'text-[#8B5CF6]'}`} />
-            ) : (
-              <Lock className={`w-3 h-3 ${showAiChat ? 'text-white' : 'text-amber-300'}`} />
+            <span className="relative flex items-center justify-center">
+              {hasAiAccess ? (
+                <Sparkles className={`w-3.5 h-3.5 transition-transform duration-300 group-hover/ai:rotate-12 ${showAiChat ? 'text-white' : 'text-[#D8B4FE]'}`} />
+              ) : (
+                <Lock className={`w-3 h-3 ${showAiChat ? 'text-white' : 'text-amber-300'}`} />
+              )}
+            </span>
+            <span className="hidden sm:inline tracking-wide">AI ახსნა</span>
+            {hasAiAccess && !showAiChat && (
+              <span className="hidden md:inline-block w-1.5 h-1.5 rounded-full bg-[#C084FC] animate-pulse" />
             )}
-            <span className="hidden sm:inline">AI ახსნა</span>
             {!hasAiAccess && (
-              <span className="text-[9px] px-1 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30 leading-none">
+              <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-extrabold border border-amber-400/35 leading-none">
                 PRO
               </span>
             )}
@@ -338,7 +343,7 @@ export function BunnyPlayerControlsBar({
               }}
               className={`p-1.5 sm:p-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center border cursor-pointer ${
                 showSettingsMenu
-                  ? 'bg-[#8B5CF6] text-slate-950 border-[#8B5CF6]'
+                  ? 'bg-white text-[#0B0719] border-white'
                   : 'bg-white/10 hover:bg-white/20 text-white/90 hover:text-white border-white/10'
               }`}
               title="ვიდეოს პარამეტრები (ხარისხი, სიჩქარე, პროგრეს-ბარი)"
