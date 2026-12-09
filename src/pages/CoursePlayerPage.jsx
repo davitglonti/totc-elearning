@@ -1262,7 +1262,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
       {/* Main Content Shell (full width without left sidebar) */}
       <div>
         {/* Top Header Bar */}
-        <header className="fixed top-0 left-0 right-0 h-16 bg-[#F8F7FC]/92 backdrop-blur-xl shadow-[0_1px_10px_rgba(11,7,25,0.05)] border-b border-[#E5E0F5]/70 z-40 flex items-center justify-between px-3.5 sm:px-8 gap-2 sm:gap-4">
+        <header className="fixed top-0 left-0 right-0 h-16 bg-[#F8F7FC]/95 backdrop-blur-xl shadow-[0_1px_10px_rgba(11,7,25,0.05)] border-b border-[#E5E0F5]/80 z-40 flex items-center justify-between px-3.5 sm:px-8 gap-2 sm:gap-4">
           <button
             type="button"
             onClick={() => setActivePage('home')}

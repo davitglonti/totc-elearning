@@ -132,7 +132,7 @@ export default function Navbar({
   const isLightNav = true;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#F8F7FC]/92 backdrop-blur-xl shadow-[0_1px_10px_rgba(11,7,25,0.05)] border-b border-[#E5E0F5]/70 h-20 flex items-center">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-[#F8F7FC]/95 backdrop-blur-xl shadow-[0_1px_10px_rgba(11,7,25,0.05)] border-b border-[#E5E0F5]/80 h-20 flex items-center">
       <div className="w-full max-w-[1640px] mx-auto px-6 lg:px-12 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <button
