@@ -34,7 +34,7 @@ export function AdminUsersTab({
             <button
               type="button"
               onClick={onOpenCreateInstructor}
-              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#5218E5] transition-all shadow-sm hover:shadow flex items-center gap-2 shrink-0 cursor-pointer"
+              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#6D28D9] transition-all shadow-sm hover:shadow flex items-center gap-2 shrink-0 cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>+ ახალი ინსტრუქტორის დამატება</span>
@@ -83,7 +83,7 @@ export function AdminUsersTab({
             {filteredUsers.map(user => {
               const isSelf = currentUser && currentUser.email === user.email;
               return (
-                <tr key={user.id} className="hover:bg-[#F3F0FF]/60 transition-colors">
+                <tr key={user.id} className="hover:bg-[#F4F4F6]/60 transition-colors">
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
                       <img
@@ -114,7 +114,7 @@ export function AdminUsersTab({
                             ? 'bg-purple-50 text-purple-700 border-purple-200'
                             : user.isOrgAdmin
                             ? 'bg-emerald-50 text-[#006C49] border-emerald-200'
-                            : 'bg-[#EEF2FF] text-totc-teal border-[#C7C4D8]/60'
+                            : 'bg-[#F4F4F6] text-totc-teal border-[#C7C4D8]/60'
                         } ${isSelf ? 'opacity-80 cursor-not-allowed' : ''}`}
                       >
                         <option value="Student">
@@ -169,7 +169,7 @@ export function AdminUsersTab({
                         <div className="flex items-center gap-2">
                           <span>{user.enrollmentsCount || 0} ჩარიცხვა</span>
                           <span 
-                            className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EEF2FF] text-totc-teal border border-[#C7C4D8]/60 shadow-2xs"
+                            className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F4F4F6] text-totc-teal border border-[#C7C4D8]/60 shadow-2xs"
                             title="ნანახი ვიდეოების საერთო დრო"
                           >
                             ⏱️ {Number(user.totalWatchHours ?? user.TotalWatchHours ?? user.watchHours ?? 0).toFixed(1)} სთ

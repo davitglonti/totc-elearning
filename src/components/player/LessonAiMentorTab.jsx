@@ -361,7 +361,7 @@ export function LessonAiMentorTab({
   if (loadingStatus) {
     return (
       <div className="p-10 text-center space-y-3">
-        <div className="w-10 h-10 rounded-2xl bg-[#EEF2FF] border border-[#6C2BFF]/25 flex items-center justify-center mx-auto animate-pulse">
+        <div className="w-10 h-10 rounded-2xl bg-[#F4F4F6] border border-[#7C3AED]/25 flex items-center justify-center mx-auto animate-pulse">
           <Bot className="w-5 h-5 text-totc-cyan" />
         </div>
         <p className="text-xs text-[#464555]">იტვირთება AI სასწავლო სტუდია...</p>
@@ -371,13 +371,13 @@ export function LessonAiMentorTab({
 
   if (status && !status.hasAccess && status.requiresAiSubscription) {
     return (
-      <div className="relative overflow-hidden p-8 rounded-3xl bg-gradient-to-br from-[#F3F0FF] via-white to-[#EEF2FF] border border-[#6C2BFF]/25 text-center space-y-5 shadow-sm">
-        <div className="absolute -top-16 -right-16 w-48 h-48 bg-[#6C2BFF]/10 blur-3xl rounded-full pointer-events-none" />
-        <div className="w-14 h-14 rounded-2xl bg-[#EEF2FF] border border-[#6C2BFF]/25 text-[#6C2BFF] flex items-center justify-center mx-auto shadow-xs">
+      <div className="relative overflow-hidden p-8 rounded-3xl bg-gradient-to-br from-[#F4F4F6] via-white to-[#F4F4F6] border border-[#7C3AED]/25 text-center space-y-5 shadow-sm">
+        <div className="absolute -top-16 -right-16 w-48 h-48 bg-[#7C3AED]/10 blur-3xl rounded-full pointer-events-none" />
+        <div className="w-14 h-14 rounded-2xl bg-[#F4F4F6] border border-[#7C3AED]/25 text-[#7C3AED] flex items-center justify-center mx-auto shadow-xs">
           <Lock className="w-7 h-7" />
         </div>
         <div className="space-y-2 max-w-md mx-auto">
-          <span className="px-3 py-1 rounded-full bg-[#EEF2FF] border border-[#6C2BFF]/25 text-[10px] font-black uppercase tracking-widest text-[#6C2BFF]">
+          <span className="px-3 py-1 rounded-full bg-[#F4F4F6] border border-[#7C3AED]/25 text-[10px] font-black uppercase tracking-widest text-[#7C3AED]">
             AI PRO სტუდია
           </span>
           <h4 className="font-bold text-lg text-[#0B0719]">გახსენი შენი პერსონალური AI მენტორი</h4>
@@ -405,7 +405,7 @@ export function LessonAiMentorTab({
 
   if (status && (!status.isEnabled || !status.isConfigured)) {
     return (
-      <div className="p-8 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0] text-center space-y-2">
+      <div className="p-8 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0] text-center space-y-2">
         <Bot className="w-8 h-8 text-[#464555] mx-auto" />
         <p className="text-sm font-bold text-[#0B0719]">AI ასისტენტი დროებით მიუწვდომელია</p>
         <p className="text-xs text-[#464555]">
@@ -424,13 +424,13 @@ export function LessonAiMentorTab({
   return (
     <div className="space-y-5 animate-in fade-in duration-200">
       {/* AI Studio Hero Header */}
-      <div className="relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-[#EEF2FF] via-[#F3F0FF] to-[#ECE6FF] border border-[#6C2BFF]/20">
+      <div className="relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-r from-[#F4F4F6] via-[#F4F4F6] to-[#EEEEF2] border border-[#7C3AED]/20">
         <div className="absolute -right-12 -top-12 w-36 h-36 bg-cyan-400/15 blur-2xl rounded-full pointer-events-none" />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-400 via-teal-400 to-indigo-500 p-[1px] shrink-0 shadow-lg shadow-cyan-500/20">
               <div className="w-full h-full rounded-[15px] bg-white flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-[#6C2BFF]" />
+                <Sparkles className="w-5 h-5 text-[#7C3AED]" />
               </div>
             </div>
             <div className="min-w-0">
@@ -472,7 +472,7 @@ export function LessonAiMentorTab({
               <div className={`px-3 py-1.5 rounded-full border text-[11px] inline-flex items-center gap-2 ${
                 isQuotaExhausted
                   ? 'bg-rose-50 border-rose-200 text-rose-700'
-                  : 'bg-[#F3F0FF] border-[#E2E8F0] text-[#464555]'
+                  : 'bg-[#F4F4F6] border-[#E2E8F0] text-[#464555]'
               }`}>
                 <Cpu className={`w-3 h-3 ${isQuotaExhausted ? 'text-rose-600' : 'text-totc-cyan'}`} />
                 <span>
@@ -485,7 +485,7 @@ export function LessonAiMentorTab({
       </div>
 
       {/* Segmented AI Studio Mode Bar */}
-      <div className="p-1.5 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0] grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+      <div className="p-1.5 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0] grid grid-cols-2 sm:grid-cols-4 gap-1.5">
         {[
           { id: 'video', label: 'ვიდეოს ანალიზი', icon: Video },
           { id: 'project', label: 'პროექტი & დავალება', icon: Rocket },
@@ -501,11 +501,11 @@ export function LessonAiMentorTab({
               onClick={() => setSubTab(item.id)}
               className={`px-3 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                 active
-                  ? 'bg-gradient-to-r from-[#6C2BFF] to-[#5218E5] text-white shadow-lg shadow-cyan-500/20'
+                  ? 'bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white shadow-lg shadow-cyan-500/20'
                   : 'text-[#464555] hover:text-[#0B0719] hover:bg-white'
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-white' : 'text-[#6C2BFF]'}`} />
+              <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-white' : 'text-[#7C3AED]'}`} />
               <span className="truncate">{item.label}</span>
             </button>
           );

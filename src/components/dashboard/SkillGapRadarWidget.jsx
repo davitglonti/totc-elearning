@@ -64,7 +64,7 @@ function MiniRadarSvg({ topics }) {
         <polygon
           points={polygonStr}
           fill="rgba(79, 70, 229, 0.18)"
-          stroke="#6C2BFF"
+          stroke="#7C3AED"
           strokeWidth="2"
         />
 
@@ -120,7 +120,7 @@ export function SkillGapRadarWidget({ onJumpToLesson, setActivePage, refreshTrig
     return (
       <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs flex items-center justify-center min-h-[260px]">
         <div className="flex items-center gap-2 text-xs text-[#777587] font-semibold">
-          <Loader2 className="w-4 h-4 animate-spin text-[#6C2BFF]" />
+          <Loader2 className="w-4 h-4 animate-spin text-[#7C3AED]" />
           <span>ანალიზდება სუსტი წერტილების რუკა...</span>
         </div>
       </div>
@@ -156,7 +156,7 @@ export function SkillGapRadarWidget({ onJumpToLesson, setActivePage, refreshTrig
               ? 'bg-[#ECFDF5] text-[#006C49]'
               : overall >= 55
                 ? 'bg-amber-50 text-amber-800'
-                : 'bg-[#EEF2FF] text-[#5218E5]'
+                : 'bg-[#F4F4F6] text-[#6D28D9]'
           }`}>
             {overall}% ათვისება
           </span>
@@ -164,7 +164,7 @@ export function SkillGapRadarWidget({ onJumpToLesson, setActivePage, refreshTrig
             type="button"
             disabled={refreshing}
             onClick={() => loadRadar(true)}
-            className="p-1.5 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] transition-colors cursor-pointer disabled:opacity-50"
+            className="p-1.5 rounded-xl bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] transition-colors cursor-pointer disabled:opacity-50"
             title="რუკის განახლება"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
@@ -174,8 +174,8 @@ export function SkillGapRadarWidget({ onJumpToLesson, setActivePage, refreshTrig
 
       {/* AI Coaching Summary */}
       {data?.aiSummary && (
-        <div className="p-3 rounded-xl bg-[#F3F0FF] border border-[#6C2BFF]/15 flex items-start gap-2.5">
-          <Sparkles className="w-4 h-4 text-[#6C2BFF] shrink-0 mt-0.5" />
+        <div className="p-3 rounded-xl bg-[#F4F4F6] border border-[#7C3AED]/15 flex items-start gap-2.5">
+          <Sparkles className="w-4 h-4 text-[#7C3AED] shrink-0 mt-0.5" />
           <p className="text-xs text-[#0B0719] leading-relaxed">
             {data.aiSummary}
           </p>
@@ -183,7 +183,7 @@ export function SkillGapRadarWidget({ onJumpToLesson, setActivePage, refreshTrig
       )}
 
       {topics.length === 0 ? (
-        <div className="flex-1 rounded-2xl bg-[#F8F7FC] border border-[#E2E8F0] p-5 text-center flex flex-col items-center justify-center gap-2">
+        <div className="flex-1 rounded-2xl bg-[#FAFAFB] border border-[#E2E8F0] p-5 text-center flex flex-col items-center justify-center gap-2">
           <Target className="w-7 h-7 text-[#777587]" />
           <p className="text-xs text-[#464555] max-w-xs">
             გაიარეთ პირველი ქვიზი ან ლექცია და აქ გამოჩნდება თემების სიძლიერის რუკა.
@@ -220,7 +220,7 @@ export function SkillGapRadarWidget({ onJumpToLesson, setActivePage, refreshTrig
                       <span className="font-semibold text-[#0B0719] truncate">{topic.topicName}</span>
                       <span className={`font-bold shrink-0 ${textColor}`}>{topic.masteryPercentage}%</span>
                     </div>
-                    <div className="w-full h-1.5 bg-[#E2D9FF] rounded-full overflow-hidden">
+                    <div className="w-full h-1.5 bg-[#E4E4E9] rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${barColor}`}
                         style={{ width: `${Math.max(6, topic.masteryPercentage)}%` }}
@@ -260,7 +260,7 @@ export function SkillGapRadarWidget({ onJumpToLesson, setActivePage, refreshTrig
                           topic.lessonId,
                           topic.timestampSeconds || 0
                         )}
-                        className="px-3 py-1.5 rounded-lg bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-[11px] font-bold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors whitespace-nowrap"
+                        className="px-3 py-1.5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[11px] font-bold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer transition-colors whitespace-nowrap"
                       >
                         <Play className="w-3 h-3 fill-white" />
                         <span>ნახე {topic.timestampLabel}-ზე</span>
@@ -301,7 +301,7 @@ export function SkillGapRadarWidget({ onJumpToLesson, setActivePage, refreshTrig
                   setActivePage('membership');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="text-[11px] font-extrabold text-[#6C2BFF] hover:underline shrink-0 cursor-pointer"
+                className="text-[11px] font-extrabold text-[#7C3AED] hover:underline shrink-0 cursor-pointer"
               >
                 გააქტიურება →
               </button>

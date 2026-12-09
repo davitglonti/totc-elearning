@@ -213,7 +213,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
 
         {/* Left Side Graphic */}
         <div className="hidden md:flex md:w-5/12 bg-gradient-to-br from-[#0B0719] via-[#1B103A] to-[#3B149E] p-8 flex-col justify-between text-white relative overflow-hidden">
-          <div className="pointer-events-none absolute -bottom-20 -right-20 w-56 h-56 rounded-full bg-[#6C2BFF]/30 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 -right-20 w-56 h-56 rounded-full bg-[#7C3AED]/30 blur-3xl" />
           <div className="space-y-4 z-10">
             <BrandLogo variant="dark" size="sm" siteName="Unario" />
             

@@ -45,7 +45,7 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
   const ActiveIcon = activeMeta.icon;
 
   return (
-    <div className="min-h-screen bg-[#F8F7FC] pt-24 sm:pt-28 pb-20 px-4 sm:px-6 lg:px-10">
+    <div className="min-h-screen bg-[#FAFAFB] pt-24 sm:pt-28 pb-20 px-4 sm:px-6 lg:px-10">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Top Navigation Pills */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -55,7 +55,7 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
               setActivePage('home');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#464555] hover:text-[#5218E5] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#464555] hover:text-[#6D28D9] transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>მთავარ გვერდზე დაბრუნება</span>
@@ -75,8 +75,8 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
                   }}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
                     isActive
-                      ? 'bg-[#6C2BFF] text-white shadow-xs'
-                      : 'bg-white text-[#464555] border border-[#E2E8F0] hover:bg-[#F3F0FF]'
+                      ? 'bg-[#7C3AED] text-white shadow-xs'
+                      : 'bg-white text-[#464555] border border-[#E2E8F0] hover:bg-[#F4F4F6]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -89,11 +89,11 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
 
         {/* Hero Header */}
         <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E2E8F0] shadow-xs flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#EEF2FF] text-[#6C2BFF] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#F4F4F6] text-[#7C3AED] flex items-center justify-center shrink-0">
             <ActiveIcon className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#6C2BFF]">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#7C3AED]">
               მხარდაჭერა და წესები
             </span>
             <h1 className="font-poppins font-bold text-2xl sm:text-3xl text-[#0B0719]">
@@ -118,7 +118,7 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
                   <button
                     type="button"
                     onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
-                    className="w-full p-5 flex items-center justify-between gap-4 text-left hover:bg-[#F8F7FC] transition-colors cursor-pointer"
+                    className="w-full p-5 flex items-center justify-between gap-4 text-left hover:bg-[#FAFAFB] transition-colors cursor-pointer"
                   >
                     <span className="font-bold text-sm sm:text-base text-[#0B0719]">{item.q}</span>
                     <ChevronDown
@@ -163,8 +163,8 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0] flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-[#6C2BFF] shrink-0 mt-0.5" />
+            <div className="p-4 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0] flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-[#7C3AED] shrink-0 mt-0.5" />
               <div className="text-xs sm:text-sm text-[#0B0719]">
                 მოთხოვნის გასაგზავნად ეწვიეთ თქვენს კაბინეტს (<strong>ჩემი სწავლა → შესყიდვები &amp; დაბრუნება</strong>) ან მოგვწერეთ მისამართზე <strong>support@unario.ge</strong>.
               </div>
@@ -231,9 +231,9 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
         )}
 
         {/* Contact Card */}
-        <div className="bg-[#F3F0FF] rounded-2xl p-5 border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-[#F4F4F6] rounded-2xl p-5 border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white text-[#6C2BFF] flex items-center justify-center border border-[#E2E8F0] shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-white text-[#7C3AED] flex items-center justify-center border border-[#E2E8F0] shrink-0">
               <Mail className="w-5 h-5" />
             </div>
             <div>
@@ -247,7 +247,7 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
               setActivePage('courses');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="px-5 py-2.5 rounded-full bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold transition-colors self-start sm:self-auto cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold transition-colors self-start sm:self-auto cursor-pointer"
           >
             კურსების დათვალიერება
           </button>

@@ -492,7 +492,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
             <button
               type="button"
               onClick={() => handleCategoryChange('All')}
-              className="text-[11px] font-semibold text-[#6C2BFF] hover:underline cursor-pointer"
+              className="text-[11px] font-semibold text-[#7C3AED] hover:underline cursor-pointer"
             >
               ყველა
             </button>
@@ -504,8 +504,8 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
             onClick={() => handleCategoryChange('All')}
             className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               activeCategory === 'All'
-                ? 'bg-[#EEF2FF] text-[#5218E5] border border-[#6C2BFF]/30'
-                : 'text-[#464555] hover:bg-[#F8F7FC]'
+                ? 'bg-[#F4F4F6] text-[#6D28D9] border border-[#7C3AED]/30'
+                : 'text-[#464555] hover:bg-[#FAFAFB]'
             }`}
           >
             <span>ყველა კატეგორია</span>
@@ -519,14 +519,14 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                 onClick={() => handleCategoryChange(cat.name)}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-[#EEF2FF] text-[#5218E5] border border-[#6C2BFF]/30'
-                    : 'text-[#464555] hover:bg-[#F8F7FC]'
+                    ? 'bg-[#F4F4F6] text-[#6D28D9] border border-[#7C3AED]/30'
+                    : 'text-[#464555] hover:bg-[#FAFAFB]'
                 }`}
               >
                 <span className="truncate">{cat.name}</span>
                 {cat.coursesCount !== null && cat.coursesCount !== undefined && (
                   <span className={`text-[11px] px-2 py-0.5 rounded-full ${
-                    isSelected ? 'bg-white text-[#5218E5]' : 'bg-[#F3F0FF] text-[#777587]'
+                    isSelected ? 'bg-white text-[#6D28D9]' : 'bg-[#F4F4F6] text-[#777587]'
                   }`}>
                     {cat.coursesCount}
                   </span>
@@ -552,8 +552,8 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                 onClick={() => { setSelectedLevel(lvl.value); setPage(1); }}
                 className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all text-center cursor-pointer ${
                   active
-                    ? 'bg-[#6C2BFF] text-white border-[#6C2BFF] shadow-xs'
-                    : 'bg-white text-[#464555] border-[#E2E8F0] hover:border-[#6C2BFF]/40'
+                    ? 'bg-[#7C3AED] text-white border-[#7C3AED] shadow-xs'
+                    : 'bg-white text-[#464555] border-[#E2E8F0] hover:border-[#7C3AED]/40'
                 }`}
               >
                 {lvl.label}
@@ -575,7 +575,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
               <label
                 key={p.value}
                 className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
-                  active ? 'bg-[#EEF2FF] text-[#5218E5]' : 'text-[#464555] hover:bg-[#F8F7FC]'
+                  active ? 'bg-[#F4F4F6] text-[#6D28D9]' : 'text-[#464555] hover:bg-[#FAFAFB]'
                 }`}
               >
                 <input
@@ -590,7 +590,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                     }
                     setPage(1);
                   }}
-                  className="accent-[#6C2BFF]"
+                  className="accent-[#7C3AED]"
                 />
                 <span>{p.label}</span>
               </label>
@@ -611,7 +611,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                   setCustomMinPrice(e.target.value);
                   setPage(1);
                 }}
-                className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8F7FC] text-xs text-[#0B0719] focus:outline-none focus:border-[#6C2BFF]"
+                className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFAFB] text-xs text-[#0B0719] focus:outline-none focus:border-[#7C3AED]"
               />
             </div>
             <div>
@@ -626,7 +626,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                   setCustomMaxPrice(e.target.value);
                   setPage(1);
                 }}
-                className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8F7FC] text-xs text-[#0B0719] focus:outline-none focus:border-[#6C2BFF]"
+                className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#FAFAFB] text-xs text-[#0B0719] focus:outline-none focus:border-[#7C3AED]"
               />
             </div>
           </div>
@@ -648,8 +648,8 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                 onClick={() => { setMinRating(r.value); setPage(1); }}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#EEF2FF] text-[#5218E5] border border-[#6C2BFF]/30'
-                    : 'text-[#464555] hover:bg-[#F8F7FC]'
+                    ? 'bg-[#F4F4F6] text-[#6D28D9] border border-[#7C3AED]/30'
+                    : 'text-[#464555] hover:bg-[#FAFAFB]'
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5">
@@ -677,8 +677,8 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                 onClick={() => { setDuration(d.value); setPage(1); }}
                 className={`w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#EEF2FF] text-[#5218E5] border border-[#6C2BFF]/30'
-                    : 'text-[#464555] hover:bg-[#F8F7FC]'
+                    ? 'bg-[#F4F4F6] text-[#6D28D9] border border-[#7C3AED]/30'
+                    : 'text-[#464555] hover:bg-[#FAFAFB]'
                 }`}
               >
                 <Clock className="w-3.5 h-3.5 shrink-0 opacity-70" />
@@ -692,7 +692,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
       <hr className="border-[#E2E8F0]" />
 
       {/* Popular / Bestseller Toggle */}
-      <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F8F7FC] border border-[#E2E8F0] cursor-pointer">
+      <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#FAFAFB] border border-[#E2E8F0] cursor-pointer">
         <span className="inline-flex items-center gap-2 text-xs font-bold text-[#0B0719]">
           <Flame className="w-4 h-4 text-amber-500" />
           <span>მხოლოდ ბესტსელერები</span>
@@ -701,18 +701,18 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
           type="checkbox"
           checked={popularOnly}
           onChange={(e) => { setPopularOnly(e.target.checked); setPage(1); }}
-          className="w-4 h-4 rounded accent-[#6C2BFF] cursor-pointer"
+          className="w-4 h-4 rounded accent-[#7C3AED] cursor-pointer"
         />
       </label>
     </div>
   );
 
   return (
-    <div className="pt-24 sm:pt-28 pb-24 bg-[#F8F7FC] min-h-screen">
+    <div className="pt-24 sm:pt-28 pb-24 bg-[#FAFAFB] min-h-screen">
       <div className="max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-12 flex flex-col gap-6 sm:gap-8">
         {/* Clean Header */}
         <div className="space-y-2">
-          <span className="text-[11px] text-[#5218E5] uppercase font-bold tracking-widest block">
+          <span className="text-[11px] text-[#6D28D9] uppercase font-bold tracking-widest block">
             პრაქტიკული განათლება • კურსების კატალოგი
           </span>
           <h1 className="text-3xl sm:text-4xl font-bold text-[#0B0719] tracking-tight">
@@ -732,8 +732,8 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
               onClick={() => handleCategoryChange('All')}
               className={`px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
                 activeCategory === 'All'
-                  ? 'bg-[#5218E5] text-white border-[#5218E5] shadow-sm'
-                  : 'bg-white text-[#464555] border-[#E2E8F0] hover:border-[#6C2BFF]/40 hover:text-[#0B0719]'
+                  ? 'bg-[#6D28D9] text-white border-[#6D28D9] shadow-sm'
+                  : 'bg-white text-[#464555] border-[#E2E8F0] hover:border-[#7C3AED]/40 hover:text-[#0B0719]'
               }`}
             >
               ყველა
@@ -747,14 +747,14 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                   onClick={() => handleCategoryChange(cat.name)}
                   className={`px-4 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer border inline-flex items-center gap-1.5 ${
                     active
-                      ? 'bg-[#5218E5] text-white border-[#5218E5] shadow-sm'
-                      : 'bg-white text-[#464555] border-[#E2E8F0] hover:border-[#6C2BFF]/40 hover:text-[#0B0719]'
+                      ? 'bg-[#6D28D9] text-white border-[#6D28D9] shadow-sm'
+                      : 'bg-white text-[#464555] border-[#E2E8F0] hover:border-[#7C3AED]/40 hover:text-[#0B0719]'
                   }`}
                 >
                   <span>{cat.name}</span>
                   {cat.coursesCount !== null && cat.coursesCount !== undefined && (
                     <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                      active ? 'bg-white/20 text-white' : 'bg-[#F3F0FF] text-[#777587]'
+                      active ? 'bg-white/20 text-white' : 'bg-[#F4F4F6] text-[#777587]'
                     }`}>
                       {cat.coursesCount}
                     </span>
@@ -771,12 +771,12 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#EEF2FF] text-[#5218E5] border border-[#6C2BFF]/20 text-xs font-bold cursor-pointer"
+                className="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F4F4F6] text-[#6D28D9] border border-[#7C3AED]/20 text-xs font-bold cursor-pointer"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>ფილტრები</span>
                 {activeFilterCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#5218E5] text-white text-[10px] font-extrabold leading-none">
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#6D28D9] text-white text-[10px] font-extrabold leading-none">
                     {activeFilterCount}
                   </span>
                 )}
@@ -788,14 +788,14 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                 onClick={() => setDesktopSidebarOpen((prev) => !prev)}
                 className={`hidden lg:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
                   desktopSidebarOpen
-                    ? 'bg-[#EEF2FF] text-[#5218E5] border-[#6C2BFF]/25'
-                    : 'bg-white text-[#0B0719] border-[#E2E8F0] hover:bg-[#F8F7FC]'
+                    ? 'bg-[#F4F4F6] text-[#6D28D9] border-[#7C3AED]/25'
+                    : 'bg-white text-[#0B0719] border-[#E2E8F0] hover:bg-[#FAFAFB]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>{desktopSidebarOpen ? 'ფილტრების დამალვა' : 'ფილტრების ჩვენება'}</span>
                 {activeFilterCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-[#5218E5] text-white text-[10px] font-extrabold leading-none">
+                  <span className="px-1.5 py-0.5 rounded-full bg-[#6D28D9] text-white text-[10px] font-extrabold leading-none">
                     {activeFilterCount}
                   </span>
                 )}
@@ -814,7 +814,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                   wishlistOnly
                     ? 'bg-rose-50 text-rose-600 border-rose-300 shadow-2xs'
-                    : 'bg-[#F8F7FC] text-[#464555] border-[#E2E8F0] hover:border-rose-300 hover:text-rose-600'
+                    : 'bg-[#FAFAFB] text-[#464555] border-[#E2E8F0] hover:border-rose-300 hover:text-rose-600'
                 }`}
               >
                 <Heart className={`w-3.5 h-3.5 ${wishlistOnly ? 'fill-rose-500 text-rose-500' : ''}`} />
@@ -822,8 +822,8 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
               </button>
 
               {/* Sort Selector */}
-              <div className="flex items-center gap-2 bg-[#F8F7FC] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
-              <TrendingUp className="w-3.5 h-3.5 text-[#6C2BFF] shrink-0" />
+              <div className="flex items-center gap-2 bg-[#FAFAFB] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
+              <TrendingUp className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" />
               <span className="text-[#464555] font-medium text-xs hidden sm:inline">დალაგება:</span>
               <select
                 value={sortBy}
@@ -847,7 +847,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                   key={chip.key}
                   type="button"
                   onClick={chip.onRemove}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] hover:border-[#6C2BFF] text-xs font-semibold text-[#0B0719] shadow-2xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E2E8F0] hover:border-[#7C3AED] text-xs font-semibold text-[#0B0719] shadow-2xs transition-colors cursor-pointer"
                 >
                   <span>{chip.label}</span>
                   <X className="w-3.5 h-3.5 text-[#777587]" />
@@ -856,7 +856,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EEF2FF] text-[#5218E5] hover:bg-[#E2D9FF] text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F4F4F6] text-[#6D28D9] hover:bg-[#E4E4E9] text-xs font-bold transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>ყველას გასუფთავება</span>
@@ -872,14 +872,14 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
             <aside className="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-5 sticky top-24 space-y-5">
               <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
                 <div className="flex items-center gap-2">
-                  <SlidersHorizontal className="w-4 h-4 text-[#6C2BFF]" />
+                  <SlidersHorizontal className="w-4 h-4 text-[#7C3AED]" />
                   <h3 className="font-bold text-sm text-[#0B0719]">დეტალური ფილტრი</h3>
                 </div>
                 {activeFilterCount > 0 && (
                   <button
                     type="button"
                     onClick={resetAllFilters}
-                    className="text-xs font-bold text-[#6C2BFF] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#7C3AED] hover:underline cursor-pointer"
                   >
                     გასუფთავება
                   </button>
@@ -899,26 +899,26 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                     className="bg-white rounded-2xl overflow-hidden border border-[#E2E8F0] shadow-sm animate-pulse flex flex-col justify-between"
                   >
                     <div>
-                      <div className="h-48 bg-[#ECE6FF]" />
+                      <div className="h-48 bg-[#EEEEF2]" />
                       <div className="p-6 space-y-4">
-                        <div className="h-4 bg-[#F3F0FF] rounded-md w-1/3" />
-                        <div className="h-6 bg-[#F3F0FF] rounded-md w-4/5" />
+                        <div className="h-4 bg-[#F4F4F6] rounded-md w-1/3" />
+                        <div className="h-6 bg-[#F4F4F6] rounded-md w-4/5" />
                         <div className="flex items-center gap-3 pt-2">
-                          <div className="w-9 h-9 rounded-full bg-[#F3F0FF] shrink-0" />
-                          <div className="h-4 bg-[#F3F0FF] rounded-md w-1/2" />
+                          <div className="w-9 h-9 rounded-full bg-[#F4F4F6] shrink-0" />
+                          <div className="h-4 bg-[#F4F4F6] rounded-md w-1/2" />
                         </div>
                       </div>
                     </div>
                     <div className="p-6 pt-0 border-t border-[#E2E8F0] mt-4 flex items-center justify-between">
-                      <div className="h-6 bg-[#F3F0FF] rounded-md w-20" />
-                      <div className="h-9 bg-[#F3F0FF] rounded-lg w-24" />
+                      <div className="h-6 bg-[#F4F4F6] rounded-md w-20" />
+                      <div className="h-9 bg-[#F4F4F6] rounded-lg w-24" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : displayedCourses.length === 0 ? (
               <div className="py-16 sm:py-20 text-center space-y-4 bg-white rounded-2xl border border-[#E2E8F0] p-8 shadow-xs">
-                <div className="w-14 h-14 rounded-2xl bg-[#EEF2FF] text-[#6C2BFF] mx-auto flex items-center justify-center">
+                <div className="w-14 h-14 rounded-2xl bg-[#F4F4F6] text-[#7C3AED] mx-auto flex items-center justify-center">
                   <Search className="w-6 h-6" />
                 </div>
                 <div className="space-y-1.5">
@@ -931,7 +931,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                   <button
                     type="button"
                     onClick={resetAllFilters}
-                    className="px-5 py-2.5 rounded-full bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
+                    className="px-5 py-2.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>ფილტრების გასუფთავება</span>
@@ -955,7 +955,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                         onClick={() => handleCourseClick(c)}
                         className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group border border-[#E2E8F0] cursor-pointer"
                       >
-                        <div className="relative h-48 w-full overflow-hidden bg-[#ECE6FF]">
+                        <div className="relative h-48 w-full overflow-hidden bg-[#EEEEF2]">
                           <img
                             src={c.image}
                             alt={c.title}
@@ -997,7 +997,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                         <div className="p-6 flex flex-col flex-1 justify-between gap-4">
                           <div>
                             <div className="flex flex-wrap items-center gap-2 mb-2 text-[11px]">
-                              <span className="px-2 py-0.5 rounded bg-[#ECE6FF] text-[#464555] font-semibold">
+                              <span className="px-2 py-0.5 rounded bg-[#EEEEF2] text-[#464555] font-semibold">
                                 {c.category}
                               </span>
                               <span className="text-[#777587] inline-flex items-center gap-1">
@@ -1005,7 +1005,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                                 {c.hours}
                               </span>
                             </div>
-                            <h3 className="text-lg font-bold text-[#0B0719] group-hover:text-[#5218E5] transition-colors line-clamp-2">
+                            <h3 className="text-lg font-bold text-[#0B0719] group-hover:text-[#6D28D9] transition-colors line-clamp-2">
                               {c.title}
                             </h3>
                             <p className="text-sm text-[#464555] mt-2 line-clamp-2">
@@ -1015,7 +1015,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
 
                           <div>
                             <div className="flex items-center gap-3 pt-2">
-                              <div className="w-9 h-9 rounded-full bg-[#E2DFFF] text-[#5218E5] flex items-center justify-center font-bold text-xs shrink-0">
+                              <div className="w-9 h-9 rounded-full bg-[#F1F0F5] text-[#6D28D9] flex items-center justify-center font-bold text-xs shrink-0">
                                 {(c.instructor || 'TC').slice(0, 2).toUpperCase()}
                               </div>
                               <div className="flex flex-col min-w-0">
@@ -1036,7 +1036,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                                     <span>ჩემს კურსებშია</span>
                                   </span>
                                 ) : hasAccess ? (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#5218E5] text-xs font-bold">
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F4F4F6] text-[#6D28D9] text-xs font-bold">
                                     <Sparkles className="w-3.5 h-3.5" />
                                     <span>
                                       {isSubscribed ? 'Pro წვდომა' : hasOrgAccess ? 'B2B წვდომა' : 'წვდომა გახსნილია'}
@@ -1055,7 +1055,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                                 )}
                               </div>
 
-                              <span className="px-4 py-2 rounded-lg bg-[#F3F0FF] group-hover:bg-[#5218E5] group-hover:text-white text-[#5218E5] text-[13px] font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
+                              <span className="px-4 py-2 rounded-lg bg-[#F4F4F6] group-hover:bg-[#6D28D9] group-hover:text-white text-[#6D28D9] text-[13px] font-semibold transition-colors inline-flex items-center gap-1.5 shrink-0">
                                 {isStarted ? (
                                   <>
                                     <Play className="w-3.5 h-3.5 fill-current" />
@@ -1079,28 +1079,28 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
 
                   {/* UNARIO UNLIMITED PASS Promo Card */}
                   {!currentUser?.isSubscribed && !currentUser?.hasActiveOrganizationAccess && (
-                    <div className="bg-gradient-to-br from-[#5218E5] via-[#6C2BFF] to-[#3323CC] rounded-2xl p-6 text-white flex flex-col justify-between shadow-md relative overflow-hidden">
-                      <div className="absolute -right-8 -bottom-8 w-40 h-40 bg-[#006C49]/20 rounded-full blur-2xl" />
+                    <div className="bg-[#0B0719] border border-white/10 rounded-2xl p-6 text-white flex flex-col justify-between shadow-lg relative overflow-hidden">
+                      <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-[#7C3AED]/25 rounded-full blur-3xl pointer-events-none" />
                       <div className="relative z-10">
-                        <span className="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-white font-semibold">
+                        <span className="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] text-[#D8B4FE] font-semibold">
                           UNARIO UNLIMITED PASS
                         </span>
                         <h3 className="text-2xl font-bold mt-4 leading-tight">
                           მიიღე წვდომა ყველა კურსზე ერთი გამოწერით
                         </h3>
-                        <p className="text-sm text-white/80 mt-3 leading-relaxed">
+                        <p className="text-sm text-zinc-300 mt-3 leading-relaxed">
                           პრემიუმ მასალები, სერტიფიკატები და სასწავლო სტუდია შეუზღუდავად.
                         </p>
                       </div>
                       <div className="mt-8 flex flex-col gap-3 relative z-10">
                         <div className="flex items-baseline gap-2">
                           <span className="text-3xl font-bold">49 ₾</span>
-                          <span className="text-sm text-white/75">/ თვეში</span>
+                          <span className="text-sm text-zinc-400">/ თვეში</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => setActivePage('membership')}
-                          className="w-full py-3.5 rounded-lg bg-white text-[#5218E5] text-[13px] font-bold text-center hover:bg-[#6FFBBE] hover:text-[#002113] transition-colors shadow-md cursor-pointer"
+                          className="w-full py-3.5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-bold text-center transition-colors shadow-md cursor-pointer"
                         >
                           გამოიწერე Unario PRO
                         </button>
@@ -1154,10 +1154,10 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
             {/* Sticky Sheet Header */}
             <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-[#6C2BFF]" />
+                <SlidersHorizontal className="w-4 h-4 text-[#7C3AED]" />
                 <h3 className="font-bold text-base text-[#0B0719]">ფილტრები</h3>
                 {activeFilterCount > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#5218E5] text-xs font-extrabold">
+                  <span className="px-2 py-0.5 rounded-full bg-[#F4F4F6] text-[#6D28D9] text-xs font-extrabold">
                     {activeFilterCount}
                   </span>
                 )}
@@ -1165,7 +1165,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="w-9 h-9 rounded-full bg-[#F3F0FF] text-[#0B0719] flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 rounded-full bg-[#F4F4F6] text-[#0B0719] flex items-center justify-center cursor-pointer"
                 aria-label="ფილტრის დახურვა"
               >
                 <X className="w-4 h-4" />
@@ -1182,14 +1182,14 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
               <button
                 type="button"
                 onClick={resetAllFilters}
-                className="px-4 py-3 rounded-xl border border-[#E2E8F0] text-xs font-bold text-[#464555] hover:bg-[#F8F7FC] cursor-pointer"
+                className="px-4 py-3 rounded-xl border border-[#E2E8F0] text-xs font-bold text-[#464555] hover:bg-[#FAFAFB] cursor-pointer"
               >
                 გასუფთავება
               </button>
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="flex-1 py-3 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer"
+                className="flex-1 py-3 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer"
               >
                 კურსების ჩვენება ({isFallbackMode ? displayedCourses.length : totalCount})
               </button>

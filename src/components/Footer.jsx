@@ -13,7 +13,7 @@ export default function Footer({ setActivePage }) {
   return (
     <footer className="w-full bg-[#0B0719] text-white border-t border-white/10 relative overflow-hidden">
       {/* Subtle Unario Violet Ambient Glow */}
-      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[560px] h-[220px] rounded-full bg-[#6C2BFF]/18 blur-[110px]" />
+      <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[560px] h-[220px] rounded-full bg-[#7C3AED]/18 blur-[110px]" />
 
       <div className="relative max-w-[1640px] mx-auto px-6 lg:px-12 pt-16 pb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
@@ -33,7 +33,7 @@ export default function Footer({ setActivePage }) {
               <span className="text-[11px] px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 font-semibold">
                 ISO 9001 VERIFIED
               </span>
-              <span className="text-[11px] px-2.5 py-1 rounded bg-[#6C2BFF]/20 border border-[#A855F7]/30 text-[#D8B4FE] font-semibold">
+              <span className="text-[11px] px-2.5 py-1 rounded bg-[#7C3AED]/20 border border-[#A855F7]/30 text-[#D8B4FE] font-semibold">
                 EDTECH 2026
               </span>
             </div>
@@ -41,7 +41,7 @@ export default function Footer({ setActivePage }) {
               <button
                 type="button"
                 onClick={() => go('courses')}
-                className="w-8 h-8 rounded-lg bg-white/8 border border-white/10 flex items-center justify-center hover:bg-[#6C2BFF] hover:border-[#6C2BFF] hover:text-white transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white/8 border border-white/10 flex items-center justify-center hover:bg-[#7C3AED] hover:border-[#7C3AED] hover:text-white transition-colors cursor-pointer"
                 aria-label="Community"
               >
                 <Globe className="w-4 h-4" />
@@ -49,7 +49,7 @@ export default function Footer({ setActivePage }) {
               <button
                 type="button"
                 onClick={() => go('blog')}
-                className="w-8 h-8 rounded-lg bg-white/8 border border-white/10 flex items-center justify-center hover:bg-[#6C2BFF] hover:border-[#6C2BFF] hover:text-white transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white/8 border border-white/10 flex items-center justify-center hover:bg-[#7C3AED] hover:border-[#7C3AED] hover:text-white transition-colors cursor-pointer"
                 aria-label="Podcast"
               >
                 <Headphones className="w-4 h-4" />
@@ -57,7 +57,7 @@ export default function Footer({ setActivePage }) {
               <button
                 type="button"
                 onClick={() => go('courses')}
-                className="w-8 h-8 rounded-lg bg-white/8 border border-white/10 flex items-center justify-center hover:bg-[#6C2BFF] hover:border-[#6C2BFF] hover:text-white transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white/8 border border-white/10 flex items-center justify-center hover:bg-[#7C3AED] hover:border-[#7C3AED] hover:text-white transition-colors cursor-pointer"
                 aria-label="Video Lessons"
               >
                 <PlayCircle className="w-4 h-4" />

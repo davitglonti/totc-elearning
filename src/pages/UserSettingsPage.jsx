@@ -189,12 +189,12 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
   const resolvedAvatar = avatarUrl ? resolveBackendUrl(avatarUrl) : '';
 
   return (
-    <div className="min-h-screen bg-[#F8F7FC] pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-10">
+    <div className="min-h-screen bg-[#FAFAFB] pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-10">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Clean Account Header Card */}
         <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-14 h-14 rounded-2xl bg-[#6C2BFF] text-white flex items-center justify-center font-bold text-xl overflow-hidden border border-[#E2E8F0] shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-[#7C3AED] text-white flex items-center justify-center font-bold text-xl overflow-hidden border border-[#E2E8F0] shrink-0">
               {resolvedAvatar ? (
                 <img src={resolvedAvatar} alt={fullName} className="w-full h-full object-cover" />
               ) : (
@@ -222,7 +222,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
           <button
             type="button"
             onClick={() => setActivePage('dashboard')}
-            className="px-4 py-2.5 rounded-xl bg-[#F3F0FF] text-[#5218E5] hover:bg-[#E2D9FF] text-xs font-bold transition-colors flex items-center gap-2 self-start sm:self-auto shrink-0 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-[#F4F4F6] text-[#6D28D9] hover:bg-[#E4E4E9] text-xs font-bold transition-colors flex items-center gap-2 self-start sm:self-auto shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>ჩემს სწავლაზე დაბრუნება</span>
@@ -231,7 +231,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
 
         {loading ? (
           <div className="bg-white rounded-2xl p-12 border border-[#E2E8F0] flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-8 h-8 text-[#6C2BFF] animate-spin" />
+            <Loader2 className="w-8 h-8 text-[#7C3AED] animate-spin" />
             <span className="text-xs text-[#464555]">იტვირთება პარამეტრები...</span>
           </div>
         ) : (
@@ -251,13 +251,13 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                     }}
                     className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition-all whitespace-nowrap lg:whitespace-normal shrink-0 cursor-pointer ${
                       isActive
-                        ? 'bg-[#6C2BFF] text-white shadow-sm'
-                        : 'text-[#464555] hover:bg-[#F3F0FF] hover:text-[#0B0719]'
+                        ? 'bg-[#7C3AED] text-white shadow-sm'
+                        : 'text-[#464555] hover:bg-[#F4F4F6] hover:text-[#0B0719]'
                     }`}
                   >
                     <div
                       className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        isActive ? 'bg-white/20 text-white' : 'bg-[#F3F0FF] text-[#6C2BFF]'
+                        isActive ? 'bg-white/20 text-white' : 'bg-[#F4F4F6] text-[#7C3AED]'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -286,7 +286,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                       {/* Weekly Goal Card */}
                       <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs space-y-5">
                         <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0]">
-                          <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#6C2BFF] flex items-center justify-center">
+                          <div className="w-9 h-9 rounded-xl bg-[#F4F4F6] text-[#7C3AED] flex items-center justify-center">
                             <Target className="w-5 h-5" />
                           </div>
                           <div>
@@ -316,8 +316,8 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                                   onClick={() => setWeeklyGoalHours(hrs)}
                                   className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
                                     Math.abs(Number(weeklyGoalHours) - hrs) < 0.05
-                                      ? 'bg-[#6C2BFF] text-white border-[#6C2BFF]'
-                                      : 'bg-[#F3F0FF] text-[#464555] border-[#E2E8F0] hover:bg-[#E2D9FF]'
+                                      ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                                      : 'bg-[#F4F4F6] text-[#464555] border-[#E2E8F0] hover:bg-[#E4E4E9]'
                                   }`}
                                 >
                                   {hrs} სთ
@@ -334,9 +334,9 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                               step="0.5"
                               value={Math.min(40, Number(weeklyGoalHours) || 5)}
                               onChange={(e) => setWeeklyGoalHours(Number(e.target.value))}
-                              className="flex-1 accent-[#6C2BFF] cursor-pointer"
+                              className="flex-1 accent-[#7C3AED] cursor-pointer"
                             />
-                            <div className="flex items-center gap-1.5 bg-[#F3F0FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
+                            <div className="flex items-center gap-1.5 bg-[#F4F4F6] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
                               <input
                                 type="number"
                                 min="0.5"
@@ -352,13 +352,13 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
 
                           <div className="pt-2">
                             <label className="block text-xs font-bold text-[#0B0719] mb-1.5 flex items-center gap-1.5">
-                              <Globe className="w-3.5 h-3.5 text-[#6C2BFF]" />
+                              <Globe className="w-3.5 h-3.5 text-[#7C3AED]" />
                               <span>დროის სარტყელი (დღეების ზუსტი განაწილებისთვის)</span>
                             </label>
                             <select
                               value={timezoneOffsetMinutes}
                               onChange={(e) => setTimezoneOffsetMinutes(Number(e.target.value))}
-                              className="w-full sm:w-96 px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-xs sm:text-sm text-[#0B0719] font-medium outline-none focus:border-[#6C2BFF]"
+                              className="w-full sm:w-96 px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-xs sm:text-sm text-[#0B0719] font-medium outline-none focus:border-[#7C3AED]"
                             >
                               {TIMEZONE_OPTIONS.map((tz) => (
                                 <option key={tz.offset} value={tz.offset}>
@@ -398,7 +398,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                                     Math.abs(Number(defaultPlaybackSpeed) - spd) < 0.01
                                       ? 'bg-[#006C49] text-white border-[#006C49]'
-                                      : 'bg-[#F3F0FF] text-[#464555] border-[#E2E8F0] hover:bg-[#E2D9FF]'
+                                      : 'bg-[#F4F4F6] text-[#464555] border-[#E2E8F0] hover:bg-[#E4E4E9]'
                                   }`}
                                 >
                                   {spd}x
@@ -420,7 +420,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                               type="checkbox"
                               checked={autoPlayNextLesson}
                               onChange={(e) => setAutoPlayNextLesson(e.target.checked)}
-                              className="w-5 h-5 accent-[#6C2BFF] cursor-pointer shrink-0"
+                              className="w-5 h-5 accent-[#7C3AED] cursor-pointer shrink-0"
                             />
                           </label>
                         </div>
@@ -431,7 +431,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                   {activeTab === 'profile' && (
                     <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs space-y-5">
                       <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0]">
-                        <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#5218E5] flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#6D28D9] flex items-center justify-center">
                           <User className="w-5 h-5" />
                         </div>
                         <div>
@@ -444,7 +444,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
 
                       {/* Avatar Upload */}
                       <div className="flex flex-wrap items-center gap-4">
-                        <div className="w-16 h-16 rounded-2xl bg-[#6C2BFF] text-white flex items-center justify-center font-bold text-xl overflow-hidden border border-[#E2E8F0] shrink-0">
+                        <div className="w-16 h-16 rounded-2xl bg-[#7C3AED] text-white flex items-center justify-center font-bold text-xl overflow-hidden border border-[#E2E8F0] shrink-0">
                           {resolvedAvatar ? (
                             <img src={resolvedAvatar} alt={fullName} className="w-full h-full object-cover" />
                           ) : (
@@ -464,7 +464,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                               type="button"
                               disabled={uploadingAvatar}
                               onClick={() => fileInputRef.current?.click()}
-                              className="px-3.5 py-2 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                              className="px-3.5 py-2 rounded-xl bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
                             >
                               <Camera className="w-3.5 h-3.5" />
                               <span>{uploadingAvatar ? 'იტვირთება...' : 'ფოტოს შეცვლა'}</span>
@@ -491,7 +491,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
                             required
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#7C3AED]"
                           />
                         </div>
                         <div>
@@ -510,7 +510,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                             value={headline}
                             onChange={(e) => setHeadline(e.target.value)}
                             placeholder="მაგ: Frontend Developer"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#7C3AED]"
                           />
                         </div>
                         <div>
@@ -520,7 +520,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                             value={website}
                             onChange={(e) => setWebsite(e.target.value)}
                             placeholder="https://..."
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#7C3AED]"
                           />
                         </div>
                         <div>
@@ -530,7 +530,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                             value={education}
                             onChange={(e) => setEducation(e.target.value)}
                             placeholder="მაგ: კომპიუტერული მეცნიერებები"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#7C3AED]"
                           />
                         </div>
                         <div>
@@ -540,7 +540,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                             value={experience}
                             onChange={(e) => setExperience(e.target.value)}
                             placeholder="მაგ: 3+ წელი IT სფეროში"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#7C3AED]"
                           />
                         </div>
                       </div>
@@ -552,7 +552,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                           value={bio}
                           onChange={(e) => setBio(e.target.value)}
                           placeholder="მოკლე ინფორმაცია თქვენი სასწავლო მიზნების შესახებ..."
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#7C3AED]"
                         />
                       </div>
                     </div>
@@ -603,7 +603,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                               type="checkbox"
                               checked={item.checked}
                               onChange={(e) => item.onChange(e.target.checked)}
-                              className="w-5 h-5 accent-[#6C2BFF] cursor-pointer shrink-0"
+                              className="w-5 h-5 accent-[#7C3AED] cursor-pointer shrink-0"
                             />
                           </label>
                         ))}
@@ -615,7 +615,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-7 py-3 rounded-full bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-sm font-bold shadow-md flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+                      className="px-7 py-3 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-sm font-bold shadow-md flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                       <span>{saving ? 'ინახება...' : 'ცვლილებების შენახვა'}</span>

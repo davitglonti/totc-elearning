@@ -86,7 +86,7 @@ export function ExamEnvironmentView({
   };
   if (!quizData || !quizData.questions || quizData.questions.length === 0) {
     return (
-      <div className="p-8 text-center bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0] space-y-2">
+      <div className="p-8 text-center bg-[#F4F4F6] rounded-2xl border border-[#E2E8F0] space-y-2">
         <HelpCircle className="w-8 h-8 text-[#777587] mx-auto" />
         <h4 className="font-bold text-sm text-[#0B0719]">ამ ლექციაზე ქვიზი არ არის</h4>
         <p className="text-xs text-[#464555]">
@@ -119,7 +119,7 @@ export function ExamEnvironmentView({
         </div>
 
         {/* Live Countdown Display Widget */}
-        <div className="p-6 md:p-8 bg-[#F8F7FC] rounded-2xl border border-amber-200 max-w-md mx-auto shadow-inner space-y-2">
+        <div className="p-6 md:p-8 bg-[#FAFAFB] rounded-2xl border border-amber-200 max-w-md mx-auto shadow-inner space-y-2">
           <p className="text-[11px] font-bold tracking-widest uppercase text-amber-700">
             ⏱️ დარჩენილი დრო შემდეგ ცდამდე
           </p>
@@ -133,7 +133,7 @@ export function ExamEnvironmentView({
 
         {/* Advice Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg mx-auto text-left">
-          <div className="p-3.5 bg-[#F3F0FF] rounded-xl border border-[#E2E8F0] space-y-1">
+          <div className="p-3.5 bg-[#F4F4F6] rounded-xl border border-[#E2E8F0] space-y-1">
             <p className="text-xs font-bold text-[#0B0719] flex items-center gap-1.5">
               <BookOpen className="w-3.5 h-3.5 text-totc-teal" />
               <span>გადახედეთ მასალებს</span>
@@ -142,7 +142,7 @@ export function ExamEnvironmentView({
               გამოიყენეთ ეს დრო ვიდეო ლექციებისა და რესურსების გასამეორებლად.
             </p>
           </div>
-          <div className="p-3.5 bg-[#F3F0FF] rounded-xl border border-[#E2E8F0] space-y-1">
+          <div className="p-3.5 bg-[#F4F4F6] rounded-xl border border-[#E2E8F0] space-y-1">
             <p className="text-xs font-bold text-[#0B0719] flex items-center gap-1.5">
               <Award className="w-3.5 h-3.5 text-emerald-400" />
               <span>მოდულის გახსნა</span>
@@ -209,7 +209,7 @@ export function ExamEnvironmentView({
 
         {/* Examination Key Metrics Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-          <div className="p-3.5 sm:p-4 bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
+          <div className="p-3.5 sm:p-4 bg-[#F4F4F6] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
             <span className="text-[11px] text-[#464555] uppercase font-semibold flex items-center gap-1.5">
               <HelpCircle className="w-3.5 h-3.5 text-totc-cyan shrink-0" />
               <span className="truncate">კითხვები</span>
@@ -220,7 +220,7 @@ export function ExamEnvironmentView({
             <p className="text-[10px] text-[#464555]">არჩევითი პასუხებით</p>
           </div>
 
-          <div className="p-3.5 sm:p-4 bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
+          <div className="p-3.5 sm:p-4 bg-[#F4F4F6] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
             <span className="text-[11px] text-[#464555] uppercase font-semibold flex items-center gap-1.5">
               <Timer className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span className="truncate">საგამოცდო დრო</span>
@@ -231,7 +231,7 @@ export function ExamEnvironmentView({
             <p className="text-[10px] text-[#464555]">ათვლა დაიწყება სტარტზე</p>
           </div>
 
-          <div className="p-3.5 sm:p-4 bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
+          <div className="p-3.5 sm:p-4 bg-[#F4F4F6] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
             <span className="text-[11px] text-[#464555] uppercase font-semibold flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-[#006C49] shrink-0" />
               <span className="truncate">მონიტორინგი</span>
@@ -242,12 +242,12 @@ export function ExamEnvironmentView({
             <p className="text-[10px] text-[#464555]">3 დარღვევის ლიმიტი</p>
           </div>
 
-          <div className="p-3.5 sm:p-4 bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
+          <div className="p-3.5 sm:p-4 bg-[#F4F4F6] rounded-2xl border border-[#E2E8F0]/70 space-y-1 min-w-0">
             <span className="text-[11px] text-[#464555] uppercase font-semibold flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-[#6C2BFF] shrink-0" />
+              <Lock className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" />
               <span className="truncate">მოდულის გახსნა</span>
             </span>
-            <p className="text-sm sm:text-base lg:text-lg font-black text-[#5218E5] leading-tight break-words">
+            <p className="text-sm sm:text-base lg:text-lg font-black text-[#6D28D9] leading-tight break-words">
               ავტომატური
             </p>
             <p className="text-[10px] text-[#464555]">70%-ზე მეტისას</p>
@@ -255,7 +255,7 @@ export function ExamEnvironmentView({
         </div>
 
         {/* Rules and Security Regulations Box */}
-        <div className="p-5 bg-[#F8F7FC] rounded-2xl border border-slate-800 space-y-3">
+        <div className="p-5 bg-[#FAFAFB] rounded-2xl border border-slate-800 space-y-3">
           <h4 className="text-xs font-bold uppercase tracking-wider text-totc-cyan flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-totc-cyan" />
             <span>საგამოცდო წესები და უსაფრთხოების რეგულაციები:</span>
@@ -331,7 +331,7 @@ export function ExamEnvironmentView({
               </span>
             </div>
 
-            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#464555] bg-[#F3F0FF] px-2.5 py-1 rounded-lg border border-[#E2E8F0]">
+            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[#464555] bg-[#F4F4F6] px-2.5 py-1 rounded-lg border border-[#E2E8F0]">
               <EyeOff className="w-3.5 h-3.5 text-[#464555]" />
               <span>ჩანართის დატოვება და გადაწერა აკრძალულია</span>
             </span>
@@ -342,7 +342,7 @@ export function ExamEnvironmentView({
             <div className={`px-3 py-1.5 rounded-xl border flex items-center gap-2 font-mono text-xs font-bold ${
               examTimerSeconds <= 120
                 ? 'bg-red-500/20 text-red-300 border-red-500/40 animate-pulse'
-                : 'bg-[#ECE6FF] text-[#0B0719] border-[#E2E8F0]'
+                : 'bg-[#EEEEF2] text-[#0B0719] border-[#E2E8F0]'
             }`}>
               <Timer className="w-4 h-4 text-totc-teal" />
               <span>⏱️ {formatExamTime(examTimerSeconds)}</span>
@@ -350,7 +350,7 @@ export function ExamEnvironmentView({
 
             <button
               onClick={toggleFullscreenExam}
-              className="px-3 py-1.5 rounded-xl bg-[#ECE6FF] hover:bg-[#DCE2FF] border border-[#E2E8F0] text-[#0B0719] text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-[#EEEEF2] hover:bg-[#DCE2FF] border border-[#E2E8F0] text-[#0B0719] text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer"
               title="სრულ ეკრანზე გაშლა"
             >
               {isFullscreenExam ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -421,9 +421,9 @@ export function ExamEnvironmentView({
             }}
           >
             {/* Progress & Question Number Pills */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0] space-y-3">
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-                <span className="text-[#5218E5]">
+                <span className="text-[#6D28D9]">
                   კითხვა {safeIdx + 1} / {totalQuestions}
                 </span>
                 <span className="text-[#464555]">
@@ -432,7 +432,7 @@ export function ExamEnvironmentView({
               </div>
               <div className="w-full h-1.5 bg-[#E2E8F0] rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#6C2BFF] rounded-full transition-all duration-300"
+                  className="h-full bg-[#7C3AED] rounded-full transition-all duration-300"
                   style={{ width: `${progressPct}%` }}
                 />
               </div>
@@ -441,13 +441,13 @@ export function ExamEnvironmentView({
                   const isCurrent = idx === safeIdx;
                   const isAnswered = selectedAnswers?.[item.id] !== undefined;
                   const itemFeedback = quizResult?.questionFeedbacks?.find(f => f.questionId === item.id);
-                  let pillClass = 'bg-white border-[#E2E8F0] text-[#464555] hover:border-[#6C2BFF]/40';
+                  let pillClass = 'bg-white border-[#E2E8F0] text-[#464555] hover:border-[#7C3AED]/40';
                   if (itemFeedback) {
                     pillClass = itemFeedback.isCorrect
                       ? (isCurrent ? 'bg-[#006C49] border-[#006C49] text-white' : 'bg-[#ECFDF5] border-[#006C49]/40 text-[#006C49]')
                       : (isCurrent ? 'bg-red-600 border-red-600 text-white' : 'bg-red-50 border-red-300 text-[#93000A]');
                   } else if (isCurrent) {
-                    pillClass = 'bg-[#6C2BFF] border-[#6C2BFF] text-white shadow-xs';
+                    pillClass = 'bg-[#7C3AED] border-[#7C3AED] text-white shadow-xs';
                   } else if (isAnswered) {
                     pillClass = 'bg-[#ECFDF5] border-[#006C49]/35 text-[#006C49]';
                   }
@@ -473,11 +473,11 @@ export function ExamEnvironmentView({
                   ? feedback.isCorrect
                     ? 'bg-emerald-50 border-emerald-400'
                     : 'bg-red-50 border-red-400'
-                  : 'bg-[#F3F0FF] border-[#E2E8F0]'
+                  : 'bg-[#F4F4F6] border-[#E2E8F0]'
               }`}
             >
               <div className="flex items-start gap-3 mb-4">
-                <span className="w-7 h-7 rounded-full bg-[#EEF2FF] border border-[#6C2BFF]/25 text-[#6C2BFF] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-7 h-7 rounded-full bg-[#F4F4F6] border border-[#7C3AED]/25 text-[#7C3AED] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
                   {safeIdx + 1}
                 </span>
                 <h4 className="font-bold text-sm sm:text-base text-[#0B0719] leading-snug">
@@ -504,8 +504,8 @@ export function ExamEnvironmentView({
                           : isSelectedWrong
                           ? 'bg-red-50 border-red-500 text-[#93000A] font-bold'
                           : isSelected
-                          ? 'bg-[#6C2BFF] border-[#6C2BFF] text-white shadow-sm font-semibold'
-                          : 'bg-white border-[#E2E8F0] text-[#0B0719] hover:bg-[#ECE6FF] hover:border-[#6C2BFF]/40'
+                          ? 'bg-[#7C3AED] border-[#7C3AED] text-white shadow-sm font-semibold'
+                          : 'bg-white border-[#E2E8F0] text-[#0B0719] hover:bg-[#EEEEF2] hover:border-[#7C3AED]/40'
                       }`}
                     >
                       <span>{opt.optionText}</span>
@@ -535,7 +535,7 @@ export function ExamEnvironmentView({
                 type="button"
                 onClick={() => setCurrentQuestionIdx(Math.max(0, safeIdx - 1))}
                 disabled={safeIdx === 0}
-                className="px-4 py-2.5 rounded-full bg-white hover:bg-[#F3F0FF] border border-[#E2E8F0] text-xs font-bold text-[#0B0719] inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                className="px-4 py-2.5 rounded-full bg-white hover:bg-[#F4F4F6] border border-[#E2E8F0] text-xs font-bold text-[#0B0719] inline-flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>წინა</span>
@@ -545,7 +545,7 @@ export function ExamEnvironmentView({
                 <button
                   type="button"
                   onClick={() => setCurrentQuestionIdx(Math.min(totalQuestions - 1, safeIdx + 1))}
-                  className="px-5 py-2.5 rounded-full bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors"
+                  className="px-5 py-2.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm transition-colors"
                 >
                   <span>შემდეგი</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -626,7 +626,7 @@ export function ExamEnvironmentView({
                     type="button"
                     onClick={handleExplainMistakes}
                     disabled={loadingAiExplain}
-                    className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#6C2BFF] hover:bg-[#5218E5] text-white transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-sm"
+                    className="px-4 py-2.5 rounded-full text-xs font-bold bg-[#7C3AED] hover:bg-[#6D28D9] text-white transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-sm"
                   >
                     <Bot className="w-3.5 h-3.5" />
                     <span>{loadingAiExplain ? 'AI აანალიზებს...' : 'AI-ით შეცდომების ახსნა'}</span>
@@ -634,7 +634,7 @@ export function ExamEnvironmentView({
                 )}
                 <button
                   onClick={handleRetakeQuiz}
-                  className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#ECE6FF] hover:bg-[#DCE2FF] text-[#0B0719] border border-[#E2E8F0] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2.5 rounded-full text-xs font-bold bg-[#EEEEF2] hover:bg-[#DCE2FF] text-[#0B0719] border border-[#E2E8F0] transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>ხელახლა ცდა</span>
@@ -647,7 +647,7 @@ export function ExamEnvironmentView({
               disabled={isSubmittingQuiz || Object.keys(selectedAnswers).length < (quizData?.questions?.length || 1) || examTerminated}
               className={`px-8 py-3 rounded-full font-bold text-xs shadow-sm transition-all flex items-center gap-2 ${
                 Object.keys(selectedAnswers).length >= (quizData?.questions?.length || 1) && !examTerminated
-                  ? 'bg-[#6C2BFF] text-white hover:bg-[#5218E5] cursor-pointer'
+                  ? 'bg-[#7C3AED] text-white hover:bg-[#6D28D9] cursor-pointer'
                   : 'bg-[#E2E8F0] text-[#64748B] cursor-not-allowed'
               }`}
             >
@@ -665,8 +665,8 @@ export function ExamEnvironmentView({
       )}
 
       {aiExplanation && (
-        <div className="p-5 rounded-2xl bg-[#EEF2FF] border border-[#6C2BFF]/30 space-y-2 animate-in fade-in duration-200">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#6C2BFF]">
+        <div className="p-5 rounded-2xl bg-[#F4F4F6] border border-[#7C3AED]/30 space-y-2 animate-in fade-in duration-200">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#7C3AED]">
             <Bot className="w-4 h-4" />
             <span>AI შეცდომების ანალიზი და ახსნა</span>
           </div>

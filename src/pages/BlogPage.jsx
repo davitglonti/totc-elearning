@@ -28,7 +28,7 @@ export default function BlogPage({ setActivePage }) {
   };
 
   return (
-    <div className="pt-32 pb-24 bg-[#F8F7FC]">
+    <div className="pt-32 pb-24 bg-[#FAFAFB]">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12">
         
         {/* Banner */}

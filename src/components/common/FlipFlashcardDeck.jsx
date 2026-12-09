@@ -124,7 +124,7 @@ export function FlipFlashcardDeck({
         style={{ perspective: '1400px' }}
       >
         {/* Layered depth card backing */}
-        <div className="pointer-events-none absolute inset-x-4 sm:inset-x-6 bottom-0 h-6 rounded-b-3xl bg-[#EEF2FF]/90 border border-[#C7C4D8]/60 -z-10 transition-transform duration-300 group-hover:translate-y-0.5" />
+        <div className="pointer-events-none absolute inset-x-4 sm:inset-x-6 bottom-0 h-6 rounded-b-3xl bg-[#F4F4F6]/90 border border-[#C7C4D8]/60 -z-10 transition-transform duration-300 group-hover:translate-y-0.5" />
 
         <div
           className={`relative w-full transition-transform duration-500 ease-out ${
@@ -151,14 +151,14 @@ export function FlipFlashcardDeck({
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
                   showHint
                     ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                    : 'bg-[#F3F0FF]/70 text-[#464555] hover:bg-[#E2D9FF]'
+                    : 'bg-[#F4F4F6]/70 text-[#464555] hover:bg-[#E4E4E9]'
                 }`}
               >
                 <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
                 <span>მინიშნება</span>
               </button>
 
-              <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-[#EEF2FF] text-[#5218E5] text-[11px] font-bold tracking-wide">
+              <span className="hidden sm:inline-flex items-center px-3 py-1 rounded-full bg-[#F4F4F6] text-[#6D28D9] text-[11px] font-bold tracking-wide">
                 კითხვა {currentIdx + 1} / {deck.length}
               </span>
 
@@ -167,7 +167,7 @@ export function FlipFlashcardDeck({
                   <button
                     type="button"
                     onClick={handleSpeak}
-                    className="p-2 rounded-full text-[#777587] hover:text-[#0B0719] hover:bg-[#F3F0FF] transition-colors cursor-pointer"
+                    className="p-2 rounded-full text-[#777587] hover:text-[#0B0719] hover:bg-[#F4F4F6] transition-colors cursor-pointer"
                     title="ხმოვანი წაკითხვა"
                   >
                     <Volume2 className="w-4 h-4" />
@@ -179,7 +179,7 @@ export function FlipFlashcardDeck({
                     e.stopPropagation();
                     setStarredIds((prev) => ({ ...prev, [activeCard.id]: !prev[activeCard.id] }));
                   }}
-                  className="p-2 rounded-full text-[#777587] hover:text-amber-500 hover:bg-[#F3F0FF] transition-colors cursor-pointer"
+                  className="p-2 rounded-full text-[#777587] hover:text-amber-500 hover:bg-[#F4F4F6] transition-colors cursor-pointer"
                   title="ფავორიტებში დამატება"
                 >
                   <Star className={`w-4 h-4 ${isStarred ? 'text-amber-500 fill-amber-500' : ''}`} />
@@ -205,10 +205,10 @@ export function FlipFlashcardDeck({
 
             {/* Subtle Bottom Flip Cue */}
             <div className="flex items-center justify-between text-[11px] sm:text-xs text-[#777587] pt-2 border-t border-[#F1F5F9]">
-              <span className="px-3 py-1 rounded-full bg-[#F3F0FF] text-[#464555] font-semibold truncate max-w-[220px]">
+              <span className="px-3 py-1 rounded-full bg-[#F4F4F6] text-[#464555] font-semibold truncate max-w-[220px]">
                 {activeCard.courseTitle || activeCard.topicTag || (activeCard.sourceType === 'QuizMistake' ? 'ქვიზის შეცდომიდან' : 'ლექციიდან')}
               </span>
-              <span className="inline-flex items-center gap-1.5 font-bold text-[#6C2BFF]">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#7C3AED]">
                 <RotateCw className="w-3.5 h-3.5" />
                 <span>დააჭირე პასუხის სანახავად</span>
               </span>
@@ -217,7 +217,7 @@ export function FlipFlashcardDeck({
 
           {/* BACK FACE (Answer) */}
           <div
-            className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white via-[#F9F8FF] to-[#E8ECFF] border-2 border-[#6C2BFF]/30 shadow-[0_20px_50px_-14px_rgba(79,70,229,0.22)] p-5 sm:p-8 flex flex-col justify-between"
+            className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white via-[#F9F8FF] to-[#E8ECFF] border-2 border-[#7C3AED]/30 shadow-[0_20px_50px_-14px_rgba(79,70,229,0.22)] p-5 sm:p-8 flex flex-col justify-between"
             style={{
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
@@ -262,7 +262,7 @@ export function FlipFlashcardDeck({
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-[#6C2BFF]/10">
+            <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-[#7C3AED]/10">
               {onJumpToTimestamp && (activeCard.lessonId || typeof activeCard.timestampSeconds === 'number') ? (
                 <button
                   type="button"
@@ -270,7 +270,7 @@ export function FlipFlashcardDeck({
                     e.stopPropagation();
                     onJumpToTimestamp(activeCard);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#6C2BFF] hover:bg-[#5218E5] text-white font-bold cursor-pointer transition-all shadow-sm truncate max-w-[260px]"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-bold cursor-pointer transition-all shadow-sm truncate max-w-[260px]"
                 >
                   <Play className="w-3 h-3 fill-current shrink-0" />
                   <span className="truncate">
@@ -336,8 +336,8 @@ export function FlipFlashcardDeck({
               onClick={() => setIsAutoPlaying((p) => !p)}
               className={`w-9 h-9 rounded-full flex items-center justify-center border transition-colors cursor-pointer ${
                 isAutoPlaying
-                  ? 'bg-[#6C2BFF] text-white border-[#6C2BFF]'
-                  : 'bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#464555] border-[#E2E8F0]'
+                  ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+                  : 'bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#464555] border-[#E2E8F0]'
               }`}
               title={isAutoPlaying ? 'ავტო-დაკვრის შეჩერება' : 'ავტო-დაკვრა'}
             >
@@ -347,7 +347,7 @@ export function FlipFlashcardDeck({
               type="button"
               onClick={handleShuffle}
               disabled={deck.length <= 1}
-              className="w-9 h-9 rounded-full bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#464555] border border-[#E2E8F0] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
+              className="w-9 h-9 rounded-full bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#464555] border border-[#E2E8F0] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
               title="ბარათების არევა"
             >
               <Shuffle className="w-4 h-4" />
@@ -359,7 +359,7 @@ export function FlipFlashcardDeck({
               type="button"
               onClick={goPrev}
               disabled={deck.length <= 1}
-              className="w-9 h-9 rounded-full bg-white hover:bg-[#F3F0FF] text-[#0B0719] border border-[#E2E8F0] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 shadow-xs"
+              className="w-9 h-9 rounded-full bg-white hover:bg-[#F4F4F6] text-[#0B0719] border border-[#E2E8F0] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 shadow-xs"
               title="წინა ბარათი (←)"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -371,7 +371,7 @@ export function FlipFlashcardDeck({
               type="button"
               onClick={goNext}
               disabled={deck.length <= 1}
-              className="w-9 h-9 rounded-full bg-white hover:bg-[#F3F0FF] text-[#0B0719] border border-[#E2E8F0] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 shadow-xs"
+              className="w-9 h-9 rounded-full bg-white hover:bg-[#F4F4F6] text-[#0B0719] border border-[#E2E8F0] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 shadow-xs"
               title="შემდეგი ბარათი (→)"
             >
               <ArrowRight className="w-4 h-4" />
@@ -384,9 +384,9 @@ export function FlipFlashcardDeck({
         </div>
 
         {/* Thin Quizlet-style bottom progress bar */}
-        <div className="w-full h-1 bg-[#E2D9FF] rounded-full overflow-hidden">
+        <div className="w-full h-1 bg-[#E4E4E9] rounded-full overflow-hidden">
           <div
-            className="h-full bg-[#6C2BFF] rounded-full transition-all duration-300"
+            className="h-full bg-[#7C3AED] rounded-full transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>

@@ -25,7 +25,7 @@ const DOMAIN_META = {
   programming: {
     label: 'პროგრამირება & კოდის მაგალითები',
     icon: Code2,
-    badgeClass: 'bg-indigo-50 text-[#5218E5] border-indigo-200',
+    badgeClass: 'bg-indigo-50 text-[#6D28D9] border-indigo-200',
   },
   design: {
     label: 'დიზაინის ქეისები & პრაქტიკა',
@@ -132,7 +132,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
               type="button"
               onClick={() => handleLoad(true)}
               disabled={loading || !isGuidValue(lessonId)}
-              className="px-3 py-1.5 rounded-full bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-[11px] font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-full bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] text-[11px] font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors"
               title="მაგალითების ხელახლა გენერაცია და ბაზაში განახლება"
             >
               <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
@@ -169,7 +169,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
           {Array.isArray(materials.examples) && materials.examples.length > 0 && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5218E5]">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#6D28D9]">
                   პრაქტიკული მაგალითები ({materials.examples.length})
                 </p>
                 {materials.examples.some((ex) => ex.answerOrResult || ex.explanation) && (
@@ -179,7 +179,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                       setShowAllAnswers((prev) => !prev);
                       setRevealedMap({});
                     }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-[10px] font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] text-[10px] font-bold transition-colors cursor-pointer"
                   >
                     {showAllAnswers ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                     <span>{showAllAnswers ? 'პასუხების დამალვა (თვითშემოწმება)' : 'ყველა პასუხის ჩვენება'}</span>
@@ -198,7 +198,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                   return (
                     <div
                       key={idx}
-                      className="rounded-2xl bg-[#F8F7FC] border border-[#E2E8F0] p-4 space-y-3"
+                      className="rounded-2xl bg-[#FAFAFB] border border-[#E2E8F0] p-4 space-y-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="space-y-1">
@@ -213,7 +213,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                           <button
                             type="button"
                             onClick={() => setRevealedMap((prev) => ({ ...prev, [idx]: !prev[idx] }))}
-                            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#6C2BFF] text-[10px] font-bold text-[#5218E5] cursor-pointer"
+                            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#7C3AED] text-[10px] font-bold text-[#6D28D9] cursor-pointer"
                           >
                             {isAnswerVisible ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                             <span>{isAnswerVisible ? 'დამალვა' : 'პასუხი და ახსნა'}</span>
@@ -284,7 +284,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                               key={sIdx}
                               className="text-xs text-[#0B0719] flex items-start gap-2 leading-relaxed"
                             >
-                              <span className="w-5 h-5 rounded-md bg-[#EEF2FF] text-[#5218E5] font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                              <span className="w-5 h-5 rounded-md bg-[#F4F4F6] text-[#6D28D9] font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                                 {sIdx + 1}
                               </span>
                               <span>{step}</span>
@@ -308,8 +308,8 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                             </div>
                           )}
                           {ex.explanation && (
-                            <div className="p-3 rounded-xl bg-[#EEF2FF]/75 border border-indigo-200/80 space-y-1">
-                              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5218E5]">
+                            <div className="p-3 rounded-xl bg-[#F4F4F6]/75 border border-indigo-200/80 space-y-1">
+                              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#6D28D9]">
                                 <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
                                 <span>ახსნა</span>
                               </span>
@@ -356,16 +356,16 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
           {Array.isArray(materials.keyTerms) && materials.keyTerms.length > 0 && (
             <div className="space-y-2.5">
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#464555] flex items-center gap-1.5">
-                <Search className="w-3.5 h-3.5 text-[#5218E5]" />
+                <Search className="w-3.5 h-3.5 text-[#6D28D9]" />
                 <span>გასაღრმავებელი ტერმინები და თემები</span>
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {materials.keyTerms.map((t, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl bg-[#F3F0FF]/80 border border-[#E2E8F0] space-y-1"
+                    className="p-3 rounded-xl bg-[#F4F4F6]/80 border border-[#E2E8F0] space-y-1"
                   >
-                    <p className="text-xs font-extrabold text-[#5218E5]">{t.term}</p>
+                    <p className="text-xs font-extrabold text-[#6D28D9]">{t.term}</p>
                     <p className="text-xs text-[#0B0719] leading-relaxed">{t.explanation}</p>
                     {t.searchHint && (
                       <p className="text-[10px] font-mono text-[#777587] pt-0.5">

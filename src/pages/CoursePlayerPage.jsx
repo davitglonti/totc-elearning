@@ -1258,11 +1258,11 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   );
 
   return (
-    <div className="bg-[#F8F7FC] text-[#0B0719] min-h-screen font-sans antialiased">
+    <div className="bg-[#FAFAFB] text-[#0B0719] min-h-screen font-sans antialiased">
       {/* Main Content Shell (full width without left sidebar) */}
       <div>
         {/* Top Header Bar */}
-        <header className="fixed top-0 left-0 right-0 h-16 bg-[#F8F7FC]/95 backdrop-blur-xl shadow-[0_1px_10px_rgba(11,7,25,0.05)] border-b border-[#E5E0F5]/80 z-40 flex items-center justify-between px-3.5 sm:px-8 gap-2 sm:gap-4">
+        <header className="fixed top-0 left-0 right-0 h-16 bg-[#FAFAFB]/95 backdrop-blur-xl shadow-[0_1px_10px_rgba(11,7,25,0.05)] border-b border-[#E5E0F5]/80 z-40 flex items-center justify-between px-3.5 sm:px-8 gap-2 sm:gap-4">
           <button
             type="button"
             onClick={() => setActivePage('home')}
@@ -1284,7 +1284,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
         </header>
 
         {/* Main Classroom Area */}
-        <main className="relative pt-20 w-full px-3 sm:px-6 lg:px-8 bg-[#F8F7FC] min-h-screen overflow-x-clip">
+        <main className="relative pt-20 w-full px-3 sm:px-6 lg:px-8 bg-[#FAFAFB] min-h-screen overflow-x-clip">
           <div className="flex flex-col w-full pb-14 sm:pb-16">
             {/* Compact Classroom Status & Navigation Bar */}
             <PlayerStatusHeader
@@ -1412,9 +1412,9 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
             <>
               {/* Video Container OR Exam Focus Mode Lock Banner */}
               {isExamFocusActive ? (
-                <div className="rounded-2xl bg-gradient-to-r from-[#EEF2FF] via-white to-[#F3F0FF] border border-[#6C2BFF]/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                <div className="rounded-2xl bg-gradient-to-r from-[#F4F4F6] via-white to-[#F4F4F6] border border-[#7C3AED]/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                   <div className="flex items-start sm:items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#6C2BFF] text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <div className="w-10 h-10 rounded-xl bg-[#7C3AED] text-white flex items-center justify-center shrink-0 shadow-sm">
                       <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
@@ -1427,7 +1427,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="px-3 py-1.5 rounded-xl bg-[#E2D9FF] text-[#5218E5] text-xs font-mono font-bold">
+                    <span className="px-3 py-1.5 rounded-xl bg-[#E4E4E9] text-[#6D28D9] text-xs font-mono font-bold">
                       ⏱️ {formatExamTime(examTimerSeconds)}
                     </span>
                     <span className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
@@ -1485,11 +1485,11 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-totc-card">
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#6C2BFF] uppercase tracking-wider bg-[#EEF2FF] px-2.5 py-0.5 rounded-full border border-[#6C2BFF]/25">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#6C2BFF]" />
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#7C3AED] uppercase tracking-wider bg-[#F4F4F6] px-2.5 py-0.5 rounded-full border border-[#7C3AED]/25">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#7C3AED]" />
                         აქტიური გაკვეთილი
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#F3F0FF] border border-[#E2E8F0] text-[#464555] text-[10px] font-semibold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#F4F4F6] border border-[#E2E8F0] text-[#464555] text-[10px] font-semibold">
                         {activeLesson?.lessonType === 'Assignment' ? 'დავალება' : 'ვიდეო ლექცია'}
                       </span>
                       {activeLessonLiveRating.ratingsCount > 0 && (
@@ -1515,7 +1515,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                       <button
                         type="button"
                         onClick={() => handleCompleteCurrentLesson({ autoAdvance: false, showRatingPrompt: true })}
-                        className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold transition-all shadow-totc-float flex items-center gap-2 cursor-pointer"
+                        className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold transition-all shadow-totc-float flex items-center gap-2 cursor-pointer"
                       >
                         <CheckCircle className="w-4 h-4" />
                         <span>დასრულებულად მონიშვნა</span>
@@ -1620,7 +1620,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 <div className="flex flex-wrap items-center border-b border-[#E2E8F0] gap-1.5 sm:gap-2 pb-3.5 text-[11px] sm:text-[13px] font-semibold">
                   {isExamFocusActive ? (
                     <div className="w-full flex items-center justify-between gap-2">
-                      <span className="px-3 py-1.5 rounded-xl bg-[#6C2BFF] text-white font-bold inline-flex items-center gap-2 shadow-sm">
+                      <span className="px-3 py-1.5 rounded-xl bg-[#7C3AED] text-white font-bold inline-flex items-center gap-2 shadow-sm">
                         <HelpCircle className="w-4 h-4 text-white" />
                         <span>გამოცდა / ქვიზი — მიმდინარე სესია</span>
                       </span>
@@ -1679,19 +1679,19 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                           onClick={() => setActiveTab(tab.id)}
                           className={`${hasAiAccess ? '' : 'xl:ml-auto '}px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer border ${
                             isActive
-                              ? 'bg-[#6C2BFF] text-white font-bold border-[#5218E5] shadow-totc-float'
-                              : 'bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#6C2BFF] border-[#C7C4D8]/60'
+                              ? 'bg-[#7C3AED] text-white font-bold border-[#6D28D9] shadow-totc-float'
+                              : 'bg-[#F4F4F6] hover:bg-[#E0E7FF] text-[#7C3AED] border-[#C7C4D8]/60'
                           }`}
                         >
                           {hasAiAccess ? (
-                            <Sparkles className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#6C2BFF]'}`} />
+                            <Sparkles className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#7C3AED]'}`} />
                           ) : (
-                            <Lock className={`w-3.5 h-3.5 ${isActive ? 'text-amber-300' : 'text-[#6C2BFF]'}`} />
+                            <Lock className={`w-3.5 h-3.5 ${isActive ? 'text-amber-300' : 'text-[#7C3AED]'}`} />
                           )}
                           <span>{tab.label}</span>
                           {!hasAiAccess && (
                             <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-extrabold uppercase tracking-wider leading-none ${
-                              isActive ? 'bg-white/20 text-white' : 'bg-[#6C2BFF] text-white'
+                              isActive ? 'bg-white/20 text-white' : 'bg-[#7C3AED] text-white'
                             }`}>
                               PRO
                             </span>
@@ -1706,15 +1706,15 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                         onClick={() => setActiveTab(tab.id)}
                         className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
                           isActive
-                            ? 'bg-[#6C2BFF] text-white font-bold shadow-sm'
-                            : 'text-[#464555] hover:text-[#0B0719] hover:bg-[#F3F0FF] border border-transparent'
+                            ? 'bg-[#7C3AED] text-white font-bold shadow-sm'
+                            : 'text-[#464555] hover:text-[#0B0719] hover:bg-[#F4F4F6] border border-transparent'
                         }`}
                       >
                         <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#464555]'}`} />
                         <span>{tab.label}</span>
                         {tab.badge !== null && (
                           <span className={`text-[10px] px-2 py-0.5 rounded-full ${
-                            isActive ? 'bg-white/20 text-white font-bold' : 'bg-[#ECE6FF] text-[#5218E5] font-semibold'
+                            isActive ? 'bg-white/20 text-white font-bold' : 'bg-[#EEEEF2] text-[#6D28D9] font-semibold'
                           }`}>
                             {tab.badge}
                           </span>
@@ -1816,7 +1816,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                       <Suspense
                         fallback={
                           <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 flex items-center justify-center gap-2.5 text-xs font-bold text-[#464555]">
-                            <Loader2 className="w-4 h-4 animate-spin text-[#5218E5]" />
+                            <Loader2 className="w-4 h-4 animate-spin text-[#6D28D9]" />
                             <span>AI სტუდია იტვირთება...</span>
                           </div>
                         }

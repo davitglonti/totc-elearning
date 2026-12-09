@@ -132,7 +132,7 @@ export default function Navbar({
   const isLightNav = true;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-[#F8F7FC]/95 backdrop-blur-xl shadow-[0_1px_10px_rgba(11,7,25,0.05)] border-b border-[#E5E0F5]/80 h-20 flex items-center">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl shadow-[0_1px_10px_rgba(11,7,25,0.04)] border-b border-zinc-200/80 h-20 flex items-center">
       <div className="w-full max-w-[1640px] mx-auto px-6 lg:px-12 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <button
@@ -158,8 +158,8 @@ export default function Navbar({
                 onClick={() => handleNavClick(link.id)}
                 className={`px-3 xl:px-4 py-2 rounded-lg text-[13px] transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-[#6C2BFF] text-white font-semibold shadow-sm shadow-[#6C2BFF]/25'
-                    : 'text-[#4A455C] hover:text-[#0B0719] hover:bg-[#F3F0FF] font-semibold'
+                    ? 'bg-[#0B0719] text-white font-semibold shadow-sm'
+                    : 'text-zinc-600 hover:text-[#0B0719] hover:bg-zinc-100 font-semibold'
                 }`}
               >
                 {link.id === 'dashboard' && <BookOpen className="w-4 h-4" />}
@@ -183,10 +183,10 @@ export default function Navbar({
               }}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="მოძებნე კურსი..."
-              className="w-full pl-9 pr-8 py-2 rounded-full bg-[#F3F0FF] border border-[#E2E8F0] focus:bg-white focus:border-[#6C2BFF] text-xs text-[#0B0719] placeholder:text-[#777587] outline-none transition-all"
+              className="w-full pl-9 pr-8 py-2 rounded-full bg-[#F4F4F6] border border-[#E2E8F0] focus:bg-white focus:border-[#7C3AED] text-xs text-[#0B0719] placeholder:text-[#777587] outline-none transition-all"
             />
             {searching ? (
-              <Loader2 className="w-3.5 h-3.5 text-[#6C2BFF] animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
+              <Loader2 className="w-3.5 h-3.5 text-[#7C3AED] animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
             ) : searchQuery ? (
               <button
                 type="button"
@@ -210,7 +210,7 @@ export default function Navbar({
                   კურსი ვერ მოიძებნა — დააჭირეთ Enter სრული ძიებისთვის
                 </div>
               ) : (
-                <div className="divide-y divide-[#F3F0FF]">
+                <div className="divide-y divide-[#F4F4F6]">
                   {searchResults.map((course) => (
                     <button
                       key={course.id}
@@ -221,7 +221,7 @@ export default function Navbar({
                         setActivePage('course-detail', course);
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="w-full p-2.5 hover:bg-[#F8F7FC] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
+                      className="w-full p-2.5 hover:bg-[#FAFAFB] flex items-center gap-2.5 text-left transition-colors cursor-pointer"
                     >
                       <img
                         src={course.thumbnailUrl ? resolveBackendUrl(course.thumbnailUrl) : '/assets/explore_row_1.png'}
@@ -239,7 +239,7 @@ export default function Navbar({
                   <button
                     type="button"
                     onClick={submitGlobalSearch}
-                    className="w-full py-2 px-3 bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-[11px] font-bold text-center transition-colors cursor-pointer"
+                    className="w-full py-2 px-3 bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] text-[11px] font-bold text-center transition-colors cursor-pointer"
                   >
                     ყველა შედეგის ნახვა კატალოგში →
                   </button>
@@ -331,12 +331,12 @@ export default function Navbar({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="მოძებნე კურსი..."
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#7C3AED]"
               />
             </div>
             <button
               type="submit"
-              className="px-4 py-2.5 rounded-xl bg-[#6C2BFF] text-white text-xs font-bold shrink-0 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#7C3AED] text-white text-xs font-bold shrink-0 cursor-pointer"
             >
               ძებნა
             </button>
@@ -356,17 +356,17 @@ export default function Navbar({
       {mobileMenuOpen && (
         <div className="lg:hidden fixed top-20 left-0 right-0 max-h-[calc(100vh-5rem)] overflow-y-auto z-50 bg-white/95 backdrop-blur-xl border-b border-[#E2E8F0] px-5 py-5 space-y-4 shadow-2xl">
           {currentUser && (
-            <div className="p-3 bg-[#F3F0FF] border border-[#E2E8F0] rounded-xl flex items-center gap-3 mb-2">
+            <div className="p-3 bg-[#F4F4F6] border border-[#E2E8F0] rounded-xl flex items-center gap-3 mb-2">
               <img
                 src={currentUser.avatarUrl ? resolveBackendUrl(currentUser.avatarUrl) : '/assets/testimonial_avatar.png'}
                 alt={currentUser.fullName}
-                className="w-10 h-10 rounded-full object-cover border border-[#6C2BFF]"
+                className="w-10 h-10 rounded-full object-cover border border-[#7C3AED]"
               />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-[#0B0719] truncate">{currentUser.fullName}</p>
                 <p className="text-xs text-[#464555] truncate">{currentUser.email}</p>
                 <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                  <span className="text-[10px] font-bold text-[#6C2BFF] uppercase">{currentUser.role}</span>
+                  <span className="text-[10px] font-bold text-[#7C3AED] uppercase">{currentUser.role}</span>
                   {currentUser.hasActiveOrganizationAccess && (
                     <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold inline-flex items-center gap-1">
                       <Building2 className="w-2.5 h-2.5" />
@@ -387,8 +387,8 @@ export default function Navbar({
                 onClick={() => handleNavClick(link.id)}
                 className={`text-left text-sm py-3 px-3.5 rounded-xl font-semibold transition-colors ${
                   activePage === link.id
-                    ? 'bg-[#6C2BFF] text-white shadow-sm'
-                    : 'text-[#464555] hover:text-[#0B0719] hover:bg-[#F3F0FF]'
+                    ? 'bg-[#7C3AED] text-white shadow-sm'
+                    : 'text-[#464555] hover:text-[#0B0719] hover:bg-[#F4F4F6]'
                 }`}
               >
                 {link.name}
@@ -400,8 +400,8 @@ export default function Navbar({
                 onClick={() => handleNavClick('instructor-dashboard')}
                 className={`text-left text-sm py-3 px-3.5 rounded-xl font-semibold transition-colors ${
                   activePage === 'instructor-dashboard'
-                    ? 'bg-[#6C2BFF] text-white shadow-sm'
-                    : 'text-[#464555] hover:text-[#0B0719] hover:bg-[#F3F0FF]'
+                    ? 'bg-[#7C3AED] text-white shadow-sm'
+                    : 'text-[#464555] hover:text-[#0B0719] hover:bg-[#F4F4F6]'
                 }`}
               >
                 ინსტრუქტორის სტუდია
@@ -413,8 +413,8 @@ export default function Navbar({
                 onClick={() => handleNavClick('settings')}
                 className={`text-left text-sm py-3 px-3.5 rounded-xl font-semibold transition-colors flex items-center gap-2.5 ${
                   activePage === 'settings'
-                    ? 'bg-[#6C2BFF] text-white shadow-sm'
-                    : 'text-[#464555] hover:text-[#0B0719] hover:bg-[#F3F0FF]'
+                    ? 'bg-[#7C3AED] text-white shadow-sm'
+                    : 'text-[#464555] hover:text-[#0B0719] hover:bg-[#F4F4F6]'
                 }`}
               >
                 <Settings className="w-4 h-4 shrink-0" />
@@ -442,7 +442,7 @@ export default function Navbar({
                     if (setActivePage) setActivePage('login');
                     else if (openAuthModal) openAuthModal('login');
                   }}
-                  className="w-full py-3 rounded-xl font-semibold text-sm bg-[#F3F0FF] text-[#0B0719] hover:bg-[#ECE6FF] transition-colors"
+                  className="w-full py-3 rounded-xl font-semibold text-sm bg-[#F4F4F6] text-[#0B0719] hover:bg-[#EEEEF2] transition-colors"
                 >
                   შესვლა
                 </button>
@@ -452,7 +452,7 @@ export default function Navbar({
                     if (setActivePage) setActivePage('register');
                     else if (openAuthModal) openAuthModal('register');
                   }}
-                  className="w-full py-3 rounded-xl font-semibold text-sm bg-[#6C2BFF] text-white hover:bg-[#5218E5] transition-colors shadow-sm"
+                  className="w-full py-3 rounded-xl font-semibold text-sm bg-[#7C3AED] text-white hover:bg-[#6D28D9] transition-colors shadow-sm"
                 >
                   რეგისტრაცია
                 </button>

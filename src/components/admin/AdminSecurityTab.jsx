@@ -182,7 +182,7 @@ export function AdminSecurityTab({
         <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-slate-500">4-მოწყობილობის ლიმიტის ბლოკი</span>
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#6C2BFF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#7C3AED] flex items-center justify-center">
               <Monitor className="w-5 h-5" />
             </div>
           </div>
@@ -213,7 +213,7 @@ export function AdminSecurityTab({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="ძებნა სახელით, ელ-ფოსტით ან IP-ით..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F8F7FC] border border-[#E2E8F0] text-xs sm:text-sm text-totc-navy outline-none focus:border-[#6C2BFF]"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FAFAFB] border border-[#E2E8F0] text-xs sm:text-sm text-totc-navy outline-none focus:border-[#7C3AED]"
           />
         </div>
 
@@ -231,7 +231,7 @@ export function AdminSecurityTab({
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 riskFilter === f.id
                   ? 'bg-totc-navy text-white'
-                  : 'bg-[#F8F7FC] text-slate-600 hover:bg-slate-100 border border-[#E2E8F0]'
+                  : 'bg-[#FAFAFB] text-slate-600 hover:bg-slate-100 border border-[#E2E8F0]'
               }`}
             >
               {f.label}
@@ -242,7 +242,7 @@ export function AdminSecurityTab({
             type="button"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="px-3.5 py-1.5 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            className="px-3.5 py-1.5 rounded-xl bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>განახლება</span>
@@ -264,7 +264,7 @@ export function AdminSecurityTab({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F8F7FC] border-b border-[#E2E8F0] text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                <tr className="bg-[#FAFAFB] border-b border-[#E2E8F0] text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
                   <th className="py-3.5 px-4">მომხმარებელი</th>
                   <th className="py-3.5 px-4">რისკი</th>
                   <th className="py-3.5 px-4">მიბმული მოწ.</th>
@@ -278,7 +278,7 @@ export function AdminSecurityTab({
                 {filteredAccounts.map((acc) => {
                   const isBusy = busyUserId === acc.userId;
                   return (
-                    <tr key={acc.userId} className="hover:bg-[#F8F7FC]/70 transition-colors">
+                    <tr key={acc.userId} className="hover:bg-[#FAFAFB]/70 transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-totc-navy">{acc.fullName}</div>
                         <div className="text-[11px] text-slate-500">{acc.email}</div>
@@ -330,7 +330,7 @@ export function AdminSecurityTab({
                           <button
                             type="button"
                             onClick={() => handleOpenDetail(acc.userId)}
-                            className="p-2 rounded-lg bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] cursor-pointer"
+                            className="p-2 rounded-lg bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] cursor-pointer"
                             title="მოწყობილობები და ლოგები"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -383,7 +383,7 @@ export function AdminSecurityTab({
       {detailModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-[#E2E8F0] overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#F8F7FC]">
+            <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-[#FAFAFB]">
               <div>
                 <h3 className="text-base font-extrabold text-totc-navy">
                   {detailModal.data?.userSummary?.fullName || 'უსაფრთხოების დეტალები'}
@@ -402,7 +402,7 @@ export function AdminSecurityTab({
             <div className="p-6 overflow-y-auto space-y-6 flex-1">
               {detailModal.loading || loadingDetail ? (
                 <div className="py-12 flex items-center justify-center gap-2 text-sm text-slate-500">
-                  <Loader2 className="w-5 h-5 animate-spin text-[#6C2BFF]" />
+                  <Loader2 className="w-5 h-5 animate-spin text-[#7C3AED]" />
                   <span>იტვირთება...</span>
                 </div>
               ) : (
@@ -428,12 +428,12 @@ export function AdminSecurityTab({
                               className={`p-3 rounded-xl border text-xs space-y-1 ${
                                 dev.isRevoked
                                   ? 'bg-slate-50 border-slate-200 opacity-70'
-                                  : 'bg-[#F8F7FC] border-indigo-100'
+                                  : 'bg-[#FAFAFB] border-indigo-100'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-bold text-totc-navy inline-flex items-center gap-1.5">
-                                  <DevIcon className="w-4 h-4 text-[#6C2BFF]" />
+                                  <DevIcon className="w-4 h-4 text-[#7C3AED]" />
                                   {dev.deviceName}
                                 </span>
                                 <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -519,7 +519,7 @@ export function AdminSecurityTab({
                 type="text"
                 value={suspendReason}
                 onChange={(e) => setSuspendReason(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl bg-[#F8F7FC] border border-[#E2E8F0] text-xs sm:text-sm outline-none focus:border-rose-500"
+                className="w-full px-3.5 py-2 rounded-xl bg-[#FAFAFB] border border-[#E2E8F0] text-xs sm:text-sm outline-none focus:border-rose-500"
               />
             </div>
 

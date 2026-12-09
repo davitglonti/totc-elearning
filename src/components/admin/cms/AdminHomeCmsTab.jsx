@@ -95,7 +95,7 @@ export function AdminHomeCmsTab({
                 className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
                   isCurrent
                     ? 'bg-totc-teal text-white shadow-sm'
-                    : 'bg-[#F3F0FF] text-totc-gray hover:text-totc-navy hover:bg-slate-100 border border-slate-200/60'
+                    : 'bg-[#F4F4F6] text-totc-gray hover:text-totc-navy hover:bg-slate-100 border border-slate-200/60'
                 }`}
               >
                 <SecIcon className="w-3.5 h-3.5" />
@@ -110,7 +110,7 @@ export function AdminHomeCmsTab({
           
           {/* 1. HERO SECTION */}
           {cmsSection === 'hero' && (
-            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Home className="w-4 h-4 text-totc-teal" />
@@ -215,7 +215,7 @@ export function AdminHomeCmsTab({
 
           {/* 2. SUCCESS STATS SECTION */}
           {cmsSection === 'stats' && (
-            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Activity className="w-4 h-4 text-totc-teal" />
@@ -286,7 +286,7 @@ export function AdminHomeCmsTab({
 
           {/* 3. CLOUD SOFTWARE SECTION */}
           {cmsSection === 'cloudSoftware' && (
-            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Cloud className="w-4 h-4 text-totc-teal" />
@@ -378,7 +378,7 @@ export function AdminHomeCmsTab({
 
           {/* 4. WHAT IS TOTC SECTION */}
           {cmsSection === 'whatIsTotc' && (
-            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <HelpCircle className="w-4 h-4 text-totc-teal" />
@@ -491,7 +491,7 @@ export function AdminHomeCmsTab({
 
           {/* 5. PHYSICAL CLASSROOM SECTION */}
           {cmsSection === 'classroom' && (
-            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <School className="w-4 h-4 text-totc-teal" />
@@ -550,7 +550,7 @@ export function AdminHomeCmsTab({
 
           {/* 6. FEATURES SECTION */}
           {cmsSection === 'features' && (
-            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Award className="w-4 h-4 text-totc-teal" />
@@ -645,7 +645,7 @@ export function AdminHomeCmsTab({
 
           {/* 7. TESTIMONIALS SECTION */}
           {cmsSection === 'testimonials' && (
-            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 text-totc-teal" />
@@ -812,7 +812,7 @@ export function AdminHomeCmsTab({
 
           {/* 8. LATEST NEWS SECTION */}
           {cmsSection === 'news' && (
-            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Newspaper className="w-4 h-4 text-totc-teal" />
@@ -847,7 +847,7 @@ export function AdminHomeCmsTab({
 
           {/* 9. LEARNING PATHS / CATEGORIES SECTION */}
           {cmsSection === 'learningPaths' && (
-            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Layers className="w-4 h-4 text-totc-teal" />
@@ -1027,7 +1027,7 @@ export function AdminHomeCmsTab({
 
           {/* 10. FEATURED MENTORS SECTION */}
           {cmsSection === 'mentors' && (
-            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Users className="w-4 h-4 text-totc-teal" />
@@ -1229,7 +1229,7 @@ export function AdminHomeCmsTab({
 
           {/* 11. FAQ ACCORDION SECTION */}
           {cmsSection === 'faq' && (
-            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <HelpCircle className="w-4 h-4 text-totc-teal" />
@@ -1326,7 +1326,7 @@ export function AdminHomeCmsTab({
                           base[idx] = { ...base[idx], category: e.target.value };
                           updateNestedCms('faq', 'items', base);
                         }}
-                        className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-bold bg-[#F8F7FC]"
+                        className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-bold bg-[#FAFAFB]"
                       >
                         <option value="სწავლა & სერტიფიკატი">სწავლა & სერტიფიკატი</option>
                         <option value="ფასები & Pro">ფასები & Pro</option>

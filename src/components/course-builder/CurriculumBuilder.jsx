@@ -122,7 +122,7 @@ export function CurriculumBuilder({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
         <div>
           <h3 className="font-poppins font-bold text-lg sm:text-xl text-totc-navy flex items-center gap-2">
-            <Layers className="w-5 h-5 text-[#6C2BFF]" />
+            <Layers className="w-5 h-5 text-[#7C3AED]" />
             <span>სასწავლო გეგმა და ვიდეო ლექციები</span>
           </h3>
           <p className="text-xs text-totc-gray mt-0.5">
@@ -134,14 +134,14 @@ export function CurriculumBuilder({
           <button
             type="button"
             onClick={expandAll}
-            className="px-3 py-1.5 rounded-lg bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#464555] text-[11px] font-bold transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#464555] text-[11px] font-bold transition-colors cursor-pointer"
           >
             ყველას გაშლა
           </button>
           <button
             type="button"
             onClick={collapseAll}
-            className="px-3 py-1.5 rounded-lg bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#464555] text-[11px] font-bold transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-lg bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#464555] text-[11px] font-bold transition-colors cursor-pointer"
           >
             ჩაკეცვა
           </button>
@@ -152,7 +152,7 @@ export function CurriculumBuilder({
               handleAddSection();
               setExpandedLessons((prev) => ({ ...prev, [`${nextSecIdx}-0`]: true }));
             }}
-            className="px-4 py-2 rounded-full bg-[#EEF2FF] hover:bg-[#E2D9FF] text-[#5218E5] font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-full bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] font-bold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>მოდულის დამატება</span>
@@ -177,7 +177,7 @@ export function CurriculumBuilder({
           return (
             <div
               key={section.id || sIdx}
-              className="p-4 sm:p-5 rounded-2xl bg-[#F3F0FF]/70 border border-[#E2E8F0] space-y-4"
+              className="p-4 sm:p-5 rounded-2xl bg-[#F4F4F6]/70 border border-[#E2E8F0] space-y-4"
             >
               {/* Module Header */}
               <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
@@ -185,7 +185,7 @@ export function CurriculumBuilder({
                   <button
                     type="button"
                     onClick={() => toggleSection(sIdx)}
-                    className="w-7 h-7 rounded-lg bg-white border border-[#E2E8F0] text-[#464555] hover:text-[#5218E5] flex items-center justify-center shrink-0 cursor-pointer"
+                    className="w-7 h-7 rounded-lg bg-white border border-[#E2E8F0] text-[#464555] hover:text-[#6D28D9] flex items-center justify-center shrink-0 cursor-pointer"
                     title={isSecCollapsed ? 'მოდულის გაშლა' : 'მოდულის ჩაკეცვა'}
                   >
                     {isSecCollapsed ? (
@@ -194,7 +194,7 @@ export function CurriculumBuilder({
                       <ChevronUp className="w-4 h-4" />
                     )}
                   </button>
-                  <span className="w-7 h-7 rounded-lg bg-[#6C2BFF] text-white font-black text-xs flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-lg bg-[#7C3AED] text-white font-black text-xs flex items-center justify-center shrink-0">
                     {sIdx + 1}
                   </span>
                   <input
@@ -203,7 +203,7 @@ export function CurriculumBuilder({
                     onChange={(e) => handleSectionTitleChange(sIdx, e.target.value)}
                     placeholder={`მოდული ${sIdx + 1}-ის სათაური *`}
                     required
-                    className={`flex-1 min-w-0 px-3 py-2 bg-white rounded-xl border focus:border-[#6C2BFF] outline-none text-sm font-bold text-totc-navy transition-all ${
+                    className={`flex-1 min-w-0 px-3 py-2 bg-white rounded-xl border focus:border-[#7C3AED] outline-none text-sm font-bold text-totc-navy transition-all ${
                       validationErrors[`section-${sIdx}-title`]
                         ? 'border-rose-400 bg-rose-50/40 ring-2 ring-rose-200'
                         : 'border-[#E2E8F0]'
@@ -221,7 +221,7 @@ export function CurriculumBuilder({
                         type="button"
                         disabled={sIdx === 0}
                         onClick={() => handleMoveSection(sIdx, -1)}
-                        className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#464555] hover:text-[#5218E5] disabled:opacity-35 cursor-pointer"
+                        className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#464555] hover:text-[#6D28D9] disabled:opacity-35 cursor-pointer"
                         title="ზემოთ აწევა"
                       >
                         <ArrowUp className="w-3.5 h-3.5" />
@@ -230,7 +230,7 @@ export function CurriculumBuilder({
                         type="button"
                         disabled={sIdx === sections.length - 1}
                         onClick={() => handleMoveSection(sIdx, 1)}
-                        className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#464555] hover:text-[#5218E5] disabled:opacity-35 cursor-pointer"
+                        className="p-1.5 rounded-lg bg-white border border-[#E2E8F0] text-[#464555] hover:text-[#6D28D9] disabled:opacity-35 cursor-pointer"
                         title="ქვემოთ ჩამოწევა"
                       >
                         <ArrowDown className="w-3.5 h-3.5" />
@@ -272,13 +272,13 @@ export function CurriculumBuilder({
                         className="bg-white rounded-xl border border-[#E2E8F0] shadow-2xs overflow-hidden"
                       >
                         {/* Compact 1-Line Lesson Accordion Header */}
-                        <div className="p-3 sm:px-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 hover:bg-[#F8F7FC] transition-colors">
+                        <div className="p-3 sm:px-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 hover:bg-[#FAFAFB] transition-colors">
                           <button
                             type="button"
                             onClick={() => toggleLesson(lessonKey)}
                             className="flex-1 flex items-center gap-2.5 text-left min-w-0 cursor-pointer"
                           >
-                            <span className="px-2 py-0.5 rounded-md bg-[#F3F0FF] text-[#5218E5] text-[11px] font-bold shrink-0">
+                            <span className="px-2 py-0.5 rounded-md bg-[#F4F4F6] text-[#6D28D9] text-[11px] font-bold shrink-0">
                               {sIdx + 1}.{lIdx + 1}
                             </span>
                             {isQuizOnly ? (
@@ -325,7 +325,7 @@ export function CurriculumBuilder({
                               </span>
                             )}
                             {lesson.isFreePreview && !isQuizOnly && (
-                              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#5218E5] text-[10px] font-bold">
+                              <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F4F4F6] text-[#6D28D9] text-[10px] font-bold">
                                 <Eye className="w-3 h-3" />
                                 <span>უფასო</span>
                               </span>
@@ -343,7 +343,7 @@ export function CurriculumBuilder({
                                   type="button"
                                   disabled={lIdx === 0}
                                   onClick={() => handleMoveLesson(sIdx, lIdx, -1)}
-                                  className="p-1 text-gray-400 hover:text-[#5218E5] disabled:opacity-30 cursor-pointer"
+                                  className="p-1 text-gray-400 hover:text-[#6D28D9] disabled:opacity-30 cursor-pointer"
                                   title="ზემოთ აწევა"
                                 >
                                   <ArrowUp className="w-3.5 h-3.5" />
@@ -352,7 +352,7 @@ export function CurriculumBuilder({
                                   type="button"
                                   disabled={lIdx === section.lessons.length - 1}
                                   onClick={() => handleMoveLesson(sIdx, lIdx, 1)}
-                                  className="p-1 text-gray-400 hover:text-[#5218E5] disabled:opacity-30 cursor-pointer"
+                                  className="p-1 text-gray-400 hover:text-[#6D28D9] disabled:opacity-30 cursor-pointer"
                                   title="ქვემოთ ჩამოწევა"
                                 >
                                   <ArrowDown className="w-3.5 h-3.5" />
@@ -372,8 +372,8 @@ export function CurriculumBuilder({
                               onClick={() => toggleLesson(lessonKey)}
                               className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                                 isOpen
-                                  ? 'bg-[#6C2BFF] text-white'
-                                  : 'bg-[#F3F0FF] text-[#464555] hover:bg-[#E2D9FF]'
+                                  ? 'bg-[#7C3AED] text-white'
+                                  : 'bg-[#F4F4F6] text-[#464555] hover:bg-[#E4E4E9]'
                               }`}
                               aria-label={isOpen ? 'ჩაკეცვა' : 'გახსნა'}
                             >
@@ -397,7 +397,7 @@ export function CurriculumBuilder({
                                 onChange={(e) => handleLessonChange(sIdx, lIdx, 'title', e.target.value)}
                                 placeholder={isQuizOnly ? 'ფინალური გამოცდის სათაური *' : 'ლექციის სათაური *'}
                                 required
-                                className={`flex-1 px-3.5 py-2 rounded-xl border focus:border-[#6C2BFF] outline-none text-xs sm:text-sm font-semibold text-totc-navy ${
+                                className={`flex-1 px-3.5 py-2 rounded-xl border focus:border-[#7C3AED] outline-none text-xs sm:text-sm font-semibold text-totc-navy ${
                                   validationErrors[`lesson-${sIdx}-${lIdx}-title`]
                                     ? 'border-rose-400 bg-rose-50/40 ring-2 ring-rose-200'
                                     : 'border-[#E2E8F0]'
@@ -405,14 +405,14 @@ export function CurriculumBuilder({
                               />
 
                               {!isQuizOnly && (
-                                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#F8F7FC] border border-[#E2E8F0] cursor-pointer text-xs text-totc-navy font-semibold shrink-0 select-none">
+                                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FAFAFB] border border-[#E2E8F0] cursor-pointer text-xs text-totc-navy font-semibold shrink-0 select-none">
                                   <input
                                     type="checkbox"
                                     checked={lesson.isFreePreview}
                                     onChange={(e) =>
                                       handleLessonChange(sIdx, lIdx, 'isFreePreview', e.target.checked)
                                     }
-                                    className="w-4 h-4 rounded accent-[#6C2BFF]"
+                                    className="w-4 h-4 rounded accent-[#7C3AED]"
                                   />
                                   <span>უფასო ნახვა</span>
                                 </label>
@@ -431,10 +431,10 @@ export function CurriculumBuilder({
                                   : 'ლექციის მოკლე აღწერა *'
                               }
                               required
-                              className={`w-full px-3.5 py-2 rounded-xl border focus:bg-white focus:border-[#6C2BFF] outline-none text-xs text-totc-gray transition-colors ${
+                              className={`w-full px-3.5 py-2 rounded-xl border focus:bg-white focus:border-[#7C3AED] outline-none text-xs text-totc-gray transition-colors ${
                                 validationErrors[`lesson-${sIdx}-${lIdx}-content`]
                                   ? 'border-rose-400 bg-rose-50/40 ring-2 ring-rose-200'
-                                  : 'border-[#E2E8F0] bg-[#F8F7FC]'
+                                  : 'border-[#E2E8F0] bg-[#FAFAFB]'
                               }`}
                             />
 
@@ -550,7 +550,7 @@ export function CurriculumBuilder({
             type="button"
             onClick={() => handleSubmitCourse(true)}
             disabled={submitting || loadingCourse}
-            className="px-6 py-2.5 rounded-full font-bold text-xs bg-[#6C2BFF] text-white hover:bg-[#5218E5] transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="px-6 py-2.5 rounded-full font-bold text-xs bg-[#7C3AED] text-white hover:bg-[#6D28D9] transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <Sparkles className="w-4 h-4" />
             <span>

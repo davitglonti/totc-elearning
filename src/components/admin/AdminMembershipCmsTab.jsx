@@ -390,7 +390,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
       <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-totc-teal flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-xl bg-[#F4F4F6] text-totc-teal flex items-center justify-center font-bold">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
@@ -406,7 +406,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
           <button
             type="button"
             onClick={handleAddPlan}
-            className="px-4 py-2 rounded-full bg-[#EEF2FF] hover:bg-teal-100 text-totc-teal text-xs font-bold transition-colors flex items-center gap-1.5 self-start sm:self-auto"
+            className="px-4 py-2 rounded-full bg-[#F4F4F6] hover:bg-teal-100 text-totc-teal text-xs font-bold transition-colors flex items-center gap-1.5 self-start sm:self-auto"
           >
             <Plus className="w-4 h-4" />
             <span>+ პაკეტის დამატება</span>
@@ -426,7 +426,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
               key={plan.id || pIdx} 
               className={`p-6 rounded-2xl border transition-all ${
                 plan.isPopular 
-                  ? 'border-totc-teal bg-[#EEF2FF]/20 shadow-sm' 
+                  ? 'border-totc-teal bg-[#F4F4F6]/20 shadow-sm' 
                   : 'border-[#E2E8F0] bg-white hover:border-gray-300'
               }`}
             >
@@ -457,7 +457,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-totc-navy px-3 py-1.5 rounded-lg border border-[#E2E8F0] hover:bg-[#F3F0FF]">
+                  <label className="flex items-center gap-1.5 cursor-pointer text-xs font-semibold text-totc-navy px-3 py-1.5 rounded-lg border border-[#E2E8F0] hover:bg-[#F4F4F6]">
                     <input
                       type="checkbox"
                       checked={plan.isEnabled !== false}
@@ -554,7 +554,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                         value={plan.annualFullPrice !== undefined ? plan.annualFullPrice : 0}
                         onChange={(e) => handlePlanChange(pIdx, 'annualFullPrice', parseFloat(e.target.value) || 0)}
                         placeholder="მაგ: 588"
-                        className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-[#F3F0FF]/70 text-xs font-semibold text-totc-navy focus:outline-none focus:border-totc-teal"
+                        className="w-full px-3 py-2 rounded-xl border border-[#E2E8F0] bg-[#F4F4F6]/70 text-xs font-semibold text-totc-navy focus:outline-none focus:border-totc-teal"
                       />
                     </div>
 
@@ -572,7 +572,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                     </div>
                   </>
                 ) : (
-                  <div className="sm:col-span-2 flex items-center px-4 py-2.5 rounded-xl bg-[#F3F0FF] border border-slate-200 text-xs text-totc-navy">
+                  <div className="sm:col-span-2 flex items-center px-4 py-2.5 rounded-xl bg-[#F4F4F6] border border-slate-200 text-xs text-totc-navy">
                     <div>
                       <span className="font-bold block">ინდივიდუალური ტარიფი (მოთხოვნით)</span>
                       <span className="text-[11px] text-totc-gray">
@@ -643,7 +643,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                 <div className="space-y-2">
                   {(plan.features || []).map((feat, fIdx) => (
                     <div key={fIdx} className="flex items-center gap-2">
-                      <span className="w-5 h-5 rounded-full bg-[#EEF2FF] text-totc-teal flex items-center justify-center text-[10px] font-bold shrink-0">
+                      <span className="w-5 h-5 rounded-full bg-[#F4F4F6] text-totc-teal flex items-center justify-center text-[10px] font-bold shrink-0">
                         ✓
                       </span>
                       <input
@@ -689,7 +689,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
           <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#C7C4D8]/60/80 shadow-sm space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-totc-teal flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-[#F4F4F6] text-totc-teal flex items-center justify-center">
                   <Bot className="w-5 h-5" />
                 </div>
                 <div>
@@ -714,7 +714,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0] space-y-2">
+              <div className="p-4 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0] space-y-2">
                 <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider block">
                   AI დამატების თვიური ფასი (₾)
                 </label>
@@ -730,7 +730,7 @@ export function AdminMembershipCmsTab({ setActivePage }) {
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0] space-y-2">
+              <div className="p-4 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0] space-y-2">
                 <label className="text-[11px] font-bold text-totc-navy uppercase tracking-wider block">
                   AI დამატების წლიური ფასი / თვეში (₾)
                 </label>

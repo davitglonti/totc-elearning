@@ -139,7 +139,7 @@ export function AdminOrganizationsTab({
       {/* Top Telemetry KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         <div className="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-sm flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#EEF2FF] flex items-center justify-center text-totc-teal shrink-0">
+          <div className="w-12 h-12 rounded-xl bg-[#F4F4F6] flex items-center justify-center text-totc-teal shrink-0">
             <Building2 className="w-6 h-6" />
           </div>
           <div>
@@ -231,7 +231,7 @@ export function AdminOrganizationsTab({
             <button
               type="button"
               onClick={() => setFormModal({ isOpen: true, mode: 'create', org: null })}
-              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#5218E5] transition-all shadow-sm hover:shadow flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#6D28D9] transition-all shadow-sm hover:shadow flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>ახალი ორგანიზაცია</span>
@@ -271,7 +271,7 @@ export function AdminOrganizationsTab({
             <button
               type="button"
               onClick={() => setFormModal({ isOpen: true, mode: 'create', org: null })}
-              className="px-5 py-2.5 rounded-full text-xs font-bold bg-totc-teal text-white hover:bg-[#5218E5] transition-colors inline-flex items-center gap-2 shadow-sm"
+              className="px-5 py-2.5 rounded-full text-xs font-bold bg-totc-teal text-white hover:bg-[#6D28D9] transition-colors inline-flex items-center gap-2 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>პირველი ორგანიზაციის შექმნა</span>

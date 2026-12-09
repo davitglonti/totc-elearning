@@ -94,7 +94,7 @@ export function AdminAiSettingsTab() {
       {/* Telemetry Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-[#EEF2FF] text-totc-teal flex items-center justify-center">
+          <div className="w-11 h-11 rounded-xl bg-[#F4F4F6] text-totc-teal flex items-center justify-center">
             <Bot className="w-6 h-6" />
           </div>
           <div>
@@ -136,7 +136,7 @@ export function AdminAiSettingsTab() {
             </p>
           </div>
 
-          <label className="flex items-center gap-2 cursor-pointer px-4 py-2 rounded-full bg-[#F3F0FF] border border-[#E2E8F0] text-xs font-bold text-totc-navy">
+          <label className="flex items-center gap-2 cursor-pointer px-4 py-2 rounded-full bg-[#F4F4F6] border border-[#E2E8F0] text-xs font-bold text-totc-navy">
             <input
               type="checkbox"
               checked={form.isEnabled}
@@ -191,7 +191,7 @@ export function AdminAiSettingsTab() {
             />
           </div>
 
-          <div className="flex items-center p-4 rounded-2xl bg-[#EEF2FF]/50 border border-[#E2E8F0]">
+          <div className="flex items-center p-4 rounded-2xl bg-[#F4F4F6]/50 border border-[#E2E8F0]">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
                 type="checkbox"

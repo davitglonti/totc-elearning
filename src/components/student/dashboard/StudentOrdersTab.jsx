@@ -87,7 +87,7 @@ export function StudentOrdersTab({
                         </span>
                       )}
                       {order.transactionId && (
-                        <span className="font-mono text-[11px] text-totc-gray bg-[#F3F0FF] px-2 py-0.5 rounded border border-slate-200">
+                        <span className="font-mono text-[11px] text-totc-gray bg-[#F4F4F6] px-2 py-0.5 rounded border border-slate-200">
                           {order.transactionId}
                         </span>
                       )}
@@ -128,7 +128,7 @@ export function StudentOrdersTab({
 
                 {/* Middle: Real-time consumption & evidence */}
                 {el && !isSub && (
-                  <div className="p-4 rounded-2xl bg-[#F3F0FF]/80 border border-slate-100 space-y-3">
+                  <div className="p-4 rounded-2xl bg-[#F4F4F6]/80 border border-slate-100 space-y-3">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-2 font-bold text-totc-navy">
                         <span>კურსის მოხმარება:</span>
@@ -209,7 +209,7 @@ export function StudentOrdersTab({
                       )}
                     </div>
                   ) : refundStatus === 'approved' || paymentStatus === 'refunded' ? (
-                    <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-slate-200 space-y-1.5">
+                    <div className="p-4 rounded-2xl bg-[#F4F4F6] border border-slate-200 space-y-1.5">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
                         <CheckCircle className="w-3.5 h-3.5" />
                         თანხა დაბრუნებულია
@@ -304,7 +304,7 @@ export function StudentOrdersTab({
                       )}
                     </div>
                   ) : (
-                    <div className="p-3.5 rounded-2xl bg-[#F3F0FF] border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="p-3.5 rounded-2xl bg-[#F4F4F6] border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 text-slate-700 text-xs font-bold self-start">
                         🔒 დაბრუნება დაბლოკილია
                       </span>

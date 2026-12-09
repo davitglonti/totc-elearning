@@ -121,7 +121,7 @@ export function OrganizationInvoicesModal({
         )}
 
         {/* Generate New Invoice Box */}
-        <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-slate-200 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div className="p-4 rounded-2xl bg-[#F4F4F6] border border-slate-200 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
           <input
             type="text"
             value={notes}

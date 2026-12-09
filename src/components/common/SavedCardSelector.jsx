@@ -51,7 +51,7 @@ export default function SavedCardSelector({
           type="button"
           onClick={() => onSelectCard?.(null)}
           className={`text-xs font-bold flex items-center gap-1 cursor-pointer ${
-            !selectedCard ? 'text-[#5218E5]' : 'text-[#777587] hover:text-[#0B0719]'
+            !selectedCard ? 'text-[#6D28D9]' : 'text-[#777587] hover:text-[#0B0719]'
           }`}
         >
           <Plus className="w-3.5 h-3.5" />
@@ -69,8 +69,8 @@ export default function SavedCardSelector({
               onClick={() => onSelectCard?.(card)}
               className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-[#EEF2FF] border-[#6C2BFF] ring-2 ring-[#6C2BFF]/20 shadow-xs'
-                  : 'bg-[#F8F7FC] border-[#E2E8F0] hover:border-slate-300'
+                  ? 'bg-[#F4F4F6] border-[#7C3AED] ring-2 ring-[#7C3AED]/20 shadow-xs'
+                  : 'bg-[#FAFAFB] border-[#E2E8F0] hover:border-slate-300'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -88,7 +88,7 @@ export default function SavedCardSelector({
                 </div>
               </div>
               {isSelected ? (
-                <CheckCircle2 className="w-4 h-4 text-[#6C2BFF] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#7C3AED] shrink-0" />
               ) : (
                 <CreditCard className="w-4 h-4 text-slate-400 shrink-0" />
               )}

@@ -48,7 +48,7 @@ export function AdminSettingsTab({
           {showBranding && (
           <>
           {/* 1. Logo Branding Section */}
-          <div className="p-5 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-4">
+          <div className="p-5 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-4">
             <h4 className="font-poppins font-bold text-sm text-totc-navy flex items-center gap-2">
               <Image className="w-4 h-4 text-totc-teal" />
               <span>პლატფორმის ლოგო (Logo Management)</span>

@@ -882,7 +882,7 @@ export default function BunnyPlayer({
             type="button"
             disabled={isRetryingLock}
             onClick={() => handleRetryPlaybackLock(true)}
-            className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-[#6C2BFF] hover:bg-[#4338CA] text-white text-[11px] sm:text-sm font-semibold shadow-lg transition-all cursor-pointer disabled:opacity-50"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-[#7C3AED] hover:bg-[#4338CA] text-white text-[11px] sm:text-sm font-semibold shadow-lg transition-all cursor-pointer disabled:opacity-50"
           >
             ამ მოწყობილობაზე გადმორთვა
           </button>
@@ -933,8 +933,8 @@ export default function BunnyPlayer({
           onClick={handleToggleAiHandRaise}
           className={`absolute bottom-12 sm:bottom-14 right-3 sm:right-4 z-30 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1.5 border shadow-lg cursor-pointer ${
             showAiChat
-              ? 'bg-[#6C2BFF] text-white border-[#6C2BFF]'
-              : 'bg-slate-900/85 hover:bg-[#6C2BFF] text-white border-white/20 backdrop-blur-md'
+              ? 'bg-[#7C3AED] text-white border-[#7C3AED]'
+              : 'bg-slate-900/85 hover:bg-[#7C3AED] text-white border-white/20 backdrop-blur-md'
           }`}
           title={hasAiAccess ? 'ხელის აწევა — ამ მონაკვეთის AI ახსნა' : 'AI ახსნა — ხელმისაწვდომია AI Pro პაკეტით'}
         >

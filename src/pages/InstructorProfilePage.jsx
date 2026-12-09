@@ -104,7 +104,7 @@ export default function InstructorProfilePage({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F3F0FF] flex items-center justify-center">
+      <div className="min-h-screen bg-[#F4F4F6] flex items-center justify-center">
         <div className="text-center space-y-4">
           <div className="w-12 h-12 border-4 border-totc-teal border-t-transparent rounded-full animate-spin mx-auto" />
           <p className="font-poppins font-medium text-totc-gray text-sm">
@@ -118,7 +118,7 @@ export default function InstructorProfilePage({
   const p = profile || {};
 
   return (
-    <div className="min-h-screen bg-[#F3F0FF]/50 pb-20">
+    <div className="min-h-screen bg-[#F4F4F6]/50 pb-20">
       {/* 1. Header Navigation Bar */}
       <div className="bg-white border-b border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
@@ -256,7 +256,7 @@ export default function InstructorProfilePage({
 
             {/* Metric Badges Row */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-6 border-t border-[#E2E8F0]">
-              <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0] text-center sm:text-left">
+              <div className="p-4 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0] text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2 text-totc-teal mb-1">
                   <BookOpen className="w-4 h-4" />
                   <span className="text-xs font-bold uppercase tracking-wider text-totc-gray">სულ კურსი</span>
@@ -266,7 +266,7 @@ export default function InstructorProfilePage({
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0] text-center sm:text-left">
+              <div className="p-4 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0] text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2 text-cyan-600 mb-1">
                   <User className="w-4 h-4" />
                   <span className="text-xs font-bold uppercase tracking-wider text-totc-gray">ჩარიცხული სტუდენტი</span>
@@ -276,7 +276,7 @@ export default function InstructorProfilePage({
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0] text-center sm:text-left">
+              <div className="p-4 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0] text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2 text-amber-500 mb-1">
                   <Star className="w-4 h-4 fill-amber-400" />
                   <span className="text-xs font-bold uppercase tracking-wider text-totc-gray">რეიტინგი</span>
@@ -286,7 +286,7 @@ export default function InstructorProfilePage({
                 </p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0] text-center sm:text-left">
+              <div className="p-4 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0] text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2 text-purple-600 mb-1">
                   <Award className="w-4 h-4" />
                   <span className="text-xs font-bold uppercase tracking-wider text-totc-gray">შეფასებები</span>
@@ -465,7 +465,7 @@ export default function InstructorProfilePage({
             {activeTab === 'bio' && (
               <div className="bg-white rounded-[24px] p-8 border border-[#E2E8F0] shadow-sm space-y-6">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-totc-teal flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-[#F4F4F6] text-totc-teal flex items-center justify-center font-bold">
                     <User className="w-5 h-5" />
                   </div>
                   <div>
@@ -481,7 +481,7 @@ export default function InstructorProfilePage({
                     {p.bio || 'გამოცდილი ლექტორი, რომელიც ორიენტირებულია შედეგიანი და საინტერესო სასწავლო გამოცდილების შექმნაზე.'}
                   </p>
 
-                  <div className="p-5 rounded-2xl bg-[#EEF2FF]/60 border border-[#E2E8F0] text-teal-900 text-sm italic">
+                  <div className="p-5 rounded-2xl bg-[#F4F4F6]/60 border border-[#E2E8F0] text-teal-900 text-sm italic">
                     „ჩემი მისიაა Unario-ზე რთული არქიტექტურული და შემოქმედებითი კონცეფციების დაშლა სტრუქტურირებულ, პრაქტიკულ მასტერკლასებად.“
                   </div>
 

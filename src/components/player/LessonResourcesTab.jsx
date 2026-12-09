@@ -82,10 +82,10 @@ export function LessonResourcesTab({ activeLesson, resolveVideoUrl }) {
           return (
             <div
               key={res.id || i}
-              className="p-4 bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#6C2BFF]/40 transition-colors"
+              className="p-4 bg-[#F4F4F6] rounded-2xl border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#7C3AED]/40 transition-colors"
             >
               <div className="flex items-start gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#6C2BFF]/10 text-[#6C2BFF] flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-10 h-10 rounded-xl bg-[#7C3AED]/10 text-[#7C3AED] flex items-center justify-center shrink-0 mt-0.5">
                   {isCode ? (
                     <Code className="w-5 h-5" />
                   ) : isZip ? (
@@ -97,7 +97,7 @@ export function LessonResourcesTab({ activeLesson, resolveVideoUrl }) {
                 <div className="min-w-0">
                   <p className="font-bold text-sm text-[#0B0719] truncate">{res.name}</p>
                   <p className="text-xs text-[#464555] leading-relaxed mt-0.5">{res.desc || res.description || 'ლექციის დამატებითი მასალა'}</p>
-                  <span className="inline-block mt-1 text-[10px] font-semibold text-[#6C2BFF]">
+                  <span className="inline-block mt-1 text-[10px] font-semibold text-[#7C3AED]">
                     {res.type || 'ფაილი'} • {res.size || res.fileSize || 'დანართი'}
                   </span>
                 </div>

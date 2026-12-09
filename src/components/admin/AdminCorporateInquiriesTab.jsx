@@ -385,7 +385,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
 
                     <button
                       onClick={() => handleDelete(inquiry.id, inquiry.companyName)}
-                      className="w-8 h-8 rounded-lg bg-[#F3F0FF] hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors"
+                      className="w-8 h-8 rounded-lg bg-[#F4F4F6] hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors"
                       title="მოთხოვნის წაშლა"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -451,7 +451,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
                       {interestTags.map((tag, tIdx) => (
                         <span 
                           key={tIdx}
-                          className="px-2.5 py-0.5 rounded-lg bg-[#EEF2FF] text-totc-teal text-[11px] font-bold border border-[#E2E8F0]"
+                          className="px-2.5 py-0.5 rounded-lg bg-[#F4F4F6] text-totc-teal text-[11px] font-bold border border-[#E2E8F0]"
                         >
                           {tag}
                         </span>
@@ -461,7 +461,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
 
                   {/* Inquirer Message / Comments */}
                   {inquiry.message && (
-                    <div className="p-3.5 rounded-xl bg-[#F3F0FF] border border-slate-100 text-xs space-y-1">
+                    <div className="p-3.5 rounded-xl bg-[#F4F4F6] border border-slate-100 text-xs space-y-1">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                         <MessageSquare className="w-3 h-3 text-slate-400" />
                         კომპანიის შეტყობინება / მოთხოვნა:
@@ -521,7 +521,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
                         </div>
                         <button
                           onClick={() => handleStartEditNotes(inquiry)}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-totc-teal hover:bg-[#EEF2FF] transition-colors shrink-0 flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold text-totc-teal hover:bg-[#F4F4F6] transition-colors shrink-0 flex items-center gap-1"
                         >
                           <Edit3 className="w-3 h-3" />
                           <span>{inquiry.adminNotes ? 'რედაქტირება' : '+ ჩანაწერის დამატება'}</span>

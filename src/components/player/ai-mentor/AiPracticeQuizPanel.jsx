@@ -27,7 +27,7 @@ export function AiPracticeQuizPanel({
           type="button"
           onClick={handleGenerateQuiz}
           disabled={generatingQuiz || !isValidLessonId}
-          className="px-4 py-2 rounded-full bg-gradient-to-r from-[#6C2BFF] to-[#5218E5] hover:brightness-110 text-white text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-md shadow-cyan-500/15"
+          className="px-4 py-2 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:brightness-110 text-white text-xs font-extrabold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer shadow-md shadow-cyan-500/15"
         >
           <Sparkles className="w-3.5 h-3.5" />
           <span>{generatingQuiz ? 'ტესტი იქმნება...' : (aiQuiz ? 'ახალი ტესტის გენერაცია' : 'ტესტის შექმნა')}</span>
@@ -48,7 +48,7 @@ export function AiPracticeQuizPanel({
                   {q.options.map((opt, oIdx) => {
                     const isSelected = chosen === oIdx;
                     const isCorrectOpt = oIdx === q.correctIndex;
-                    let style = 'bg-[#F3F0FF] border-[#E2E8F0] text-[#0B0719] hover:border-[#6C2BFF]/40 hover:bg-[#ECE6FF]';
+                    let style = 'bg-[#F4F4F6] border-[#E2E8F0] text-[#0B0719] hover:border-[#7C3AED]/40 hover:bg-[#EEEEF2]';
                     let badgeStyle = 'bg-white text-[#464555] border-[#E2E8F0]';
                     if (quizChecked) {
                       if (isCorrectOpt) {
@@ -59,8 +59,8 @@ export function AiPracticeQuizPanel({
                         badgeStyle = 'bg-red-600 text-white border-red-600 font-black';
                       }
                     } else if (isSelected) {
-                      style = 'bg-[#EEF2FF] border-[#6C2BFF] text-[#0B0719] font-semibold';
-                      badgeStyle = 'bg-[#6C2BFF] text-white border-[#6C2BFF] font-black';
+                      style = 'bg-[#F4F4F6] border-[#7C3AED] text-[#0B0719] font-semibold';
+                      badgeStyle = 'bg-[#7C3AED] text-white border-[#7C3AED] font-black';
                     }
 
                     return (
@@ -83,7 +83,7 @@ export function AiPracticeQuizPanel({
                   })}
                 </div>
                 {quizChecked && q.explanation && (
-                  <p className="text-[11px] text-[#5218E5] bg-[#EEF2FF] p-3 rounded-xl border border-[#6C2BFF]/20 leading-relaxed">
+                  <p className="text-[11px] text-[#6D28D9] bg-[#F4F4F6] p-3 rounded-xl border border-[#7C3AED]/20 leading-relaxed">
                     💡 {q.explanation}
                   </p>
                 )}
@@ -93,7 +93,7 @@ export function AiPracticeQuizPanel({
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             {quizChecked ? (
-              <span className="px-4 py-2 rounded-full bg-[#EEF2FF] border border-cyan-500/30 text-xs font-extrabold text-totc-cyan">
+              <span className="px-4 py-2 rounded-full bg-[#F4F4F6] border border-cyan-500/30 text-xs font-extrabold text-totc-cyan">
                 შედეგი: {aiQuizScore} / {aiQuiz.questions.length} სწორი პასუხი
               </span>
             ) : (
@@ -105,7 +105,7 @@ export function AiPracticeQuizPanel({
                 type="button"
                 onClick={() => setQuizChecked(true)}
                 disabled={Object.keys(quizAnswers).length < aiQuiz.questions.length}
-                className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#6C2BFF] to-[#5218E5] text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer shadow-lg"
+                className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer shadow-lg"
               >
                 პასუხების შემოწმება
               </button>

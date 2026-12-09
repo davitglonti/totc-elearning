@@ -18,9 +18,9 @@ export function AiFlashcardsPanel({
 }) {
   return (
     <div className="space-y-4">
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F7FC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#FAFAFB] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] border border-[#6C2BFF]/20 text-[#6C2BFF] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#F4F4F6] border border-[#7C3AED]/20 text-[#7C3AED] flex items-center justify-center shrink-0">
             <Brain className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -51,7 +51,7 @@ export function AiFlashcardsPanel({
               setGeneratingFlashcards(false);
             }
           }}
-          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#6C2BFF] to-[#5218E5] hover:brightness-110 text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 disabled:opacity-50 shrink-0 cursor-pointer shadow-sm"
+          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:brightness-110 text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 disabled:opacity-50 shrink-0 cursor-pointer shadow-sm"
         >
           <Sparkles className={`w-3.5 h-3.5 ${generatingFlashcards ? 'animate-spin' : ''}`} />
           <span>{generatingFlashcards ? 'იქმნება...' : lessonFlashcards.length > 0 ? 'ბარათების განახლება' : 'ბარათების შექმნა'}</span>
@@ -65,8 +65,8 @@ export function AiFlashcardsPanel({
       )}
 
       {lessonFlashcards.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-[#F3F0FF]/70 border border-[#E2E8F0] text-center space-y-2.5">
-          <Brain className="w-8 h-8 text-[#6C2BFF] mx-auto" />
+        <div className="p-8 rounded-2xl bg-[#F4F4F6]/70 border border-[#E2E8F0] text-center space-y-2.5">
+          <Brain className="w-8 h-8 text-[#7C3AED] mx-auto" />
           <h6 className="font-bold text-sm text-[#0B0719]">ამ ლექციაზე ბარათები ჯერ არ შექმნილა</h6>
           <p className="text-xs text-[#464555] max-w-md mx-auto leading-relaxed">
             დააჭირე „ბარათების შექმნა“-ს — AI შეადგენს მოკლე კითხვა-პასუხის ბარათებს ლექციის მასალიდან.

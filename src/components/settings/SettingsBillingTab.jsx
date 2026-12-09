@@ -192,7 +192,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
   if (loading) {
     return (
       <div className="bg-white rounded-2xl p-10 border border-[#E2E8F0] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-7 h-7 text-[#6C2BFF] animate-spin" />
+        <Loader2 className="w-7 h-7 text-[#7C3AED] animate-spin" />
         <span className="text-xs text-[#777587]">იტვირთება ბარათები და გადახდების ისტორია...</span>
       </div>
     );
@@ -204,7 +204,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
       <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#6C2BFF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#F4F4F6] text-[#7C3AED] flex items-center justify-center">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
@@ -219,7 +219,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
               setCardError('');
               setShowAddModal(true);
             }}
-            className="px-4 py-2 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>ბარათის დამატება</span>
@@ -227,7 +227,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
         </div>
 
         {methods.length === 0 ? (
-          <div className="p-6 rounded-xl bg-[#F8F7FC] border border-dashed border-[#C7C4D8] text-center space-y-2">
+          <div className="p-6 rounded-xl bg-[#FAFAFB] border border-dashed border-[#C7C4D8] text-center space-y-2">
             <p className="text-xs font-bold text-[#0B0719]">შენახული გადახდის ბარათი ჯერ არ გაქვთ</p>
             <p className="text-[11px] text-[#777587]">
               დაამატეთ Visa ან Mastercard ბარათი სწრაფი და მოსახერხებელი ანგარიშსწორებისთვის.
@@ -239,7 +239,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
               <div
                 key={m.id}
                 className={`p-3.5 sm:px-4 rounded-xl border flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 ${
-                  m.isDefault ? 'bg-[#F8F7FC] border-indigo-300' : 'bg-white border-[#E2E8F0]'
+                  m.isDefault ? 'bg-[#FAFAFB] border-indigo-300' : 'bg-white border-[#E2E8F0]'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
@@ -275,7 +275,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
                       type="button"
                       disabled={busyMethodId === m.id}
                       onClick={() => handleSetDefault(m.id)}
-                      className="px-3 py-1.5 rounded-lg bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                      className="px-3 py-1.5 rounded-lg bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
                     >
                       <Star className="w-3 h-3" />
                       <span>ძირითადად</span>
@@ -327,8 +327,8 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
                 onClick={() => setOrderFilter(f.id)}
                 className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
                   orderFilter === f.id
-                    ? 'bg-[#6C2BFF] text-white'
-                    : 'bg-[#F3F0FF] text-[#464555] hover:bg-[#E2D9FF]'
+                    ? 'bg-[#7C3AED] text-white'
+                    : 'bg-[#F4F4F6] text-[#464555] hover:bg-[#E4E4E9]'
                 }`}
               >
                 {f.label}
@@ -338,7 +338,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
         </div>
 
         {filteredOrders.length === 0 ? (
-          <div className="p-8 rounded-xl bg-[#F8F7FC] border border-[#E2E8F0] text-center space-y-1.5">
+          <div className="p-8 rounded-xl bg-[#FAFAFB] border border-[#E2E8F0] text-center space-y-1.5">
             <p className="text-xs font-bold text-[#0B0719]">ამ კატეგორიაში გადახდები არ მოიძებნა</p>
             <p className="text-[11px] text-[#777587]">კურსის ან გამოწერის შეძენის შემდეგ ჩეკები აქ გამოჩნდება.</p>
           </div>
@@ -353,13 +353,13 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
               return (
                 <div
                   key={o.orderId}
-                  className="p-4 rounded-xl border border-[#E2E8F0] bg-[#F8F7FC]/60 hover:bg-white transition-colors space-y-2.5"
+                  className="p-4 rounded-xl border border-[#E2E8F0] bg-[#FAFAFB]/60 hover:bg-white transition-colors space-y-2.5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${
-                          isSub ? 'bg-indigo-50 text-[#5218E5]' : 'bg-teal-50 text-[#006C49]'
+                          isSub ? 'bg-indigo-50 text-[#6D28D9]' : 'bg-teal-50 text-[#006C49]'
                         }`}>
                           {isSub ? 'გამოწერა' : 'კურსი'}
                         </span>
@@ -395,7 +395,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
                         <button
                           type="button"
                           onClick={() => handleCopyTx(o.transactionId || o.orderId)}
-                          className="p-1 rounded hover:bg-[#F3F0FF] text-[#6C2BFF] cursor-pointer"
+                          className="p-1 rounded hover:bg-[#F4F4F6] text-[#7C3AED] cursor-pointer"
                           title="ID-ის კოპირება"
                         >
                           {copiedTx === (o.transactionId || o.orderId) ? (
@@ -447,7 +447,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[#0B0719] flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-[#6C2BFF]" />
+                <CreditCard className="w-4 h-4 text-[#7C3AED]" />
                 <span>ახალი ბარათის დამატება</span>
               </h3>
               <button
@@ -475,7 +475,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
                   value={cardNumber}
                   onChange={(e) => setCardNumber(formatCardDigits(e.target.value))}
                   placeholder="4242 4242 4242 4242"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm font-mono text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-sm font-mono text-[#0B0719] outline-none focus:border-[#7C3AED]"
                   required
                 />
               </div>
@@ -490,7 +490,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
                     onChange={(e) => setExpiryStr(formatExpiryInput(e.target.value))}
                     placeholder="MM/YY"
                     maxLength={5}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm font-mono text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-sm font-mono text-[#0B0719] outline-none focus:border-[#7C3AED]"
                     required
                   />
                 </div>
@@ -499,7 +499,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
                   <select
                     value={bankLabel}
                     onChange={(e) => setBankLabel(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-xs font-semibold text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-xs font-semibold text-[#0B0719] outline-none focus:border-[#7C3AED]"
                   >
                     {BANK_PRESETS.map((b) => (
                       <option key={b} value={b}>{b}</option>
@@ -515,7 +515,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
                   value={cardholderName}
                   onChange={(e) => setCardholderName(e.target.value)}
                   placeholder="DAVIT BERIDZE"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#7C3AED]"
                   required
                 />
               </div>
@@ -525,7 +525,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
                   type="checkbox"
                   checked={setAsDefault}
                   onChange={(e) => setSetAsDefault(e.target.checked)}
-                  className="w-4 h-4 accent-[#6C2BFF]"
+                  className="w-4 h-4 accent-[#7C3AED]"
                 />
                 <span>დაყენდეს ძირითად გადახდის ბარათად</span>
               </label>
@@ -547,7 +547,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
               <button
                 type="submit"
                 disabled={savingCard}
-                className="px-5 py-2 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="px-5 py-2 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 {savingCard && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>ბარათის შენახვა</span>
@@ -575,7 +575,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
               </button>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#F8F7FC] border border-[#E2E8F0] text-xs space-y-1">
+            <div className="p-3 rounded-xl bg-[#FAFAFB] border border-[#E2E8F0] text-xs space-y-1">
               <p className="font-bold text-[#0B0719]">{refundOrder.itemTitle}</p>
               <p className="text-[#777587]">
                 თანხა: <strong className="text-[#0B0719]">{formatCurrencyAmount(refundOrder.amount, refundOrder.currency)}</strong>
@@ -590,7 +590,7 @@ export default function SettingsBillingTab({ currentUser, setNotice }) {
                 onChange={(e) => setRefundReason(e.target.value)}
                 placeholder="მოკლედ მიუთითეთ თანხის დაბრუნების მიზეზი..."
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-xs text-[#0B0719] outline-none focus:border-[#6C2BFF]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-xs text-[#0B0719] outline-none focus:border-[#7C3AED]"
               />
             </div>
 

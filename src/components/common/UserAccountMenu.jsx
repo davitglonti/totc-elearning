@@ -56,13 +56,13 @@ export default function UserAccountMenu({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-3 p-1.5 pr-3 rounded-full bg-white/90 border border-gray-200/90 hover:border-[#6C2BFF]/50 shadow-sm hover:shadow transition-all focus:outline-none group cursor-pointer"
+        className="flex items-center gap-3 p-1.5 pr-3 rounded-full bg-white/90 border border-gray-200/90 hover:border-[#7C3AED]/50 shadow-sm hover:shadow transition-all focus:outline-none group cursor-pointer"
       >
         <div className="relative shrink-0">
           <img
             src={avatarSrc}
             alt={currentUser.fullName}
-            className="w-8 h-8 rounded-full object-cover border border-[#6C2BFF]/30"
+            className="w-8 h-8 rounded-full object-cover border border-[#7C3AED]/30"
           />
           <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
         </div>
@@ -315,7 +315,7 @@ export default function UserAccountMenu({
                   : 'text-totc-navy hover:bg-gray-50'
               }`}
             >
-              <Settings className="w-4 h-4 text-[#6C2BFF]" />
+              <Settings className="w-4 h-4 text-[#7C3AED]" />
               <span>სეთინგები</span>
             </button>
           </div>

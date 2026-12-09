@@ -79,14 +79,14 @@ export function CategoryIcon({ iconUrl, name, className = "w-9 h-9" }) {
 
   if (IconComponent) {
     return (
-      <div className={`${className} rounded-xl bg-[#EEF2FF] border border-[#E2E8F0] flex items-center justify-center text-totc-teal shrink-0 shadow-xs`}>
+      <div className={`${className} rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] flex items-center justify-center text-totc-teal shrink-0 shadow-xs`}>
         <IconComponent className="w-4 h-4" />
       </div>
     );
   }
 
   return (
-    <div className={`${className} rounded-xl bg-[#EEF2FF] border border-[#E2E8F0] flex items-center justify-center text-totc-teal font-black text-xs shrink-0 shadow-xs`}>
+    <div className={`${className} rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] flex items-center justify-center text-totc-teal font-black text-xs shrink-0 shadow-xs`}>
       {name ? name.charAt(0).toUpperCase() : 'C'}
     </div>
   );
@@ -176,7 +176,7 @@ export function AdminCategoriesTab({
         <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0]">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-[#F3F0FF] text-totc-gray font-bold border-b border-[#E2E8F0]">
+              <tr className="bg-[#F4F4F6] text-totc-gray font-bold border-b border-[#E2E8F0]">
                 <th className="py-3 px-4">ხატულა / ლოგო</th>
                 <th className="py-3 px-4">დასახელება</th>
                 <th className="py-3 px-4">Slug (იდენტიფიკატორი)</th>
@@ -191,7 +191,7 @@ export function AdminCategoriesTab({
                   cat.slug.toLowerCase().includes(categorySearch.toLowerCase())
                 )
                 .map(cat => (
-                  <tr key={cat.id} className="hover:bg-[#F3F0FF]/60 transition-colors">
+                  <tr key={cat.id} className="hover:bg-[#F4F4F6]/60 transition-colors">
                     <td className="py-3.5 px-4">
                       <CategoryIcon iconUrl={cat.iconUrl} name={cat.name} className="w-9 h-9" />
                     </td>
@@ -202,7 +202,7 @@ export function AdminCategoriesTab({
                       {cat.slug}
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="px-2.5 py-1 rounded-full bg-[#EEF2FF] text-totc-teal font-bold text-[11px]">
+                      <span className="px-2.5 py-1 rounded-full bg-[#F4F4F6] text-totc-teal font-bold text-[11px]">
                         {cat.coursesCount || 0} კურსი
                       </span>
                     </td>
@@ -293,7 +293,7 @@ export function AdminCategoriesTab({
               </div>
 
               {/* Live Preview Box */}
-              <div className="p-3.5 rounded-2xl bg-[#F3F0FF] border border-slate-200 flex items-center gap-3">
+              <div className="p-3.5 rounded-2xl bg-[#F4F4F6] border border-slate-200 flex items-center gap-3">
                 <CategoryIcon iconUrl={categoryForm.iconUrl} name={categoryForm.name || 'კატეგორია'} className="w-12 h-12" />
                 <div className="min-w-0 flex-1">
                   <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ვიზუალური გადახედვა</div>
@@ -322,7 +322,7 @@ export function AdminCategoriesTab({
                   <span className="text-[11px] text-slate-400 font-normal">PNG, JPG, WEBP, GIF (მაქს. 10MB)</span>
                 </label>
                 <label className={`w-full p-5 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${
-                  uploadingIcon ? 'border-totc-teal bg-[#EEF2FF]/20' : 'border-[#E2E8F0] hover:border-totc-teal hover:bg-[#F3F0FF]'
+                  uploadingIcon ? 'border-totc-teal bg-[#F4F4F6]/20' : 'border-[#E2E8F0] hover:border-totc-teal hover:bg-[#F4F4F6]'
                 }`}>
                   <input
                     type="file"
@@ -338,7 +338,7 @@ export function AdminCategoriesTab({
                     </div>
                   ) : (
                     <>
-                      <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-totc-teal flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-xl bg-[#F4F4F6] text-totc-teal flex items-center justify-center">
                         <Upload className="w-5 h-5" />
                       </div>
                       <div className="text-center">
@@ -371,7 +371,7 @@ export function AdminCategoriesTab({
                         className={`p-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all text-center ${
                           isSelected
                             ? 'bg-totc-teal text-white border-totc-teal shadow-xs'
-                            : 'bg-white hover:bg-[#F3F0FF] text-slate-600 border-[#E2E8F0]'
+                            : 'bg-white hover:bg-[#F4F4F6] text-slate-600 border-[#E2E8F0]'
                         }`}
                         title={preset.label}
                       >

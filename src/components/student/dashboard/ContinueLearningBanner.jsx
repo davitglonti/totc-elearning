@@ -173,7 +173,7 @@ export function ContinueLearningBanner({
                 </span>
               </span>
               {posSeconds > 0 && (
-                <span className="px-2.5 py-1 rounded-lg bg-[#5218E5]/90 backdrop-blur-md border border-white/20 text-[11px] font-mono font-bold text-white shrink-0">
+                <span className="px-2.5 py-1 rounded-lg bg-[#6D28D9]/90 backdrop-blur-md border border-white/20 text-[11px] font-mono font-bold text-white shrink-0">
                   {formatClockSeconds(posSeconds)}
                   {lessonTotalSeconds > 0 ? ` / ${formatClockSeconds(lessonTotalSeconds)}` : ''}
                 </span>

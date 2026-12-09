@@ -23,10 +23,10 @@ export function LessonNotesTab({
       </div>
 
       {/* Add Note Input */}
-      <form onSubmit={handleAddNote} className="bg-[#F3F0FF] p-4 rounded-2xl border border-[#E2E8F0] space-y-3">
+      <form onSubmit={handleAddNote} className="bg-[#F4F4F6] p-4 rounded-2xl border border-[#E2E8F0] space-y-3">
         <div className="flex items-center justify-between text-xs font-semibold text-[#0B0719]">
           <span>ჩანაწერის შექმნა დროზე:</span>
-          <span className="font-mono text-totc-cyan bg-[#F8F7FC] px-3 py-1 rounded-full border border-[#E2E8F0]">
+          <span className="font-mono text-totc-cyan bg-[#FAFAFB] px-3 py-1 rounded-full border border-[#E2E8F0]">
             ⏱️ {formatSeconds(currentVideoTime)}
           </span>
         </div>
@@ -37,7 +37,7 @@ export function LessonNotesTab({
           placeholder="თქვენი პირადი ჩანაწერები..."
           value={newNoteText}
           onChange={(e) => setNewNoteText(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-xl bg-[#F8F7FC] border border-[#E2E8F0] text-xs text-[#0B0719] focus:outline-none focus:border-totc-teal"
+          className="w-full px-4 py-2.5 rounded-xl bg-[#FAFAFB] border border-[#E2E8F0] text-xs text-[#0B0719] focus:outline-none focus:border-totc-teal"
         />
 
         {noteError && (
@@ -59,13 +59,13 @@ export function LessonNotesTab({
       {/* Notes List */}
       <div className="space-y-3">
         {notesList.length === 0 ? (
-          <div className="p-6 text-center rounded-2xl bg-[#ECE6FF]/40 border border-[#E2E8F0]/50 text-xs text-[#464555]">
+          <div className="p-6 text-center rounded-2xl bg-[#EEEEF2]/40 border border-[#E2E8F0]/50 text-xs text-[#464555]">
             ამ გაკვეთილზე ჯერ ჩანაწერები არ გაქვთ.
           </div>
         ) : notesList.map((note) => (
           <div
             key={note.id}
-            className="p-4 bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0] flex items-start justify-between gap-4 group"
+            className="p-4 bg-[#F4F4F6] rounded-2xl border border-[#E2E8F0] flex items-start justify-between gap-4 group"
           >
             <div className="space-y-1.5">
               <button

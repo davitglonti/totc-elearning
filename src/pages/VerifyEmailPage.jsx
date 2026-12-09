@@ -74,11 +74,11 @@ export default function VerifyEmailPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F0FF] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-poppins">
+    <div className="min-h-screen bg-[#F4F4F6] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-poppins">
       <div className="max-w-md w-full bg-white rounded-[28px] p-6 sm:p-8 shadow-xl border border-[#E2E8F0] space-y-6 text-center">
         {status === 'verifying' && (
           <div className="py-6 space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-[#EEF2FF] border border-totc-teal/20 text-totc-teal mx-auto flex items-center justify-center">
+            <div className="w-16 h-16 rounded-2xl bg-[#F4F4F6] border border-totc-teal/20 text-totc-teal mx-auto flex items-center justify-center">
               <RefreshCw className="w-8 h-8 animate-spin" />
             </div>
             <div className="space-y-1.5">

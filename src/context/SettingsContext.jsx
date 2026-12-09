@@ -383,7 +383,7 @@ const defaultSettings = {
       categoryLabel: 'ტექნოლოგიები & IT',
       since: '2024',
       accentFrom: '#1E293B',
-      accentTo: '#6C2BFF',
+      accentTo: '#7C3AED',
       featured: true,
       isActive: true,
       metrics: ['საერთაშორისო სტანდარტი', 'Senior Tech მენტორები', 'Capstone პროექტები'],

@@ -71,7 +71,7 @@ export function DailyFlashcardsWidget({ onJumpToLesson, setActivePage, onReviewe
     return (
       <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-xs flex items-center justify-center min-h-[260px]">
         <div className="flex items-center gap-2 text-xs text-[#777587] font-semibold">
-          <Loader2 className="w-4 h-4 animate-spin text-[#6C2BFF]" />
+          <Loader2 className="w-4 h-4 animate-spin text-[#7C3AED]" />
           <span>იტვირთება დღის Flashcard-ები...</span>
         </div>
       </div>
@@ -88,7 +88,7 @@ export function DailyFlashcardsWidget({ onJumpToLesson, setActivePage, onReviewe
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] border border-[#6C2BFF]/20 text-[#6C2BFF] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[#F4F4F6] border border-[#7C3AED]/20 text-[#7C3AED] flex items-center justify-center shrink-0">
             <Brain className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -96,7 +96,7 @@ export function DailyFlashcardsWidget({ onJumpToLesson, setActivePage, onReviewe
               <h3 className="text-sm sm:text-base font-bold text-[#0B0719] truncate">
                 დღის 5 გასამეორებელი კითხვა
               </h3>
-              <span className="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#6C2BFF] text-[10px] font-extrabold uppercase tracking-wider shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-[#F4F4F6] text-[#7C3AED] text-[10px] font-extrabold uppercase tracking-wider shrink-0">
                 SM-2 AI
               </span>
             </div>
@@ -111,16 +111,16 @@ export function DailyFlashcardsWidget({ onJumpToLesson, setActivePage, onReviewe
             <Flame className="w-3.5 h-3.5 text-amber-500" />
             <span>{data?.streakDays || 0} დღე</span>
           </span>
-          <span className="px-2.5 py-1 rounded-full bg-[#F3F0FF] text-[#5218E5] text-[11px] font-bold">
+          <span className="px-2.5 py-1 rounded-full bg-[#F4F4F6] text-[#6D28D9] text-[11px] font-bold">
             {reviewedToday} / {dailyGoal}
           </span>
         </div>
       </div>
 
       {/* Daily Progress Bar */}
-      <div className="w-full h-1.5 bg-[#E2D9FF] rounded-full overflow-hidden">
+      <div className="w-full h-1.5 bg-[#E4E4E9] rounded-full overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-[#6C2BFF] to-[#8B5CF6] rounded-full transition-all duration-500"
+          className="h-full bg-gradient-to-r from-[#7C3AED] to-[#8B5CF6] rounded-full transition-all duration-500"
           style={{ width: `${progressPct}%` }}
         />
       </div>
@@ -181,7 +181,7 @@ export function DailyFlashcardsWidget({ onJumpToLesson, setActivePage, onReviewe
           {isTeaserOnly && (
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0]">
               <span className="text-[11px] text-[#464555] inline-flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#6C2BFF]" />
+                <Lock className="w-3.5 h-3.5 text-[#7C3AED]" />
                 <span>საცდელი 1 ბარათი • სრული 5+ ყოველდღიური ბარათი AI Pro-ში</span>
               </span>
               {setActivePage && (
@@ -191,7 +191,7 @@ export function DailyFlashcardsWidget({ onJumpToLesson, setActivePage, onReviewe
                     setActivePage('membership');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="text-[11px] font-extrabold text-[#6C2BFF] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-extrabold text-[#7C3AED] hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   <span>AI Pro</span>
                   <ArrowRight className="w-3 h-3" />
@@ -201,10 +201,10 @@ export function DailyFlashcardsWidget({ onJumpToLesson, setActivePage, onReviewe
           )}
         </div>
       ) : (
-        <div className="flex-1 rounded-2xl bg-[#F3F0FF]/70 border border-[#E2E8F0] p-5 text-center flex flex-col items-center justify-center gap-2.5">
+        <div className="flex-1 rounded-2xl bg-[#F4F4F6]/70 border border-[#E2E8F0] p-5 text-center flex flex-col items-center justify-center gap-2.5">
           {isTeaserOnly && (data?.dueTodayCount || 0) > 0 ? (
             <>
-              <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#6C2BFF] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#F4F4F6] text-[#7C3AED] flex items-center justify-center">
                 <Lock className="w-5 h-5" />
               </div>
               <p className="text-sm font-bold text-[#0B0719]">
@@ -241,7 +241,7 @@ export function DailyFlashcardsWidget({ onJumpToLesson, setActivePage, onReviewe
             </>
           ) : (
             <>
-              <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] text-[#6C2BFF] flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#F4F4F6] text-[#7C3AED] flex items-center justify-center">
                 <Sparkles className="w-5 h-5" />
               </div>
               <p className="text-sm font-bold text-[#0B0719]">

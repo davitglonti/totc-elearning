@@ -304,8 +304,8 @@ export function BunnyPlayerControlsBar({
             }}
             className={`px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1 sm:gap-1.5 border cursor-pointer ${
               showAiChat
-                ? 'bg-[#6C2BFF] text-white border-[#6C2BFF] shadow-[0_0_16px_rgba(79,70,229,0.55)]'
-                : 'bg-white/10 hover:bg-[#6C2BFF]/85 text-white border-white/15 hover:border-[#6C2BFF]'
+                ? 'bg-[#7C3AED] text-white border-[#7C3AED] shadow-[0_0_16px_rgba(79,70,229,0.55)]'
+                : 'bg-white/10 hover:bg-[#7C3AED]/85 text-white border-white/15 hover:border-[#7C3AED]'
             }`}
             title={hasAiAccess ? 'ხელის აწევა — ამ მონაკვეთის AI ახსნა' : 'AI ახსნა — ხელმისაწვდომია AI Pro პაკეტით'}
           >

@@ -178,7 +178,7 @@ export function AdminOrdersTab({ stats, ordersList = [], onRefresh, setActionMes
               const isProcessing = processingOrderId === order.id;
 
               return (
-                <tr key={order.id} className="hover:bg-[#F3F0FF]/60 transition-colors">
+                <tr key={order.id} className="hover:bg-[#F4F4F6]/60 transition-colors">
                   <td className="py-3.5 px-4">
                     <div className="font-mono text-[11px] text-totc-navy font-semibold">
                       {order.transactionId ? order.transactionId.substring(0, 14) + '...' : order.id.substring(0, 8)}

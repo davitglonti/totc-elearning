@@ -276,7 +276,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
   };
 
   return (
-    <div className="min-h-screen bg-[#F8F7FC] pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-10">
+    <div className="min-h-screen bg-[#FAFAFB] pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-10">
       <div className="max-w-[1440px] mx-auto">
         {/* Welcome Header */}
         <div className="bg-white rounded-2xl p-6 lg:p-7 shadow-sm border border-[#E2E8F0] mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -312,7 +312,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               )}
 
               {(watchStats?.mostWatchedCourseTitle || watchStats?.MostWatchedCourseTitle || watchStats?.mostActiveCourseTitle || watchStats?.MostActiveCourseTitle) && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-totc-teal text-xs font-bold tracking-wide border border-[#C7C4D8]/60 shadow-2xs">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F4F6] text-totc-teal text-xs font-bold tracking-wide border border-[#C7C4D8]/60 shadow-2xs">
                   <span className="text-totc-gray">ყველაზე აქტიური კურსი:</span>
                   <span className="font-extrabold">
                     {watchStats.mostWatchedCourseTitle || watchStats.MostWatchedCourseTitle || watchStats.mostActiveCourseTitle || watchStats.MostActiveCourseTitle}
@@ -339,7 +339,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
             <button
               onClick={() => setActivePage('courses')}
-              className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold text-xs sm:text-sm bg-[#6C2BFF] text-white hover:bg-[#5218E5] transition-all shadow-sm hover:shadow flex items-center gap-2 whitespace-nowrap cursor-pointer"
+              className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold text-xs sm:text-sm bg-[#7C3AED] text-white hover:bg-[#6D28D9] transition-all shadow-sm hover:shadow flex items-center gap-2 whitespace-nowrap cursor-pointer"
             >
               <Compass className="w-4 h-4 shrink-0" />
               <span>კურსების კატალოგი</span>
@@ -347,7 +347,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
             {!currentUser?.isSubscribed && !currentUser?.hasActiveOrganizationAccess && (
               <button
                 onClick={() => setActivePage('membership')}
-                className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold text-xs sm:text-sm bg-white border border-[#E2E8F0] text-totc-navy hover:bg-[#F3F0FF] transition-all shadow-sm whitespace-nowrap cursor-pointer"
+                className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-full font-semibold text-xs sm:text-sm bg-white border border-[#E2E8F0] text-totc-navy hover:bg-[#F4F4F6] transition-all shadow-sm whitespace-nowrap cursor-pointer"
               >
                 Pro პაკეტზე გადასვლა
               </button>
@@ -358,7 +358,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
         {/* 4 Learning Metrics Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5 mb-8">
           <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5 sm:gap-4">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#EEF2FF] flex items-center justify-center text-[#6C2BFF] shrink-0">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#F4F4F6] flex items-center justify-center text-[#7C3AED] shrink-0">
               <BookOpen className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             <div className="min-w-0 flex-1">
@@ -397,7 +397,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
               const el = document.getElementById('dashboard-tabs-section');
               if (el) el.scrollIntoView({ behavior: 'smooth' });
             }}
-            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5 sm:gap-4 cursor-pointer hover:border-[#6C2BFF]/40 transition-all hover:shadow-sm group"
+            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-xs flex items-center gap-3.5 sm:gap-4 cursor-pointer hover:border-[#7C3AED]/40 transition-all hover:shadow-sm group"
             title="დააწკაპუნეთ სერტიფიკატების ჩამონათვალზე გადასასვლელად"
           >
             <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-purple-50 group-hover:bg-purple-100 flex items-center justify-center text-purple-600 shrink-0 transition-colors">
@@ -458,18 +458,18 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                       }
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-xs sm:text-sm text-[#0B0719] focus:outline-none focus:border-[#6C2BFF] focus:bg-white transition-colors"
+                      className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] text-xs sm:text-sm text-[#0B0719] focus:outline-none focus:border-[#7C3AED] focus:bg-white transition-colors"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F3F0FF] border border-[#E2E8F0] rounded-xl">
+              <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F4F4F6] border border-[#E2E8F0] rounded-xl">
                 <button
                   onClick={() => setActiveTab('all')}
                   className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === 'all'
-                      ? 'bg-[#6C2BFF] text-white shadow-sm'
+                      ? 'bg-[#7C3AED] text-white shadow-sm'
                       : 'text-[#464555] hover:text-[#0B0719] hover:bg-white/60'
                   }`}
                 >
@@ -479,7 +479,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                   onClick={() => setActiveTab('in-progress')}
                   className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === 'in-progress'
-                      ? 'bg-[#6C2BFF] text-white shadow-sm'
+                      ? 'bg-[#7C3AED] text-white shadow-sm'
                       : 'text-[#464555] hover:text-[#0B0719] hover:bg-white/60'
                   }`}
                 >
@@ -489,7 +489,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                   onClick={() => setActiveTab('completed')}
                   className={`px-3 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                     activeTab === 'completed'
-                      ? 'bg-[#6C2BFF] text-white shadow-sm'
+                      ? 'bg-[#7C3AED] text-white shadow-sm'
                       : 'text-[#464555] hover:text-[#0B0719] hover:bg-white/60'
                   }`}
                 >
@@ -669,7 +669,7 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                   <button
                     onClick={() => setActivePage('courses')}
-                    className="w-full sm:w-auto px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-[#6C2BFF] text-white hover:bg-[#5218E5] transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
+                    className="w-full sm:w-auto px-6 py-3 rounded-full font-bold text-xs sm:text-sm bg-[#7C3AED] text-white hover:bg-[#6D28D9] transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
                   >
                     <Compass className="w-4 h-4 shrink-0" />
                     <span>კურსების დათვალიერება</span>

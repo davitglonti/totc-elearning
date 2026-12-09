@@ -122,7 +122,7 @@ export default function SettingsSubscriptionTab({
   if (loading) {
     return (
       <div className="bg-white rounded-2xl p-10 border border-[#E2E8F0] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-7 h-7 text-[#6C2BFF] animate-spin" />
+        <Loader2 className="w-7 h-7 text-[#7C3AED] animate-spin" />
         <span className="text-xs text-[#777587]">იტვირთება გამოწერის სტატუსი...</span>
       </div>
     );
@@ -134,7 +134,7 @@ export default function SettingsSubscriptionTab({
       <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#6C2BFF] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#F4F4F6] text-[#7C3AED] flex items-center justify-center">
               <Crown className="w-5 h-5" />
             </div>
             <div>
@@ -155,7 +155,7 @@ export default function SettingsSubscriptionTab({
         </div>
 
         {/* Current Plan Summary */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F7FC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FAFAFB] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#777587]">აქტიური ტარიფი</p>
             <h3 className="text-lg font-extrabold text-[#0B0719] flex flex-wrap items-center gap-2">
@@ -165,7 +165,7 @@ export default function SettingsSubscriptionTab({
               {isSubscribed ? (
                 <>
                   <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#6C2BFF]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#7C3AED]" />
                     ვადა: <strong className="text-[#0B0719]">{formatDateKa(expiresAt)}</strong>
                   </span>
                   {daysLeft !== null && (
@@ -191,7 +191,7 @@ export default function SettingsSubscriptionTab({
                   setActivePage('membership');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="px-4 py-2.5 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] border border-[#E2E8F0] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] border border-[#E2E8F0] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>პაკეტის შეცვლა</span>
@@ -209,7 +209,7 @@ export default function SettingsSubscriptionTab({
                   setActivePage('membership');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="px-4 py-2.5 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Pro პაკეტზე გადასვლა</span>
@@ -258,7 +258,7 @@ export default function SettingsSubscriptionTab({
             <button
               type="button"
               onClick={() => setActivePage('membership')}
-              className="px-3.5 py-2 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-xs font-bold transition-colors cursor-pointer self-start sm:self-center"
+              className="px-3.5 py-2 rounded-xl bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] text-xs font-bold transition-colors cursor-pointer self-start sm:self-center"
             >
               AI დამატება
             </button>
@@ -287,7 +287,7 @@ export default function SettingsSubscriptionTab({
           <button
             type="button"
             onClick={handleCopyReferral}
-            className="px-4 py-2.5 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] border border-[#E2E8F0] text-xs font-mono font-bold flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-center"
+            className="px-4 py-2.5 rounded-xl bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] border border-[#E2E8F0] text-xs font-mono font-bold flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-center"
           >
             <span>{currentUser.referralCode}</span>
             {copiedCode ? <Check className="w-3.5 h-3.5 text-[#006C49]" /> : <Copy className="w-3.5 h-3.5" />}

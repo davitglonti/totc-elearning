@@ -49,8 +49,8 @@ export default function BrandLogo({
         <span
           className={`inline-flex items-center rounded-full font-extrabold uppercase tracking-wider leading-none ${styles.badge} ${
             isDark
-              ? 'bg-[#6C2BFF]/25 text-[#D8B4FE] border border-[#A855F7]/35'
-              : 'bg-[#F3EEFF] text-[#6C2BFF] border border-[#6C2BFF]/20'
+              ? 'bg-[#7C3AED]/25 text-[#D8B4FE] border border-[#A855F7]/35'
+              : 'bg-[#F3EEFF] text-[#7C3AED] border border-[#7C3AED]/20'
           }`}
         >
           {badgeLabel}

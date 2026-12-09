@@ -153,7 +153,7 @@ export function CourseMetadataForm({
             </label>
             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full transition-all ${
               isOpenAccess 
-                ? 'bg-[#EEF2FF] text-totc-teal border border-[#C7C4D8]/60' 
+                ? 'bg-[#F4F4F6] text-totc-teal border border-[#C7C4D8]/60' 
                 : 'bg-amber-50 text-amber-700 border border-amber-200'
             }`}>
               {isOpenAccess ? 'სრულად ღია' : 'თანმიმდევრული'}
@@ -193,7 +193,7 @@ export function CourseMetadataForm({
               onClick={() => setIsOpenAccess(true)}
               className={`cursor-pointer p-3.5 rounded-2xl border transition-all flex items-start gap-3 text-left ${
                 isOpenAccess 
-                  ? 'bg-[#EEF2FF]/70 border-indigo-400 ring-2 ring-indigo-500/20 shadow-xs' 
+                  ? 'bg-[#F4F4F6]/70 border-indigo-400 ring-2 ring-indigo-500/20 shadow-xs' 
                   : 'bg-white border-[#E2E8F0] hover:border-gray-300'
               }`}
             >
@@ -202,11 +202,11 @@ export function CourseMetadataForm({
                 name="courseAccessMode"
                 checked={isOpenAccess}
                 onChange={() => setIsOpenAccess(true)}
-                className="mt-0.5 text-[#6C2BFF] focus:ring-[#6C2BFF] cursor-pointer shrink-0"
+                className="mt-0.5 text-[#7C3AED] focus:ring-[#7C3AED] cursor-pointer shrink-0"
               />
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 font-bold text-xs text-totc-navy">
-                  <Unlock className="w-3.5 h-3.5 text-[#6C2BFF] shrink-0" />
+                  <Unlock className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" />
                   <span>სრულად ღია კურსი</span>
                 </div>
                 <p className="text-[11px] text-gray-500 leading-relaxed">
@@ -241,7 +241,7 @@ export function CourseMetadataForm({
           <label className={`cursor-pointer w-full p-4 rounded-xl border-2 border-dashed transition-all flex flex-col items-center justify-center gap-1.5 text-center ${
             uploadingArtwork
               ? 'bg-amber-50 border-amber-300 pointer-events-none'
-              : 'bg-[#EEF2FF]/40 hover:bg-[#EEF2FF] border-[#C7C4D8]/60 hover:border-totc-teal'
+              : 'bg-[#F4F4F6]/40 hover:bg-[#F4F4F6] border-[#C7C4D8]/60 hover:border-totc-teal'
           }`}>
             <div className="w-9 h-9 rounded-xl bg-teal-100 text-totc-teal flex items-center justify-center shrink-0">
               {uploadingArtwork ? (

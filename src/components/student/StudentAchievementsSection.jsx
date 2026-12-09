@@ -37,7 +37,7 @@ export const BADGE_VISUALS = {
   },
   flash: {
     icon: Play,
-    activeBg: 'bg-indigo-100 text-[#5218E5]',
+    activeBg: 'bg-indigo-100 text-[#6D28D9]',
     ring: 'border-indigo-200 bg-gradient-to-br from-indigo-50/75 to-white',
   },
   rate: {
@@ -52,7 +52,7 @@ export const BADGE_VISUALS = {
   },
   ai: {
     icon: Bot,
-    activeBg: 'bg-indigo-100 text-[#5218E5]',
+    activeBg: 'bg-indigo-100 text-[#6D28D9]',
     ring: 'border-indigo-200 bg-gradient-to-br from-indigo-50/75 to-white',
   },
   cert: {
@@ -212,7 +212,7 @@ export function EarnedBadgesShowcaseBar({
               <h4 className="text-sm font-extrabold text-[#0B0719]">
                 მოპოვებული ჯილდოები და ბეჯები ({earned.length}/{totalQuests})
               </h4>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#5218E5] text-[10px] font-extrabold border border-[#C7D2FE]/70">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F4F4F6] text-[#6D28D9] text-[10px] font-extrabold border border-[#E4E4E7]/70">
                 LVL {levelNumber} • {totalXp.toLocaleString('ka-GE')} XP
               </span>
             </div>
@@ -227,7 +227,7 @@ export function EarnedBadgesShowcaseBar({
         <button
           type="button"
           onClick={() => onOpenAchievementsPage && onOpenAchievementsPage(null)}
-          className="px-3.5 py-2 rounded-xl bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#5218E5] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          className="px-3.5 py-2 rounded-xl bg-[#F4F4F6] hover:bg-[#E0E7FF] text-[#6D28D9] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
         >
           <span>ყველა მიღწევა</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -254,7 +254,7 @@ export function EarnedBadgesShowcaseBar({
                   </span>
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-bold text-[#0B0719] group-hover:text-[#5218E5] truncate">
+                  <span className="block text-xs font-bold text-[#0B0719] group-hover:text-[#6D28D9] truncate">
                     {badge.title}
                   </span>
                   <span className="block text-[10px] font-bold text-[#006C49]">
@@ -269,7 +269,7 @@ export function EarnedBadgesShowcaseBar({
             <button
               type="button"
               onClick={() => onOpenAchievementsPage && onOpenAchievementsPage(null)}
-              className="flex items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#5218E5] text-xs font-extrabold border border-[#C7D2FE] cursor-pointer transition-colors"
+              className="flex items-center justify-center gap-1.5 p-2.5 rounded-2xl bg-[#F4F4F6] hover:bg-[#E0E7FF] text-[#6D28D9] text-xs font-extrabold border border-[#E4E4E7] cursor-pointer transition-colors"
             >
               <span>+{hiddenCount} სხვა ბეჯი</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -277,9 +277,9 @@ export function EarnedBadgesShowcaseBar({
           )}
         </div>
       ) : (
-        <div className="p-4 rounded-2xl bg-[#F8F7FC] border border-dashed border-[#C7C4D8] text-xs text-[#464555] flex items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-[#FAFAFB] border border-dashed border-[#C7C4D8] text-xs text-[#464555] flex items-center justify-between gap-3">
           <span>თქვენი მოპოვებული ბეჯები აქ გამოჩნდება სწავლის პროცესთან ერთად.</span>
-          <Sparkles className="w-4 h-4 text-[#6C2BFF] shrink-0" />
+          <Sparkles className="w-4 h-4 text-[#7C3AED] shrink-0" />
         </div>
       )}
     </div>
@@ -325,30 +325,30 @@ export default function StudentAchievementsSection({
           </span>
         </div>
 
-        <div className="rounded-xl bg-gradient-to-r from-[#EEF2FF] via-[#F5F3FF] to-[#F8F7FC] border border-[#C7D2FE]/70 p-3 space-y-2">
+        <div className="rounded-xl bg-gradient-to-r from-[#F4F4F6] via-[#F5F3FF] to-[#FAFAFB] border border-[#E4E4E7]/70 p-3 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="px-2 py-0.5 rounded-md bg-[#5218E5] text-white text-[10px] font-extrabold shrink-0">
+              <span className="px-2 py-0.5 rounded-md bg-[#6D28D9] text-white text-[10px] font-extrabold shrink-0">
                 LVL {levelNumber}
               </span>
               <span className="text-xs font-bold text-[#0B0719] truncate">
                 {currentLevel?.title || 'დამწყები მკვლევარი'}
               </span>
             </div>
-            <span className="text-xs font-extrabold text-[#5218E5] shrink-0">
+            <span className="text-xs font-extrabold text-[#6D28D9] shrink-0">
               {totalXp.toLocaleString('ka-GE')} XP
             </span>
           </div>
           <div className="space-y-1">
-            <div className="w-full h-1.5 bg-white rounded-full overflow-hidden border border-[#C7D2FE]/60">
+            <div className="w-full h-1.5 bg-white rounded-full overflow-hidden border border-[#E4E4E7]/60">
               <div
-                className="h-full bg-gradient-to-r from-[#6C2BFF] to-[#00C896] rounded-full transition-all duration-500"
+                className="h-full bg-gradient-to-r from-[#7C3AED] to-[#00C896] rounded-full transition-all duration-500"
                 style={{ width: `${Math.max(4, Math.min(100, levelProgressPercent))}%` }}
               />
             </div>
             <div className="flex items-center justify-between text-[10px] text-[#464555] font-medium">
               <span>დონე {levelNumber}-ის პროგრესი</span>
-              <span className="font-bold text-[#5218E5]">{levelProgressPercent}%</span>
+              <span className="font-bold text-[#6D28D9]">{levelProgressPercent}%</span>
             </div>
           </div>
         </div>
@@ -367,13 +367,13 @@ export default function StudentAchievementsSection({
               className={`text-left rounded-xl p-3 border transition-all flex flex-col justify-between gap-2 cursor-pointer group ${
                 badge.unlocked
                   ? `${visual.ring} shadow-2xs hover:shadow-sm`
-                  : 'border-[#E2E8F0] bg-[#F8F7FC]/80 hover:border-[#6C2BFF]/40 hover:bg-white'
+                  : 'border-[#E2E8F0] bg-[#FAFAFB]/80 hover:border-[#7C3AED]/40 hover:bg-white'
               }`}
             >
               <div className="flex items-start justify-between gap-1.5">
                 <div
                   className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                    badge.unlocked ? visual.activeBg : 'bg-slate-200/70 text-slate-400 group-hover:text-[#6C2BFF]'
+                    badge.unlocked ? visual.activeBg : 'bg-slate-200/70 text-slate-400 group-hover:text-[#7C3AED]'
                   }`}
                 >
                   <BadgeIcon className="w-4 h-4" />
@@ -383,7 +383,7 @@ export default function StudentAchievementsSection({
                     <CheckCircle className="w-3 h-3" />
                   </span>
                 ) : (
-                  <span className="text-[9px] font-bold text-[#6C2BFF] bg-[#EEF2FF] px-1.5 py-0.5 rounded">
+                  <span className="text-[9px] font-bold text-[#7C3AED] bg-[#F4F4F6] px-1.5 py-0.5 rounded">
                     +{badge.xpReward} XP
                   </span>
                 )}
@@ -408,7 +408,7 @@ export default function StudentAchievementsSection({
                   </div>
                   <div className="w-full h-1 bg-slate-200 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-[#6C2BFF] rounded-full transition-all"
+                      className="h-full bg-[#7C3AED] rounded-full transition-all"
                       style={{ width: `${Math.min(100, Math.max(0, badge.progressPercent))}%` }}
                     />
                   </div>
@@ -416,7 +416,7 @@ export default function StudentAchievementsSection({
               ) : (
                 <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#006C49] flex items-center justify-between">
                   <span>შესრულებულია ✓</span>
-                  <span className="text-[#5218E5]">+{badge.xpReward} XP</span>
+                  <span className="text-[#6D28D9]">+{badge.xpReward} XP</span>
                 </span>
               )}
             </button>
@@ -427,7 +427,7 @@ export default function StudentAchievementsSection({
       <button
         type="button"
         onClick={() => onOpenAchievementsPage && onOpenAchievementsPage(null)}
-        className="w-full py-2.5 px-3 rounded-xl bg-[#F3F0FF] hover:bg-[#6C2BFF] text-[#5218E5] hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+        className="w-full py-2.5 px-3 rounded-xl bg-[#F4F4F6] hover:bg-[#7C3AED] text-[#6D28D9] hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
       >
         <span>დონეებისა და ჯილდოების ნახვა</span>
         <ArrowRight className="w-3.5 h-3.5" />

@@ -70,12 +70,12 @@ export default function ResetPasswordPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#F3F0FF] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-poppins">
+    <div className="min-h-screen bg-[#F4F4F6] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-poppins">
       <div className="max-w-md w-full bg-white rounded-[28px] p-6 sm:p-8 shadow-xl border border-[#E2E8F0] space-y-6">
         
         {/* Header Icon & Title */}
         <div className="text-center space-y-2">
-          <div className="w-14 h-14 rounded-2xl bg-[#EEF2FF] border border-totc-teal/20 text-totc-teal mx-auto flex items-center justify-center shadow-xs">
+          <div className="w-14 h-14 rounded-2xl bg-[#F4F4F6] border border-totc-teal/20 text-totc-teal mx-auto flex items-center justify-center shadow-xs">
             <Key className="w-7 h-7" />
           </div>
           <h2 className="text-2xl font-black text-totc-navy tracking-tight">

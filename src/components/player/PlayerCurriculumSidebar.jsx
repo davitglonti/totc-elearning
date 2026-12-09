@@ -64,7 +64,7 @@ export function PlayerCurriculumSidebar({
       <div className="w-full bg-white rounded-2xl shadow-sm p-4 sm:p-5 flex flex-col gap-3.5 sm:gap-4 border border-[#E2E8F0]">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#5218E5] shrink-0" />
+            <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-[#6D28D9] shrink-0" />
             <h2 className="text-lg sm:text-xl text-[#0B0719] font-bold truncate">კურსის სილაბუსი</h2>
           </div>
           <span className="text-[11px] text-[#464555] font-semibold shrink-0">
@@ -88,7 +88,7 @@ export function PlayerCurriculumSidebar({
               value={syllabusQuery}
               onChange={(e) => setSyllabusQuery(e.target.value)}
               placeholder="მოძებნე თემა ან ლექცია..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F3F0FF] text-[#0B0719] text-sm placeholder:text-[#777587] outline-none focus:ring-2 focus:ring-[#6C2BFF]/20"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F4F4F6] text-[#0B0719] text-sm placeholder:text-[#777587] outline-none focus:ring-2 focus:ring-[#7C3AED]/20"
             />
           </div>
           <div className="flex items-center gap-1.5 pt-1">
@@ -97,8 +97,8 @@ export function PlayerCurriculumSidebar({
               onClick={() => setFilterMode('all')}
               className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                 filterMode === 'all'
-                  ? 'bg-[#6C2BFF] text-white'
-                  : 'bg-[#E2D9FF] text-[#464555] hover:bg-[#DAE2FD]'
+                  ? 'bg-[#7C3AED] text-white'
+                  : 'bg-[#E4E4E9] text-[#464555] hover:bg-[#E4E4E7]'
               }`}
             >
               ყველა ({allLessons.length})
@@ -108,8 +108,8 @@ export function PlayerCurriculumSidebar({
               onClick={() => setFilterMode('incomplete')}
               className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
                 filterMode === 'incomplete'
-                  ? 'bg-[#6C2BFF] text-white'
-                  : 'bg-[#E2D9FF] text-[#464555] hover:bg-[#DAE2FD]'
+                  ? 'bg-[#7C3AED] text-white'
+                  : 'bg-[#E4E4E9] text-[#464555] hover:bg-[#E4E4E7]'
               }`}
             >
               დაუსრულებელი ({incompleteCount})
@@ -147,17 +147,17 @@ export function PlayerCurriculumSidebar({
                 key={secKey}
                 className={`flex flex-col rounded-xl overflow-hidden transition-all ${
                   !isSecUnlocked
-                    ? 'bg-[#F3F0FF] opacity-80'
+                    ? 'bg-[#F4F4F6] opacity-80'
                     : hasActiveLesson
-                    ? 'bg-[#E2D9FF]/60'
-                    : 'bg-[#F3F0FF]'
+                    ? 'bg-[#E4E4E9]/60'
+                    : 'bg-[#F4F4F6]'
                 }`}
               >
                 <button
                   type="button"
                   onClick={() => toggleSection(secKey)}
                   className={`w-full p-3.5 flex items-center justify-between text-left transition-colors cursor-pointer ${
-                    hasActiveLesson ? 'bg-[#E2D9FF]' : 'hover:bg-[#ECE6FF]'
+                    hasActiveLesson ? 'bg-[#E4E4E9]' : 'hover:bg-[#EEEEF2]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0 pr-2">
@@ -168,12 +168,12 @@ export function PlayerCurriculumSidebar({
                         <Check className="w-3.5 h-3.5 font-bold" />
                       </span>
                     ) : (
-                      <span className="w-6 h-6 rounded-full bg-[#6C2BFF] text-white flex items-center justify-center text-xs font-bold shrink-0">
+                      <span className="w-6 h-6 rounded-full bg-[#7C3AED] text-white flex items-center justify-center text-xs font-bold shrink-0">
                         {sIdx + 1}
                       </span>
                     )}
                     <span className={`text-[13px] font-bold truncate ${
-                      hasActiveLesson ? 'text-[#5218E5]' : !isSecUnlocked ? 'text-[#464555]' : 'text-[#0B0719]'
+                      hasActiveLesson ? 'text-[#6D28D9]' : !isSecUnlocked ? 'text-[#464555]' : 'text-[#0B0719]'
                     }`}>
                       {section.title}
                     </span>
@@ -189,7 +189,7 @@ export function PlayerCurriculumSidebar({
                         {lessonsInSec.length} ლექცია • {totalMinutes} წთ
                       </span>
                     ) : isExpanded ? (
-                      <ChevronUp className="w-4 h-4 text-[#5218E5]" />
+                      <ChevronUp className="w-4 h-4 text-[#6D28D9]" />
                     ) : (
                       <ChevronDown className="w-4 h-4 text-[#464555]" />
                     )}
@@ -215,7 +215,7 @@ export function PlayerCurriculumSidebar({
                             !isUnlocked || isLockedByExam
                               ? 'text-[#777587] opacity-65 cursor-not-allowed'
                               : isCurrent
-                              ? 'bg-[#6C2BFF] text-white shadow-sm cursor-pointer'
+                              ? 'bg-[#7C3AED] text-white shadow-sm cursor-pointer'
                               : 'bg-white/70 hover:bg-white text-[#0B0719] cursor-pointer'
                           }`}
                         >
@@ -229,7 +229,7 @@ export function PlayerCurriculumSidebar({
                             ) : !isUnlocked ? (
                               <Lock className="w-4 h-4 text-[#777587] shrink-0" />
                             ) : type === 'Quiz' ? (
-                              <HelpCircle className="w-4 h-4 text-[#5218E5] shrink-0" />
+                              <HelpCircle className="w-4 h-4 text-[#6D28D9] shrink-0" />
                             ) : type === 'Assignment' ? (
                               <Upload className="w-4 h-4 text-amber-600 shrink-0" />
                             ) : (
@@ -275,7 +275,7 @@ export function PlayerCurriculumSidebar({
         </div>
 
         {/* Gamification Milestone Box */}
-        <div className="mt-2 p-4 rounded-xl bg-[#F3F0FF] flex items-center justify-between gap-3">
+        <div className="mt-2 p-4 rounded-xl bg-[#F4F4F6] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-full bg-[#006C49]/15 text-[#006C49] flex items-center justify-center shrink-0">
               <Award className="w-5 h-5" />
@@ -314,10 +314,10 @@ export function PlayerCurriculumSidebar({
         >
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-[#0B0719] flex items-center gap-1.5">
-              <BookmarkPlus className="w-4 h-4 text-[#5218E5]" />
+              <BookmarkPlus className="w-4 h-4 text-[#6D28D9]" />
               <span>სწრაფი ჩანიშვნა</span>
             </span>
-            <span className="px-2 py-0.5 rounded-md bg-[#EEF2FF] text-[#5218E5] font-mono text-[11px] font-bold">
+            <span className="px-2 py-0.5 rounded-md bg-[#F4F4F6] text-[#6D28D9] font-mono text-[11px] font-bold">
               {formatTimestampClock(currentVideoTime)}
             </span>
           </div>
@@ -327,7 +327,7 @@ export function PlayerCurriculumSidebar({
               value={quickNoteText}
               onChange={(e) => setQuickNoteText(e.target.value)}
               placeholder="კომენტარი ამ წამზე (არასავალდებულო)..."
-              className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#F8F7FC] border border-[#E2E8F0] focus:border-[#6C2BFF] focus:bg-white text-xs text-[#0B0719] outline-none transition-colors"
+              className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#FAFAFB] border border-[#E2E8F0] focus:border-[#7C3AED] focus:bg-white text-xs text-[#0B0719] outline-none transition-colors"
             />
             <button
               type="submit"
@@ -335,7 +335,7 @@ export function PlayerCurriculumSidebar({
               className={`px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition-all cursor-pointer disabled:opacity-50 ${
                 quickNoteSaved
                   ? 'bg-[#006C49] text-white'
-                  : 'bg-[#5218E5] hover:bg-[#6C2BFF] text-white'
+                  : 'bg-[#6D28D9] hover:bg-[#7C3AED] text-white'
               }`}
             >
               {savingQuickNote ? '...' : quickNoteSaved ? '✓ შენახულია' : 'ჩანიშვნა'}
