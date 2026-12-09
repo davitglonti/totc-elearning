@@ -86,8 +86,32 @@ public class AdminCourseListItemDto
     public int LessonsCount { get; set; }
     public int StudentsCount { get; set; }
     public bool IsPopular { get; set; }
+    public string? Slug { get; set; }
+    public string? SeoTitle { get; set; }
+    public string? SeoDescription { get; set; }
+    public string? SeoKeywords { get; set; }
+    public bool SeoNoIndex { get; set; }
     public string? ThumbnailUrl { get; set; }
     public DateTime CreatedAt { get; set; }
+}
+
+public class UpdateCourseSeoDto
+{
+    public string? Slug { get; set; }
+    public string? SeoTitle { get; set; }
+    public string? SeoDescription { get; set; }
+    public string? SeoKeywords { get; set; }
+    public bool SeoNoIndex { get; set; }
+}
+
+public class AdminCourseSeoResponseDto
+{
+    public Guid CourseId { get; set; }
+    public string? Slug { get; set; }
+    public string? SeoTitle { get; set; }
+    public string? SeoDescription { get; set; }
+    public string? SeoKeywords { get; set; }
+    public bool SeoNoIndex { get; set; }
 }
 
 public class AdminCourseReviewDto : AdminCourseListItemDto

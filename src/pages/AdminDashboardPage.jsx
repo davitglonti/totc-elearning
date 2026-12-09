@@ -1325,6 +1325,8 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
             setSelectedCourse={setSelectedCourse}
             setActivePage={setActivePage}
             handleDeleteCourse={handleDeleteCourse}
+            onRefresh={loadAdminData}
+            setActionMessage={setActionMessage}
           />
         )}
 

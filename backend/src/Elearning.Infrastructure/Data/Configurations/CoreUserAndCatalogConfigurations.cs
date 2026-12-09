@@ -51,7 +51,15 @@ internal sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
         entity.Property(c => c.ConcurrencyStamp).IsConcurrencyToken().HasMaxLength(64);
         entity.Property(c => c.IsPopular).HasDefaultValue(false);
         entity.Property(c => c.IsOpenAccess).HasDefaultValue(false);
+        entity.Property(c => c.Slug).HasMaxLength(220);
+        entity.Property(c => c.SeoTitle).HasMaxLength(160);
+        entity.Property(c => c.SeoDescription).HasMaxLength(320);
+        entity.Property(c => c.SeoKeywords).HasMaxLength(300);
+        entity.Property(c => c.SeoNoIndex).HasDefaultValue(false);
 
+        entity.HasIndex(c => c.Slug)
+              .IsUnique()
+              .HasFilter("\"Slug\" IS NOT NULL AND \"IsDeleted\" = false");
         entity.HasIndex(c => new { c.IsPublished, c.ApprovalStatus, c.CreatedAt });
         entity.HasIndex(c => c.IsPopular);
 

@@ -145,6 +145,11 @@ public class CourseService : ICourseService
                 StudentsCount = c.Enrollments.Count,
                 IsPopular = c.IsPopular,
                 IsOpenAccess = c.IsOpenAccess,
+                Slug = c.Slug,
+                SeoTitle = c.SeoTitle,
+                SeoDescription = c.SeoDescription,
+                SeoKeywords = c.SeoKeywords,
+                SeoNoIndex = c.SeoNoIndex,
                 CreatedAt = c.CreatedAt
             })
             .ToListAsync();
@@ -262,6 +267,11 @@ public class CourseService : ICourseService
             StudentsCount = course.Enrollments.Count,
             IsPopular = course.IsPopular,
             IsOpenAccess = course.IsOpenAccess,
+            Slug = course.Slug,
+            SeoTitle = course.SeoTitle,
+            SeoDescription = course.SeoDescription,
+            SeoKeywords = course.SeoKeywords,
+            SeoNoIndex = course.SeoNoIndex,
             CreatedAt = course.CreatedAt,
             IsEnrolled = isEnrolled,
             Sections = course.Sections.Select(s => new SectionDto
@@ -606,6 +616,11 @@ public class CourseService : ICourseService
             StudentsCount = c.Enrollments?.Count ?? 0,
             IsPopular = c.IsPopular,
             IsOpenAccess = c.IsOpenAccess,
+            Slug = c.Slug,
+            SeoTitle = c.SeoTitle,
+            SeoDescription = c.SeoDescription,
+            SeoKeywords = c.SeoKeywords,
+            SeoNoIndex = c.SeoNoIndex,
             CreatedAt = c.CreatedAt
         };
     }

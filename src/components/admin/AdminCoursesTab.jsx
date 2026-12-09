@@ -1,5 +1,6 @@
-import React from 'react';
-import { Search, CheckCircle, Clock, XCircle, Eye, EyeOff, Star, Trash2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Search, CheckCircle, Clock, XCircle, Eye, EyeOff, Star, Trash2, Globe } from 'lucide-react';
+import CourseSeoModal from './CourseSeoModal';
 
 export function AdminCoursesTab({
   courseSearch,
@@ -14,7 +15,10 @@ export function AdminCoursesTab({
   setSelectedCourse,
   setActivePage,
   handleDeleteCourse,
+  onRefresh,
+  setActionMessage,
 }) {
+  const [seoCourse, setSeoCourse] = useState(null);
   return (
     <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -162,6 +166,28 @@ export function AdminCoursesTab({
                 <td className="py-3.5 px-4 text-right">
                   <div className="flex items-center justify-end gap-2">
                     <button
+                      type="button"
+                      onClick={() => setSeoCourse(course)}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer ${
+                        course.seoNoIndex
+                          ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
+                          : (course.slug || course.seoTitle || course.seoDescription || course.seoKeywords)
+                          ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+                          : 'bg-[#EEF2FF] text-[#4F46E5] hover:bg-[#E0E7FF]'
+                      }`}
+                      title={
+                        course.seoNoIndex
+                          ? 'SEO: დამალულია (noindex)'
+                          : (course.slug || course.seoTitle || course.seoDescription)
+                          ? 'SEO: ხელით მორგებული'
+                          : 'კურსის SEO-ს მართვა'
+                      }
+                    >
+                      <Globe className="w-3.5 h-3.5" />
+                      <span>SEO</span>
+                    </button>
+
+                    <button
                       onClick={() => handleOpenReviewModal(course.id)}
                       className="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors"
                       title="პროგრამისა და ლექციების შემოწმება"
@@ -199,6 +225,15 @@ export function AdminCoursesTab({
           </div>
         )}
       </div>
+
+      {seoCourse && (
+        <CourseSeoModal
+          course={seoCourse}
+          onClose={() => setSeoCourse(null)}
+          onSaved={onRefresh}
+          setActionMessage={setActionMessage}
+        />
+      )}
     </div>
   );
 }

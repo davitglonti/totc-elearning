@@ -263,6 +263,30 @@ public class AdminController : BaseApiController
     }
 
     /// <summary>
+    /// Update admin-controlled SEO metadata (Slug, Meta Title, Meta Description, Keywords, NoIndex) for a course.
+    /// </summary>
+    [HttpPut("courses/{id:guid}/seo")]
+    [ProducesResponseType(typeof(AdminCourseSeoResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateCourseSeo(Guid id, [FromBody] UpdateCourseSeoDto dto)
+    {
+        try
+        {
+            var result = await _adminService.UpdateCourseSeoAsync(id, dto);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
     /// Reject an instructor's course deletion request (keeps the course in catalog).
     /// </summary>
     [HttpPost("courses/{id:guid}/reject-deletion")]

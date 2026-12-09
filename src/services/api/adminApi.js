@@ -45,6 +45,13 @@ export const adminApi = {
     });
   },
 
+  async updateCourseSeo(courseId, seoData) {
+    return request(`/admin/courses/${courseId}/seo`, {
+      method: 'PUT',
+      body: JSON.stringify(seoData),
+    });
+  },
+
   async deleteCourse(courseId) {
     return request(`/admin/courses/${courseId}`, {
       method: 'DELETE',

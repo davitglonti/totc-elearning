@@ -57,6 +57,11 @@ public class CoursesController : BaseApiController
                     IsPopular = item.IsPopular,
                     IsOpenAccess = item.IsOpenAccess,
                     HasAccess = hasAccess,
+                    Slug = item.Slug,
+                    SeoTitle = item.SeoTitle,
+                    SeoDescription = item.SeoDescription,
+                    SeoKeywords = item.SeoKeywords,
+                    SeoNoIndex = item.SeoNoIndex,
                     CreatedAt = item.CreatedAt
                 });
             }

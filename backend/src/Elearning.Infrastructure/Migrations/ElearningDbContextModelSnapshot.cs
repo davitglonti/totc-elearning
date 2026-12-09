@@ -353,6 +353,27 @@ namespace Elearning.Infrastructure.Migrations
                     b.Property<string>("RejectionReason")
                         .HasColumnType("text");
 
+                    b.Property<string>("SeoDescription")
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
+
+                    b.Property<string>("SeoKeywords")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<bool>("SeoNoIndex")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("SeoTitle")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("Slug")
+                        .HasMaxLength(220)
+                        .HasColumnType("character varying(220)");
+
                     b.Property<string>("ThumbnailUrl")
                         .HasColumnType("text");
 
@@ -371,6 +392,10 @@ namespace Elearning.Infrastructure.Migrations
                     b.HasIndex("InstructorId");
 
                     b.HasIndex("IsPopular");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasFilter("\"Slug\" IS NOT NULL AND \"IsDeleted\" = false");
 
                     b.HasIndex("IsPublished", "ApprovalStatus", "CreatedAt");
 

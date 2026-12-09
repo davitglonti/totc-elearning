@@ -114,7 +114,7 @@ export function buildPageSeoConfig({
       ? `/certificates/${encodeURIComponent(certIdForPath)}`
       : basePath;
   const canonicalUrl = `${origin}${path === '/' ? '/' : path}`;
-  const isNoIndex = NOINDEX_PAGES.has(activePage);
+  let isNoIndex = NOINDEX_PAGES.has(activePage);
   const defaultImage = `${origin}/assets/header_logo.png`;
 
   const organizationSchema = {
@@ -127,6 +127,7 @@ export function buildPageSeoConfig({
 
   let title = DEFAULT_TITLE;
   let description = DEFAULT_DESCRIPTION;
+  let keywords = DEFAULT_KEYWORDS;
   let ogType = 'website';
   let image = defaultImage;
   let jsonLd = null;
@@ -171,10 +172,17 @@ export function buildPageSeoConfig({
     case 'course-detail': {
       const course = selectedCourse || activeCourseToPlay;
       const courseTitle = course?.title || 'კურსის დეტალები';
-      title = `${courseTitle} | ${SITE_NAME}`;
+      title = course?.seoTitle?.trim() || `${courseTitle} | ${SITE_NAME}`;
       description =
+        course?.seoDescription?.trim() ||
         stripTextForMeta(course?.description, 160) ||
         `${courseTitle} — პრაქტიკული ონლაინ კურსი ვიდეო ლექციებით, AI მენტორით და სერტიფიკატით ${SITE_NAME}-ზე.`;
+      if (course?.seoKeywords?.trim()) {
+        keywords = course.seoKeywords.trim();
+      }
+      if (course?.seoNoIndex) {
+        isNoIndex = true;
+      }
       image = toAbsoluteUrl(course?.thumbnailUrl || course?.image);
       const priceValue = Number(String(course?.price ?? 0).replace(/[^0-9.]/g, '')) || 0;
       const ratingValue = Number(course?.averageRating || course?.rating || 0);
@@ -475,7 +483,7 @@ export function buildPageSeoConfig({
   return {
     title,
     description,
-    keywords: DEFAULT_KEYWORDS,
+    keywords,
     robots: isNoIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large',
     canonicalUrl: isNoIndex ? '' : canonicalUrl,
     ogType,

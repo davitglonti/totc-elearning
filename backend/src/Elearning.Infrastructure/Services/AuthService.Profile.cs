@@ -207,6 +207,11 @@ public partial class AuthService
             ReviewsCount = c.Reviews.Count,
             TotalDurationMinutes = c.Sections.SelectMany(s => s.Lessons).Sum(l => l.DurationMinutes),
             StudentsCount = c.Enrollments.Count,
+            Slug = c.Slug,
+            SeoTitle = c.SeoTitle,
+            SeoDescription = c.SeoDescription,
+            SeoKeywords = c.SeoKeywords,
+            SeoNoIndex = c.SeoNoIndex,
             CreatedAt = c.CreatedAt
         }).ToList();
 

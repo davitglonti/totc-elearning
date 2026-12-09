@@ -60,14 +60,14 @@ public class SitemapService : ISitemapService
 
         var publishedCourses = await _context.Courses
             .AsNoTracking()
-            .Where(c => c.IsPublished && c.ApprovalStatus == "Approved" && !c.IsDeleted)
+            .Where(c => c.IsPublished && c.ApprovalStatus == "Approved" && !c.IsDeleted && !c.SeoNoIndex)
             .OrderByDescending(c => c.UpdatedAt ?? c.CreatedAt)
-            .Select(c => new { c.Id, c.Title, LastMod = c.UpdatedAt ?? c.CreatedAt, c.InstructorId })
+            .Select(c => new { c.Id, c.Title, c.Slug, LastMod = c.UpdatedAt ?? c.CreatedAt, c.InstructorId })
             .ToListAsync(cancellationToken);
 
         foreach (var course in publishedCourses)
         {
-            var slug = Slugify(course.Title, course.Id);
+            var slug = !string.IsNullOrWhiteSpace(course.Slug) ? course.Slug : Slugify(course.Title, course.Id);
             urlset.Add(CreateUrlElement(
                 ns,
                 $"{normalizedBaseUrl}/courses/{Uri.EscapeDataString(slug)}",

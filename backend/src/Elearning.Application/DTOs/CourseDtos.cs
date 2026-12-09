@@ -48,6 +48,11 @@ public class CourseDto
     public bool IsPopular { get; set; }
     public bool IsOpenAccess { get; set; }
     public bool HasAccess { get; set; }
+    public string? Slug { get; set; }
+    public string? SeoTitle { get; set; }
+    public string? SeoDescription { get; set; }
+    public string? SeoKeywords { get; set; }
+    public bool SeoNoIndex { get; set; }
     public DateTime CreatedAt { get; set; }
 }
 

@@ -17,6 +17,15 @@ public class Course : BaseEntity
     public bool IsPopular { get; set; } = false;
 
     /// <summary>
+    /// Admin-managed optional SEO overrides. When null/empty, automatic SEO values are derived from Title & Description.
+    /// </summary>
+    public string? Slug { get; set; }
+    public string? SeoTitle { get; set; }
+    public string? SeoDescription { get; set; }
+    public string? SeoKeywords { get; set; }
+    public bool SeoNoIndex { get; set; } = false;
+
+    /// <summary>
     /// When true, enrolled students have open access to all lessons and modules in any order (non-linear).
     /// When false (default), lessons and modules unlock sequentially based on progress.
     /// </summary>

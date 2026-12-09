@@ -303,6 +303,11 @@ public class AdminService : IAdminService
                 LessonsCount = c.Sections.Sum(s => s.Lessons.Count),
                 StudentsCount = c.Enrollments.Count,
                 IsPopular = c.IsPopular,
+                Slug = c.Slug,
+                SeoTitle = c.SeoTitle,
+                SeoDescription = c.SeoDescription,
+                SeoKeywords = c.SeoKeywords,
+                SeoNoIndex = c.SeoNoIndex,
                 ThumbnailUrl = c.ThumbnailUrl,
                 CreatedAt = c.CreatedAt
             })
@@ -465,6 +470,62 @@ public class AdminService : IAdminService
         course.UpdatedAt = DateTime.UtcNow;
         await _context.SaveChangesAsync();
         return course.IsPopular;
+    }
+
+    public async Task<AdminCourseSeoResponseDto> UpdateCourseSeoAsync(Guid courseId, UpdateCourseSeoDto dto)
+    {
+        var course = await _context.Courses.FindAsync(courseId);
+        if (course == null) throw new KeyNotFoundException("კურსი ვერ მოიძებნა.");
+
+        string? normalizedSlug = null;
+        if (!string.IsNullOrWhiteSpace(dto.Slug))
+        {
+            normalizedSlug = System.Text.RegularExpressions.Regex.Replace(dto.Slug.Trim().ToLowerInvariant(), @"\s+", "-");
+            normalizedSlug = System.Text.RegularExpressions.Regex.Replace(normalizedSlug, @"[^\p{L}\p{N}\-]+", string.Empty);
+            normalizedSlug = System.Text.RegularExpressions.Regex.Replace(normalizedSlug, @"\-\-+", "-").Trim('-');
+            if (string.IsNullOrWhiteSpace(normalizedSlug))
+            {
+                throw new InvalidOperationException("URL Slug უნდა შეიცავდეს მინიმუმ ერთ ასოს ან ციფრს.");
+            }
+            if (normalizedSlug.Length > 220)
+            {
+                normalizedSlug = normalizedSlug[..220].TrimEnd('-');
+            }
+
+            var slugTaken = await _context.Courses
+                .AsNoTracking()
+                .AnyAsync(c => c.Id != courseId && !c.IsDeleted && c.Slug == normalizedSlug);
+            if (slugTaken)
+            {
+                throw new InvalidOperationException($"Slug „{normalizedSlug}“ უკვე გამოყენებულია სხვა კურსზე.");
+            }
+        }
+
+        static string? CleanOptional(string? value, int maxLen)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            var trimmed = value.Trim();
+            return trimmed.Length <= maxLen ? trimmed : trimmed[..maxLen];
+        }
+
+        course.Slug = normalizedSlug;
+        course.SeoTitle = CleanOptional(dto.SeoTitle, 160);
+        course.SeoDescription = CleanOptional(dto.SeoDescription, 320);
+        course.SeoKeywords = CleanOptional(dto.SeoKeywords, 300);
+        course.SeoNoIndex = dto.SeoNoIndex;
+        course.UpdatedAt = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync();
+
+        return new AdminCourseSeoResponseDto
+        {
+            CourseId = course.Id,
+            Slug = course.Slug,
+            SeoTitle = course.SeoTitle,
+            SeoDescription = course.SeoDescription,
+            SeoKeywords = course.SeoKeywords,
+            SeoNoIndex = course.SeoNoIndex
+        };
     }
 
     public async Task<bool> RejectCourseDeletionRequestAsync(Guid courseId)
