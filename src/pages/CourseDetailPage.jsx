@@ -761,23 +761,24 @@ export default function CourseDetailPage({
 
           {/* Sticky Access / Purchase Card Right (4 cols) */}
           <div className="lg:col-span-4 lg:sticky lg:top-24 space-y-6">
-            <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] shadow-lg space-y-5">
+            <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E4E4E7] shadow-[0_20px_50px_-15px_rgba(11,7,25,0.10)] space-y-5">
               {/* Desktop Video Preview Thumbnail */}
               <div
                 onClick={handleHeroVideoClick}
-                className="hidden lg:block relative rounded-xl overflow-hidden bg-[#0B0719] group cursor-pointer aspect-video"
+                className="hidden lg:block relative rounded-2xl overflow-hidden bg-[#0B0719] group cursor-pointer aspect-video ring-1 ring-black/5"
               >
                 <img
                   src={previewThumbnail}
                   alt={courseData.title || 'Course Preview'}
-                  className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/35 transition-colors">
-                  <div className="w-12 h-12 rounded-full bg-[#7C3AED] text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                    <Play className="w-5 h-5 fill-white ml-0.5" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0719]/80 via-black/15 to-transparent flex items-center justify-center group-hover:bg-black/30 transition-colors">
+                  <div className="w-14 h-14 rounded-full bg-white/95 hover:bg-[#6C2BFF] text-[#0B0719] hover:text-white flex items-center justify-center shadow-xl ring-4 ring-white/25 group-hover:scale-110 transition-all">
+                    <Play className="w-5 h-5 fill-current ml-0.5" />
                   </div>
                 </div>
-                <span className="absolute bottom-2.5 left-3 px-2.5 py-1 rounded-md bg-black/65 text-white text-[11px] font-semibold">
+                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-white text-[11px] font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#A855F7]" />
                   შესავალი ვიდეო
                 </span>
               </div>
@@ -888,31 +889,31 @@ export default function CourseDetailPage({
               ) : (
                 <div className="space-y-4">
                   {/* Option 1: Buy Course Individually (Consistent GEL currency) */}
-                  <div className="space-y-3">
-                    <div className="space-y-1">
+                  <div className="space-y-3.5">
+                    <div className="space-y-1.5">
                       <div className="flex flex-wrap items-baseline gap-2.5 sm:gap-3">
-                        <span className="font-poppins font-extrabold text-3xl sm:text-4xl text-[#0B0719] whitespace-nowrap">
+                        <span className="font-poppins font-extrabold text-3xl sm:text-4xl text-[#0B0719] tracking-tight whitespace-nowrap">
                           {formatGelPrice(numericPrice)}
                         </span>
                         {discountPct > 0 && (
                           <>
-                            <span className="text-base sm:text-lg text-gray-400 line-through whitespace-nowrap">
+                            <span className="text-base sm:text-lg text-zinc-400 line-through whitespace-nowrap">
                               {formatGelPrice(numericOldPrice)}
                             </span>
-                            <span className="text-xs font-bold text-[#006C49] bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap">
+                            <span className="text-[11px] font-extrabold text-[#006C49] bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-full whitespace-nowrap">
                               -{discountPct}% ფასდაკლება
                             </span>
                           </>
                         )}
                       </div>
-                      <p className="text-xs text-[#464555] font-medium">
+                      <p className="text-xs text-[#52525B] font-medium">
                         მომენტალური გახსნა • სამუდამო წვდომა კურსზე
                       </p>
                     </div>
 
                     <button
                       onClick={handleBuyNow}
-                      className="w-full py-3.5 sm:py-4 rounded-full bg-[#6C2BFF] hover:bg-[#5218E5] text-white font-semibold text-sm sm:text-base transition-colors shadow-md shadow-[#6C2BFF]/20 flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-[#6C2BFF] to-[#7C3AED] hover:from-[#5218E5] hover:to-[#6C2BFF] text-white font-bold text-sm sm:text-base transition-all shadow-[0_12px_26px_-6px_rgba(108,43,255,0.45)] hover:shadow-[0_14px_30px_-6px_rgba(108,43,255,0.58)] hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <span>{numericPrice > 0 ? 'კურსის შეძენა' : 'უფასოდ დაწყება'}</span>
                       <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -920,28 +921,36 @@ export default function CourseDetailPage({
                   </div>
 
                   {/* Divider */}
-                  <div className="relative flex items-center justify-center py-1">
-                    <div className="border-t border-[#E2E8F0] w-full" />
-                    <span className="bg-white px-3 text-xs text-totc-gray uppercase font-bold tracking-wider">
+                  <div className="relative flex items-center justify-center py-0.5">
+                    <div className="border-t border-[#E4E4E7] w-full" />
+                    <span className="bg-white px-3 text-[11px] text-zinc-400 uppercase font-bold tracking-widest">
                       ან
                     </span>
-                    <div className="border-t border-[#E2E8F0] w-full" />
+                    <div className="border-t border-[#E4E4E7] w-full" />
                   </div>
 
-                  {/* Option 2: All-Access Membership Subscription (Unario Pro) */}
-                  <div className="p-4 rounded-2xl bg-[#FAFAFB] border border-[#E4E4E7] space-y-3 hover:border-[#0B0719]/25 transition-all">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#0B0719] uppercase tracking-wider">
-                        <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
-                        <span>Unario Pro გამოწერა</span>
+                  {/* Option 2: All-Access Membership Subscription (Unario Pro VIP Card) */}
+                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B0719] via-[#150E32] to-[#231252] p-4 sm:p-5 text-white border border-[#6C2BFF]/40 shadow-[0_16px_32px_-12px_rgba(11,7,25,0.55)] space-y-3.5 group">
+                    {/* Ambient Violet Glow */}
+                    <div className="pointer-events-none -top-10 -right-10 absolute w-36 h-36 rounded-full bg-[#6C2BFF]/35 blur-2xl group-hover:bg-[#A855F7]/40 transition-colors" />
+
+                    <div className="relative flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gradient-to-r from-[#6C2BFF] to-[#A855F7] text-[10px] font-black uppercase tracking-wider text-white shadow-sm">
+                          <Sparkles className="w-3 h-3" />
+                          PRO
+                        </span>
+                        <span className="text-xs font-extrabold tracking-wide uppercase text-white">
+                          Unario Pro გამოწერა
+                        </span>
                       </div>
-                      <span className="text-[11px] font-black text-[#0B0719] bg-white px-2.5 py-0.5 rounded-full border border-[#E4E4E7] whitespace-nowrap">
+                      <span className="text-[11px] font-extrabold text-white bg-white/12 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/15 whitespace-nowrap">
                         ₾49 / თვე
                       </span>
                     </div>
 
-                    <p className="text-xs text-[#52525B] leading-relaxed font-medium">
-                      გახსენით <span className="font-bold text-[#0B0719]">ულიმიტო წვდომა</span> ამ და ყველა სხვა კურსზე, სერტიფიკატებსა და AI სტუდიაზე.
+                    <p className="relative text-xs text-[#D4CEE6] leading-relaxed">
+                      გახსენით <span className="font-bold text-white">ულიმიტო წვდომა</span> ყველა კურსზე, AI სტუდიასა და ოფიციალურ სერტიფიკატებზე.
                     </p>
 
                     <button
@@ -950,9 +959,9 @@ export default function CourseDetailPage({
                         setActivePage('membership');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="w-full py-3 rounded-full bg-white hover:bg-[#0B0719] text-[#0B0719] hover:text-white border border-[#E2E8F0] hover:border-[#0B0719] font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="relative w-full py-3 rounded-xl bg-white hover:bg-[#F3EEFF] text-[#0B0719] font-extrabold text-xs sm:text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <Zap className="w-4 h-4 text-amber-500 fill-amber-500" />
+                      <Zap className="w-4 h-4 text-[#6C2BFF] fill-[#6C2BFF]" />
                       <span>გამოწერით დაწყება (ყველა კურსი)</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
@@ -961,28 +970,36 @@ export default function CourseDetailPage({
               )}
 
               {/* Course Value Props Checklist (Aligned with real 14-day refund policy) */}
-              <div className="space-y-3.5 pt-4 border-t border-[#E4E4E7] text-xs sm:text-sm text-[#52525B]">
-                <div className="font-semibold text-[#0B0719]">კურსი მოიცავს:</div>
+              <div className="space-y-3 pt-4 border-t border-[#E4E4E7] text-xs sm:text-sm text-[#3F3F46]">
+                <div className="font-bold text-[#0B0719] text-xs uppercase tracking-wider">კურსი მოიცავს</div>
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-3">
-                    <Clock className="w-4 h-4 text-[#52525B] shrink-0" />
-                    <span>
+                    <span className="w-7 h-7 rounded-lg bg-[#F4F4F6] border border-[#E4E4E7] flex items-center justify-center shrink-0">
+                      <Clock className="w-3.5 h-3.5 text-[#3F3F46]" />
+                    </span>
+                    <span className="font-medium">
                       {totalLessonsCount > 0
                         ? `${totalLessonsCount} ვიდეო ლექცია (${formattedDuration})`
                         : 'ვიდეო ლექციები სრული წვდომით'}
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <BookOpen className="w-4 h-4 text-[#52525B] shrink-0" />
-                    <span>ჩამოსატვირთი სასწავლო მასალები</span>
+                    <span className="w-7 h-7 rounded-lg bg-[#F4F4F6] border border-[#E4E4E7] flex items-center justify-center shrink-0">
+                      <BookOpen className="w-3.5 h-3.5 text-[#3F3F46]" />
+                    </span>
+                    <span className="font-medium">ჩამოსატვირთი სასწავლო მასალები</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Award className="w-4 h-4 text-[#52525B] shrink-0" />
-                    <span>დასრულების ოფიციალური სერტიფიკატი</span>
+                    <span className="w-7 h-7 rounded-lg bg-[#F4F4F6] border border-[#E4E4E7] flex items-center justify-center shrink-0">
+                      <Award className="w-3.5 h-3.5 text-[#3F3F46]" />
+                    </span>
+                    <span className="font-medium">დასრულების ოფიციალური სერტიფიკატი</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <ShieldCheck className="w-4 h-4 text-[#006C49] shrink-0" />
-                    <span>თანხის დაბრუნების 14-დღიანი გარანტია</span>
+                    <span className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200/70 flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#006C49]" />
+                    </span>
+                    <span className="font-medium text-[#0B0719]">თანხის დაბრუნების 14-დღიანი გარანტია</span>
                   </div>
                 </div>
               </div>
