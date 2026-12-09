@@ -67,11 +67,11 @@ export function AiVideoAnalysisPanel({
   return (
     <div className="space-y-4">
       {/* Summary & Extracted Transcript Card */}
-      <div className="p-5 rounded-2xl bg-gradient-to-br from-[#F4F4F6] via-white to-[#F4F4F6]/60 border border-[#7C3AED]/20 space-y-3.5">
+      <div className="p-5 rounded-2xl bg-white border border-[#E4E4E7] space-y-3.5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-full bg-[#F4F4F6] border border-[#7C3AED]/25 text-[11px] font-bold text-totc-cyan inline-flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
+            <span className="px-2.5 py-1 rounded-full bg-[#F4F4F6] border border-[#E4E4E7] text-[11px] font-bold text-[#0B0719] inline-flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#6C2BFF]" />
               <span>{analysis.sourceType === 'GeminiVideoFile' ? 'მულტიმოდალური ვიდეო-ანალიზი' : 'გაკვეთილის ანალიზი'}</span>
             </span>
           </div>
@@ -80,10 +80,10 @@ export function AiVideoAnalysisPanel({
               type="button"
               onClick={handleCreateAiNoteAtCurrentTime}
               disabled={generatingInstantNote}
-              className="px-3 py-1.5 rounded-full bg-[#F4F4F6] hover:bg-[#E4E4E9] border border-[#7C3AED]/25 text-[11px] font-bold text-[#6D28D9] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+              className="px-3 py-1.5 rounded-full bg-[#F4F4F6] hover:bg-[#ECECEF] border border-[#E4E4E7] text-[11px] font-bold text-[#0B0719] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
               title="AI კონსპექტის ჩანიშვნა ვიდეოს მიმდინარე წამზე"
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 text-[#6C2BFF]" />
               <span>
                 {generatingInstantNote
                   ? 'იქმნება...'
@@ -94,9 +94,9 @@ export function AiVideoAnalysisPanel({
               type="button"
               onClick={() => handleSaveNoteAtTimestamp('summary', `🤖 ვიდეოს შეჯამება:\n${analysis.summary}`, 0)}
               disabled={savedTimestampMap['summary']}
-              className="px-3.5 py-1.5 rounded-full bg-[#EEEEF2] hover:bg-[#E4E4E9] border border-[#E2E8F0] text-[11px] font-bold text-[#0B0719] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 transition-colors"
+              className="px-3.5 py-1.5 rounded-full bg-[#F4F4F6] hover:bg-[#ECECEF] border border-[#E4E4E7] text-[11px] font-bold text-[#0B0719] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 transition-colors"
             >
-              <BookmarkPlus className="w-3.5 h-3.5 text-totc-cyan" />
+              <BookmarkPlus className="w-3.5 h-3.5 text-[#52525B]" />
               <span>{savedTimestampMap['summary'] ? 'შენახულია ჩანაწერებში ✓' : 'შეჯამების შენახვა'}</span>
             </button>
           </div>
@@ -107,20 +107,20 @@ export function AiVideoAnalysisPanel({
         </p>
 
         {analysis.topicsAndKeyPoints && (
-          <div className="pt-3 border-t border-[#E2E8F0]">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-totc-cyan mb-1.5">ძირითადი საკითხები</p>
+          <div className="pt-3 border-t border-[#E4E4E7]">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#52525B] mb-1.5">ძირითადი საკითხები</p>
             <p className="text-xs text-[#464555] whitespace-pre-wrap leading-relaxed">{analysis.topicsAndKeyPoints}</p>
           </div>
         )}
 
         {analysis.transcriptText && (
-          <details className="pt-3 border-t border-[#E2E8F0] group">
-            <summary className="text-[11px] font-bold text-totc-cyan cursor-pointer select-none flex flex-wrap items-center justify-between gap-2">
+          <details className="pt-3 border-t border-[#E4E4E7] group">
+            <summary className="text-[11px] font-bold text-[#0B0719] cursor-pointer select-none flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5" />
+                <FileText className="w-3.5 h-3.5 text-[#52525B]" />
                 <span>ვიდეოდან ამოღებული სრული ტექსტი (Transcript)</span>
               </span>
-              <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F4F4F6] border border-[#E2E8F0] text-[#464555] group-open:bg-[#F4F4F6] group-open:text-[#6D28D9]">
+              <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F4F4F6] border border-[#E4E4E7] text-[#52525B] group-open:bg-[#ECECEF] group-open:text-[#0B0719]">
                 ტექსტის ნახვა / კოპირება
               </span>
             </summary>
@@ -146,7 +146,7 @@ export function AiVideoAnalysisPanel({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h5 className="font-bold text-sm text-[#0B0719] flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#7C3AED]" />
+              <FileText className="w-4 h-4 text-[#52525B]" />
               <span>{cheatSheet?.title || 'ლექციის კონსპექტი / Cheat Sheet'}</span>
             </h5>
             <p className="text-[11px] text-[#464555] mt-0.5">
@@ -173,7 +173,7 @@ export function AiVideoAnalysisPanel({
                 {cheatSheet.keyItems.map((item, idx) => (
                   <div key={idx} className="p-3 rounded-xl bg-[#F4F4F6] border border-[#E2E8F0] space-y-1">
                     {item.label && (
-                      <code className="inline-block px-2 py-0.5 rounded-md bg-white border border-[#7C3AED]/20 text-[11px] font-mono font-bold text-[#7C3AED]">
+                      <code className="inline-block px-2 py-0.5 rounded-md bg-white border border-[#E4E4E7] text-[11px] font-mono font-bold text-[#0B0719]">
                         {item.label}
                       </code>
                     )}
