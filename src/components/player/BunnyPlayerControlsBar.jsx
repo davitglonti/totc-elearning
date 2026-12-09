@@ -317,9 +317,6 @@ export function BunnyPlayerControlsBar({
               )}
             </span>
             <span className="hidden sm:inline tracking-wide">AI ახსნა</span>
-            {hasAiAccess && !showAiChat && (
-              <span className="hidden md:inline-block w-1.5 h-1.5 rounded-full bg-[#C084FC] animate-pulse" />
-            )}
             {!hasAiAccess && (
               <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-extrabold border border-amber-400/35 leading-none">
                 PRO
