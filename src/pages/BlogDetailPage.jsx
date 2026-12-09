@@ -255,8 +255,8 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
                   !isAuthenticated
                     ? 'bg-slate-100 text-slate-600 hover:bg-[#F4F4F6] hover:text-[#6D28D9] border border-[#E2E8F0]'
                     : liked
-                    ? 'bg-[#7C3AED] text-white shadow-sm'
-                    : 'bg-totc-teal/10 text-totc-teal hover:bg-totc-teal/20'
+                    ? 'bg-[#6C2BFF] text-white shadow-sm'
+                    : 'bg-[#F4F4F6] text-[#3F3F46] hover:bg-[#E4E4E7] border border-[#E4E4E7]'
                 }`}
                 title={isAuthenticated ? (liked ? 'მოწონების გაუქმება' : 'სტატიის მოწონება') : 'მოსაწონებლად გაიარეთ ავტორიზაცია'}
               >

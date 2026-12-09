@@ -75,7 +75,7 @@ export default function BlogPage({ setActivePage }) {
                 <Clock className="w-3.5 h-3.5" /> {posts[0].readTime}
               </span>
               <span>•</span>
-              <span className="flex items-center gap-1 text-totc-teal font-semibold">
+              <span className="flex items-center gap-1 text-totc-gray font-medium">
                 <ThumbsUp className="w-3.5 h-3.5" /> {likeCounts[posts[0].slug] || 0}
               </span>
             </div>
@@ -119,7 +119,7 @@ export default function BlogPage({ setActivePage }) {
               <div className="p-6 pt-0 border-t border-[#E2E8F0] mt-4 flex items-center justify-between text-xs text-totc-gray">
                 <div className="flex items-center gap-3 pt-4">
                   <span>{p.date}</span>
-                  <span className="inline-flex items-center gap-1 text-totc-teal font-semibold">
+                  <span className="inline-flex items-center gap-1 text-totc-gray font-medium">
                     <ThumbsUp className="w-3 h-3" /> {likeCounts[p.slug] || 0}
                   </span>
                 </div>
