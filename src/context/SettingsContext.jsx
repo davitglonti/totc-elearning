@@ -698,3 +698,26 @@ export function SettingsProvider({ children }) {
 export function useSettings() {
   return useContext(SettingsContext);
 }
+
+/**
+ * Resolves the active Unario Pro plan price from dynamic DB SiteSettings (with safe fallback).
+ */
+export function getProPlanPricing(settings) {
+  const plans = settings?.membershipContent?.plans;
+  const list = Array.isArray(plans) && plans.length > 0 ? plans : defaultMembershipContent.plans;
+  const proPlan =
+    list.find((p) => String(p.planId || p.id || '').toLowerCase() === 'pro') ||
+    defaultMembershipContent.plans.find((p) => p.id === 'pro');
+  const currency = proPlan?.currency || '₾';
+  const rawPrice = proPlan?.annualMonthlyPrice ?? proPlan?.monthlyPrice ?? 49;
+  const numeric = Number(rawPrice);
+  const value = Number.isFinite(numeric) && numeric > 0 ? numeric : 49;
+  const displayValue = Number.isInteger(value) ? String(value) : value.toFixed(2);
+  return {
+    currency,
+    price: value,
+    displayValue,
+    formattedPerMonth: `${currency}${displayValue} / თვე`,
+    formattedStarting: `${displayValue} ${currency}`,
+  };
+}

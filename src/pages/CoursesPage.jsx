@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { getWishlistIds, getWishlistCourses, toggleWishlistCourse, subscribeWishlistChanges } from '../utils/wishlist';
+import { useSettings, getProPlanPricing } from '../context/SettingsContext';
 
 const LEVEL_OPTIONS = [
   { value: '', label: 'ყველა დონე' },
@@ -150,6 +151,8 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
     return {};
   }, []);
 
+  const { settings } = useSettings();
+  const proPricing = useMemo(() => getProPlanPricing(settings), [settings]);
   const [searchTerm, setSearchTerm] = useState(() => {
     try {
       const initial = sessionStorage.getItem('totc_courses_initial_search') || initialPreset.search || '';
@@ -1094,7 +1097,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                       </div>
                       <div className="mt-8 flex flex-col gap-3 relative z-10">
                         <div className="flex items-baseline gap-2">
-                          <span className="text-3xl font-bold">49 ₾</span>
+                          <span className="text-3xl font-bold">{proPricing.formattedStarting}</span>
                           <span className="text-sm text-white/75">/ თვეში</span>
                         </div>
                         <button

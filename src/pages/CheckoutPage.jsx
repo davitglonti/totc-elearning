@@ -2,8 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { CreditCard, ShieldCheck, CheckCircle2, Lock, ArrowLeft, ArrowRight, AlertCircle, BookOpen, Sparkles } from 'lucide-react';
 import { api } from '../services/api';
 import SavedCardSelector from '../components/common/SavedCardSelector';
+import { useSettings, getProPlanPricing } from '../context/SettingsContext';
 
 export default function CheckoutPage({ setActivePage, selectedCourse, currentUser }) {
+  const { settings } = useSettings();
+  const proPricing = getProPlanPricing(settings);
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [coupon, setCoupon] = useState('');
   const [discountPercent, setDiscountPercent] = useState(0);
@@ -225,7 +228,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                 </span>
               </h4>
               <p className="text-xs text-totc-gray mt-0.5">
-                მხოლოდ ამ კურსის შეძენის ნაცვლად, მიიღეთ წვდომა მთელ ბიბლიოთეკაზე Unario Pro გამოწერით თვეში ₾49-დან.
+                მხოლოდ ამ კურსის შეძენის ნაცვლად, მიიღეთ წვდომა მთელ ბიბლიოთეკაზე Unario Pro გამოწერით თვეში {proPricing.currency}{proPricing.displayValue}-დან.
               </p>
             </div>
           </div>

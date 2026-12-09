@@ -8,6 +8,7 @@ import { api, resolveBackendUrl } from '../services/api';
 import { useLessonRatingsLive, getLiveLessonRating, isGuidValue } from '../hooks/useLessonRatingsLive';
 import { isCourseWishlisted, toggleWishlistCourse, subscribeWishlistChanges } from '../utils/wishlist';
 import { buildPageSeoConfig, applyPageSeo } from '../utils/seo';
+import { useSettings, getProPlanPricing } from '../context/SettingsContext';
 
 const LEVEL_LABELS_KA = {
   Beginner: 'დამწყები',
@@ -47,6 +48,8 @@ export default function CourseDetailPage({
   onCourseEnrolled,
   onSelectCourseToPlay,
 }) {
+  const { settings } = useSettings();
+  const proPricing = useMemo(() => getProPlanPricing(settings), [settings]);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [startingCourse, setStartingCourse] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
@@ -945,7 +948,7 @@ export default function CourseDetailPage({
                         </span>
                       </div>
                       <span className="text-[11px] font-extrabold text-white bg-white/12 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/15 whitespace-nowrap">
-                        ₾49 / თვე
+                        {proPricing.formattedPerMonth}
                       </span>
                     </div>
 

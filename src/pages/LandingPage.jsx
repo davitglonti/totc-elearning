@@ -6,7 +6,7 @@ import {
   Rocket, Shuffle, TrendingUp, Compass
 } from 'lucide-react';
 import { api, resolveBackendUrl } from '../services/api';
-import { useSettings, defaultMembershipContent, defaultHomeContent } from '../context/SettingsContext';
+import { useSettings, defaultMembershipContent, defaultHomeContent, getProPlanPricing } from '../context/SettingsContext';
 import {
   LandingCategoriesSection,
   LandingMentorsSection,
@@ -31,6 +31,7 @@ export default function LandingPage({
   const showSalesSections = !isPremiumStudent && !isInstructor && !isAdmin;
   const showPricingSection = !isPremiumStudent && !isInstructor && !isAdmin;
   const { settings } = useSettings();
+  const proPricing = getProPlanPricing(settings);
   const membershipContent = settings?.membershipContent || defaultMembershipContent;
   const cmsPlans = (membershipContent.plans && membershipContent.plans.length > 0
     ? membershipContent.plans
@@ -1084,7 +1085,7 @@ export default function LandingPage({
               </div>
               <div className="mt-8 flex flex-col gap-3 relative z-10">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-bold">49 ₾</span>
+                  <span className="text-3xl font-bold">{proPricing.formattedStarting}</span>
                   <span className="text-sm text-white/75">/ თვეში</span>
                 </div>
                 <button
