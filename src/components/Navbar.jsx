@@ -132,7 +132,7 @@ export default function Navbar({
   const isLightNav = true;
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl shadow-[0_1px_10px_rgba(11,7,25,0.04)] border-b border-zinc-200/80 h-20 flex items-center">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(11,7,25,0.04)] border-b border-[#E4E4E7] h-20 flex items-center">
       <div className="w-full max-w-[1640px] mx-auto px-6 lg:px-12 flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <button
@@ -158,8 +158,8 @@ export default function Navbar({
                 onClick={() => handleNavClick(link.id)}
                 className={`px-3 xl:px-4 py-2 rounded-lg text-[13px] transition-colors flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-[#0B0719] text-white font-semibold shadow-sm'
-                    : 'text-zinc-600 hover:text-[#0B0719] hover:bg-zinc-100 font-semibold'
+                    ? 'bg-[#7C3AED] text-white font-semibold shadow-sm shadow-[#7C3AED]/25'
+                    : 'text-[#52525B] hover:text-[#0B0719] hover:bg-[#F4F4F6] font-semibold'
                 }`}
               >
                 {link.id === 'dashboard' && <BookOpen className="w-4 h-4" />}

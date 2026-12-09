@@ -101,7 +101,7 @@ export function TotcPortalShell({
 
       {/* Fixed Left Navigation Sidebar */}
       <aside
-        className={`fixed left-0 top-0 h-full w-64 bg-white border-r border-zinc-200 z-50 flex flex-col justify-between py-6 px-4 shadow-[0_1px_10px_rgba(11,7,25,0.03)] transition-transform duration-200 ${
+        className={`fixed left-0 top-0 h-full w-64 bg-[#F7F7F9] border-r border-[#E4E4E7] z-50 flex flex-col justify-between py-6 px-4 shadow-[0_1px_10px_rgba(11,7,25,0.04)] transition-transform duration-200 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -125,7 +125,7 @@ export function TotcPortalShell({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-[#4A455C] hover:bg-[#E4E4E9]"
+              className="lg:hidden p-1.5 rounded-lg text-[#52525B] hover:bg-[#E4E4E9]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -142,8 +142,8 @@ export function TotcPortalShell({
                   onClick={() => handleNavClick(item)}
                   className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors cursor-pointer text-left ${
                     isActive
-                      ? 'bg-[#0B0719] text-white font-semibold shadow-sm'
-                      : 'text-zinc-600 hover:bg-zinc-100 hover:text-[#0B0719] font-semibold'
+                      ? 'bg-[#7C3AED] text-white font-semibold shadow-sm'
+                      : 'text-[#464555] hover:bg-[#E4E4E9] hover:text-[#0B0719] font-semibold'
                   }`}
                 >
                   <Icon className="w-5 h-5 shrink-0" />
@@ -161,8 +161,8 @@ export function TotcPortalShell({
                 }}
                 className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
                   activeNavId === 'settings'
-                    ? 'bg-[#0B0719] text-white font-semibold shadow-sm'
-                    : 'text-zinc-600 hover:bg-zinc-100 hover:text-[#0B0719] font-medium'
+                    ? 'bg-[#7C3AED] text-white font-semibold shadow-sm'
+                    : 'text-[#464555] hover:bg-[#E4E4E9] hover:text-[#0B0719] font-medium'
                 }`}
               >
                 <Settings className="w-4 h-4 shrink-0" />
@@ -174,7 +174,7 @@ export function TotcPortalShell({
                   setMobileMenuOpen(false);
                   if (setActivePage) setActivePage('home');
                 }}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-[#0B0719] font-medium text-xs transition-colors cursor-pointer"
+                className="flex items-center gap-3 px-3 py-2 rounded-lg text-[#464555] hover:bg-[#E4E4E9] hover:text-[#0B0719] font-medium text-xs transition-colors cursor-pointer"
               >
                 <Home className="w-4 h-4 shrink-0" />
                 <span>მთავარი გვერდი</span>

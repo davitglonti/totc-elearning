@@ -12,10 +12,10 @@ const CATEGORY_META = {
     subtitle: 'Web, Backend, Cloud და სისტემური არქიტექტურა',
     tags: ['React & Node', 'C# / .NET', 'Cloud'],
     icon: Code2,
-    gradient: 'from-[#0B0719] to-[#272042]',
-    softBg: 'from-zinc-50 via-white to-white',
-    pillClass: 'bg-zinc-100 text-[#0B0719] border-zinc-200',
-    shadowGlow: 'shadow-zinc-900/15',
+    gradient: 'from-[#7C3AED] to-[#6D28D9]',
+    softBg: 'from-[#F4F4F6] via-white to-white',
+    pillClass: 'bg-[#F4F4F6] text-[#6D28D9] border-[#E4E4E7]',
+    shadowGlow: 'shadow-indigo-500/20',
   },
   design: {
     kaTitle: 'UI/UX დიზაინი',
@@ -130,20 +130,20 @@ export function LandingCategoriesSection({ categories = [], cmsConfig = null, on
       <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span className="text-[11px] text-zinc-500 font-bold uppercase tracking-widest">
+            <span className="text-[11px] text-[#6D28D9] font-bold uppercase tracking-widest">
               {cmsConfig?.badge || 'სასწავლო მიმართულებები'}
             </span>
             <h2 className="text-2xl sm:text-4xl font-semibold text-[#0B0719] mt-1">
               {cmsConfig?.title || 'აირჩიე შენი პროფესიული ბილიკი'}
             </h2>
-            <p className="text-sm sm:text-base text-zinc-600 mt-1.5 max-w-2xl">
+            <p className="text-sm sm:text-base text-[#464555] mt-1.5 max-w-2xl">
               {cmsConfig?.subtitle || 'თითოეული მიმართულება გაერთიანებულია პრაქტიკულ მოდულებად — დამწყებიდან სენიორ დონემდე.'}
             </p>
           </div>
           <button
             type="button"
             onClick={onViewAll}
-            className="inline-flex items-center gap-2 self-start md:self-auto px-4 py-2.5 rounded-xl bg-white border border-zinc-200 hover:border-[#0B0719] hover:bg-zinc-50 text-[#0B0719] text-xs font-bold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 self-start md:self-auto px-4 py-2.5 rounded-xl bg-[#F4F4F6] hover:bg-[#E4E4E9] text-[#6D28D9] text-xs font-bold transition-colors cursor-pointer"
           >
             <span>{cmsConfig?.buttonText || 'ყველა მიმართულება'}</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -208,9 +208,9 @@ export function LandingCategoriesSection({ categories = [], cmsConfig = null, on
                   </div>
                 </div>
 
-                <div className="relative z-10 pt-4 border-t border-zinc-200/80 flex items-center justify-between text-xs font-bold text-[#0B0719]">
+                <div className="relative z-10 pt-4 border-t border-[#E2E8F0]/80 flex items-center justify-between text-xs font-bold text-[#6D28D9]">
                   <span>კურსების ნახვა</span>
-                  <div className="w-7 h-7 rounded-full bg-white border border-zinc-200 group-hover:bg-[#0B0719] group-hover:text-white group-hover:border-[#0B0719] flex items-center justify-center transition-all">
+                  <div className="w-7 h-7 rounded-full bg-white border border-[#E2E8F0] group-hover:bg-[#6D28D9] group-hover:text-white group-hover:border-[#6D28D9] flex items-center justify-center transition-all">
                     <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </div>
                 </div>
@@ -437,7 +437,7 @@ export function LandingFaqSection({ cmsConfig = null, onNavigateCourses, onNavig
             </p>
           </div>
 
-          <div className="bg-[#0B0719] border border-white/10 rounded-3xl p-6 sm:p-7 text-white shadow-xl space-y-4 relative overflow-hidden">
+          <div className="bg-gradient-to-br from-[#0B0719] via-[#1E2746] to-[#6D28D9] rounded-3xl p-6 sm:p-7 text-white shadow-xl space-y-4">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[#6FFBBE] text-[11px] font-bold">
               <Sparkles className="w-3.5 h-3.5" />
               <span>{cmsConfig?.ctaBadge || 'დაიწყე დღესვე'}</span>
@@ -479,8 +479,8 @@ export function LandingFaqSection({ cmsConfig = null, onNavigateCourses, onNavig
                 }}
                 className={`px-3.5 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                   selectedCategory === cat
-                    ? 'bg-[#0B0719] text-white shadow-sm'
-                    : 'bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100'
+                    ? 'bg-[#6D28D9] text-white shadow-sm'
+                    : 'bg-white text-[#464555] border border-[#E2E8F0] hover:bg-[#F4F4F6]'
                 }`}
               >
                 {cat}
@@ -507,7 +507,7 @@ export function LandingFaqSection({ cmsConfig = null, onNavigateCourses, onNavig
                     className="w-full px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4 text-left cursor-pointer"
                   >
                     <div className="space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#6D28D9]">
                         {item.category}
                       </span>
                       <h3 className="text-sm sm:text-base font-bold text-[#0B0719]">
@@ -517,8 +517,8 @@ export function LandingFaqSection({ cmsConfig = null, onNavigateCourses, onNavig
                     <div
                       className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all ${
                         isOpen
-                          ? 'bg-[#0B0719] text-white rotate-180'
-                          : 'bg-zinc-100 text-[#0B0719]'
+                          ? 'bg-[#6D28D9] text-white rotate-180'
+                          : 'bg-[#F4F4F6] text-[#6D28D9]'
                       }`}
                     >
                       <ChevronDown className="w-4 h-4" />

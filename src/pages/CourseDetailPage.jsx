@@ -453,8 +453,8 @@ export default function CourseDetailPage({
                     <span>({courseData.reviews} შეფასება)</span>
                   </div>
                 ) : (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E2E8F0] text-xs font-semibold text-[#7C3AED]">
-                    <Sparkles className="w-3.5 h-3.5" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E2E8F0] text-xs font-semibold text-[#27272A] bg-[#F4F4F6]">
+                    <Sparkles className="w-3.5 h-3.5 text-[#6C2BFF]" />
                     <span>ახალი კურსი</span>
                   </div>
                 )}
@@ -472,19 +472,19 @@ export default function CourseDetailPage({
                   </div>
                 )}
 
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/70 border border-[#E2E8F0]/80 text-xs">
-                  <User className="w-3.5 h-3.5 text-[#7C3AED]" />
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F4F6] border border-[#E4E4E7] text-xs text-[#27272A]">
+                  <User className="w-3.5 h-3.5 text-[#52525B]" />
                   <span>{Number(courseData.students || 0).toLocaleString()} სტუდენტი</span>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/70 border border-[#E2E8F0]/80 text-xs">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F4F6] border border-[#E4E4E7] text-xs text-[#27272A]">
                   <Clock className="w-3.5 h-3.5 text-[#006C49]" />
                   <span>{formattedDuration}</span>
                 </div>
 
                 {totalLessonsCount > 0 && (
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/70 border border-[#E2E8F0]/80 text-xs">
-                    <BookOpen className="w-3.5 h-3.5 text-[#7C3AED]" />
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4F4F6] border border-[#E4E4E7] text-xs text-[#27272A]">
+                    <BookOpen className="w-3.5 h-3.5 text-[#52525B]" />
                     <span>{totalLessonsCount} ლექცია</span>
                   </div>
                 )}
@@ -506,10 +506,10 @@ export default function CourseDetailPage({
                   )}
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[11px] font-semibold text-[#7C3AED] uppercase tracking-wider">
+                      <span className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
                         მთავარი ლექტორი
                       </span>
-                      <span className="text-xs text-[#777587]">• ვერიფიცირებული Unario ინსტრუქტორი</span>
+                      <span className="text-xs text-[#71717A]">• ვერიფიცირებული Unario ინსტრუქტორი</span>
                     </div>
                     <div className="font-bold text-base text-[#0B0719]">
                       {courseData.instructor}{' '}
@@ -891,7 +891,7 @@ export default function CourseDetailPage({
                   <div className="space-y-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-baseline gap-2.5 sm:gap-3">
-                        <span className="font-poppins font-bold text-3xl sm:text-4xl text-[#7C3AED] whitespace-nowrap">
+                        <span className="font-poppins font-extrabold text-3xl sm:text-4xl text-[#0B0719] whitespace-nowrap">
                           {formatGelPrice(numericPrice)}
                         </span>
                         {discountPct > 0 && (
@@ -912,7 +912,7 @@ export default function CourseDetailPage({
 
                     <button
                       onClick={handleBuyNow}
-                      className="w-full py-3.5 sm:py-4 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-sm sm:text-base transition-colors shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full py-3.5 sm:py-4 rounded-full bg-[#6C2BFF] hover:bg-[#5218E5] text-white font-semibold text-sm sm:text-base transition-colors shadow-md shadow-[#6C2BFF]/20 flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <span>{numericPrice > 0 ? 'კურსის შეძენა' : 'უფასოდ დაწყება'}</span>
                       <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -929,19 +929,19 @@ export default function CourseDetailPage({
                   </div>
 
                   {/* Option 2: All-Access Membership Subscription (Unario Pro) */}
-                  <div className="p-4 rounded-2xl bg-[#F4F4F6] border border-[#7C3AED]/25 space-y-3 hover:border-[#7C3AED] transition-all">
+                  <div className="p-4 rounded-2xl bg-[#FAFAFB] border border-[#E4E4E7] space-y-3 hover:border-[#0B0719]/25 transition-all">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-totc-navy uppercase tracking-wider">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-[#0B0719] uppercase tracking-wider">
                         <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500 shrink-0" />
                         <span>Unario Pro გამოწერა</span>
                       </div>
-                      <span className="text-[11px] font-black text-[#7C3AED] bg-white px-2.5 py-0.5 rounded-full border border-[#7C3AED]/20 whitespace-nowrap">
+                      <span className="text-[11px] font-black text-[#0B0719] bg-white px-2.5 py-0.5 rounded-full border border-[#E4E4E7] whitespace-nowrap">
                         ₾49 / თვე
                       </span>
                     </div>
 
-                    <p className="text-xs text-[#464555] leading-relaxed font-medium">
-                      გახსენით <span className="font-bold text-[#7C3AED]">ულიმიტო წვდომა</span> ამ და ყველა სხვა კურსზე, სერტიფიკატებსა და AI სტუდიაზე.
+                    <p className="text-xs text-[#52525B] leading-relaxed font-medium">
+                      გახსენით <span className="font-bold text-[#0B0719]">ულიმიტო წვდომა</span> ამ და ყველა სხვა კურსზე, სერტიფიკატებსა და AI სტუდიაზე.
                     </p>
 
                     <button
@@ -961,11 +961,11 @@ export default function CourseDetailPage({
               )}
 
               {/* Course Value Props Checklist (Aligned with real 14-day refund policy) */}
-              <div className="space-y-3.5 pt-4 border-t border-[#E2E8F0] text-xs sm:text-sm text-[#464555]">
+              <div className="space-y-3.5 pt-4 border-t border-[#E4E4E7] text-xs sm:text-sm text-[#52525B]">
                 <div className="font-semibold text-[#0B0719]">კურსი მოიცავს:</div>
                 <div className="space-y-2.5">
                   <div className="flex items-center gap-3">
-                    <Clock className="w-4 h-4 text-[#7C3AED] shrink-0" />
+                    <Clock className="w-4 h-4 text-[#52525B] shrink-0" />
                     <span>
                       {totalLessonsCount > 0
                         ? `${totalLessonsCount} ვიდეო ლექცია (${formattedDuration})`
@@ -973,11 +973,11 @@ export default function CourseDetailPage({
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <BookOpen className="w-4 h-4 text-[#7C3AED] shrink-0" />
+                    <BookOpen className="w-4 h-4 text-[#52525B] shrink-0" />
                     <span>ჩამოსატვირთი სასწავლო მასალები</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Award className="w-4 h-4 text-[#7C3AED] shrink-0" />
+                    <Award className="w-4 h-4 text-[#52525B] shrink-0" />
                     <span>დასრულების ოფიციალური სერტიფიკატი</span>
                   </div>
                   <div className="flex items-center gap-3">

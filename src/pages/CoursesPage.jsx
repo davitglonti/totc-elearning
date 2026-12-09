@@ -1079,28 +1079,28 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
 
                   {/* UNARIO UNLIMITED PASS Promo Card */}
                   {!currentUser?.isSubscribed && !currentUser?.hasActiveOrganizationAccess && (
-                    <div className="bg-[#0B0719] border border-white/10 rounded-2xl p-6 text-white flex flex-col justify-between shadow-lg relative overflow-hidden">
-                      <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-[#7C3AED]/25 rounded-full blur-3xl pointer-events-none" />
+                    <div className="bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#3323CC] rounded-2xl p-6 text-white flex flex-col justify-between shadow-md relative overflow-hidden">
+                      <div className="absolute -right-8 -bottom-8 w-40 h-40 bg-[#006C49]/20 rounded-full blur-2xl" />
                       <div className="relative z-10">
-                        <span className="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] text-[#D8B4FE] font-semibold">
+                        <span className="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-white font-semibold">
                           UNARIO UNLIMITED PASS
                         </span>
                         <h3 className="text-2xl font-bold mt-4 leading-tight">
                           მიიღე წვდომა ყველა კურსზე ერთი გამოწერით
                         </h3>
-                        <p className="text-sm text-zinc-300 mt-3 leading-relaxed">
+                        <p className="text-sm text-white/80 mt-3 leading-relaxed">
                           პრემიუმ მასალები, სერტიფიკატები და სასწავლო სტუდია შეუზღუდავად.
                         </p>
                       </div>
                       <div className="mt-8 flex flex-col gap-3 relative z-10">
                         <div className="flex items-baseline gap-2">
                           <span className="text-3xl font-bold">49 ₾</span>
-                          <span className="text-sm text-zinc-400">/ თვეში</span>
+                          <span className="text-sm text-white/75">/ თვეში</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => setActivePage('membership')}
-                          className="w-full py-3.5 rounded-lg bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-[13px] font-bold text-center transition-colors shadow-md cursor-pointer"
+                          className="w-full py-3.5 rounded-lg bg-white text-[#6D28D9] text-[13px] font-bold text-center hover:bg-[#6FFBBE] hover:text-[#002113] transition-colors shadow-md cursor-pointer"
                         >
                           გამოიწერე Unario PRO
                         </button>
