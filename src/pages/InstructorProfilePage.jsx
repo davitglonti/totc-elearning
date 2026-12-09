@@ -20,6 +20,7 @@ import {
   Video
 } from 'lucide-react';
 import { api } from '../services/api';
+import { buildPageSeoConfig, applyPageSeo } from '../utils/seo';
 
 export default function InstructorProfilePage({
   instructor,
@@ -84,6 +85,14 @@ export default function InstructorProfilePage({
       isMounted = false;
     };
   }, [queryParam]);
+
+  useEffect(() => {
+    if (!profile) return;
+    applyPageSeo(buildPageSeoConfig({
+      activePage: 'instructor-profile',
+      selectedInstructor: profile,
+    }));
+  }, [profile]);
 
   const isSelf = Boolean(
     currentUser &&

@@ -1,0 +1,33 @@
+User-agent: *
+Allow: /
+Allow: /courses
+Allow: /courses/
+Allow: /blog
+Allow: /blog/
+Allow: /membership
+Allow: /partners
+Allow: /corporate-inquiry
+Allow: /faq
+Allow: /terms
+Allow: /privacy-policy
+Allow: /refund-policy
+Allow: /instructor/
+Allow: /certificates/
+
+Disallow: /admin
+Disallow: /my-courses
+Disallow: /dashboard
+Disallow: /learn
+Disallow: /settings
+Disallow: /achievements
+Disallow: /checkout
+Disallow: /company-dashboard
+Disallow: /instructor/studio
+Disallow: /instructor/courses/
+Disallow: /create-course
+Disallow: /invite
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /api/
+
+Sitemap: /sitemap.xml

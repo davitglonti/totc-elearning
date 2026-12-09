@@ -7,6 +7,7 @@ import {
 import { api, resolveBackendUrl } from '../services/api';
 import { useLessonRatingsLive, getLiveLessonRating, isGuidValue } from '../hooks/useLessonRatingsLive';
 import { isCourseWishlisted, toggleWishlistCourse, subscribeWishlistChanges } from '../utils/wishlist';
+import { buildPageSeoConfig, applyPageSeo } from '../utils/seo';
 
 const LEVEL_LABELS_KA = {
   Beginner: 'დამწყები',
@@ -93,6 +94,14 @@ export default function CourseDetailPage({
       setIsWishlisted(isCourseWishlisted(cid, currentUser));
     });
   }, [courseData?.id, selectedCourse?.id, selectedCourse?.courseId, currentUser?.id, currentUser?.email]);
+
+  useEffect(() => {
+    if (!courseData?.title) return;
+    applyPageSeo(buildPageSeoConfig({
+      activePage: 'course-detail',
+      selectedCourse: courseData,
+    }));
+  }, [courseData]);
 
   useEffect(() => {
     const targetCourseId = selectedCourse?.id || selectedCourse?.courseId;

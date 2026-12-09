@@ -48,6 +48,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ILessonRatingBroadcaster, LessonRatingBroadcaster>();
         services.AddScoped<ILessonRatingService, LessonRatingService>();
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<ISitemapService, SitemapService>();
 
         services.AddHttpClient<IAiAssistantService, AiAssistantService>(client =>
         {

@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { api, resolveAuthorizedMediaUrl } from '../services/api';
 import { PlayerAiHandRaiseChat } from './player/PlayerAiHandRaiseChat';
+import BunnyPlayerControlsBar from './player/BunnyPlayerControlsBar';
 
 /**
  * Bunny Stream Video Player Component
@@ -1249,496 +1250,57 @@ export default function BunnyPlayer({
         />
       )}
 
-      {/* =========================================================================
-          Bottom Controls Overlay Bar (Bunny Stream Theme)
-          ========================================================================= */}
-      <div 
-        className={`absolute bottom-0 inset-x-0 z-20 px-2.5 sm:px-6 pb-2.5 sm:pb-4 pt-10 sm:pt-16 bg-gradient-to-t from-black/95 via-black/70 to-transparent transition-all duration-300 ${showControls || !isPlaying || showAiChat || showChaptersMenu || showSettingsMenu || hasMediaError ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'}`}
-      >
-        {/* Scrubber Progress Bar (always visible; YouTube-style chapter segments toggleable from Settings) */}
-        <div 
-          onClick={handleScrubberChange}
-          onMouseMove={handleScrubberMouseMove}
-          onMouseLeave={handleScrubberMouseLeave}
-          className="relative h-4 cursor-pointer mb-1.5 sm:mb-2.5 group/bar flex items-center"
-        >
-          {effectiveShowChapterSegments && chapterSegments.length > 0 ? (
-            <>
-              {chapterSegments.map((seg, idx) => {
-                const isLast = idx === chapterSegments.length - 1;
-                const segSpan = Math.max(0.01, seg.end - seg.start);
-                const leftPct = (seg.start / duration) * 100;
-                const widthPct = (segSpan / duration) * 100;
-                const segBuffered = Math.max(0, Math.min(100, ((bufferedTime - seg.start) / segSpan) * 100));
-                const segPlayed = Math.max(0, Math.min(100, ((currentTime - seg.start) / segSpan) * 100));
-                const isHoveredSeg = hoveredSegment?.id === seg.id;
-
-                return (
-                  <div
-                    key={seg.id}
-                    className="absolute inset-y-0 flex items-center"
-                    style={{
-                      left: `${leftPct}%`,
-                      width: `${widthPct}%`,
-                      paddingRight: isLast ? 0 : '3px',
-                    }}
-                  >
-                    <div
-                      className={`relative w-full rounded-full overflow-hidden bg-white/25 transition-all duration-150 ${
-                        isHoveredSeg ? 'h-3' : 'h-1.5 group-hover/bar:h-2'
-                      }`}
-                    >
-                      <div
-                        className="absolute inset-y-0 left-0 bg-white/35 transition-all duration-300"
-                        style={{ width: `${segBuffered}%` }}
-                      />
-                      <div
-                        className="absolute inset-y-0 left-0 bg-[#00CBB8]"
-                        style={{ width: `${segPlayed}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Smooth Scrubber Thumb */}
-              <div
-                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-[0_0_12px_rgba(0,203,184,0.9)] border-2 border-[#00CBB8] scale-0 group-hover/bar:scale-100 transition-transform duration-150 pointer-events-none z-10"
-                style={{ left: `${progressPercent}%` }}
-              />
-            </>
-          ) : (
-            <div className="relative w-full h-1.5 group-hover/bar:h-2.5 bg-white/20 rounded-full transition-all duration-200 flex items-center">
-              {/* Buffered Progress */}
-              <div 
-                className="absolute left-0 top-0 bottom-0 bg-white/35 rounded-full transition-all duration-300"
-                style={{ width: `${bufferedPercent}%` }}
-              />
-
-              {/* Played Progress (Bunny Teal) */}
-              <div 
-                className="relative h-full bg-[#00CBB8] rounded-full"
-                style={{ width: `${progressPercent}%` }}
-              >
-                {/* Scrubber Thumb */}
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-[0_0_12px_rgba(0,203,184,0.9)] border-2 border-[#00CBB8] scale-0 group-hover/bar:scale-100 transition-transform duration-150" />
-              </div>
-            </div>
-          )}
-
-          {/* Hover Time + Chapter Title Tooltip */}
-          {hoverTime !== null && (
-            <div 
-              className="absolute bottom-full mb-2 -translate-x-1/2 px-2.5 py-1.5 rounded-lg bg-slate-950/95 border border-white/15 shadow-2xl pointer-events-none flex flex-col items-center gap-0.5 max-w-[230px] z-30"
-              style={{
-                left: `${effectiveShowChapterSegments && hoveredSegment ? Math.min(88, Math.max(12, hoverPosition)) : Math.min(94, Math.max(6, hoverPosition))}%`,
-              }}
-            >
-              {effectiveShowChapterSegments && hoveredSegment && (
-                <span className="text-[11px] font-bold text-white truncate max-w-[205px]">
-                  {hoveredSegment.shortTitle || hoveredSegment.title}
-                </span>
-              )}
-              <span className="text-[10px] font-mono font-bold text-[#00CBB8]">
-                {formatTime(hoverTime)}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Control Buttons Row */}
-        <div className="flex items-center justify-between gap-2 text-white text-sm">
-          {/* Left Controls: Play/Pause, Rewind, Forward, Volume, Time, Active Chapter */}
-          <div className="flex-1 min-w-0 flex items-center gap-0.5 sm:gap-1.5 md:gap-2">
-            {/* Play / Pause Toggle */}
-            <button
-              onClick={togglePlay}
-              className="p-1 sm:p-2 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition-colors shrink-0"
-              title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
-            >
-              {isPlaying ? <Pause className="w-4 h-4 sm:w-5 sm:h-5 fill-current" /> : <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />}
-            </button>
-
-            {/* Rewind 10s */}
-            <button
-              onClick={() => seekRelative(-10)}
-              className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn shrink-0"
-              title="Rewind 10s (←)"
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span className="absolute text-[8px] font-bold top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none font-mono">10</span>
-            </button>
-
-            {/* Fast-Forward 10s */}
-            <button
-              onClick={() => seekRelative(10)}
-              className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn shrink-0"
-              title="Forward 10s (→)"
-            >
-              <RotateCw className="w-4 h-4" />
-              <span className="absolute text-[8px] font-bold top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none font-mono">10</span>
-            </button>
-
-            {/* Volume Control + Slider */}
-            <div className="flex items-center gap-1 sm:gap-2 group/vol shrink-0">
-              <button
-                onClick={toggleMute}
-                className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-                title={isMuted ? 'Unmute (M)' : 'Mute (M)'}
-              >
-                {isMuted || volume === 0 ? (
-                  <VolumeX className="w-4 h-4 sm:w-5 sm:h-5 text-rose-400" />
-                ) : volume < 0.5 ? (
-                  <Volume1 className="w-4 h-4 sm:w-5 sm:h-5" />
-                ) : (
-                  <Volume2 className="w-4 h-4 sm:w-5 sm:h-5" />
-                )}
-              </button>
-              
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={isMuted ? 0 : volume}
-                onChange={(e) => handleVolumeChange(e.target.value)}
-                className="hidden md:block w-14 xl:w-16 h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-[#00CBB8] transition-all"
-              />
-            </div>
-
-            {/* Time Display */}
-            <div className="text-[10px] sm:text-xs text-slate-300 font-mono font-medium tracking-tight pl-0.5 sm:pl-2 whitespace-nowrap shrink-0">
-              <span className="text-white font-semibold">{formatTime(currentTime)}</span>
-              <span className="hidden sm:inline text-slate-500 mx-1 sm:mx-1.5">/</span>
-              <span className="hidden sm:inline">{formatTime(duration)}</span>
-            </div>
-
-            {/* Active Chapter Pill + Chapters Popover (YouTube-style) */}
-            {effectiveShowChapterSegments && normalizedChapters.length > 0 ? (
-              <div className="relative min-w-0 flex-initial">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowChaptersMenu((prev) => !prev);
-                    setShowSettingsMenu(false);
-                    setSettingsPanel('main');
-                    resetControlsTimeout();
-                  }}
-                  className={`flex items-center gap-1 px-1.5 sm:px-2 py-1 rounded-lg text-[11px] sm:text-xs font-medium transition-all w-full max-w-[160px] lg:max-w-[230px] min-w-0 cursor-pointer ${
-                    showChaptersMenu
-                      ? 'bg-white/20 text-white'
-                      : 'text-slate-200 hover:text-white hover:bg-white/10'
-                  }`}
-                  title={activeChapter ? activeChapter.title : 'ვიდეოს თავები'}
-                >
-                  <span className="text-slate-500 hidden sm:inline shrink-0">•</span>
-                  <span className="truncate font-semibold min-w-0">
-                    {activeChapter ? activeChapter.title : normalizedChapters[0].title}
-                  </span>
-                  <ChevronRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${showChaptersMenu ? '-rotate-90 text-[#00CBB8]' : ''}`} />
-                </button>
-
-                {showChaptersMenu && (
-                  <div
-                    onClick={(e) => e.stopPropagation()}
-                    className="absolute bottom-12 left-0 bg-slate-900/95 backdrop-blur-xl border border-white/15 rounded-xl p-2 shadow-2xl w-[260px] sm:w-[310px] max-h-64 overflow-y-auto z-30 animate-in fade-in zoom-in-95"
-                  >
-                    <div className="text-[10px] uppercase font-bold text-slate-400 px-2.5 py-1.5 tracking-wider border-b border-white/10 mb-1 flex items-center justify-between">
-                      <span className="flex items-center gap-1.5">
-                        <ListVideo className="w-3.5 h-3.5 text-[#00CBB8]" />
-                        ვიდეოს თავები
-                      </span>
-                      <span className="text-[#00CBB8]">{normalizedChapters.length}</span>
-                    </div>
-                    <div className="space-y-1">
-                      {normalizedChapters.map((ch) => {
-                        const isActive = activeChapter?.id === ch.id;
-                        return (
-                          <button
-                            key={ch.id}
-                            type="button"
-                            onClick={() => handleSeekToChapterSeconds(ch.seconds)}
-                            className={`w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer ${
-                              isActive
-                                ? 'bg-[#00CBB8]/20 text-white border border-[#00CBB8]/40'
-                                : 'text-slate-300 hover:bg-white/10 hover:text-white border border-transparent'
-                            }`}
-                          >
-                            <span
-                              className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-bold shrink-0 ${
-                                isActive ? 'bg-[#00CBB8] text-slate-950' : 'bg-white/10 text-[#00CBB8]'
-                              }`}
-                            >
-                              {ch.timestamp}
-                            </span>
-                            <span className="truncate font-medium flex-1">{ch.title}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : effectiveShowChapterSegments && onGenerateChapters ? (
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onGenerateChapters();
-                }}
-                disabled={generatingChapters}
-                className="hidden sm:inline-flex items-center gap-1 p-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-slate-200 hover:text-white transition-all shrink-0 cursor-pointer disabled:opacity-50"
-                title="AI თავების შექმნა ვიდეოს პროგრეს-ბარზე"
-              >
-                {generatingChapters ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00CBB8]" />
-                ) : (
-                  <ListVideo className="w-3.5 h-3.5 text-[#00CBB8]" />
-                )}
-              </button>
-            ) : null}
-          </div>
-
-          {/* Right Controls: Hand-Raise AI, Quality Selector, Speed Selector, PiP, Fullscreen */}
-          <div className="flex items-center gap-1 sm:gap-2 relative shrink-0">
-            {/* Hand-Raise AI Button */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleToggleAiHandRaise();
-              }}
-              className={`px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1 sm:gap-1.5 border cursor-pointer ${
-                showAiChat
-                  ? 'bg-[#4F46E5] text-white border-[#4F46E5] shadow-[0_0_16px_rgba(79,70,229,0.55)]'
-                  : 'bg-white/10 hover:bg-[#4F46E5]/85 text-white border-white/15 hover:border-[#4F46E5]'
-              }`}
-              title={hasAiAccess ? 'ხელის აწევა — ამ მონაკვეთის AI ახსნა' : 'AI ახსნა — ხელმისაწვდომია AI Pro პაკეტით'}
-            >
-              {hasAiAccess ? (
-                <Hand className={`w-3.5 h-3.5 ${showAiChat ? 'text-white' : 'text-[#00CBB8]'}`} />
-              ) : (
-                <Lock className={`w-3 h-3 ${showAiChat ? 'text-white' : 'text-amber-300'}`} />
-              )}
-              <span className="hidden sm:inline">AI ახსნა</span>
-              {!hasAiAccess && (
-                <span className="text-[9px] px-1 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30 leading-none">
-                  PRO
-                </span>
-              )}
-            </button>
-
-            {/* Unified Video Settings (Progress Bar Toggle, Quality, Speed) */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowSettingsMenu((prev) => {
-                    const next = !prev;
-                    if (next) setSettingsPanel('main');
-                    return next;
-                  });
-                  setShowChaptersMenu(false);
-                  resetControlsTimeout();
-                }}
-                className={`p-1.5 sm:p-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center border cursor-pointer ${
-                  showSettingsMenu
-                    ? 'bg-[#00CBB8] text-slate-950 border-[#00CBB8]'
-                    : 'bg-white/10 hover:bg-white/20 text-white/90 hover:text-white border-white/10'
-                }`}
-                title="ვიდეოს პარამეტრები (ხარისხი, სიჩქარე, პროგრეს-ბარი)"
-              >
-                <Settings className={`w-4 h-4 transition-transform duration-200 ${showSettingsMenu ? 'rotate-45' : ''}`} />
-              </button>
-
-              {showSettingsMenu && (
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  className="absolute bottom-12 right-0 bg-slate-900/95 backdrop-blur-xl border border-white/15 rounded-2xl p-2 shadow-2xl w-[250px] sm:w-[270px] z-30 animate-in fade-in zoom-in-95 font-poppins"
-                >
-                  {settingsPanel === 'main' && (
-                    <div className="space-y-1">
-                      <div className="text-[10px] uppercase font-bold text-slate-400 px-2.5 py-1 tracking-wider border-b border-white/10 mb-1 flex items-center justify-between">
-                        <span>ვიდეოს პარამეტრები</span>
-                        <span className="text-[#00CBB8] text-[9px]">{selectedQuality.toUpperCase()} • {playbackSpeed}x</span>
-                      </div>
-
-                      {/* Chapter Segmentation Toggle (Locked with PRO info when !hasAiAccess) */}
-                      {hasAiAccess ? (
-                        <button
-                          type="button"
-                          onClick={handleToggleChapterSegments}
-                          className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
-                        >
-                          <span className="flex items-center gap-2">
-                            <ListVideo className={`w-3.5 h-3.5 ${showChapterSegments ? 'text-[#00CBB8]' : 'text-slate-400'}`} />
-                            <span>თავებად დაყოფა</span>
-                          </span>
-                          <span
-                            className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                              showChapterSegments ? 'bg-[#00CBB8]' : 'bg-white/20'
-                            }`}
-                          >
-                            <span
-                              className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                                showChapterSegments ? 'translate-x-4' : 'translate-x-1'
-                              }`}
-                            />
-                          </span>
-                        </button>
-                      ) : (
-                        <div
-                          className="w-full px-2.5 py-2 rounded-xl bg-amber-500/10 border border-amber-400/20 space-y-1"
-                          title="ხელმისაწვდომია AI Pro გამომწერებისთვის"
-                        >
-                          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-300 opacity-85 cursor-not-allowed">
-                            <span className="flex items-center gap-1.5 min-w-0">
-                              <Lock className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                              <span className="truncate">თავებად დაყოფა</span>
-                              <span className="text-[9px] px-1 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold border border-amber-400/30 leading-none shrink-0">
-                                PRO
-                              </span>
-                            </span>
-                            <span className="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-white/10 opacity-50">
-                              <span className="inline-block h-3.5 w-3.5 transform rounded-full bg-slate-300 translate-x-1" />
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-2 text-[10px] text-amber-200/90 leading-snug">
-                            <span>მხოლოდ AI Pro გამომწერებისთვის</span>
-                            {onRequireAiPro && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setShowSettingsMenu(false);
-                                  onRequireAiPro();
-                                }}
-                                className="text-[#00CBB8] hover:underline font-bold shrink-0 cursor-pointer"
-                              >
-                                გააქტიურება →
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Quality Submenu Trigger */}
-                      <button
-                        type="button"
-                        onClick={() => setSettingsPanel('quality')}
-                        className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
-                      >
-                        <span className="flex items-center gap-2">
-                          <SlidersHorizontal className="w-3.5 h-3.5 text-[#00CBB8]" />
-                          <span>ხარისხი</span>
-                        </span>
-                        <span className="flex items-center gap-1 text-[11px] text-slate-300 font-medium">
-                          <span className="uppercase">{selectedQuality}</span>
-                          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                        </span>
-                      </button>
-
-                      {/* Speed Submenu Trigger */}
-                      <button
-                        type="button"
-                        onClick={() => setSettingsPanel('speed')}
-                        className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
-                      >
-                        <span className="flex items-center gap-2">
-                          <Tv className="w-3.5 h-3.5 text-[#00CBB8]" />
-                          <span>სიჩქარე</span>
-                        </span>
-                        <span className="flex items-center gap-1 text-[11px] text-slate-300 font-medium">
-                          <span>{playbackSpeed === 1 ? '1x (ჩვეულ.)' : `${playbackSpeed}x`}</span>
-                          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-                        </span>
-                      </button>
-                    </div>
-                  )}
-
-                  {settingsPanel === 'quality' && (
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() => setSettingsPanel('main')}
-                        className="w-full px-2 py-1.5 mb-1 border-b border-white/10 flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#00CBB8] transition-colors cursor-pointer"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                        <span>ხარისხი</span>
-                      </button>
-                      <div className="space-y-0.5">
-                        {qualityOptions.map((opt) => (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => handleQualitySelect(opt.id)}
-                            className={`w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-left transition-colors cursor-pointer ${
-                              selectedQuality === opt.id
-                                ? 'bg-[#00CBB8]/20 text-[#00CBB8]'
-                                : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                            }`}
-                          >
-                            <div>
-                              <div className="flex items-center gap-1.5">
-                                <span>{opt.id}</span>
-                                <span className={`text-[9px] px-1 py-0.2 rounded font-bold ${opt.badge === 'HD' ? 'bg-[#00CBB8]/30 text-[#00CBB8]' : 'bg-slate-700 text-slate-300'}`}>
-                                  {opt.badge}
-                                </span>
-                              </div>
-                              <div className="text-[10px] text-slate-400 font-normal">{opt.desc}</div>
-                            </div>
-                            {selectedQuality === opt.id && <Check className="w-4 h-4 text-[#00CBB8] shrink-0" />}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {settingsPanel === 'speed' && (
-                    <div>
-                      <button
-                        type="button"
-                        onClick={() => setSettingsPanel('main')}
-                        className="w-full px-2 py-1.5 mb-1 border-b border-white/10 flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#00CBB8] transition-colors cursor-pointer"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                        <span>დაკვრის სიჩქარე</span>
-                      </button>
-                      <div className="space-y-0.5">
-                        {[0.5, 0.75, 1, 1.25, 1.5, 2].map((s) => (
-                          <button
-                            key={s}
-                            type="button"
-                            onClick={() => handleSpeedSelect(s)}
-                            className={`w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between text-left transition-colors cursor-pointer ${
-                              playbackSpeed === s
-                                ? 'bg-[#00CBB8]/20 text-[#00CBB8]'
-                                : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                            }`}
-                          >
-                            <span>{s === 1 ? '1x (ჩვეულებრივი)' : `${s}x`}</span>
-                            {playbackSpeed === s && <Check className="w-3.5 h-3.5 text-[#00CBB8]" />}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Fullscreen */}
-            <button
-              onClick={toggleFullscreen}
-              className="p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-              title="Fullscreen (F)"
-            >
-              {isFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
-      </div>
+      {/* Bottom Controls Overlay Bar (Bunny Stream Theme) */}
+      <BunnyPlayerControlsBar
+        showControls={showControls}
+        isPlaying={isPlaying}
+        showAiChat={showAiChat}
+        showChaptersMenu={showChaptersMenu}
+        setShowChaptersMenu={setShowChaptersMenu}
+        showSettingsMenu={showSettingsMenu}
+        setShowSettingsMenu={setShowSettingsMenu}
+        settingsPanel={settingsPanel}
+        setSettingsPanel={setSettingsPanel}
+        hasMediaError={hasMediaError}
+        handleScrubberChange={handleScrubberChange}
+        handleScrubberMouseMove={handleScrubberMouseMove}
+        handleScrubberMouseLeave={handleScrubberMouseLeave}
+        effectiveShowChapterSegments={effectiveShowChapterSegments}
+        chapterSegments={chapterSegments}
+        duration={duration}
+        bufferedTime={bufferedTime}
+        currentTime={currentTime}
+        hoveredSegment={hoveredSegment}
+        progressPercent={progressPercent}
+        bufferedPercent={bufferedPercent}
+        hoverTime={hoverTime}
+        hoverPosition={hoverPosition}
+        formatTime={formatTime}
+        togglePlay={togglePlay}
+        seekRelative={seekRelative}
+        toggleMute={toggleMute}
+        isMuted={isMuted}
+        volume={volume}
+        handleVolumeChange={handleVolumeChange}
+        normalizedChapters={normalizedChapters}
+        activeChapter={activeChapter}
+        resetControlsTimeout={resetControlsTimeout}
+        handleSeekToChapterSeconds={handleSeekToChapterSeconds}
+        onGenerateChapters={onGenerateChapters}
+        generatingChapters={generatingChapters}
+        handleToggleAiHandRaise={handleToggleAiHandRaise}
+        hasAiAccess={hasAiAccess}
+        selectedQuality={selectedQuality}
+        playbackSpeed={playbackSpeed}
+        showChapterSegments={showChapterSegments}
+        handleToggleChapterSegments={handleToggleChapterSegments}
+        onRequireAiPro={onRequireAiPro}
+        qualityOptions={qualityOptions}
+        handleQualitySelect={handleQualitySelect}
+        handleSpeedSelect={handleSpeedSelect}
+        toggleFullscreen={toggleFullscreen}
+        isFullscreen={isFullscreen}
+      />
     </div>
   );
 }

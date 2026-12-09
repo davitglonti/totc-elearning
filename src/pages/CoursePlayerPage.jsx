@@ -18,6 +18,16 @@ import { ExamEnvironmentView } from '../components/player/ExamEnvironmentView';
 import { PlayerCurriculumSidebar } from '../components/player/PlayerCurriculumSidebar';
 import { CourseCompletionModal } from '../components/player/CourseCompletionModal';
 import { LessonRatingWidget } from '../components/player/LessonRatingWidget';
+import PlayerStatusHeader from '../components/player/PlayerStatusHeader';
+import CourseSearchBar from '../components/player/CourseSearchBar';
+import PlayerExamHeroView from '../components/player/PlayerExamHeroView';
+import {
+  INITIAL_QA_QUESTIONS,
+  buildDefaultCourse,
+  FALLBACK_QUIZ,
+  FALLBACK_EXAM_QUIZ,
+} from '../components/player/playerFallbackData';
+import { isGuid, formatSeconds } from '../utils/formatters';
 
 const LessonAiMentorTab = lazy(() =>
   import('../components/player/LessonAiMentorTab').then((m) => ({ default: m.LessonAiMentorTab || m.default }))
@@ -69,46 +79,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   const progressSyncTimeoutRef = useRef(null);
 
   // Q&A Discussion State
-  const [questionsList, setQuestionsList] = useState([
-    {
-      id: 1,
-      author: 'Giorgi Maisuradze',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
-      timestamp: '04:15',
-      timeSeconds: 255,
-      question: 'Why do we place the DynamoDB state machine behind a private VPC endpoint instead of public access?',
-      date: '2 hours ago',
-      upvotes: 8,
-      isUpvoted: false,
-      replies: [
-        {
-          author: 'Lina Wilson (Instructor)',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-          text: 'Great observation, Giorgi! A VPC endpoint keeps all database payload traffic inside the AWS private backbone, completely eliminating exposure to the public internet and lowering egress transit costs.',
-          isInstructor: true
-        }
-      ]
-    },
-    {
-      id: 2,
-      author: 'Mariam Kalandadze',
-      avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80',
-      timestamp: '08:40',
-      timeSeconds: 520,
-      question: 'Is it necessary to have multi-AZ failover enabled for staging environments or only for production?',
-      date: 'Yesterday',
-      upvotes: 4,
-      isUpvoted: false,
-      replies: [
-        {
-          author: 'Lina Wilson (Instructor)',
-          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-          text: 'For staging you can safely use single-AZ to minimize costs, but we always mandate Multi-AZ for production workloads.',
-          isInstructor: true
-        }
-      ]
-    }
-  ]);
+  const [questionsList, setQuestionsList] = useState(INITIAL_QA_QUESTIONS);
   const [newQuestionText, setNewQuestionText] = useState('');
   const [includeTimestampInQuestion, setIncludeTimestampInQuestion] = useState(true);
 
@@ -192,164 +163,9 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   };
 
   // Fallback static course content if API fails
-  const defaultCourse = {
-    title: activeCourse?.title || 'AWS Certified Solutions Architect & Cloud Operations',
-    progressPercentage: activeCourse?.progressPercentage || 45,
-    sections: [
-      {
-        id: 'sec-1',
-        title: 'Module 1: Introduction to Cloud Infrastructure',
-        lessons: [
-          { 
-            id: 'les-1', 
-            title: 'Welcome to AWS Cloud Fundamentals', 
-            durationMinutes: 15, 
-            lessonType: 'Video',
-            isCompleted: true,
-            hasQuiz: true
-          },
-          { 
-            id: 'les-2', 
-            title: 'Designing Scalable VPCs and Subnets', 
-            durationMinutes: 25, 
-            lessonType: 'Video',
-            isCompleted: false,
-            hasQuiz: false
-          },
-          { 
-            id: 'les-lab', 
-            title: 'Hands-on Lab: Configure Multi-AZ Subnets & Route Tables', 
-            durationMinutes: 40, 
-            lessonType: 'Assignment',
-            isCompleted: false,
-            hasQuiz: false
-          },
-          {
-            id: 'les-exam-1',
-            title: 'Module 1 Final Examination: Cloud Infrastructure Mastery',
-            durationMinutes: 20,
-            lessonType: 'Quiz',
-            isCompleted: false,
-            hasQuiz: true
-          }
-        ]
-      },
-      {
-        id: 'sec-2',
-        title: 'Module 2: Real-time Gradebook & Webhook Pipelines',
-        lessons: [
-          { 
-            id: 'les-3', 
-            title: 'Deploying DynamoDB for Live Student Rosters', 
-            durationMinutes: 30, 
-            lessonType: 'Video',
-            isCompleted: false,
-            hasQuiz: true
-          },
-          { 
-            id: 'les-quiz', 
-            title: 'Module Quiz: Distributed Systems & Gradebook Architecture', 
-            durationMinutes: 20, 
-            lessonType: 'Quiz',
-            isCompleted: false,
-            hasQuiz: true
-          }
-        ]
-      }
-    ]
-  };
-
-  // Fallback Quiz Data for Lesson 1
-  const fallbackQuiz = {
-    id: 'quiz-aws-1',
-    title: 'Knowledge Check: Cloud Fundamentals',
-    description: 'Answer these questions to test your understanding and unlock your lecture completion badge.',
-    passingScorePercentage: 70,
-    questions: [
-      {
-        id: 'q-1',
-        questionText: 'Which AWS core service provides resizable, secure compute capacity in the cloud?',
-        options: [
-          { id: 'opt-1-1', optionText: 'Amazon S3 (Simple Storage Service)' },
-          { id: 'opt-1-2', optionText: 'Amazon EC2 (Elastic Compute Cloud)' },
-          { id: 'opt-1-3', optionText: 'AWS IAM Identity Center' },
-          { id: 'opt-1-4', optionText: 'Amazon CloudFront' }
-        ],
-        correctOptionId: 'opt-1-2',
-        explanation: 'Amazon EC2 provides resizable virtual server instances in AWS on-demand.'
-      },
-      {
-        id: 'q-2',
-        questionText: 'Which component enables communication between instances in your VPC and the public internet?',
-        options: [
-          { id: 'opt-2-1', optionText: 'Internet Gateway (IGW)' },
-          { id: 'opt-2-2', optionText: 'Security Group Ingress Rule' },
-          { id: 'opt-2-3', optionText: 'AWS Direct Connect Terminal' },
-          { id: 'opt-2-4', optionText: 'EBS Storage Volume' }
-        ],
-        correctOptionId: 'opt-2-1',
-        explanation: 'An Internet Gateway is horizontally scaled and redundant, connecting VPC route tables to the internet.'
-      },
-      {
-        id: 'q-3',
-        questionText: 'What is the primary architectural purpose of a Multi-AZ deployment in AWS?',
-        options: [
-          { id: 'opt-3-1', optionText: 'Reducing cloud billing costs by 50%' },
-          { id: 'opt-3-2', optionText: 'High availability and automatic failover protection' },
-          { id: 'opt-3-3', optionText: 'Compressing static assets on disk' },
-          { id: 'opt-3-4', optionText: 'Deleting unused IAM policies automatically' }
-        ],
-        correctOptionId: 'opt-3-2',
-        explanation: 'Multi-AZ architectures place synchronous replicas in separate physical data centers for seamless fault tolerance.'
-      }
-    ]
-  };
-
-  // Fallback Exam Quiz Data for Module 1 Final Exam
-  const fallbackExamQuiz = {
-    id: 'quiz-aws-exam-1',
-    title: 'Module 1 Final Examination: Cloud Infrastructure Mastery',
-    description: 'ოფიციალური შემაჯამებელი გამოცდა მოდული 1-ისთვის. საგამოცდო მონიტორინგი აქტიურია. მე-2 მოდულზე წვდომისთვის საჭიროა მინიმუმ 70%.',
-    passingScorePercentage: 70,
-    questions: [
-      {
-        id: 'qe-1',
-        questionText: 'When architecting a fault-tolerant multi-tier web application, where should your relational database replicas reside?',
-        options: [
-          { id: 'opt-e1-1', optionText: 'In a single public subnet for faster routing' },
-          { id: 'opt-e1-2', optionText: 'Across multiple Availability Zones in private subnets' },
-          { id: 'opt-e1-3', optionText: 'On edge locations outside VPC route tables' },
-          { id: 'opt-e1-4', optionText: 'Inside an unencrypted S3 storage bucket' }
-        ],
-        correctOptionId: 'opt-e1-2',
-        explanation: 'Deploying read/standby replicas in distinct Availability Zones ensures seamless failover and redundancy.'
-      },
-      {
-        id: 'qe-2',
-        questionText: 'Which security layer acts as a stateful virtual firewall controlling traffic at the EC2 instance level?',
-        options: [
-          { id: 'opt-e2-1', optionText: 'Security Group' },
-          { id: 'opt-e2-2', optionText: 'Network Access Control List (NACL)' },
-          { id: 'opt-e2-3', optionText: 'AWS Shield Standard' },
-          { id: 'opt-e2-4', optionText: 'Internet Gateway Route Policy' }
-        ],
-        correctOptionId: 'opt-e2-1',
-        explanation: 'Security Groups are stateful firewalls operating at the instance interface level, whereas Network ACLs are stateless at subnet boundaries.'
-      },
-      {
-        id: 'qe-3',
-        questionText: 'What mechanism allows an Auto Scaling Group to dynamically scale compute instances based on changing CPU utilization thresholds?',
-        options: [
-          { id: 'opt-e3-1', optionText: 'CloudWatch Alarms with Dynamic Target Tracking Scaling Policies' },
-          { id: 'opt-e3-2', optionText: 'Manual SSH cron scripts on the bastion host' },
-          { id: 'opt-e3-3', optionText: 'DNS round-robin TTL adjustments in Route 53' },
-          { id: 'opt-e3-4', optionText: 'Direct Connect failover routers' }
-        ],
-        correctOptionId: 'opt-e3-1',
-        explanation: 'Target tracking and dynamic scaling policies trigger alarms in CloudWatch to add or remove EC2 instances automatically.'
-      }
-    ]
-  };
+  const defaultCourse = buildDefaultCourse(activeCourse);
+  const fallbackQuiz = FALLBACK_QUIZ;
+  const fallbackExamQuiz = FALLBACK_EXAM_QUIZ;
 
   // Submit Quiz for evaluation
   const handleSubmitQuiz = async ({ isTimedOut = false, overrideAnswers = null, overrideStrikes = null } = {}) => {
@@ -1225,10 +1041,6 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     setNewQuestionText('');
   };
 
-  const isGuid = (val) =>
-    typeof val === 'string' &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(val);
-
   const mapNoteDto = (n) => {
     const secs = Math.max(0, Math.floor(n.videoTimestampSeconds ?? n.seconds ?? 0));
     return {
@@ -1423,12 +1235,6 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
     return true;
   };
 
-  const formatSeconds = (sec) => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-  };
-
   const activeSecIdx = courseContent?.sections?.findIndex(s => s.lessons?.some(l => l.id === activeLesson?.id)) ?? -1;
   const isCurrentSectionLocked = activeSecIdx > 0 && !isSectionUnlocked(activeSecIdx);
   const prevSection = activeSecIdx > 0 ? courseContent?.sections?.[activeSecIdx - 1] : null;
@@ -1481,143 +1287,25 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
         <main className="relative pt-20 w-full px-3 sm:px-6 lg:px-8 bg-[#FAF8FF] min-h-screen overflow-x-clip">
           <div className="flex flex-col w-full pb-14 sm:pb-16">
             {/* Compact Classroom Status & Navigation Bar */}
-            <section className="w-full bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-3 sm:p-4 mb-4 sm:mb-6 flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3 sm:gap-4">
-              <div className="flex flex-col gap-1 min-w-0">
-                <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (isExamFocusActive) {
-                          triggerProctorToast('🔒 გამოცდის მიმდინარეობისას კაბინეტში დაბრუნება დაბლოკილია დასრულებამდე');
-                          return;
-                        }
-                        setActivePage('dashboard');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className={`inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold transition-colors shrink-0 ${
-                        isExamFocusActive
-                          ? 'text-[#777587] cursor-not-allowed opacity-60'
-                          : 'text-[#3525CD] hover:text-[#4F46E5] cursor-pointer'
-                      }`}
-                    >
-                      <ArrowLeft className="w-4 h-4 shrink-0" />
-                      <span className="sm:hidden">კაბინეტი</span>
-                      <span className="hidden sm:inline">პირად კაბინეტში დაბრუნება</span>
-                    </button>
-                    <span className="text-[#C7C4D8] text-xs">•</span>
-                    <span className="bg-[#E2E7FF] text-[#3525CD] text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full font-semibold whitespace-nowrap">
-                      სექცია {activeSecIdx + 1} • ლექცია {(courseContent?.sections?.[activeSecIdx]?.lessons?.findIndex(l => l.id === activeLesson?.id) ?? 0) + 1}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => document.getElementById('course-syllabus')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                    className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F2F3FF] text-[#3525CD] text-[11px] font-semibold border border-[#E2E8F0] cursor-pointer shrink-0"
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>სილაბუსი</span>
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
-                  <p className="text-sm sm:text-base font-bold text-[#131B2E] truncate">
-                    {courseContent?.title || activeCourse?.title}
-                  </p>
-                  {authorName && (
-                    <span className="hidden sm:inline text-xs text-[#464555] truncate">
-                      • ლექტორი: {authorName}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4 w-full xl:w-auto xl:justify-end">
-                {/* Course Overall Progress Meter */}
-                <div className="flex flex-col gap-1 sm:w-52 bg-[#F2F3FF] px-3 py-2 rounded-xl border border-[#E2E8F0]/70">
-                  <div className="flex items-center justify-between text-[11px] font-semibold">
-                    <span className="text-[#131B2E]">პროგრესი: {currentProgressPercent}%</span>
-                    <span className="text-[#006C49]">{completedCount} / {allLessons.length} ლექცია</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-[#DAE2FD] rounded-full overflow-hidden">
-                    <div
-                      className="bg-[#006C49] h-full rounded-full transition-all duration-500"
-                      style={{ width: `${currentProgressPercent}%` }}
-                    />
-                  </div>
-                </div>
-
-                {/* Action Stepper Controls */}
-                <div className="flex items-center gap-2 w-full sm:w-auto">
-                  {isExamFocusActive ? (
-                    <div className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold whitespace-nowrap">
-                      <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                      <span>საგამოცდო ფოკუს-რეჟიმი</span>
-                    </div>
-                  ) : (
-                    <>
-                      {allLessons.findIndex(l => l.id === activeLesson?.id) > 0 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const idx = allLessons.findIndex(l => l.id === activeLesson?.id);
-                            if (idx > 0) handleLessonSwitch(allLessons[idx - 1]);
-                          }}
-                          className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-[#E2E7FF] text-[#131B2E] hover:bg-[#DAE2FD] text-xs sm:text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap"
-                        >
-                          <SkipBack className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                          <span>წინა</span>
-                        </button>
-                      )}
-
-                  {isCourseFullyCompleted ? (
-                    <>
-                      {allLessons.findIndex(l => l.id === activeLesson?.id) >= 0 &&
-                        allLessons.findIndex(l => l.id === activeLesson?.id) < allLessons.length - 1 && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const idx = allLessons.findIndex(l => l.id === activeLesson?.id);
-                              if (idx >= 0 && idx < allLessons.length - 1) {
-                                handleLessonSwitch(allLessons[idx + 1]);
-                              }
-                            }}
-                            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-[#4F46E5] text-white hover:bg-[#3525CD] text-xs sm:text-[13px] font-semibold shadow-sm transition-all cursor-pointer whitespace-nowrap"
-                          >
-                            <span>შემდეგი</span>
-                            <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                          </button>
-                        )}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          loadEarnedCertificate();
-                          setShowCompletionCelebration(true);
-                        }}
-                        className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#006C49] text-white hover:bg-[#005236] text-xs sm:text-[13px] font-semibold shadow-sm transition-all cursor-pointer whitespace-nowrap"
-                      >
-                        <Award className="w-4 h-4 shrink-0" />
-                        <span className="sm:hidden">სერტიფიკატი</span>
-                        <span className="hidden sm:inline">სერტიფიკატის ნახვა</span>
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleCompleteCurrentLesson({ autoAdvance: true, showRatingPrompt: false })}
-                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#4F46E5] text-white hover:bg-[#3525CD] text-xs sm:text-[13px] font-semibold shadow-sm transition-all cursor-pointer whitespace-nowrap"
-                    >
-                      <span className="sm:hidden">{completedLessonIds.has(activeLesson?.id) ? 'შემდეგი' : 'დასრულება და შემდეგი'}</span>
-                      <span className="hidden sm:inline">{completedLessonIds.has(activeLesson?.id) ? 'შემდეგი ლექცია' : 'მონიშნე და შემდეგი'}</span>
-                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                    </button>
-                  )}
-                    </>
-                  )}
-                </div>
-              </div>
-            </section>
+            <PlayerStatusHeader
+              isExamFocusActive={isExamFocusActive}
+              triggerProctorToast={triggerProctorToast}
+              setActivePage={setActivePage}
+              activeSecIdx={activeSecIdx}
+              courseContent={courseContent}
+              activeCourse={activeCourse}
+              activeLesson={activeLesson}
+              authorName={authorName}
+              currentProgressPercent={currentProgressPercent}
+              completedCount={completedCount}
+              allLessons={allLessons}
+              completedLessonIds={completedLessonIds}
+              isCourseFullyCompleted={isCourseFullyCompleted}
+              handleLessonSwitch={handleLessonSwitch}
+              loadEarnedCertificate={loadEarnedCertificate}
+              setShowCompletionCelebration={setShowCompletionCelebration}
+              handleCompleteCurrentLesson={handleCompleteCurrentLesson}
+            />
 
             {/* Main Split Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -1681,169 +1369,44 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
               </div>
             </div>
           ) : isExamLesson ? (
-            /* Dedicated Immersive Examination Environment */
-            <div className="space-y-6 animate-in fade-in duration-300">
-              {/* Exam Hero Banner */}
-              <div className="bg-slate-900/90 rounded-3xl p-6 md:p-8 border border-slate-700/80 shadow-2xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-80 h-80 bg-totc-teal/10 rounded-full blur-3xl pointer-events-none" />
-
-                <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="px-3 py-1 rounded-full bg-totc-teal/15 text-totc-teal border border-totc-teal/30 text-xs font-black uppercase tracking-wider flex items-center gap-1.5">
-                        <Award className="w-3.5 h-3.5" />
-                        <span>🎓 ფინალური გამოცდა (Final Examination)</span>
-                      </span>
-                      <span className="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700 text-xs font-medium">
-                        {courseContent?.sections?.[activeSecIdx]?.title || 'საგამოცდო მოდული'}
-                      </span>
-                      <span className="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5">
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>AI პროქტორინგი ჩართულია</span>
-                      </span>
-                    </div>
-
-                    <div>
-                      <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">
-                        {activeLesson?.title || 'საგამოცდო ტესტირება'}
-                      </h1>
-                      <p className="text-xs md:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
-                        {quizData?.description || 'გაიარეთ ოფიციალური შემაჯამებელი ტესტირება. მინიმუმ 70%-იანი ბარიერის დაძლევა ხსნის შემდეგ მოდულს და უზრუნველყოფს სერტიფიკატის მიღებას.'}
-                      </p>
-                    </div>
-
-                    {/* Key Metrics Quick Ribbon */}
-                    <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-slate-300">
-                      <span className="flex items-center gap-1.5 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/80">
-                        <Timer className="w-3.5 h-3.5 text-amber-400" />
-                        <span>ხანგრძლივობა: <strong>{activeLesson?.durationMinutes || 20} წუთი</strong></span>
-                      </span>
-                      <span className="flex items-center gap-1.5 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/80">
-                        <HelpCircle className="w-3.5 h-3.5 text-totc-cyan" />
-                        <span>შეკითხვები: <strong>{quizData?.questions?.length || 3}</strong></span>
-                      </span>
-                      <span className="flex items-center gap-1.5 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/80">
-                        <Award className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>ბარიერი: <strong className="text-totc-teal">{quizData?.passingScorePercentage || 70}%</strong></span>
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Status Badge & Actions */}
-                  <div className="flex flex-col sm:flex-row md:flex-col items-start sm:items-center md:items-end gap-3 shrink-0">
-                    {quizResult?.passed || completedLessonIds.has(activeLesson?.id) ? (
-                      <div className="px-4 py-2.5 rounded-2xl bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold flex items-center gap-2 shadow-lg">
-                        <CheckCircle className="w-4 h-4 text-emerald-400" />
-                        <span>ჩაბარებულია ({quizResult?.scorePercentage || 100}%)</span>
-                      </div>
-                    ) : cooldownRemainingSeconds > 0 ? (
-                      <div className="px-4 py-2.5 rounded-2xl bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center gap-2 shadow-lg">
-                        <Clock className="w-4 h-4 text-amber-400" />
-                        <span>საგამოცდო პაუზა</span>
-                      </div>
-                    ) : (
-                      <div className="px-4 py-2.5 rounded-2xl bg-totc-teal/20 text-totc-teal border border-totc-teal/40 text-xs font-bold flex items-center gap-2 shadow-lg">
-                        <Sparkles className="w-4 h-4 text-totc-teal" />
-                        <span>მზადაა ჩასაბარებლად</span>
-                      </div>
-                    )}
-
-                    {allLessons.findIndex(l => l.id === activeLesson?.id) > 0 && (
-                      <button
-                        onClick={() => {
-                          const idx = allLessons.findIndex(l => l.id === activeLesson?.id);
-                          handleLessonSwitch(allLessons[idx - 1]);
-                        }}
-                        className="text-xs text-slate-400 hover:text-white transition-colors flex items-center gap-1.5"
-                      >
-                        <ArrowLeft className="w-3.5 h-3.5" />
-                        <span>წინა ლექციაზე დაბრუნება</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Module Unlocked Banner */}
-              {moduleUnlockNotice && (
-                <div className="p-5 bg-gradient-to-r from-emerald-950/60 via-teal-950/40 to-slate-900 border border-emerald-500/50 rounded-2xl shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-in zoom-in-95">
-                  <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 shadow">
-                      <Award className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-white flex items-center gap-2">
-                        <span>🎉 გილოცავთ! თქვენ წარმატებით ჩააბარეთ მოდულის ფინალური გამოცდა ({moduleUnlockNotice.score}%)</span>
-                      </h4>
-                      <p className="text-xs text-emerald-300/90 mt-0.5">
-                        {moduleUnlockNotice.currentModuleTitle} დასრულებულია. შემდეგი მოდული (<strong>{moduleUnlockNotice.nextModuleTitle}</strong>) განბლოკილია!
-                      </p>
-                    </div>
-                  </div>
-                  {moduleUnlockNotice.nextLesson && (
-                    <button
-                      onClick={() => {
-                        handleLessonSwitch(moduleUnlockNotice.nextLesson);
-                        setModuleUnlockNotice(null);
-                      }}
-                      className="px-5 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition-all shrink-0 flex items-center gap-2"
-                    >
-                      <span>გადადით შემდეგ მოდულზე</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {successNotice && (
-                <div className="p-3.5 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-semibold rounded-xl flex items-center gap-2 animate-in fade-in">
-                  <Sparkles className="w-4 h-4 shrink-0 text-emerald-400" />
-                  <span>{successNotice}</span>
-                </div>
-              )}
-
-              {/* Direct Full-Screen Focused Exam Canvas */}
-              <ExamEnvironmentView
-                quizData={quizData}
-                cooldownRemainingSeconds={cooldownRemainingSeconds}
-                formatCooldownTime={formatCooldownTime}
-                quizResult={quizResult}
-                activeLesson={activeLesson}
-                allLessons={allLessons}
-                handleLessonSwitch={handleLessonSwitch}
-                setActiveTab={setActiveTab}
-                isExamStarted={isExamStarted}
-                handleStartExam={handleStartExam}
-                examStrikes={examStrikes}
-                examTimerSeconds={examTimerSeconds}
-                formatExamTime={formatExamTime}
-                isFullscreenExam={isFullscreenExam}
-                toggleFullscreenExam={toggleFullscreenExam}
-                proctorToast={proctorToast}
-                triggerProctorToast={triggerProctorToast}
-                selectedAnswers={selectedAnswers}
-                handleSelectOption={handleSelectOption}
-                examTerminated={examTerminated}
-                handleSubmitQuiz={handleSubmitQuiz}
-                isSubmittingQuiz={isSubmittingQuiz}
-                handleRetakeQuiz={handleRetakeQuiz}
-                courseContent={courseContent}
-                controlledQuestionIdx={examQuestionIdx}
-                setControlledQuestionIdx={handleExamQuestionIdxChange}
-                loadEarnedCertificate={loadEarnedCertificate}
-                setShowCompletionCelebration={setShowCompletionCelebration}
-              />
-
-              {activeLesson && completedLessonIds.has(activeLesson.id) && !hasRatedActiveLesson && (
-                <LessonRatingWidget
-                  lesson={activeLesson}
-                  liveRating={activeLessonLiveRating}
-                  isCompleted={true}
-                  variant="card"
-                  sseStatus={ratingSseStatus}
-                />
-              )}
-            </div>
+            <PlayerExamHeroView
+              courseContent={courseContent}
+              activeSecIdx={activeSecIdx}
+              activeLesson={activeLesson}
+              quizData={quizData}
+              quizResult={quizResult}
+              completedLessonIds={completedLessonIds}
+              cooldownRemainingSeconds={cooldownRemainingSeconds}
+              formatCooldownTime={formatCooldownTime}
+              allLessons={allLessons}
+              handleLessonSwitch={handleLessonSwitch}
+              moduleUnlockNotice={moduleUnlockNotice}
+              setModuleUnlockNotice={setModuleUnlockNotice}
+              successNotice={successNotice}
+              setActiveTab={setActiveTab}
+              isExamStarted={isExamStarted}
+              handleStartExam={handleStartExam}
+              examStrikes={examStrikes}
+              examTimerSeconds={examTimerSeconds}
+              formatExamTime={formatExamTime}
+              isFullscreenExam={isFullscreenExam}
+              toggleFullscreenExam={toggleFullscreenExam}
+              proctorToast={proctorToast}
+              triggerProctorToast={triggerProctorToast}
+              selectedAnswers={selectedAnswers}
+              handleSelectOption={handleSelectOption}
+              examTerminated={examTerminated}
+              handleSubmitQuiz={handleSubmitQuiz}
+              isSubmittingQuiz={isSubmittingQuiz}
+              handleRetakeQuiz={handleRetakeQuiz}
+              examQuestionIdx={examQuestionIdx}
+              handleExamQuestionIdxChange={handleExamQuestionIdxChange}
+              loadEarnedCertificate={loadEarnedCertificate}
+              setShowCompletionCelebration={setShowCompletionCelebration}
+              hasRatedActiveLesson={hasRatedActiveLesson}
+              activeLessonLiveRating={activeLessonLiveRating}
+              ratingSseStatus={ratingSseStatus}
+            />
           ) : (
             /* Standard Video Lecture / Lab Environment */
             <>
@@ -1996,125 +1559,22 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
 
               {/* Course-wide Word & Moment Search Bar (Hidden during Exam Focus Mode) */}
               {!isExamFocusActive && (
-              <div className="bg-white p-3 sm:p-4 rounded-2xl border border-[#E2E8F0] shadow-totc-card space-y-3">
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const q = courseSearchQuery.trim();
-                    const cId = courseContent?.id || activeCourse?.courseId || activeCourse?.id;
-                    if (!q || !cId) return;
-                    setIsSearchingCourse(true);
-                    setHasSearchedCourse(true);
-                    try {
-                      const res = await api.ai.searchCourse(cId, q);
-                      setCourseSearchResults(Array.isArray(res) ? res : []);
-                    } catch {
-                      setCourseSearchResults([]);
-                    } finally {
-                      setIsSearchingCourse(false);
-                    }
-                  }}
-                  className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
-                >
-                  <div className="relative flex-1 min-w-0">
-                    <Search className="w-4 h-4 text-[#4F46E5] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="text"
-                      value={courseSearchQuery}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setCourseSearchQuery(val);
-                        if (!val.trim()) {
-                          setCourseSearchResults([]);
-                          setHasSearchedCourse(false);
-                        }
-                      }}
-                      placeholder="ძებნა კურსში სიტყვით ან მომენტით (მაგ: სიტყვა, 01:49)..."
-                      className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#C7C4D8]/60 focus:border-[#4F46E5] focus:bg-white text-xs sm:text-sm text-[#131B2E] placeholder:text-[#777587] outline-none transition-colors"
-                    />
-                    {courseSearchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCourseSearchQuery('');
-                          setCourseSearchResults([]);
-                          setHasSearchedCourse(false);
-                        }}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#777587] hover:text-[#131B2E] cursor-pointer"
-                        title="გასუფთავება"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={isSearchingCourse || !courseSearchQuery.trim()}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer shrink-0 transition-colors"
-                  >
-                    <Search className="w-3.5 h-3.5" />
-                    <span>{isSearchingCourse ? 'იძებნება...' : 'ძებნა კურსში'}</span>
-                  </button>
-                </form>
-
-                {hasSearchedCourse && (
-                  <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
-                    {courseSearchResults.length === 0 ? (
-                      <p className="text-xs text-[#777587] py-2 text-center">
-                        „{courseSearchQuery}“ — შესაბამისი მომენტი ან სიტყვა კურსში ვერ მოიძებნა.
-                      </p>
-                    ) : (
-                      courseSearchResults.map((item, idx) => {
-                        const typeLabel = item.matchType === 'moment'
-                          ? 'მომენტი'
-                          : item.matchType === 'transcript'
-                          ? 'ტრანსკრიპტი'
-                          : item.matchType === 'summary'
-                          ? 'შეჯამება'
-                          : 'გაკვეთილი';
-                        return (
-                          <button
-                            key={`${item.lessonId}-${idx}`}
-                            type="button"
-                            onClick={() => {
-                              const target = allLessons.find(l => l.id === item.lessonId);
-                              if (!target) return;
-                              if (target.id !== activeLesson?.id) {
-                                handleLessonSwitch(target);
-                              }
-                              if (item.seconds !== null && item.seconds !== undefined) {
-                                setTimeout(() => {
-                                  handleSeekToTime(item.seconds);
-                                }, target.id !== activeLesson?.id ? 250 : 0);
-                              }
-                            }}
-                            className="w-full text-left p-3 rounded-xl bg-[#F2F3FF]/80 hover:bg-[#EEF2FF] border border-[#E2E8F0] hover:border-[#4F46E5]/35 transition-all flex items-start justify-between gap-3 cursor-pointer"
-                          >
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="px-2 py-0.5 rounded-full bg-[#EEF2FF] border border-[#4F46E5]/25 text-[10px] font-bold text-[#4F46E5]">
-                                  {typeLabel}
-                                </span>
-                                <span className="text-xs font-bold text-[#131B2E] truncate">{item.lessonTitle}</span>
-                                {item.sectionTitle && (
-                                  <span className="text-[11px] text-[#777587] truncate">• {item.sectionTitle}</span>
-                                )}
-                              </div>
-                              <p className="text-xs text-[#464555] line-clamp-2 leading-relaxed">{item.snippet}</p>
-                            </div>
-                            {item.timestampLabel && (
-                              <span className="px-2.5 py-1 rounded-full bg-[#ECFDF5] border border-[#10B981]/30 text-[#006C49] text-[11px] font-mono font-bold inline-flex items-center gap-1 shrink-0">
-                                <Play className="w-3 h-3" />
-                                <span>{item.timestampLabel}</span>
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })
-                    )}
-                  </div>
-                )}
-              </div>
+                <CourseSearchBar
+                  courseContent={courseContent}
+                  activeCourse={activeCourse}
+                  activeLesson={activeLesson}
+                  allLessons={allLessons}
+                  courseSearchQuery={courseSearchQuery}
+                  setCourseSearchQuery={setCourseSearchQuery}
+                  courseSearchResults={courseSearchResults}
+                  setCourseSearchResults={setCourseSearchResults}
+                  isSearchingCourse={isSearchingCourse}
+                  setIsSearchingCourse={setIsSearchingCourse}
+                  hasSearchedCourse={hasSearchedCourse}
+                  setHasSearchedCourse={setHasSearchedCourse}
+                  handleLessonSwitch={handleLessonSwitch}
+                  handleSeekToTime={handleSeekToTime}
+                />
               )}
 
               {/* Module Unlocked Banner */}

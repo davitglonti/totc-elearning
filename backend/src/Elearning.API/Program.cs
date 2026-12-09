@@ -209,6 +209,7 @@ builder.Services.AddRateLimiter(options =>
     {
         var path = httpContext.Request.Path.Value ?? string.Empty;
         if (path.StartsWith("/api/media/", StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith("/api/seo/", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase)
             || path.StartsWith("/health", StringComparison.OrdinalIgnoreCase)
             || path.Equals("/api/ratings/stream", StringComparison.OrdinalIgnoreCase))

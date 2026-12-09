@@ -5,6 +5,7 @@ import {
   BookOpen, ExternalLink, Sparkles, Download, Clock, Star
 } from 'lucide-react';
 import { api, getCertificateDownloadUrl } from '../services/api';
+import { buildPageSeoConfig, applyPageSeo } from '../utils/seo';
 
 export default function CertificateDetailPage({ 
   certificateData, 
@@ -75,6 +76,15 @@ export default function CertificateDetailPage({
 
     loadCert();
   }, [certificateData, certificateIdentifier, currentUser]);
+
+  useEffect(() => {
+    if (!cert) return;
+    applyPageSeo(buildPageSeoConfig({
+      activePage: 'certificate-detail',
+      selectedCertificateData: cert,
+      certificateIdentifier: cert.certificateNumber || certificateIdentifier,
+    }));
+  }, [cert, certificateIdentifier]);
 
   const handleCopyLink = () => {
     const fullUrl = window.location.href;
