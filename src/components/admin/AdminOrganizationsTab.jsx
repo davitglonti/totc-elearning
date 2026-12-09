@@ -231,7 +231,7 @@ export function AdminOrganizationsTab({
             <button
               type="button"
               onClick={() => setFormModal({ isOpen: true, mode: 'create', org: null })}
-              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-sm hover:shadow flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#5218E5] transition-all shadow-sm hover:shadow flex items-center gap-1.5 shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>ახალი ორგანიზაცია</span>
@@ -271,7 +271,7 @@ export function AdminOrganizationsTab({
             <button
               type="button"
               onClick={() => setFormModal({ isOpen: true, mode: 'create', org: null })}
-              className="px-5 py-2.5 rounded-full text-xs font-bold bg-totc-teal text-white hover:bg-[#3525CD] transition-colors inline-flex items-center gap-2 shadow-sm"
+              className="px-5 py-2.5 rounded-full text-xs font-bold bg-totc-teal text-white hover:bg-[#5218E5] transition-colors inline-flex items-center gap-2 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               <span>პირველი ორგანიზაციის შექმნა</span>

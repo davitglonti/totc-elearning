@@ -5,6 +5,7 @@ import {
   Trophy, ArrowRight, Timer, ShieldCheck, Bot, Search, X, Play,
   LayoutDashboard, GraduationCap, Building2, Tag, SkipBack, BadgeCheck, Star, Loader2
 } from 'lucide-react';
+import BrandLogo from '../components/common/BrandLogo';
 import NotificationBell from '../components/common/NotificationBell';
 import UserAccountMenu from '../components/common/UserAccountMenu';
 import { api, resolveAuthorizedMediaUrl, getCertificateDownloadUrl } from '../services/api';
@@ -663,7 +664,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   };
 
   const handleCopyCertLink = () => {
-    const num = earnedCertificate?.certificateNumber || earnedCertificate?.verificationHash || 'TOTC-2026-ARCH';
+    const num = earnedCertificate?.certificateNumber || earnedCertificate?.verificationHash || 'UNARIO-2026-ARCH';
     const url = `${window.location.origin}/certificates/${num}`;
     navigator.clipboard.writeText(url);
     setCopiedCertLink(true);
@@ -1257,18 +1258,17 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   );
 
   return (
-    <div className="bg-[#FAF8FF] text-[#131B2E] min-h-screen font-sans antialiased">
+    <div className="bg-[#F8F7FC] text-[#0B0719] min-h-screen font-sans antialiased">
       {/* Main Content Shell (full width without left sidebar) */}
       <div>
         {/* Top Header Bar */}
-        <header className="fixed top-0 left-0 right-0 h-16 bg-[#FAF8FF]/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-3.5 sm:px-8 gap-2 sm:gap-4">
+        <header className="fixed top-0 left-0 right-0 h-16 bg-[#F8F7FC]/92 backdrop-blur-xl shadow-[0_1px_10px_rgba(11,7,25,0.05)] border-b border-[#E5E0F5]/70 z-40 flex items-center justify-between px-3.5 sm:px-8 gap-2 sm:gap-4">
           <button
             type="button"
             onClick={() => setActivePage('home')}
             className="flex items-center gap-2 text-left cursor-pointer shrink-0"
           >
-            <img src="/assets/header_logo.png" alt="TOTC Logo" className="h-6 sm:h-7 w-auto object-contain" />
-            <span className="text-lg sm:text-xl text-[#3525CD] font-bold tracking-tight">TOTC Pro</span>
+            <BrandLogo variant="light" size="sm" siteName="Unario" badgeLabel="PRO" />
           </button>
 
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
@@ -1284,7 +1284,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
         </header>
 
         {/* Main Classroom Area */}
-        <main className="relative pt-20 w-full px-3 sm:px-6 lg:px-8 bg-[#FAF8FF] min-h-screen overflow-x-clip">
+        <main className="relative pt-20 w-full px-3 sm:px-6 lg:px-8 bg-[#F8F7FC] min-h-screen overflow-x-clip">
           <div className="flex flex-col w-full pb-14 sm:pb-16">
             {/* Compact Classroom Status & Navigation Bar */}
             <PlayerStatusHeader
@@ -1412,13 +1412,13 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
             <>
               {/* Video Container OR Exam Focus Mode Lock Banner */}
               {isExamFocusActive ? (
-                <div className="rounded-2xl bg-gradient-to-r from-[#EEF2FF] via-white to-[#F2F3FF] border border-[#4F46E5]/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                <div className="rounded-2xl bg-gradient-to-r from-[#EEF2FF] via-white to-[#F3F0FF] border border-[#6C2BFF]/30 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                   <div className="flex items-start sm:items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#4F46E5] text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <div className="w-10 h-10 rounded-xl bg-[#6C2BFF] text-white flex items-center justify-center shrink-0 shadow-sm">
                       <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#131B2E]">
+                      <p className="text-sm font-bold text-[#0B0719]">
                         🔒 საგამოცდო ფოკუს-რეჟიმი აქტიურია
                       </p>
                       <p className="text-xs text-[#464555] leading-relaxed">
@@ -1427,7 +1427,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="px-3 py-1.5 rounded-xl bg-[#E2E7FF] text-[#3525CD] text-xs font-mono font-bold">
+                    <span className="px-3 py-1.5 rounded-xl bg-[#E2D9FF] text-[#5218E5] text-xs font-mono font-bold">
                       ⏱️ {formatExamTime(examTimerSeconds)}
                     </span>
                     <span className="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
@@ -1485,11 +1485,11 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-white p-3.5 sm:p-5 rounded-2xl border border-[#E2E8F0] shadow-totc-card">
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#4F46E5] uppercase tracking-wider bg-[#EEF2FF] px-2.5 py-0.5 rounded-full border border-[#4F46E5]/25">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5]" />
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold text-[#6C2BFF] uppercase tracking-wider bg-[#EEF2FF] px-2.5 py-0.5 rounded-full border border-[#6C2BFF]/25">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#6C2BFF]" />
                         აქტიური გაკვეთილი
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#F2F3FF] border border-[#E2E8F0] text-[#464555] text-[10px] font-semibold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#F3F0FF] border border-[#E2E8F0] text-[#464555] text-[10px] font-semibold">
                         {activeLesson?.lessonType === 'Assignment' ? 'დავალება' : 'ვიდეო ლექცია'}
                       </span>
                       {activeLessonLiveRating.ratingsCount > 0 && (
@@ -1500,7 +1500,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                         </span>
                       )}
                     </div>
-                    <h1 className="font-bold text-base sm:text-xl text-[#131B2E] tracking-tight leading-snug">
+                    <h1 className="font-bold text-base sm:text-xl text-[#0B0719] tracking-tight leading-snug">
                       {activeLesson?.title || 'ლექცია'}
                     </h1>
                   </div>
@@ -1515,7 +1515,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                       <button
                         type="button"
                         onClick={() => handleCompleteCurrentLesson({ autoAdvance: false, showRatingPrompt: true })}
-                        className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold transition-all shadow-totc-float flex items-center gap-2 cursor-pointer"
+                        className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold transition-all shadow-totc-float flex items-center gap-2 cursor-pointer"
                       >
                         <CheckCircle className="w-4 h-4" />
                         <span>დასრულებულად მონიშვნა</span>
@@ -1620,7 +1620,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                 <div className="flex flex-wrap items-center border-b border-[#E2E8F0] gap-1.5 sm:gap-2 pb-3.5 text-[11px] sm:text-[13px] font-semibold">
                   {isExamFocusActive ? (
                     <div className="w-full flex items-center justify-between gap-2">
-                      <span className="px-3 py-1.5 rounded-xl bg-[#4F46E5] text-white font-bold inline-flex items-center gap-2 shadow-sm">
+                      <span className="px-3 py-1.5 rounded-xl bg-[#6C2BFF] text-white font-bold inline-flex items-center gap-2 shadow-sm">
                         <HelpCircle className="w-4 h-4 text-white" />
                         <span>გამოცდა / ქვიზი — მიმდინარე სესია</span>
                       </span>
@@ -1679,19 +1679,19 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                           onClick={() => setActiveTab(tab.id)}
                           className={`${hasAiAccess ? '' : 'xl:ml-auto '}px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer border ${
                             isActive
-                              ? 'bg-[#4F46E5] text-white font-bold border-[#3525CD] shadow-totc-float'
-                              : 'bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#4F46E5] border-[#C7C4D8]/60'
+                              ? 'bg-[#6C2BFF] text-white font-bold border-[#5218E5] shadow-totc-float'
+                              : 'bg-[#EEF2FF] hover:bg-[#E0E7FF] text-[#6C2BFF] border-[#C7C4D8]/60'
                           }`}
                         >
                           {hasAiAccess ? (
-                            <Sparkles className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#4F46E5]'}`} />
+                            <Sparkles className={`w-3.5 h-3.5 ${isActive ? 'text-white' : 'text-[#6C2BFF]'}`} />
                           ) : (
-                            <Lock className={`w-3.5 h-3.5 ${isActive ? 'text-amber-300' : 'text-[#4F46E5]'}`} />
+                            <Lock className={`w-3.5 h-3.5 ${isActive ? 'text-amber-300' : 'text-[#6C2BFF]'}`} />
                           )}
                           <span>{tab.label}</span>
                           {!hasAiAccess && (
                             <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-extrabold uppercase tracking-wider leading-none ${
-                              isActive ? 'bg-white/20 text-white' : 'bg-[#4F46E5] text-white'
+                              isActive ? 'bg-white/20 text-white' : 'bg-[#6C2BFF] text-white'
                             }`}>
                               PRO
                             </span>
@@ -1706,15 +1706,15 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                         onClick={() => setActiveTab(tab.id)}
                         className={`px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
                           isActive
-                            ? 'bg-[#4F46E5] text-white font-bold shadow-sm'
-                            : 'text-[#464555] hover:text-[#131B2E] hover:bg-[#F2F3FF] border border-transparent'
+                            ? 'bg-[#6C2BFF] text-white font-bold shadow-sm'
+                            : 'text-[#464555] hover:text-[#0B0719] hover:bg-[#F3F0FF] border border-transparent'
                         }`}
                       >
                         <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-[#464555]'}`} />
                         <span>{tab.label}</span>
                         {tab.badge !== null && (
                           <span className={`text-[10px] px-2 py-0.5 rounded-full ${
-                            isActive ? 'bg-white/20 text-white font-bold' : 'bg-[#EAEDFF] text-[#3525CD] font-semibold'
+                            isActive ? 'bg-white/20 text-white font-bold' : 'bg-[#ECE6FF] text-[#5218E5] font-semibold'
                           }`}>
                             {tab.badge}
                           </span>
@@ -1816,7 +1816,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
                       <Suspense
                         fallback={
                           <div className="bg-white rounded-2xl border border-[#E2E8F0] p-10 flex items-center justify-center gap-2.5 text-xs font-bold text-[#464555]">
-                            <Loader2 className="w-4 h-4 animate-spin text-[#3525CD]" />
+                            <Loader2 className="w-4 h-4 animate-spin text-[#5218E5]" />
                             <span>AI სტუდია იტვირთება...</span>
                           </div>
                         }

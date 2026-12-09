@@ -9,7 +9,7 @@ const LazyAdminAchievementRewardsTab = lazy(() => import('./cms/AdminAchievement
 function CmsTabFallback() {
   return (
     <div className="bg-white rounded-3xl border border-[#E2E8F0] p-12 flex items-center justify-center gap-3 text-xs font-bold text-[#464555]">
-      <Loader2 className="w-4 h-4 animate-spin text-[#3525CD]" />
+      <Loader2 className="w-4 h-4 animate-spin text-[#5218E5]" />
       <span>იტვირთება...</span>
     </div>
   );

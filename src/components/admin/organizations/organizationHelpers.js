@@ -115,7 +115,7 @@ export function getAdminStatusMeta(status) {
   }
   return {
     label: status || 'უცნობი',
-    badgeClass: 'bg-[#F2F3FF] text-slate-600 border-slate-200',
+    badgeClass: 'bg-[#F3F0FF] text-slate-600 border-slate-200',
     dotClass: 'bg-slate-400',
   };
 }

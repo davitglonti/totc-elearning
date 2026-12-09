@@ -29,7 +29,7 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
 
   const generateRandomPassword = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
-    let pwd = 'Totc!';
+    let pwd = 'Unario!';
     for (let i = 0; i < 8; i++) {
       pwd += chars.charAt(Math.floor(Math.random() * chars.length));
     }
@@ -165,7 +165,7 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
               <input
                 type="email"
                 required
-                placeholder="მაგ: g.beridze@totc.edu.ge"
+                placeholder="მაგ: g.beridze@unario.ge"
                 value={formData.email}
                 onChange={(e) => handleChange('email', e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium"
@@ -252,7 +252,7 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
                 src={formData.avatarUrl || '/assets/testimonial_avatar.png'}
                 alt="Avatar Preview"
                 onError={(e) => { e.target.src = '/assets/testimonial_avatar.png'; }}
-                className="w-10 h-10 rounded-full object-cover border-2 border-totc-teal/40 shrink-0 bg-[#F2F3FF]"
+                className="w-10 h-10 rounded-full object-cover border-2 border-totc-teal/40 shrink-0 bg-[#F3F0FF]"
               />
             </div>
           </div>
@@ -287,7 +287,7 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 rounded-full text-xs font-bold bg-totc-teal hover:bg-[#3525CD] text-white shadow-md hover:shadow-lg transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="px-6 py-2.5 rounded-full text-xs font-bold bg-totc-teal hover:bg-[#5218E5] text-white shadow-md hover:shadow-lg transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <>

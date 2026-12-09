@@ -44,14 +44,14 @@ export default function SavedCardSelector({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-[#131B2E] uppercase tracking-wider">
+        <span className="text-xs font-bold text-[#0B0719] uppercase tracking-wider">
           შენახული ბარათები
         </span>
         <button
           type="button"
           onClick={() => onSelectCard?.(null)}
           className={`text-xs font-bold flex items-center gap-1 cursor-pointer ${
-            !selectedCard ? 'text-[#3525CD]' : 'text-[#777587] hover:text-[#131B2E]'
+            !selectedCard ? 'text-[#5218E5]' : 'text-[#777587] hover:text-[#0B0719]'
           }`}
         >
           <Plus className="w-3.5 h-3.5" />
@@ -69,16 +69,16 @@ export default function SavedCardSelector({
               onClick={() => onSelectCard?.(card)}
               className={`p-3 rounded-xl border text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-[#EEF2FF] border-[#4F46E5] ring-2 ring-[#4F46E5]/20 shadow-xs'
-                  : 'bg-[#FAF8FF] border-[#E2E8F0] hover:border-slate-300'
+                  ? 'bg-[#EEF2FF] border-[#6C2BFF] ring-2 ring-[#6C2BFF]/20 shadow-xs'
+                  : 'bg-[#F8F7FC] border-[#E2E8F0] hover:border-slate-300'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-7 rounded-md bg-[#131B2E] text-white text-[9px] font-black uppercase flex items-center justify-center shrink-0">
+                <div className="w-9 h-7 rounded-md bg-[#0B0719] text-white text-[9px] font-black uppercase flex items-center justify-center shrink-0">
                   {card.brand}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-mono font-bold text-[#131B2E] truncate">
+                  <p className="text-xs font-mono font-bold text-[#0B0719] truncate">
                     •••• {card.last4}
                   </p>
                   <p className="text-[10px] text-[#777587] truncate">
@@ -88,7 +88,7 @@ export default function SavedCardSelector({
                 </div>
               </div>
               {isSelected ? (
-                <CheckCircle2 className="w-4 h-4 text-[#4F46E5] shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#6C2BFF] shrink-0" />
               ) : (
                 <CreditCard className="w-4 h-4 text-slate-400 shrink-0" />
               )}

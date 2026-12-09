@@ -319,12 +319,12 @@ export function AppRoutes({
       )}
 
       {activePage === 'not-found' && (
-        <div className="min-h-[70vh] pt-28 pb-20 px-6 flex flex-col items-center justify-center text-center bg-[#FAF8FF]">
+        <div className="min-h-[70vh] pt-28 pb-20 px-6 flex flex-col items-center justify-center text-center bg-[#F8F7FC]">
           <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-[#E2E8F0] shadow-sm space-y-5">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-[#EEF2FF] text-[#3525CD] text-xs font-bold uppercase tracking-wider">
+            <span className="inline-block px-3.5 py-1 rounded-full bg-[#EEF2FF] text-[#5218E5] text-xs font-bold uppercase tracking-wider">
               404 • გვერდი ვერ მოიძებნა
             </span>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#131B2E]">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#0B0719]">
               ეს ბმული აღარ არსებობს
             </h1>
             <p className="text-sm text-[#464555] leading-relaxed">
@@ -334,14 +334,14 @@ export function AppRoutes({
               <button
                 type="button"
                 onClick={() => handleSafePageTransition('home')}
-                className="px-5 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold transition-colors cursor-pointer"
               >
                 მთავარ გვერდზე დაბრუნება
               </button>
               <button
                 type="button"
                 onClick={() => handleSafePageTransition('courses')}
-                className="px-5 py-2.5 rounded-xl bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#131B2E] text-xs font-bold transition-colors cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#0B0719] text-xs font-bold transition-colors cursor-pointer"
               >
                 კურსების კატალოგი
               </button>

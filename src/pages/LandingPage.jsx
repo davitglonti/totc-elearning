@@ -279,7 +279,7 @@ export default function LandingPage({
       title: 'გააღრმავე პრაქტიკული ცოდნა და უნარები',
       description: 'საშუალო და მაღალი დონის კურსები თანამედროვე არქიტექტურაში, ანალიტიკასა და მენეჯმენტში.',
       ctaLabel: 'კვალიფიკაციის კურსები',
-      secondaryLabel: showPricingSection ? 'TOTC Pro გამოწერა' : 'კურსების კატალოგი',
+      secondaryLabel: showPricingSection ? 'Unario Pro გამოწერა' : 'კურსების კატალოგი',
       secondaryPage: showPricingSection ? 'membership' : 'courses',
       preset: { level: 'Intermediate' },
     },
@@ -454,24 +454,24 @@ export default function LandingPage({
   });
 
   return (
-    <div className="w-full pt-20 bg-[#FAF8FF] text-[#131B2E]">
+    <div className="w-full pt-20 bg-[#F8F7FC] text-[#0B0719]">
       {/* SECTION 1: HERO SECTION (1-to-1 Stitch) */}
-      <section className="relative w-full pt-10 pb-20 lg:pt-16 lg:pb-24 overflow-hidden bg-gradient-to-b from-[#FAF8FF] via-[#F2F3FF] to-[#FAF8FF]">
-        <div className="absolute -top-32 -left-20 w-96 h-96 rounded-full bg-[#3525CD]/5 blur-3xl pointer-events-none" />
+      <section className="relative w-full pt-10 pb-20 lg:pt-16 lg:pb-24 overflow-hidden bg-gradient-to-b from-[#F8F7FC] via-[#F3F0FF] to-[#F8F7FC]">
+        <div className="absolute -top-32 -left-20 w-96 h-96 rounded-full bg-[#5218E5]/5 blur-3xl pointer-events-none" />
         <div className="absolute top-1/2 right-0 w-[500px] h-[500px] rounded-full bg-[#006C49]/5 blur-3xl pointer-events-none" />
 
         <div className="max-w-[1640px] mx-auto px-6 lg:px-12 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Content Column */}
             <div className="lg:col-span-6 flex flex-col gap-6">
-              <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-[#E2E7FF] text-[#3525CD] text-[11px] font-semibold tracking-wide shadow-sm">
+              <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-[#E2D9FF] text-[#5218E5] text-[11px] font-semibold tracking-wide shadow-sm">
                 <span className="flex h-2 w-2 shrink-0 rounded-full bg-[#006C49] animate-pulse" />
                 <span>
                   {isLoggedIn
                     ? hasB2B
                       ? `🏢 ${effectiveUser.activeOrganizationName || 'B2B'} — კორპორატიული პრემიუმ წვდომა აქტიურია`
                       : hasPro
-                      ? '👑 TOTC Pro წვდომა აქტიურია — ისწავლე შეზღუდვების გარეშე'
+                      ? '👑 Unario Pro წვდომა აქტიურია — ისწავლე შეზღუდვების გარეშე'
                       : isInstructor
                       ? '🎓 ლექტორის რეჟიმი — შექმენით და მართეთ კურსები'
                       : isAdmin
@@ -481,9 +481,9 @@ export default function LandingPage({
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-bold text-[#131B2E] leading-[1.2] tracking-tight">
+              <h1 className="text-3xl sm:text-5xl font-bold text-[#0B0719] leading-[1.2] tracking-tight">
                 დაეუფლე მოთხოვნად{' '}
-                <span className="text-[#3525CD] underline decoration-[#4F46E5] decoration-wavy decoration-2">
+                <span className="text-[#5218E5] underline decoration-[#6C2BFF] decoration-wavy decoration-2">
                   პროფესიებს
                 </span>{' '}
                 პრაქტიკოსი მენტორებისგან
@@ -504,7 +504,7 @@ export default function LandingPage({
                       key={chip}
                       type="button"
                       onClick={() => handleOpenCourses(chip)}
-                      className="px-3.5 py-1.5 rounded-full bg-[#EAEDFF] hover:bg-[#E2E7FF] text-[#3525CD] text-xs font-semibold transition-colors cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full bg-[#ECE6FF] hover:bg-[#E2D9FF] text-[#5218E5] text-xs font-semibold transition-colors cursor-pointer"
                     >
                       {chip}
                     </button>
@@ -519,7 +519,7 @@ export default function LandingPage({
                     <button
                       type="button"
                       onClick={() => openAuthModal('register')}
-                      className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="px-8 py-3.5 rounded-lg bg-[#5218E5] text-white text-[13px] font-semibold hover:bg-[#6C2BFF] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <span>დაიწყე სწავლა უფასოდ</span>
                       <GraduationCap className="w-4 h-4" />
@@ -527,9 +527,9 @@ export default function LandingPage({
                     <button
                       type="button"
                       onClick={() => setActivePage('corporate-inquiry')}
-                      className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="px-6 py-3.5 rounded-lg bg-[#F3F0FF] hover:bg-[#ECE6FF] text-[#0B0719] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <Briefcase className="w-4 h-4 text-[#3525CD]" />
+                      <Briefcase className="w-4 h-4 text-[#5218E5]" />
                       <span>კორპორატიული შეთავაზება (B2B)</span>
                     </button>
                   </>
@@ -538,7 +538,7 @@ export default function LandingPage({
                     <button
                       type="button"
                       onClick={() => setActivePage('instructor-dashboard')}
-                      className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="px-8 py-3.5 rounded-lg bg-[#5218E5] text-white text-[13px] font-semibold hover:bg-[#6C2BFF] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <LayoutDashboard className="w-4 h-4" />
                       <span>ლექტორის სტუდია</span>
@@ -546,9 +546,9 @@ export default function LandingPage({
                     <button
                       type="button"
                       onClick={handleOpenCourses}
-                      className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="px-6 py-3.5 rounded-lg bg-[#F3F0FF] hover:bg-[#ECE6FF] text-[#0B0719] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <BookOpen className="w-4 h-4 text-[#3525CD]" />
+                      <BookOpen className="w-4 h-4 text-[#5218E5]" />
                       <span>კურსების კატალოგი</span>
                     </button>
                   </>
@@ -557,7 +557,7 @@ export default function LandingPage({
                     <button
                       type="button"
                       onClick={() => setActivePage('admin-dashboard')}
-                      className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="px-8 py-3.5 rounded-lg bg-[#5218E5] text-white text-[13px] font-semibold hover:bg-[#6C2BFF] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <LayoutDashboard className="w-4 h-4" />
                       <span>ადმინისტრირების პანელი</span>
@@ -565,9 +565,9 @@ export default function LandingPage({
                     <button
                       type="button"
                       onClick={handleOpenCourses}
-                      className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="px-6 py-3.5 rounded-lg bg-[#F3F0FF] hover:bg-[#ECE6FF] text-[#0B0719] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <BookOpen className="w-4 h-4 text-[#3525CD]" />
+                      <BookOpen className="w-4 h-4 text-[#5218E5]" />
                       <span>კურსების კატალოგი</span>
                     </button>
                   </>
@@ -576,7 +576,7 @@ export default function LandingPage({
                     <button
                       type="button"
                       onClick={() => setActivePage('dashboard')}
-                      className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="px-8 py-3.5 rounded-lg bg-[#5218E5] text-white text-[13px] font-semibold hover:bg-[#6C2BFF] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <BookOpen className="w-4 h-4" />
                       <span>ჩემს სწავლაზე გადასვლა</span>
@@ -584,9 +584,9 @@ export default function LandingPage({
                     <button
                       type="button"
                       onClick={handleOpenCourses}
-                      className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="px-6 py-3.5 rounded-lg bg-[#F3F0FF] hover:bg-[#ECE6FF] text-[#0B0719] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <GraduationCap className="w-4 h-4 text-[#3525CD]" />
+                      <GraduationCap className="w-4 h-4 text-[#5218E5]" />
                       <span>ყველა კურსის ნახვა</span>
                     </button>
                   </>
@@ -595,7 +595,7 @@ export default function LandingPage({
                     <button
                       type="button"
                       onClick={() => setActivePage('dashboard')}
-                      className="px-8 py-3.5 rounded-lg bg-[#3525CD] text-white text-[13px] font-semibold hover:bg-[#4F46E5] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="px-8 py-3.5 rounded-lg bg-[#5218E5] text-white text-[13px] font-semibold hover:bg-[#6C2BFF] shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <BookOpen className="w-4 h-4" />
                       <span>ჩემი სწავლა</span>
@@ -603,7 +603,7 @@ export default function LandingPage({
                     <button
                       type="button"
                       onClick={() => setActivePage('membership')}
-                      className="px-6 py-3.5 rounded-lg bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#3525CD] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      className="px-6 py-3.5 rounded-lg bg-[#F3F0FF] hover:bg-[#ECE6FF] text-[#5218E5] text-[13px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Sparkles className="w-4 h-4" />
                       <span>Pro პაკეტზე გადასვლა</span>
@@ -618,26 +618,26 @@ export default function LandingPage({
               {isLoggedIn && userRole === 'Student' && continueCourse ? (
                 <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-xl border border-[#E2E8F0] space-y-5 max-w-2xl mx-auto">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#3525CD] text-xs font-bold">
-                      <Play className="w-3.5 h-3.5 fill-[#3525CD]" />
+                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#5218E5] text-xs font-bold">
+                      <Play className="w-3.5 h-3.5 fill-[#5218E5]" />
                       <span>განაგრძე სწავლა</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => setActivePage('dashboard')}
-                      className="text-xs font-bold text-[#464555] hover:text-[#3525CD] transition-colors cursor-pointer"
+                      className="text-xs font-bold text-[#464555] hover:text-[#5218E5] transition-colors cursor-pointer"
                     >
                       ყველა ჩემი კურსი ({myCourses.length}) →
                     </button>
                   </div>
 
-                  <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-[#EAEDFF] border border-[#E2E8F0]">
+                  <div className="relative rounded-2xl overflow-hidden aspect-[16/9] bg-[#ECE6FF] border border-[#E2E8F0]">
                     <img
                       src={getCleanThumb(continueCourse.thumbnailUrl, 0)}
                       alt={continueCourse.title}
                       className="w-full h-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#131B2E]/85 via-[#131B2E]/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0719]/85 via-[#0B0719]/20 to-transparent" />
                     <div className="absolute bottom-4 left-4 right-4 text-white space-y-1.5">
                       <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#006C49] text-white text-[10px] font-bold">
                         {continueCourse.progressPercentage >= 100
@@ -647,12 +647,12 @@ export default function LandingPage({
                       <h3 className="text-base sm:text-lg font-bold leading-snug line-clamp-2">
                         {continueCourse.title}
                       </h3>
-                      <p className="text-xs text-white/80">{continueCourse.instructorName || 'TOTC მენტორი'}</p>
+                      <p className="text-xs text-white/80">{continueCourse.instructorName || 'Unario მენტორი'}</p>
                     </div>
                   </div>
 
                   <div className="space-y-3">
-                    <div className="w-full h-2 rounded-full bg-[#EAEDFF] overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#ECE6FF] overflow-hidden">
                       <div
                         className="h-full bg-[#006C49] rounded-full transition-all"
                         style={{ width: `${Math.min(100, Math.max(4, Math.round(continueCourse.progressPercentage || 0)))}%` }}
@@ -666,7 +666,7 @@ export default function LandingPage({
                           setActivePage('course-player', continueCourse);
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
+                        className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
                       >
                         <Play className="w-4 h-4 fill-white" />
                         <span>ლექციის გაგრძელება</span>
@@ -682,7 +682,7 @@ export default function LandingPage({
                                 setActivePage('course-player', c);
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
                               }}
-                              className="px-3 py-1.5 rounded-lg bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#131B2E] text-[11px] font-semibold max-w-[170px] truncate transition-colors cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#0B0719] text-[11px] font-semibold max-w-[170px] truncate transition-colors cursor-pointer"
                               title={c.title}
                             >
                               {c.title}
@@ -695,13 +695,13 @@ export default function LandingPage({
                 </div>
               ) : (
               <div className="relative w-full aspect-[4/3] max-w-2xl mx-auto">
-                <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-xl bg-[#EAEDFF]">
+                <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-xl bg-[#ECE6FF]">
                   <img
                     src="/assets/hero_student_cards.png"
-                    alt="TOTC ინტერაქტიული კლასრუმი"
+                    alt="Unario ინტერაქტიული კლასრუმი"
                     className="w-full h-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#131B2E]/85 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0719]/85 via-transparent to-transparent" />
                   <div className="absolute bottom-6 left-6 right-6 text-white">
                     <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#006C49] text-white font-semibold">
                       ლაივ მასტერკლასი
@@ -709,7 +709,7 @@ export default function LandingPage({
                     <p className="text-lg font-semibold mt-2">UX არქიტექტურა &amp; AI სისტემები</p>
                     <div className="flex items-center gap-2 mt-1">
                       <div className="flex -space-x-2">
-                        <div className="w-6 h-6 rounded-full bg-[#3525CD] flex items-center justify-center text-[10px] text-white font-bold">
+                        <div className="w-6 h-6 rounded-full bg-[#5218E5] flex items-center justify-center text-[10px] text-white font-bold">
                           ნბ
                         </div>
                         <div className="w-6 h-6 rounded-full bg-[#006C49] flex items-center justify-center text-[10px] text-white font-bold">
@@ -731,17 +731,17 @@ export default function LandingPage({
                   </div>
                   <div>
                     <div className="text-[11px] font-semibold text-[#777587]">საერთაშორისო სერტიფიკატი</div>
-                    <div className="text-sm text-[#131B2E] font-bold">ISO 9001 / LinkedIn</div>
+                    <div className="text-sm text-[#0B0719] font-bold">ISO 9001 / LinkedIn</div>
                   </div>
                 </div>
 
                 {/* Floating Micro Card 2 */}
                 <div className="hidden sm:flex absolute -bottom-5 -right-5 bg-white/95 backdrop-blur-md p-4 rounded-xl shadow-lg items-center gap-4 border border-[#E2E8F0]">
-                  <div className="w-12 h-12 rounded-full bg-[#E2DFFF] flex items-center justify-center text-[#3525CD] font-bold text-base">
+                  <div className="w-12 h-12 rounded-full bg-[#E2DFFF] flex items-center justify-center text-[#5218E5] font-bold text-base">
                     94%
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[13px] text-[#131B2E] font-semibold">დასაქმების ტემპი</span>
+                    <span className="text-[13px] text-[#0B0719] font-semibold">დასაქმების ტემპი</span>
                     <span className="text-xs text-[#464555]">სწავლის დასრულებიდან 90 დღეში</span>
                   </div>
                 </div>
@@ -754,8 +754,8 @@ export default function LandingPage({
           <div className="mt-12 flex flex-col gap-4">
             <div className="bg-[#EEF2FF]/90 border border-[#E2E8F0] rounded-2xl p-4 sm:px-6 sm:py-5 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
               <div className="flex flex-col">
-                <span className="text-sm sm:text-base font-bold text-[#131B2E] whitespace-nowrap">
-                  რა მიზნით ეწვიეთ TOTC-ს დღეს?
+                <span className="text-sm sm:text-base font-bold text-[#0B0719] whitespace-nowrap">
+                  რა მიზნით ეწვიეთ Unario-ს დღეს?
                 </span>
                 <span className="text-[11px] text-[#464555] font-medium mt-0.5">
                   აირჩიე მიზანი და იხილე შენზე მორგებული კურსები
@@ -773,8 +773,8 @@ export default function LandingPage({
                       onClick={() => handleToggleIntentGoal(item.key)}
                       className={`rounded-xl p-2 pr-3 flex items-center justify-between gap-2.5 text-left transition-all cursor-pointer group border ${
                         isActive
-                          ? 'bg-[#3525CD] border-[#3525CD] text-white shadow-md shadow-[#3525CD]/20 -translate-y-0.5'
-                          : 'bg-white hover:border-[#4F46E5] hover:shadow-md border-[#E2E8F0] text-[#131B2E]'
+                          ? 'bg-[#5218E5] border-[#5218E5] text-white shadow-md shadow-[#5218E5]/20 -translate-y-0.5'
+                          : 'bg-white hover:border-[#6C2BFF] hover:shadow-md border-[#E2E8F0] text-[#0B0719]'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
@@ -782,14 +782,14 @@ export default function LandingPage({
                           className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
                             isActive
                               ? 'bg-white/20 text-white'
-                              : 'bg-[#4F46E5] group-hover:bg-[#3525CD] text-white'
+                              : 'bg-[#6C2BFF] group-hover:bg-[#5218E5] text-white'
                           }`}
                         >
                           <Icon className="w-4 h-4" />
                         </div>
                         <span
                           className={`text-xs sm:text-[13px] font-bold leading-snug ${
-                            isActive ? 'text-white' : 'text-[#131B2E]'
+                            isActive ? 'text-white' : 'text-[#0B0719]'
                           }`}
                         >
                           {item.label}
@@ -799,7 +799,7 @@ export default function LandingPage({
                         className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
                           isActive
                             ? 'rotate-180 text-white/90'
-                            : 'text-[#777587] group-hover:text-[#3525CD]'
+                            : 'text-[#777587] group-hover:text-[#5218E5]'
                         }`}
                       />
                     </button>
@@ -812,23 +812,23 @@ export default function LandingPage({
             {activeIntentGoal && (
               <div
                 ref={intentPanelRef}
-                className="bg-white border border-[#C7D2FE] rounded-2xl p-5 sm:p-7 shadow-lg shadow-[#3525CD]/5 animate-in fade-in slide-in-from-top-2 duration-200"
+                className="bg-white border border-[#C7D2FE] rounded-2xl p-5 sm:p-7 shadow-lg shadow-[#5218E5]/5 animate-in fade-in slide-in-from-top-2 duration-200"
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#E2E8F0]">
                   <div className="flex items-start gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-[#EEF2FF] text-[#3525CD] flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-11 h-11 rounded-xl bg-[#EEF2FF] text-[#5218E5] flex items-center justify-center shrink-0 mt-0.5">
                       {React.createElement(activeIntentGoal.icon, { className: 'w-5 h-5' })}
                     </div>
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#3525CD] text-[10px] font-bold uppercase tracking-wider">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#5218E5] text-[10px] font-bold uppercase tracking-wider">
                           {activeIntentGoal.badge}
                         </span>
                         <span className="text-[11px] font-semibold text-[#006C49]">
                           • {intentCourses.length} შერჩეული რეკომენდაცია
                         </span>
                       </div>
-                      <h3 className="text-lg sm:text-xl font-bold text-[#131B2E] mt-1">
+                      <h3 className="text-lg sm:text-xl font-bold text-[#0B0719] mt-1">
                         {activeIntentGoal.title}
                       </h3>
                       <p className="text-xs sm:text-sm text-[#464555] mt-0.5">
@@ -848,14 +848,14 @@ export default function LandingPage({
                           window.scrollTo({ top: 0, behavior: 'smooth' });
                         }
                       }}
-                      className="px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#3525CD] text-xs font-bold transition-colors cursor-pointer"
+                      className="px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] hover:bg-[#ECE6FF] text-[#5218E5] text-xs font-bold transition-colors cursor-pointer"
                     >
                       {activeIntentGoal.secondaryLabel}
                     </button>
                     <button
                       type="button"
                       onClick={() => handleIntentGoal(activeIntentGoal.preset)}
-                      className="px-4 py-2.5 rounded-xl bg-[#3525CD] hover:bg-[#4F46E5] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl bg-[#5218E5] hover:bg-[#6C2BFF] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
                     >
                       <span>{activeIntentGoal.ctaLabel}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -864,7 +864,7 @@ export default function LandingPage({
                       type="button"
                       onClick={() => setSelectedIntentKey(null)}
                       aria-label="დახურვა"
-                      className="w-9 h-9 rounded-xl border border-[#E2E8F0] hover:bg-slate-50 text-[#777587] hover:text-[#131B2E] flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-9 h-9 rounded-xl border border-[#E2E8F0] hover:bg-slate-50 text-[#777587] hover:text-[#0B0719] flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -878,9 +878,9 @@ export default function LandingPage({
                       key={course.id || `${activeIntentGoal.key}-${idx}`}
                       type="button"
                       onClick={() => handleOpenCourse(course)}
-                      className="group w-full text-left rounded-xl border border-[#E2E8F0] hover:border-[#4F46E5] bg-[#FAF8FF] hover:bg-white p-3.5 flex gap-3.5 items-center transition-all cursor-pointer hover:shadow-md"
+                      className="group w-full text-left rounded-xl border border-[#E2E8F0] hover:border-[#6C2BFF] bg-[#F8F7FC] hover:bg-white p-3.5 flex gap-3.5 items-center transition-all cursor-pointer hover:shadow-md"
                     >
-                      <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden bg-[#EAEDFF] shrink-0 relative">
+                      <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-lg overflow-hidden bg-[#ECE6FF] shrink-0 relative">
                         <img
                           src={getCleanThumb(course.thumbnailUrl, idx)}
                           alt={course.title}
@@ -889,22 +889,22 @@ export default function LandingPage({
                       </div>
                       <div className="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
                         <div className="flex items-center justify-between gap-2 text-[10px]">
-                          <span className="px-2 py-0.5 rounded bg-[#EEF2FF] text-[#3525CD] font-bold truncate">
+                          <span className="px-2 py-0.5 rounded bg-[#EEF2FF] text-[#5218E5] font-bold truncate">
                             {course.categoryName || course.level || 'კურსი'}
                           </span>
-                          <span className="inline-flex items-center gap-1 font-bold text-[#131B2E] shrink-0">
+                          <span className="inline-flex items-center gap-1 font-bold text-[#0B0719] shrink-0">
                             <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
                             {course.rating || (course.averageRating ? Number(course.averageRating).toFixed(1) : '4.9')}
                           </span>
                         </div>
-                        <h4 className="text-xs sm:text-sm font-bold text-[#131B2E] group-hover:text-[#3525CD] transition-colors line-clamp-2 leading-snug">
+                        <h4 className="text-xs sm:text-sm font-bold text-[#0B0719] group-hover:text-[#5218E5] transition-colors line-clamp-2 leading-snug">
                           {course.title}
                         </h4>
                         <div className="flex items-center justify-between gap-2 pt-1 text-[11px]">
                           <span className="font-bold text-[#006C49]">
                             {Number(course.price || 0) === 0 ? 'უფასო' : `${course.price} ₾`}
                           </span>
-                          <span className="inline-flex items-center gap-1 font-bold text-[#3525CD] group-hover:translate-x-0.5 transition-transform">
+                          <span className="inline-flex items-center gap-1 font-bold text-[#5218E5] group-hover:translate-x-0.5 transition-transform">
                             <span>ნახვა</span>
                             <ArrowRight className="w-3 h-3" />
                           </span>
@@ -921,11 +921,11 @@ export default function LandingPage({
           <div className="mt-10 pt-8 bg-white/85 backdrop-blur rounded-2xl p-8 shadow-sm border border-[#E2E8F0]">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x-0 md:divide-x divide-[#C7C4D8]/30 text-center">
               <div className="flex flex-col items-center">
-                <span className="text-3xl font-bold text-[#3525CD]">45,000+</span>
+                <span className="text-3xl font-bold text-[#5218E5]">45,000+</span>
                 <span className="text-sm text-[#464555] mt-1">აქტიური სტუდენტი</span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-3xl font-bold text-[#3525CD]">120+</span>
+                <span className="text-3xl font-bold text-[#5218E5]">120+</span>
                 <span className="text-sm text-[#464555] mt-1">აკრედიტებული კურსი</span>
               </div>
               <div className="flex flex-col items-center">
@@ -933,7 +933,7 @@ export default function LandingPage({
                 <span className="text-sm text-[#464555] mt-1">დასაქმების მაჩვენებელი</span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-3xl font-bold text-[#131B2E]">85+</span>
+                <span className="text-3xl font-bold text-[#0B0719]">85+</span>
                 <span className="text-sm text-[#464555] mt-1">პარტნიორი კომპანია</span>
               </div>
             </div>
@@ -943,7 +943,7 @@ export default function LandingPage({
               </span>
               <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12 opacity-75">
                 {['საქართველოს ბანკი', 'TBC BANK', 'SILKNET', 'EPAM Systems', 'TEGETA MOTORS'].map((brand) => (
-                  <span key={brand} className="text-base sm:text-lg font-bold tracking-tight text-[#131B2E]">
+                  <span key={brand} className="text-base sm:text-lg font-bold tracking-tight text-[#0B0719]">
                     {brand}
                   </span>
                 ))}
@@ -962,14 +962,14 @@ export default function LandingPage({
       />
 
       {/* SECTION 2: POPULAR COURSES GRID */}
-      <section className="w-full py-16 lg:py-24 bg-[#FAF8FF]" id="courses">
+      <section className="w-full py-16 lg:py-24 bg-[#F8F7FC]" id="courses">
         <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <span className="text-[11px] text-[#3525CD] uppercase font-bold tracking-widest">
+              <span className="text-[11px] text-[#5218E5] uppercase font-bold tracking-widest">
                 პრაქტიკული განათლება
               </span>
-              <h2 className="text-3xl sm:text-4xl font-semibold text-[#131B2E] mt-1">
+              <h2 className="text-3xl sm:text-4xl font-semibold text-[#0B0719] mt-1">
                 პოპულარული კურსები &amp; სერტიფიკატები
               </h2>
               <p className="text-base text-[#464555] mt-2 max-w-xl">
@@ -977,7 +977,7 @@ export default function LandingPage({
               </p>
             </div>
 
-            <div className="w-full md:w-auto max-w-full flex items-center gap-1.5 p-1.5 bg-[#EAEDFF] rounded-xl overflow-x-auto no-scrollbar">
+            <div className="w-full md:w-auto max-w-full flex items-center gap-1.5 p-1.5 bg-[#ECE6FF] rounded-xl overflow-x-auto no-scrollbar">
               {['ყველა', 'ტექნოლოგიები', 'დიზაინი', 'ბიზნესი', 'მარკეტინგი'].map((cat) => (
                 <button
                   key={cat}
@@ -985,8 +985,8 @@ export default function LandingPage({
                   onClick={() => setActiveCategory(cat)}
                   className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     activeCategory === cat
-                      ? 'bg-white text-[#3525CD] shadow-sm'
-                      : 'text-[#464555] hover:text-[#131B2E]'
+                      ? 'bg-white text-[#5218E5] shadow-sm'
+                      : 'text-[#464555] hover:text-[#0B0719]'
                   }`}
                 >
                   {cat}
@@ -1002,7 +1002,7 @@ export default function LandingPage({
                 key={course.id || idx}
                 className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group border border-[#E2E8F0]"
               >
-                <div className="relative h-48 w-full overflow-hidden bg-[#EAEDFF]">
+                <div className="relative h-48 w-full overflow-hidden bg-[#ECE6FF]">
                   <img
                     src={getCleanThumb(course.thumbnailUrl, idx)}
                     alt={course.title}
@@ -1013,7 +1013,7 @@ export default function LandingPage({
                       {course.badge || course.categoryName || 'პოპულარული'}
                     </span>
                   </div>
-                  <div className="absolute bottom-3 right-3 bg-white/90 px-2 py-1 rounded text-[#131B2E] text-[11px] flex items-center gap-1 font-semibold">
+                  <div className="absolute bottom-3 right-3 bg-white/90 px-2 py-1 rounded text-[#0B0719] text-[11px] flex items-center gap-1 font-semibold">
                     <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                     <span>{course.rating || '4.9'}</span>
                   </div>
@@ -1022,12 +1022,12 @@ export default function LandingPage({
                 <div className="p-6 flex flex-col flex-1 justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2 mb-2 text-[11px]">
-                      <span className="px-2 py-0.5 rounded bg-[#EAEDFF] text-[#464555] font-semibold">
+                      <span className="px-2 py-0.5 rounded bg-[#ECE6FF] text-[#464555] font-semibold">
                         {course.level || 'ყველა დონე'}
                       </span>
                       <span className="text-[#777587]">• {course.duration || 'პრაქტიკული კურსი'}</span>
                     </div>
-                    <h3 className="text-lg font-bold text-[#131B2E] group-hover:text-[#3525CD] transition-colors line-clamp-2">
+                    <h3 className="text-lg font-bold text-[#0B0719] group-hover:text-[#5218E5] transition-colors line-clamp-2">
                       {course.title}
                     </h3>
                     <p className="text-sm text-[#464555] mt-2 line-clamp-2">{course.description}</p>
@@ -1035,12 +1035,12 @@ export default function LandingPage({
 
                   <div>
                     <div className="flex items-center gap-3 pt-3">
-                      <div className="w-9 h-9 rounded-full bg-[#E2DFFF] text-[#3525CD] flex items-center justify-center font-bold text-xs shrink-0">
-                        {(course.instructorName || 'TOTC').slice(0, 2).toUpperCase()}
+                      <div className="w-9 h-9 rounded-full bg-[#E2DFFF] text-[#5218E5] flex items-center justify-center font-bold text-xs shrink-0">
+                        {(course.instructorName || 'Unario').slice(0, 2).toUpperCase()}
                       </div>
                       <div className="flex flex-col min-w-0">
-                        <span className="text-[13px] text-[#131B2E] font-semibold truncate">
-                          {course.instructorName || 'TOTC მენტორი'}
+                        <span className="text-[13px] text-[#0B0719] font-semibold truncate">
+                          {course.instructorName || 'Unario მენტორი'}
                         </span>
                         <span className="text-[11px] text-[#777587] truncate">
                           {course.instructorRole || 'Senior Instructor'}
@@ -1051,14 +1051,14 @@ export default function LandingPage({
                     <div className="mt-4 pt-4 border-t border-[#E2E8F0] flex items-center justify-between">
                       <div>
                         <span className="text-[11px] text-[#006C49] font-semibold block">გამოწერით უფასო</span>
-                        <span className="text-lg font-bold text-[#131B2E]">
+                        <span className="text-lg font-bold text-[#0B0719]">
                           {Number(course.price || 0) === 0 ? 'უფასო' : `${course.price} ₾`}
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleOpenCourse(course)}
-                        className="px-4 py-2 rounded-lg bg-[#F2F3FF] hover:bg-[#3525CD] hover:text-white text-[#3525CD] text-[13px] font-semibold transition-colors cursor-pointer"
+                        className="px-4 py-2 rounded-lg bg-[#F3F0FF] hover:bg-[#5218E5] hover:text-white text-[#5218E5] text-[13px] font-semibold transition-colors cursor-pointer"
                       >
                         დეტალურად
                       </button>
@@ -1068,12 +1068,12 @@ export default function LandingPage({
               </div>
             ))}
 
-            {/* Course 6: TOTC UNLIMITED PASS Promo Card */}
-            <div className="bg-gradient-to-br from-[#3525CD] via-[#4F46E5] to-[#3323CC] rounded-2xl p-6 text-white flex flex-col justify-between shadow-md relative overflow-hidden">
+            {/* Course 6: UNARIO UNLIMITED PASS Promo Card */}
+            <div className="bg-gradient-to-br from-[#5218E5] via-[#6C2BFF] to-[#3323CC] rounded-2xl p-6 text-white flex flex-col justify-between shadow-md relative overflow-hidden">
               <div className="absolute -right-8 -bottom-8 w-40 h-40 bg-[#006C49]/20 rounded-full blur-2xl" />
               <div className="relative z-10">
                 <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-white font-semibold">
-                  TOTC UNLIMITED PASS
+                  UNARIO UNLIMITED PASS
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-bold mt-4 leading-tight">
                   მიიღე წვდომა ყველა 120+ კურსზე ერთი გამოწერით
@@ -1090,9 +1090,9 @@ export default function LandingPage({
                 <button
                   type="button"
                   onClick={() => setActivePage('membership')}
-                  className="w-full py-3.5 rounded-lg bg-white text-[#3525CD] text-[13px] font-bold text-center hover:bg-[#6FFBBE] hover:text-[#002113] transition-colors shadow-md cursor-pointer"
+                  className="w-full py-3.5 rounded-lg bg-white text-[#5218E5] text-[13px] font-bold text-center hover:bg-[#6FFBBE] hover:text-[#002113] transition-colors shadow-md cursor-pointer"
                 >
-                  გამოიწერე TOTC PRO
+                  გამოიწერე Unario PRO
                 </button>
               </div>
             </div>
@@ -1102,7 +1102,7 @@ export default function LandingPage({
             <button
               type="button"
               onClick={handleOpenCourses}
-              className="px-8 py-3.5 rounded-lg bg-[#E2E7FF] hover:bg-[#DAE2FD] text-[#3525CD] text-[13px] font-semibold transition-colors flex items-center gap-2 cursor-pointer"
+              className="px-8 py-3.5 rounded-lg bg-[#E2D9FF] hover:bg-[#DAE2FD] text-[#5218E5] text-[13px] font-semibold transition-colors flex items-center gap-2 cursor-pointer"
             >
               <span>კატალოგის სრულად ნახვა (120+ კურსი)</span>
               <ChevronDown className="w-4 h-4" />
@@ -1112,14 +1112,14 @@ export default function LandingPage({
       </section>
 
       {/* SECTION 3: PLATFORM ADVANTAGES / ECOSYSTEM */}
-      <section className="w-full py-16 lg:py-24 bg-[#F2F3FF]">
+      <section className="w-full py-16 lg:py-24 bg-[#F3F0FF]">
         <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-12">
           <div className="text-center max-w-2xl mx-auto">
-            <span className="text-[11px] text-[#3525CD] uppercase font-bold tracking-widest">
+            <span className="text-[11px] text-[#5218E5] uppercase font-bold tracking-widest">
               ტექნოლოგიური უპირატესობა
             </span>
-            <h2 className="text-3xl sm:text-4xl font-semibold text-[#131B2E] mt-1">
-              რატომ ირჩევენ TOTC-ის ეკოსისტემას?
+            <h2 className="text-3xl sm:text-4xl font-semibold text-[#0B0719] mt-1">
+              რატომ ირჩევენ Unario-ს ეკოსისტემას?
             </h2>
             <p className="text-base text-[#464555] mt-2">
               ჩვენ შევქმენით უწყვეტი, მაღალტექნოლოგიური სასწავლო გარემო, სადაც ყოველი წუთი მიმართულია რეალური შედეგისკენ.
@@ -1128,10 +1128,10 @@ export default function LandingPage({
 
           <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar -mx-6 px-6 md:mx-0 md:px-0 pb-2 md:pb-0">
             <div className="w-[82vw] max-w-[310px] shrink-0 snap-center md:w-auto md:max-w-none bg-white p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col gap-4 border border-[#E2E8F0]">
-              <div className="w-14 h-14 rounded-xl bg-[#E2DFFF] flex items-center justify-center text-[#3525CD]">
+              <div className="w-14 h-14 rounded-xl bg-[#E2DFFF] flex items-center justify-center text-[#5218E5]">
                 <Play className="w-7 h-7" />
               </div>
-              <h3 className="text-lg font-semibold text-[#131B2E]">
+              <h3 className="text-lg font-semibold text-[#0B0719]">
                 ინტერაქტიული კლასრუმი &amp; Watermark-დაცვა
               </h3>
               <p className="text-sm text-[#464555] leading-relaxed">
@@ -1143,17 +1143,17 @@ export default function LandingPage({
               <div className="w-14 h-14 rounded-xl bg-[#6CF8BB] flex items-center justify-center text-[#00714D]">
                 <Award className="w-7 h-7" />
               </div>
-              <h3 className="text-lg font-semibold text-[#131B2E]">ვერიფიცირებული სერტიფიკაცია</h3>
+              <h3 className="text-lg font-semibold text-[#0B0719]">ვერიფიცირებული სერტიფიკაცია</h3>
               <p className="text-sm text-[#464555] leading-relaxed">
                 თითოეული სერტიფიკატი შეიცავს უნიკალურ ID კოდსა და QR ლინკს LinkedIn პროფილში გასაზიარებლად.
               </p>
             </div>
 
             <div className="w-[82vw] max-w-[310px] shrink-0 snap-center md:w-auto md:max-w-none bg-white p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col gap-4 border border-[#E2E8F0]">
-              <div className="w-14 h-14 rounded-xl bg-[#DAE2FD] flex items-center justify-center text-[#131B2E]">
+              <div className="w-14 h-14 rounded-xl bg-[#DAE2FD] flex items-center justify-center text-[#0B0719]">
                 <Users className="w-7 h-7" />
               </div>
-              <h3 className="text-lg font-semibold text-[#131B2E]">B2B Seats &amp; გუნდის მართვა</h3>
+              <h3 className="text-lg font-semibold text-[#0B0719]">B2B Seats &amp; გუნდის მართვა</h3>
               <p className="text-sm text-[#464555] leading-relaxed">
                 კომპანიის ადმინ პანელი თანამშრომლებზე ლიცენზიების გასანაწილებლად და პროგრესის რეპორტებისთვის.
               </p>
@@ -1163,7 +1163,7 @@ export default function LandingPage({
               <div className="w-14 h-14 rounded-xl bg-[#FFDDB8] flex items-center justify-center text-[#653E00]">
                 <Headphones className="w-7 h-7" />
               </div>
-              <h3 className="text-lg font-semibold text-[#131B2E]">1-on-1 მენტორინგი &amp; Q&amp;A</h3>
+              <h3 className="text-lg font-semibold text-[#0B0719]">1-on-1 მენტორინგი &amp; Q&amp;A</h3>
               <p className="text-sm text-[#464555] leading-relaxed">
                 დაუსვი შეკითხვა ლექტორს ან AI სასწავლო სტუდიას პირდაპირ ვიდეო ლექციის ფანჯრიდან.
               </p>
@@ -1184,17 +1184,17 @@ export default function LandingPage({
 
       {/* SECTION 4: B2B CORPORATE BANNER (Shown to Guests & Free B2C Users) */}
       {showSalesSections && (
-      <section className="w-full py-16 lg:py-24 bg-[#FAF8FF] relative overflow-hidden" id="b2b">
+      <section className="w-full py-16 lg:py-24 bg-[#F8F7FC] relative overflow-hidden" id="b2b">
         <div className="max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-12">
           <div className="bg-[#283044] text-[#EEF0FF] rounded-3xl p-5 sm:p-8 lg:p-14 shadow-xl relative overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-            <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#3525CD]/25 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -top-24 -right-24 w-96 h-96 bg-[#5218E5]/25 rounded-full blur-3xl pointer-events-none" />
             <div className="lg:col-span-7 flex flex-col gap-5 sm:gap-6 relative z-10 min-w-0">
               <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded bg-white/10 backdrop-blur text-[10px] sm:text-[11px] font-semibold text-[#6FFBBE]">
                 <Briefcase className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>კორპორატიული გადაწყვეტილება გუნდებისთვის</span>
               </div>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#EEF0FF] leading-snug sm:leading-tight break-words">
-                გაზარდე შენი გუნდის პროდუქტიულობა TOTC Business-ით
+                გაზარდე შენი გუნდის პროდუქტიულობა Unario Business-ით
               </h2>
               <p className="text-sm sm:text-base text-[#DAE2FD] leading-relaxed">
                 მიეცი შენს თანამშრომლებს წვდომა ქვეყნის საუკეთესო სასწავლო რესურსებზე. მოამზადე გუნდი ახალი ტექნოლოგიური გამოწვევებისთვის ცენტრალიზებული მართვის სისტემით.
@@ -1215,7 +1215,7 @@ export default function LandingPage({
                 <button
                   type="button"
                   onClick={() => setActivePage('corporate-inquiry')}
-                  className="px-7 py-3.5 rounded-lg bg-[#4F46E5] hover:bg-[#3525CD] text-white text-[13px] font-semibold transition-colors shadow-md flex items-center gap-2 cursor-pointer"
+                  className="px-7 py-3.5 rounded-lg bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-[13px] font-semibold transition-colors shadow-md flex items-center gap-2 cursor-pointer"
                 >
                   <span>მოითხოვე დემო / კონსულტაცია</span>
                   <Calendar className="w-4 h-4" />
@@ -1231,10 +1231,10 @@ export default function LandingPage({
             </div>
 
             <div className="lg:col-span-5 relative z-10">
-              <div className="bg-white text-[#131B2E] rounded-2xl p-6 shadow-2xl flex flex-col gap-5">
+              <div className="bg-white text-[#0B0719] rounded-2xl p-6 shadow-2xl flex flex-col gap-5">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#3525CD] text-white flex items-center justify-center font-bold text-xs">
+                      <div className="w-8 h-8 rounded-lg bg-[#5218E5] text-white flex items-center justify-center font-bold text-xs">
                         B2B
                       </div>
                       <span className="text-base font-bold">გუნდური სწავლება • ჯგუფი #4</span>
@@ -1248,10 +1248,10 @@ export default function LandingPage({
                     <div>
                       <div className="flex justify-between text-[11px] text-[#464555] mb-1">
                         <span>UI/UX დიზაინის ტრეკი</span>
-                        <span className="font-bold text-[#3525CD]">82%</span>
+                        <span className="font-bold text-[#5218E5]">82%</span>
                       </div>
-                      <div className="w-full h-2 rounded-full bg-[#EAEDFF] overflow-hidden">
-                        <div className="h-full bg-[#3525CD] rounded-full w-[82%]" />
+                      <div className="w-full h-2 rounded-full bg-[#ECE6FF] overflow-hidden">
+                        <div className="h-full bg-[#5218E5] rounded-full w-[82%]" />
                       </div>
                     </div>
                     <div>
@@ -1259,7 +1259,7 @@ export default function LandingPage({
                         <span>Backend და ქლაუდ არქიტექტურა</span>
                         <span className="font-bold text-[#006C49]">64%</span>
                       </div>
-                    <div className="w-full h-2 rounded-full bg-[#EAEDFF] overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-[#ECE6FF] overflow-hidden">
                       <div className="h-full bg-[#006C49] rounded-full w-[64%]" />
                     </div>
                   </div>
@@ -1268,7 +1268,7 @@ export default function LandingPage({
                 <div className="flex items-center justify-between pt-2">
                   <span className="text-[11px] text-[#777587]">ტოპ აქტიური წევრები:</span>
                   <div className="flex -space-x-2">
-                    <div className="w-8 h-8 rounded-full bg-[#E2DFFF] text-[#3525CD] font-bold text-xs flex items-center justify-center ring-2 ring-white">
+                    <div className="w-8 h-8 rounded-full bg-[#E2DFFF] text-[#5218E5] font-bold text-xs flex items-center justify-center ring-2 ring-white">
                       სქ
                     </div>
                     <div className="w-8 h-8 rounded-full bg-[#6FFBBE] text-[#006C49] font-bold text-xs flex items-center justify-center ring-2 ring-white">
@@ -1277,7 +1277,7 @@ export default function LandingPage({
                     <div className="w-8 h-8 rounded-full bg-[#FFDDB8] text-[#684000] font-bold text-xs flex items-center justify-center ring-2 ring-white">
                       ნმ
                     </div>
-                    <div className="w-8 h-8 rounded-full bg-[#E2E7FF] text-[#131B2E] font-bold text-xs flex items-center justify-center ring-2 ring-white">
+                    <div className="w-8 h-8 rounded-full bg-[#E2D9FF] text-[#0B0719] font-bold text-xs flex items-center justify-center ring-2 ring-white">
                       +15
                     </div>
                   </div>
@@ -1286,7 +1286,7 @@ export default function LandingPage({
                 <button
                   type="button"
                   onClick={() => setActivePage('corporate-inquiry')}
-                  className="w-full py-2.5 rounded-lg bg-[#EAEDFF] hover:bg-[#E2E7FF] text-[#131B2E] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full py-2.5 rounded-lg bg-[#ECE6FF] hover:bg-[#E2D9FF] text-[#0B0719] text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
                   <span>HR ანგარიშგების ნიმუში (PDF / XLSX)</span>
@@ -1299,15 +1299,15 @@ export default function LandingPage({
       )}
 
       {/* SECTION 5: STUDENT TESTIMONIALS */}
-      <section className="w-full py-16 lg:py-24 bg-[#FAF8FF]">
+      <section className="w-full py-16 lg:py-24 bg-[#F8F7FC]">
         <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <span className="text-[11px] text-[#006C49] font-bold uppercase tracking-widest">
                 {settings?.homeContent?.testimonials?.badge || 'ისტორიები & წარმატება'}
               </span>
-              <h2 className="text-2xl sm:text-4xl font-semibold text-[#131B2E] mt-1 break-words">
-                {settings?.homeContent?.testimonials?.title || 'რას ამბობენ TOTC-ის კურსდამთავრებულები'}
+              <h2 className="text-2xl sm:text-4xl font-semibold text-[#0B0719] mt-1 break-words">
+                {settings?.homeContent?.testimonials?.title || 'რას ამბობენ Unario-ს კურსდამთავრებულები'}
               </h2>
             </div>
 
@@ -1318,7 +1318,7 @@ export default function LandingPage({
                     <Star key={n} className="w-5 h-5 fill-amber-400" />
                   ))}
                 </div>
-                <span className="text-base sm:text-lg font-bold text-[#131B2E] whitespace-nowrap">4.92 / 5.0</span>
+                <span className="text-base sm:text-lg font-bold text-[#0B0719] whitespace-nowrap">4.92 / 5.0</span>
                 <span className="text-xs sm:text-sm text-[#777587] whitespace-nowrap">(6,800+ შეფასება)</span>
               </div>
 
@@ -1327,7 +1327,7 @@ export default function LandingPage({
                   type="button"
                   aria-label="წინა შეფასება"
                   onClick={() => scrollTestimonials('prev')}
-                  className="w-10 h-10 rounded-full bg-white hover:bg-[#3525CD] text-[#131B2E] hover:text-white border border-[#E2E8F0] hover:border-[#3525CD] shadow-xs flex items-center justify-center transition-all cursor-pointer"
+                  className="w-10 h-10 rounded-full bg-white hover:bg-[#5218E5] text-[#0B0719] hover:text-white border border-[#E2E8F0] hover:border-[#5218E5] shadow-xs flex items-center justify-center transition-all cursor-pointer"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -1338,7 +1338,7 @@ export default function LandingPage({
                   type="button"
                   aria-label="შემდეგი შეფასება"
                   onClick={() => scrollTestimonials('next')}
-                  className="w-10 h-10 rounded-full bg-white hover:bg-[#3525CD] text-[#131B2E] hover:text-white border border-[#E2E8F0] hover:border-[#3525CD] shadow-xs flex items-center justify-center transition-all cursor-pointer"
+                  className="w-10 h-10 rounded-full bg-white hover:bg-[#5218E5] text-[#0B0719] hover:text-white border border-[#E2E8F0] hover:border-[#5218E5] shadow-xs flex items-center justify-center transition-all cursor-pointer"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -1377,14 +1377,14 @@ export default function LandingPage({
                       {item.badge || 'ვერიფიცირებული'}
                     </span>
                   </div>
-                  <p className="text-sm sm:text-base text-[#131B2E] leading-relaxed">{item.quote}</p>
+                  <p className="text-sm sm:text-base text-[#0B0719] leading-relaxed">{item.quote}</p>
                 </div>
                 <div className="flex items-center gap-3 pt-2">
-                  <div className="w-11 h-11 rounded-full bg-[#E2DFFF] text-[#3525CD] flex items-center justify-center font-bold text-sm shrink-0">
+                  <div className="w-11 h-11 rounded-full bg-[#E2DFFF] text-[#5218E5] flex items-center justify-center font-bold text-sm shrink-0">
                     {item.initials || (item.name || 'S').slice(0, 2)}
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[13px] text-[#131B2E] font-semibold truncate">{item.name}</span>
+                    <span className="text-[13px] text-[#0B0719] font-semibold truncate">{item.name}</span>
                     <span className="text-xs text-[#777587] truncate">{item.role}</span>
                   </div>
                 </div>
@@ -1402,7 +1402,7 @@ export default function LandingPage({
                 onClick={() => scrollToTestimonialIndex(idx)}
                 className={`h-2 rounded-full transition-all cursor-pointer ${
                   activeTestimonialIdx === idx
-                    ? 'w-7 bg-[#3525CD]'
+                    ? 'w-7 bg-[#5218E5]'
                     : 'w-2 bg-[#CBD5E1] hover:bg-[#94A3B8]'
                 }`}
               />
@@ -1413,13 +1413,13 @@ export default function LandingPage({
 
       {/* SECTION 6: SUBSCRIPTION & PRICING TEASER (Hidden for Pro, B2B, Instructor & Admin users) */}
       {showPricingSection && (
-      <section className="w-full py-16 lg:py-24 bg-[#F2F3FF]" id="pricing">
+      <section className="w-full py-16 lg:py-24 bg-[#F3F0FF]" id="pricing">
         <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-12">
           <div className="text-center max-w-xl mx-auto flex flex-col items-center">
-            <span className="text-[11px] text-[#3525CD] uppercase font-bold tracking-widest">
+            <span className="text-[11px] text-[#5218E5] uppercase font-bold tracking-widest">
               გამჭვირვალე ტარიფები
             </span>
-            <h2 className="text-3xl sm:text-4xl font-semibold text-[#131B2E] mt-1">
+            <h2 className="text-3xl sm:text-4xl font-semibold text-[#0B0719] mt-1">
               აირჩიე შენზე მორგებული გეგმა
             </h2>
             <p className="text-base text-[#464555] mt-2">
@@ -1431,7 +1431,7 @@ export default function LandingPage({
                 type="button"
                 onClick={() => setBillingCycle('monthly')}
                 className={`px-5 py-2 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
-                  billingCycle === 'monthly' ? 'bg-[#3525CD] text-white shadow-sm' : 'text-[#464555]'
+                  billingCycle === 'monthly' ? 'bg-[#5218E5] text-white shadow-sm' : 'text-[#464555]'
                 }`}
               >
                 თვიური
@@ -1440,7 +1440,7 @@ export default function LandingPage({
                 type="button"
                 onClick={() => setBillingCycle('annual')}
                 className={`px-5 py-2 rounded-full text-[13px] font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
-                  billingCycle === 'annual' ? 'bg-[#3525CD] text-white shadow-sm' : 'text-[#464555]'
+                  billingCycle === 'annual' ? 'bg-[#5218E5] text-white shadow-sm' : 'text-[#464555]'
                 }`}
               >
                 <span>წლიური</span>
@@ -1482,19 +1482,19 @@ export default function LandingPage({
                   key={plan.id || plan.planId || idx}
                   className={`w-[84vw] max-w-[340px] shrink-0 snap-center lg:w-auto lg:max-w-none bg-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative ${
                     isPopular
-                      ? 'shadow-xl ring-2 ring-[#3525CD]'
+                      ? 'shadow-xl ring-2 ring-[#5218E5]'
                       : 'shadow-sm border border-[#E2E8F0]'
                   }`}
                 >
                   {isPopular && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#3525CD] text-white text-[11px] font-bold shadow-md uppercase tracking-wider">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#5218E5] text-white text-[11px] font-bold shadow-md uppercase tracking-wider">
                       {plan.badgeText || 'ყველაზე პოპულარული'}
                     </div>
                   )}
 
                   <div>
                     <div className="flex justify-between items-center gap-2">
-                      <h3 className={`text-xl font-bold ${isPopular ? 'text-[#3525CD]' : 'text-[#131B2E]'}`}>
+                      <h3 className={`text-xl font-bold ${isPopular ? 'text-[#5218E5]' : 'text-[#0B0719]'}`}>
                         {plan.name}
                       </h3>
                       <span
@@ -1502,8 +1502,8 @@ export default function LandingPage({
                           isCorporate
                             ? 'bg-[#283044] text-[#EEF0FF]'
                             : isPopular
-                            ? 'bg-[#E2DFFF] text-[#3525CD]'
-                            : 'bg-[#EAEDFF] text-[#464555]'
+                            ? 'bg-[#E2DFFF] text-[#5218E5]'
+                            : 'bg-[#ECE6FF] text-[#464555]'
                         }`}
                       >
                         {plan.tag || (isCorporate ? 'გუნდური' : isPopular ? 'სრული წვდომა' : 'დამწყებთათვის')}
@@ -1511,18 +1511,18 @@ export default function LandingPage({
                     </div>
                     <p className="text-sm text-[#464555] mt-2">{plan.description}</p>
                     <div className="mt-6 flex items-baseline gap-1.5 flex-wrap">
-                      <span className={`text-3xl font-bold ${isPopular ? 'text-[#3525CD]' : 'text-[#131B2E]'}`}>
+                      <span className={`text-3xl font-bold ${isPopular ? 'text-[#5218E5]' : 'text-[#0B0719]'}`}>
                         {priceLabel}
                       </span>
                       <span className="text-xs text-[#777587]">{periodLabel}</span>
                     </div>
                     <div className="flex flex-col gap-3 mt-8 text-sm">
                       {(plan.features || []).map((f, fIdx) => (
-                        <div key={fIdx} className="flex items-center gap-3 text-[#131B2E]">
+                        <div key={fIdx} className="flex items-center gap-3 text-[#0B0719]">
                           {isPopular ? (
                             <CheckCircle className="w-4 h-4 text-[#006C49] shrink-0" />
                           ) : (
-                            <Check className="w-4 h-4 text-[#3525CD] shrink-0" />
+                            <Check className="w-4 h-4 text-[#5218E5] shrink-0" />
                           )}
                           <span>{f}</span>
                         </div>
@@ -1544,8 +1544,8 @@ export default function LandingPage({
                       }}
                       className={`w-full mt-8 py-3.5 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer ${
                         isPopular
-                          ? 'bg-[#4F46E5] hover:bg-[#3525CD] text-white shadow-md'
-                          : 'bg-[#F2F3FF] hover:bg-[#EAEDFF] text-[#131B2E]'
+                          ? 'bg-[#6C2BFF] hover:bg-[#5218E5] text-white shadow-md'
+                          : 'bg-[#F3F0FF] hover:bg-[#ECE6FF] text-[#0B0719]'
                       }`}
                     >
                       {plan.buttonText ||
@@ -1575,10 +1575,10 @@ export default function LandingPage({
       />
 
       {/* SECTION 7: FINAL CTA BANNER (Personalized by Auth & Subscription Tier) */}
-      <section className="w-full py-16 lg:py-24 bg-[#FAF8FF]">
+      <section className="w-full py-16 lg:py-24 bg-[#F8F7FC]">
         <div className="max-w-[1640px] mx-auto px-6 lg:px-12">
           {!isLoggedIn ? (
-            <div className="bg-gradient-to-r from-[#3525CD] via-[#4F46E5] to-[#3525CD] text-white rounded-3xl p-10 lg:p-16 shadow-xl relative overflow-hidden text-center flex flex-col items-center gap-6">
+            <div className="bg-gradient-to-r from-[#5218E5] via-[#6C2BFF] to-[#5218E5] text-white rounded-3xl p-10 lg:p-16 shadow-xl relative overflow-hidden text-center flex flex-col items-center gap-6">
               <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-[#6FFBBE] uppercase tracking-wider font-semibold">
                 კარიერული წინსვლა იწყება აქ
               </span>
@@ -1600,7 +1600,7 @@ export default function LandingPage({
                   value={emailInput}
                   onChange={(e) => setEmailInput(e.target.value)}
                   placeholder="შეიყვანე ელ-ფოსტის მისამართი..."
-                  className="w-full px-4 py-3 bg-transparent border-0 outline-none text-sm text-[#131B2E] placeholder:text-[#777587]"
+                  className="w-full px-4 py-3 bg-transparent border-0 outline-none text-sm text-[#0B0719] placeholder:text-[#777587]"
                 />
                 <button
                   type="submit"
@@ -1614,7 +1614,7 @@ export default function LandingPage({
               </span>
             </div>
           ) : (
-            <div className="bg-gradient-to-r from-[#3525CD] via-[#4F46E5] to-[#3525CD] text-white rounded-3xl p-10 lg:p-16 shadow-xl relative overflow-hidden text-center flex flex-col items-center gap-6">
+            <div className="bg-gradient-to-r from-[#5218E5] via-[#6C2BFF] to-[#5218E5] text-white rounded-3xl p-10 lg:p-16 shadow-xl relative overflow-hidden text-center flex flex-col items-center gap-6">
               <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-[#6FFBBE] uppercase tracking-wider font-semibold">
                 {isInstructor
                   ? '🎓 ლექტორის სამუშაო სივრცე'
@@ -1623,7 +1623,7 @@ export default function LandingPage({
                   : hasB2B
                   ? `🏢 ${effectiveUser.activeOrganizationName || 'B2B'} • კორპორატიული წვდომა`
                   : hasPro
-                  ? '👑 TOTC Pro • აქტიური გამოწერა'
+                  ? '👑 Unario Pro • აქტიური გამოწერა'
                   : '✨ გახსენი 120+ კურსი შეუზღუდავად'}
               </span>
               <h2 className="text-3xl sm:text-5xl font-bold text-white max-w-3xl leading-tight">
@@ -1652,7 +1652,7 @@ export default function LandingPage({
                       isInstructor ? 'instructor-dashboard' : isAdmin ? 'admin-dashboard' : 'dashboard'
                     )
                   }
-                  className="px-7 py-3.5 rounded-xl bg-white text-[#3525CD] hover:bg-[#F2F3FF] text-[13px] font-bold shadow-lg transition-colors cursor-pointer"
+                  className="px-7 py-3.5 rounded-xl bg-white text-[#5218E5] hover:bg-[#F3F0FF] text-[13px] font-bold shadow-lg transition-colors cursor-pointer"
                 >
                   {isInstructor
                     ? 'ლექტორის სტუდია'

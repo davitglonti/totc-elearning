@@ -40,7 +40,7 @@ export function PlayerStatusHeader({
               className={`inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold transition-colors shrink-0 ${
                 isExamFocusActive
                   ? 'text-[#777587] cursor-not-allowed opacity-60'
-                  : 'text-[#3525CD] hover:text-[#4F46E5] cursor-pointer'
+                  : 'text-[#5218E5] hover:text-[#6C2BFF] cursor-pointer'
               }`}
             >
               <ArrowLeft className="w-4 h-4 shrink-0" />
@@ -48,7 +48,7 @@ export function PlayerStatusHeader({
               <span className="hidden sm:inline">პირად კაბინეტში დაბრუნება</span>
             </button>
             <span className="text-[#C7C4D8] text-xs">•</span>
-            <span className="bg-[#E2E7FF] text-[#3525CD] text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full font-semibold whitespace-nowrap">
+            <span className="bg-[#E2D9FF] text-[#5218E5] text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full font-semibold whitespace-nowrap">
               სექცია {activeSecIdx + 1} • ლექცია {(courseContent?.sections?.[activeSecIdx]?.lessons?.findIndex(l => l.id === activeLesson?.id) ?? 0) + 1}
             </span>
           </div>
@@ -56,7 +56,7 @@ export function PlayerStatusHeader({
           <button
             type="button"
             onClick={() => document.getElementById('course-syllabus')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-            className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F2F3FF] text-[#3525CD] text-[11px] font-semibold border border-[#E2E8F0] cursor-pointer shrink-0"
+            className="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F3F0FF] text-[#5218E5] text-[11px] font-semibold border border-[#E2E8F0] cursor-pointer shrink-0"
           >
             <BookOpen className="w-3.5 h-3.5" />
             <span>სილაბუსი</span>
@@ -64,7 +64,7 @@ export function PlayerStatusHeader({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
-          <p className="text-sm sm:text-base font-bold text-[#131B2E] truncate">
+          <p className="text-sm sm:text-base font-bold text-[#0B0719] truncate">
             {courseContent?.title || activeCourse?.title}
           </p>
           {authorName && (
@@ -77,9 +77,9 @@ export function PlayerStatusHeader({
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-4 w-full xl:w-auto xl:justify-end">
         {/* Course Overall Progress Meter */}
-        <div className="flex flex-col gap-1 sm:w-52 bg-[#F2F3FF] px-3 py-2 rounded-xl border border-[#E2E8F0]/70">
+        <div className="flex flex-col gap-1 sm:w-52 bg-[#F3F0FF] px-3 py-2 rounded-xl border border-[#E2E8F0]/70">
           <div className="flex items-center justify-between text-[11px] font-semibold">
-            <span className="text-[#131B2E]">პროგრესი: {currentProgressPercent}%</span>
+            <span className="text-[#0B0719]">პროგრესი: {currentProgressPercent}%</span>
             <span className="text-[#006C49]">{completedCount} / {allLessons.length} ლექცია</span>
           </div>
           <div className="w-full h-1.5 bg-[#DAE2FD] rounded-full overflow-hidden">
@@ -103,7 +103,7 @@ export function PlayerStatusHeader({
                 <button
                   type="button"
                   onClick={() => handleLessonSwitch(allLessons[activeLessonIdx - 1])}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-[#E2E7FF] text-[#131B2E] hover:bg-[#DAE2FD] text-xs sm:text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap"
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-[#E2D9FF] text-[#0B0719] hover:bg-[#DAE2FD] text-xs sm:text-[13px] font-semibold transition-all cursor-pointer whitespace-nowrap"
                 >
                   <SkipBack className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   <span>წინა</span>
@@ -116,7 +116,7 @@ export function PlayerStatusHeader({
                     <button
                       type="button"
                       onClick={() => handleLessonSwitch(allLessons[activeLessonIdx + 1])}
-                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-[#4F46E5] text-white hover:bg-[#3525CD] text-xs sm:text-[13px] font-semibold shadow-sm transition-all cursor-pointer whitespace-nowrap"
+                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-2.5 rounded-xl bg-[#6C2BFF] text-white hover:bg-[#5218E5] text-xs sm:text-[13px] font-semibold shadow-sm transition-all cursor-pointer whitespace-nowrap"
                     >
                       <span>შემდეგი</span>
                       <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -139,7 +139,7 @@ export function PlayerStatusHeader({
                 <button
                   type="button"
                   onClick={() => handleCompleteCurrentLesson({ autoAdvance: true, showRatingPrompt: false })}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#4F46E5] text-white hover:bg-[#3525CD] text-xs sm:text-[13px] font-semibold shadow-sm transition-all cursor-pointer whitespace-nowrap"
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#6C2BFF] text-white hover:bg-[#5218E5] text-xs sm:text-[13px] font-semibold shadow-sm transition-all cursor-pointer whitespace-nowrap"
                 >
                   <span className="sm:hidden">{completedLessonIds.has(activeLesson?.id) ? 'შემდეგი' : 'დასრულება და შემდეგი'}</span>
                   <span className="hidden sm:inline">{completedLessonIds.has(activeLesson?.id) ? 'შემდეგი ლექცია' : 'მონიშნე და შემდეგი'}</span>

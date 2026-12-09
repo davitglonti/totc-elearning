@@ -5,7 +5,7 @@ export default function LatestNews({ setActivePage }) {
   const { settings } = useSettings();
   const newsContent = settings?.homeContent?.news || {
     title: 'ბოლო სიახლეები და რესურსები',
-    description: 'გაეცანით TOTC-ის განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში',
+    description: 'გაეცანით Unario-ს განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში',
   };
 
   const handleArticleClick = () => {
@@ -47,7 +47,7 @@ export default function LatestNews({ setActivePage }) {
             {newsContent.title || 'ბოლო სიახლეები და რესურსები'}
           </h2>
           <p className="font-poppins font-normal text-totc-gray text-base sm:text-xl leading-relaxed">
-            {newsContent.description || 'გაეცანით TOTC-ის განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში'}
+            {newsContent.description || 'გაეცანით Unario-ს განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში'}
           </p>
         </div>
 
@@ -73,7 +73,7 @@ export default function LatestNews({ setActivePage }) {
               </span>
 
               <h3 className="font-poppins font-semibold text-2xl sm:text-3xl text-totc-navy group-hover:text-totc-teal transition-colors leading-snug mb-4">
-                ინტერაქტიული ონლაინ განათლების ახალი ეტაპი TOTC პლატფორმაზე
+                ინტერაქტიული ონლაინ განათლების ახალი ეტაპი Unario პლატფორმაზე
               </h3>
 
               <p className="font-poppins font-normal text-totc-gray text-base sm:text-lg leading-relaxed mb-6">

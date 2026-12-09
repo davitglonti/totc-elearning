@@ -189,12 +189,12 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
   const resolvedAvatar = avatarUrl ? resolveBackendUrl(avatarUrl) : '';
 
   return (
-    <div className="min-h-screen bg-[#FAF8FF] pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-10">
+    <div className="min-h-screen bg-[#F8F7FC] pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-10">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Clean Account Header Card */}
         <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-14 h-14 rounded-2xl bg-[#4F46E5] text-white flex items-center justify-center font-bold text-xl overflow-hidden border border-[#E2E8F0] shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-[#6C2BFF] text-white flex items-center justify-center font-bold text-xl overflow-hidden border border-[#E2E8F0] shrink-0">
               {resolvedAvatar ? (
                 <img src={resolvedAvatar} alt={fullName} className="w-full h-full object-cover" />
               ) : (
@@ -203,7 +203,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E] truncate">
+                <h1 className="font-poppins font-bold text-xl sm:text-2xl text-[#0B0719] truncate">
                   {fullName || email || 'ჩემი ანგარიში'}
                 </h1>
                 {currentUser?.hasActiveOrganizationAccess && (
@@ -222,7 +222,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
           <button
             type="button"
             onClick={() => setActivePage('dashboard')}
-            className="px-4 py-2.5 rounded-xl bg-[#F2F3FF] text-[#3525CD] hover:bg-[#E2E7FF] text-xs font-bold transition-colors flex items-center gap-2 self-start sm:self-auto shrink-0 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-[#F3F0FF] text-[#5218E5] hover:bg-[#E2D9FF] text-xs font-bold transition-colors flex items-center gap-2 self-start sm:self-auto shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>ჩემს სწავლაზე დაბრუნება</span>
@@ -231,7 +231,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
 
         {loading ? (
           <div className="bg-white rounded-2xl p-12 border border-[#E2E8F0] flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-8 h-8 text-[#4F46E5] animate-spin" />
+            <Loader2 className="w-8 h-8 text-[#6C2BFF] animate-spin" />
             <span className="text-xs text-[#464555]">იტვირთება პარამეტრები...</span>
           </div>
         ) : (
@@ -251,13 +251,13 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                     }}
                     className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-left transition-all whitespace-nowrap lg:whitespace-normal shrink-0 cursor-pointer ${
                       isActive
-                        ? 'bg-[#4F46E5] text-white shadow-sm'
-                        : 'text-[#464555] hover:bg-[#F2F3FF] hover:text-[#131B2E]'
+                        ? 'bg-[#6C2BFF] text-white shadow-sm'
+                        : 'text-[#464555] hover:bg-[#F3F0FF] hover:text-[#0B0719]'
                     }`}
                   >
                     <div
                       className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        isActive ? 'bg-white/20 text-white' : 'bg-[#F2F3FF] text-[#4F46E5]'
+                        isActive ? 'bg-white/20 text-white' : 'bg-[#F3F0FF] text-[#6C2BFF]'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -286,11 +286,11 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                       {/* Weekly Goal Card */}
                       <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs space-y-5">
                         <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0]">
-                          <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center">
+                          <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#6C2BFF] flex items-center justify-center">
                             <Target className="w-5 h-5" />
                           </div>
                           <div>
-                            <h2 className="text-base font-bold text-[#131B2E]">კვირის სასწავლო მიზანი</h2>
+                            <h2 className="text-base font-bold text-[#0B0719]">კვირის სასწავლო მიზანი</h2>
                             <p className="text-xs text-[#777587]">
                               დაშბორდის კვირის გრაფიკი ავტომატურად გადაითვლება არჩეული საათების მიხედვით.
                             </p>
@@ -299,7 +299,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
 
                         <div className="space-y-4">
                           <div className="flex flex-wrap items-center justify-between gap-3">
-                            <label className="text-xs font-bold text-[#131B2E]">
+                            <label className="text-xs font-bold text-[#0B0719]">
                               მიზნობრივი დრო კვირაში:
                               <span className="ml-2 text-sm text-[#006C49] font-extrabold">
                                 {Number(weeklyGoalHours).toFixed(1)} სთ
@@ -316,8 +316,8 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                                   onClick={() => setWeeklyGoalHours(hrs)}
                                   className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
                                     Math.abs(Number(weeklyGoalHours) - hrs) < 0.05
-                                      ? 'bg-[#4F46E5] text-white border-[#4F46E5]'
-                                      : 'bg-[#F2F3FF] text-[#464555] border-[#E2E8F0] hover:bg-[#E2E7FF]'
+                                      ? 'bg-[#6C2BFF] text-white border-[#6C2BFF]'
+                                      : 'bg-[#F3F0FF] text-[#464555] border-[#E2E8F0] hover:bg-[#E2D9FF]'
                                   }`}
                                 >
                                   {hrs} სთ
@@ -334,9 +334,9 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                               step="0.5"
                               value={Math.min(40, Number(weeklyGoalHours) || 5)}
                               onChange={(e) => setWeeklyGoalHours(Number(e.target.value))}
-                              className="flex-1 accent-[#4F46E5] cursor-pointer"
+                              className="flex-1 accent-[#6C2BFF] cursor-pointer"
                             />
-                            <div className="flex items-center gap-1.5 bg-[#F2F3FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
+                            <div className="flex items-center gap-1.5 bg-[#F3F0FF] px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
                               <input
                                 type="number"
                                 min="0.5"
@@ -344,21 +344,21 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                                 step="0.5"
                                 value={weeklyGoalHours}
                                 onChange={(e) => setWeeklyGoalHours(e.target.value)}
-                                className="w-16 bg-transparent text-sm font-bold text-[#131B2E] outline-none text-right"
+                                className="w-16 bg-transparent text-sm font-bold text-[#0B0719] outline-none text-right"
                               />
                               <span className="text-xs text-[#464555] font-semibold">სთ</span>
                             </div>
                           </div>
 
                           <div className="pt-2">
-                            <label className="block text-xs font-bold text-[#131B2E] mb-1.5 flex items-center gap-1.5">
-                              <Globe className="w-3.5 h-3.5 text-[#4F46E5]" />
+                            <label className="block text-xs font-bold text-[#0B0719] mb-1.5 flex items-center gap-1.5">
+                              <Globe className="w-3.5 h-3.5 text-[#6C2BFF]" />
                               <span>დროის სარტყელი (დღეების ზუსტი განაწილებისთვის)</span>
                             </label>
                             <select
                               value={timezoneOffsetMinutes}
                               onChange={(e) => setTimezoneOffsetMinutes(Number(e.target.value))}
-                              className="w-full sm:w-96 px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-xs sm:text-sm text-[#131B2E] font-medium outline-none focus:border-[#4F46E5]"
+                              className="w-full sm:w-96 px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-xs sm:text-sm text-[#0B0719] font-medium outline-none focus:border-[#6C2BFF]"
                             >
                               {TIMEZONE_OPTIONS.map((tz) => (
                                 <option key={tz.offset} value={tz.offset}>
@@ -377,7 +377,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                             <PlayCircle className="w-5 h-5" />
                           </div>
                           <div>
-                            <h2 className="text-base font-bold text-[#131B2E]">ვიდეო პლეერის პარამეტრები</h2>
+                            <h2 className="text-base font-bold text-[#0B0719]">ვიდეო პლეერის პარამეტრები</h2>
                             <p className="text-xs text-[#777587]">
                               ნაგულისხმევი სიჩქარე და ლექციებს შორის ავტომატური გადასვლა.
                             </p>
@@ -386,7 +386,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
 
                         <div className="space-y-4">
                           <div>
-                            <label className="block text-xs font-bold text-[#131B2E] mb-2">
+                            <label className="block text-xs font-bold text-[#0B0719] mb-2">
                               ნაგულისხმევი დაკვრის სიჩქარე
                             </label>
                             <div className="flex flex-wrap gap-2">
@@ -398,7 +398,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                                     Math.abs(Number(defaultPlaybackSpeed) - spd) < 0.01
                                       ? 'bg-[#006C49] text-white border-[#006C49]'
-                                      : 'bg-[#F2F3FF] text-[#464555] border-[#E2E8F0] hover:bg-[#E2E7FF]'
+                                      : 'bg-[#F3F0FF] text-[#464555] border-[#E2E8F0] hover:bg-[#E2D9FF]'
                                   }`}
                                 >
                                   {spd}x
@@ -409,7 +409,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
 
                           <label className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] cursor-pointer">
                             <div>
-                              <p className="text-xs sm:text-sm font-bold text-[#131B2E]">
+                              <p className="text-xs sm:text-sm font-bold text-[#0B0719]">
                                 შემდეგ ლექციაზე ავტომატური გადასვლა
                               </p>
                               <p className="text-[11px] text-[#777587]">
@@ -420,7 +420,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                               type="checkbox"
                               checked={autoPlayNextLesson}
                               onChange={(e) => setAutoPlayNextLesson(e.target.checked)}
-                              className="w-5 h-5 accent-[#4F46E5] cursor-pointer shrink-0"
+                              className="w-5 h-5 accent-[#6C2BFF] cursor-pointer shrink-0"
                             />
                           </label>
                         </div>
@@ -431,11 +431,11 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                   {activeTab === 'profile' && (
                     <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs space-y-5">
                       <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0]">
-                        <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#3525CD] flex items-center justify-center">
+                        <div className="w-9 h-9 rounded-xl bg-indigo-50 text-[#5218E5] flex items-center justify-center">
                           <User className="w-5 h-5" />
                         </div>
                         <div>
-                          <h2 className="text-base font-bold text-[#131B2E]">პირადი პროფილი</h2>
+                          <h2 className="text-base font-bold text-[#0B0719]">პირადი პროფილი</h2>
                           <p className="text-xs text-[#777587]">
                             თქვენი სახელი გამოჩნდება სერტიფიკატებსა და კურსის დისკუსიებში.
                           </p>
@@ -444,7 +444,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
 
                       {/* Avatar Upload */}
                       <div className="flex flex-wrap items-center gap-4">
-                        <div className="w-16 h-16 rounded-2xl bg-[#4F46E5] text-white flex items-center justify-center font-bold text-xl overflow-hidden border border-[#E2E8F0] shrink-0">
+                        <div className="w-16 h-16 rounded-2xl bg-[#6C2BFF] text-white flex items-center justify-center font-bold text-xl overflow-hidden border border-[#E2E8F0] shrink-0">
                           {resolvedAvatar ? (
                             <img src={resolvedAvatar} alt={fullName} className="w-full h-full object-cover" />
                           ) : (
@@ -464,7 +464,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                               type="button"
                               disabled={uploadingAvatar}
                               onClick={() => fileInputRef.current?.click()}
-                              className="px-3.5 py-2 rounded-xl bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                              className="px-3.5 py-2 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
                             >
                               <Camera className="w-3.5 h-3.5" />
                               <span>{uploadingAvatar ? 'იტვირთება...' : 'ფოტოს შეცვლა'}</span>
@@ -485,17 +485,17 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-xs font-bold text-[#131B2E] mb-1">სრული სახელი</label>
+                          <label className="block text-xs font-bold text-[#0B0719] mb-1">სრული სახელი</label>
                           <input
                             type="text"
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
                             required
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-[#131B2E] mb-1">ელ-ფოსტა</label>
+                          <label className="block text-xs font-bold text-[#0B0719] mb-1">ელ-ფოსტა</label>
                           <input
                             type="email"
                             value={email}
@@ -504,55 +504,55 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-[#131B2E] mb-1">პროფესია / სათაური</label>
+                          <label className="block text-xs font-bold text-[#0B0719] mb-1">პროფესია / სათაური</label>
                           <input
                             type="text"
                             value={headline}
                             onChange={(e) => setHeadline(e.target.value)}
                             placeholder="მაგ: Frontend Developer"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-[#131B2E] mb-1">ვებსაიტი / პორტფოლიო</label>
+                          <label className="block text-xs font-bold text-[#0B0719] mb-1">ვებსაიტი / პორტფოლიო</label>
                           <input
                             type="text"
                             value={website}
                             onChange={(e) => setWebsite(e.target.value)}
                             placeholder="https://..."
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-[#131B2E] mb-1">განათლება</label>
+                          <label className="block text-xs font-bold text-[#0B0719] mb-1">განათლება</label>
                           <input
                             type="text"
                             value={education}
                             onChange={(e) => setEducation(e.target.value)}
                             placeholder="მაგ: კომპიუტერული მეცნიერებები"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-[#131B2E] mb-1">გამოცდილება</label>
+                          <label className="block text-xs font-bold text-[#0B0719] mb-1">გამოცდილება</label>
                           <input
                             type="text"
                             value={experience}
                             onChange={(e) => setExperience(e.target.value)}
                             placeholder="მაგ: 3+ წელი IT სფეროში"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-[#131B2E] mb-1">ჩემს შესახებ (Bio)</label>
+                        <label className="block text-xs font-bold text-[#0B0719] mb-1">ჩემს შესახებ (Bio)</label>
                         <textarea
                           rows={3}
                           value={bio}
                           onChange={(e) => setBio(e.target.value)}
                           placeholder="მოკლე ინფორმაცია თქვენი სასწავლო მიზნების შესახებ..."
-                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] text-sm text-[#131B2E] outline-none focus:border-[#4F46E5]"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] text-sm text-[#0B0719] outline-none focus:border-[#6C2BFF]"
                         />
                       </div>
                     </div>
@@ -565,7 +565,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                           <Bell className="w-5 h-5" />
                         </div>
                         <div>
-                          <h2 className="text-base font-bold text-[#131B2E]">შეტყობინებები</h2>
+                          <h2 className="text-base font-bold text-[#0B0719]">შეტყობინებები</h2>
                           <p className="text-xs text-[#777587]">აირჩიეთ რა ტიპის შეხსენებები გსურთ მიიღოთ.</p>
                         </div>
                       </div>
@@ -596,14 +596,14 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                             className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] cursor-pointer"
                           >
                             <div>
-                              <p className="text-xs sm:text-sm font-bold text-[#131B2E]">{item.label}</p>
+                              <p className="text-xs sm:text-sm font-bold text-[#0B0719]">{item.label}</p>
                               <p className="text-[11px] text-[#777587]">{item.desc}</p>
                             </div>
                             <input
                               type="checkbox"
                               checked={item.checked}
                               onChange={(e) => item.onChange(e.target.checked)}
-                              className="w-5 h-5 accent-[#4F46E5] cursor-pointer shrink-0"
+                              className="w-5 h-5 accent-[#6C2BFF] cursor-pointer shrink-0"
                             />
                           </label>
                         ))}
@@ -615,7 +615,7 @@ export default function UserSettingsPage({ currentUser, setActivePage, onUserUpd
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-7 py-3 rounded-full bg-[#4F46E5] hover:bg-[#3525CD] text-white text-sm font-bold shadow-md flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+                      className="px-7 py-3 rounded-full bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-sm font-bold shadow-md flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                       <span>{saving ? 'ინახება...' : 'ცვლილებების შენახვა'}</span>

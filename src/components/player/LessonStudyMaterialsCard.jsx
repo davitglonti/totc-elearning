@@ -25,7 +25,7 @@ const DOMAIN_META = {
   programming: {
     label: 'პროგრამირება & კოდის მაგალითები',
     icon: Code2,
-    badgeClass: 'bg-indigo-50 text-[#3525CD] border-indigo-200',
+    badgeClass: 'bg-indigo-50 text-[#5218E5] border-indigo-200',
   },
   design: {
     label: 'დიზაინის ქეისები & პრაქტიკა',
@@ -102,7 +102,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h5 className="font-bold text-sm text-[#131B2E] flex items-center gap-2">
+            <h5 className="font-bold text-sm text-[#0B0719] flex items-center gap-2">
               <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
               <span>{materials?.title || 'დამატებითი მასალები & პრაქტიკული მაგალითები'}</span>
             </h5>
@@ -132,7 +132,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
               type="button"
               onClick={() => handleLoad(true)}
               disabled={loading || !isGuidValue(lessonId)}
-              className="px-3 py-1.5 rounded-full bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] text-[11px] font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors"
+              className="px-3 py-1.5 rounded-full bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-[11px] font-bold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors"
               title="მაგალითების ხელახლა გენერაცია და ბაზაში განახლება"
             >
               <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
@@ -169,7 +169,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
           {Array.isArray(materials.examples) && materials.examples.length > 0 && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#3525CD]">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5218E5]">
                   პრაქტიკული მაგალითები ({materials.examples.length})
                 </p>
                 {materials.examples.some((ex) => ex.answerOrResult || ex.explanation) && (
@@ -179,7 +179,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                       setShowAllAnswers((prev) => !prev);
                       setRevealedMap({});
                     }}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] text-[10px] font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-[10px] font-bold transition-colors cursor-pointer"
                   >
                     {showAllAnswers ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                     <span>{showAllAnswers ? 'პასუხების დამალვა (თვითშემოწმება)' : 'ყველა პასუხის ჩვენება'}</span>
@@ -198,11 +198,11 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                   return (
                     <div
                       key={idx}
-                      className="rounded-2xl bg-[#FAF8FF] border border-[#E2E8F0] p-4 space-y-3"
+                      className="rounded-2xl bg-[#F8F7FC] border border-[#E2E8F0] p-4 space-y-3"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="space-y-1">
-                          <h6 className="font-bold text-xs sm:text-sm text-[#131B2E]">
+                          <h6 className="font-bold text-xs sm:text-sm text-[#0B0719]">
                             {idx + 1}. {ex.title}
                           </h6>
                           {ex.summary && (
@@ -213,7 +213,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                           <button
                             type="button"
                             onClick={() => setRevealedMap((prev) => ({ ...prev, [idx]: !prev[idx] }))}
-                            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#4F46E5] text-[10px] font-bold text-[#3525CD] cursor-pointer"
+                            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#6C2BFF] text-[10px] font-bold text-[#5218E5] cursor-pointer"
                           >
                             {isAnswerVisible ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                             <span>{isAnswerVisible ? 'დამალვა' : 'პასუხი და ახსნა'}</span>
@@ -261,7 +261,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                                 <XCircle className="w-3.5 h-3.5" />
                                 <span>არასწორი მიდგომა</span>
                               </span>
-                              <p className="text-xs text-[#131B2E] leading-relaxed">{ex.badExample}</p>
+                              <p className="text-xs text-[#0B0719] leading-relaxed">{ex.badExample}</p>
                             </div>
                           )}
                           {ex.goodExample && (
@@ -270,7 +270,7 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>სწორი გადაწყვეტა</span>
                               </span>
-                              <p className="text-xs text-[#131B2E] leading-relaxed">{ex.goodExample}</p>
+                              <p className="text-xs text-[#0B0719] leading-relaxed">{ex.goodExample}</p>
                             </div>
                           )}
                         </div>
@@ -282,9 +282,9 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                           {ex.steps.map((step, sIdx) => (
                             <li
                               key={sIdx}
-                              className="text-xs text-[#131B2E] flex items-start gap-2 leading-relaxed"
+                              className="text-xs text-[#0B0719] flex items-start gap-2 leading-relaxed"
                             >
-                              <span className="w-5 h-5 rounded-md bg-[#EEF2FF] text-[#3525CD] font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                              <span className="w-5 h-5 rounded-md bg-[#EEF2FF] text-[#5218E5] font-extrabold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                                 {sIdx + 1}
                               </span>
                               <span>{step}</span>
@@ -302,18 +302,18 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>პასუხი / შედეგი</span>
                               </span>
-                              <p className="text-xs font-semibold text-[#131B2E] leading-relaxed whitespace-pre-wrap">
+                              <p className="text-xs font-semibold text-[#0B0719] leading-relaxed whitespace-pre-wrap">
                                 {ex.answerOrResult}
                               </p>
                             </div>
                           )}
                           {ex.explanation && (
                             <div className="p-3 rounded-xl bg-[#EEF2FF]/75 border border-indigo-200/80 space-y-1">
-                              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#3525CD]">
+                              <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#5218E5]">
                                 <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
                                 <span>ახსნა</span>
                               </span>
-                              <p className="text-xs text-[#131B2E] leading-relaxed whitespace-pre-wrap">
+                              <p className="text-xs text-[#0B0719] leading-relaxed whitespace-pre-wrap">
                                 {ex.explanation}
                               </p>
                             </div>
@@ -356,17 +356,17 @@ export default function LessonStudyMaterialsCard({ lessonId, initialMaterials = 
           {Array.isArray(materials.keyTerms) && materials.keyTerms.length > 0 && (
             <div className="space-y-2.5">
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#464555] flex items-center gap-1.5">
-                <Search className="w-3.5 h-3.5 text-[#3525CD]" />
+                <Search className="w-3.5 h-3.5 text-[#5218E5]" />
                 <span>გასაღრმავებელი ტერმინები და თემები</span>
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {materials.keyTerms.map((t, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl bg-[#F2F3FF]/80 border border-[#E2E8F0] space-y-1"
+                    className="p-3 rounded-xl bg-[#F3F0FF]/80 border border-[#E2E8F0] space-y-1"
                   >
-                    <p className="text-xs font-extrabold text-[#3525CD]">{t.term}</p>
-                    <p className="text-xs text-[#131B2E] leading-relaxed">{t.explanation}</p>
+                    <p className="text-xs font-extrabold text-[#5218E5]">{t.term}</p>
+                    <p className="text-xs text-[#0B0719] leading-relaxed">{t.explanation}</p>
                     {t.searchHint && (
                       <p className="text-[10px] font-mono text-[#777587] pt-0.5">
                         ძიება: {t.searchHint}

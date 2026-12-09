@@ -5,14 +5,14 @@ export const defaultHomeContent = {
   hero: {
     titlePart1: 'ონლაინ სწავლა',
     titlePart2: 'ახლა ბევრად მარტივია',
-    description: 'TOTC არის თანამედროვე საგანმანათლებლო პლატფორმა, რომელიც გასწავლით ინტერაქტიული და პრაქტიკული მეთოდებით',
+    description: 'Unario არის თანამედროვე საგანმანათლებლო პლატფორმა, რომელიც გასწავლით ინტერაქტიული და პრაქტიკული მეთოდებით',
     button1Text: 'შეუერთდი უფასოდ',
     button2Text: 'ნახე როგორ მუშაობს',
     imageUrl: '/assets/hero_student_cards.png',
   },
   stats: {
     title: 'ჩვენი წარმატება',
-    description: 'ათასობით სტუდენტმა უკვე გაიუმჯობესა კარიერა TOTC-ის პრაქტიკული კურსებითა და ოფიციალური სერტიფიკატებით.',
+    description: 'ათასობით სტუდენტმა უკვე გაიუმჯობესა კარიერა Unario-ს პრაქტიკული კურსებითა და ოფიციალური სერტიფიკატებით.',
     items: [
       { number: '15K+', label: 'აქტიური სტუდენტი' },
       { number: '75%', label: 'წარმატების მაჩვენებელი' },
@@ -24,7 +24,7 @@ export const defaultHomeContent = {
   cloudSoftware: {
     titlePart1: 'ყველაფერი ერთ',
     titlePart2: 'ღრუბლოვან სისტემაში',
-    description: 'TOTC არის მძლავრი ონლაინ პლატფორმა, რომელიც აერთიანებს ყველა ინსტრუმენტს წარმატებული სწავლებისა და ადმინისტრირებისთვის.',
+    description: 'Unario არის მძლავრი ონლაინ პლატფორმა, რომელიც აერთიანებს ყველა ინსტრუმენტს წარმატებული სწავლებისა და ადმინისტრირებისთვის.',
     cards: [
       {
         icon: '/assets/all_in_one_billing.png',
@@ -44,8 +44,8 @@ export const defaultHomeContent = {
     ],
   },
   whatIsTotc: {
-    title: 'რა არის TOTC?',
-    description: 'TOTC არის ინოვაციური საგანმანათლებლო პლატფორმა, რომელიც პედაგოგებსა და ექსპერტებს აძლევს საშუალებას შექმნან ონლაინ კურსები, მართონ დავალებები და გამოცდები, ხოლო სტუდენტებს სთავაზობს ინტერაქტიულ და პრაქტიკულ სწავლებას ერთ სივრცეში.',
+    title: 'რა არის Unario?',
+    description: 'Unario არის ინოვაციური საგანმანათლებლო პლატფორმა, რომელიც პედაგოგებსა და ექსპერტებს აძლევს საშუალებას შექმნან ონლაინ კურსები, მართონ დავალებები და გამოცდები, ხოლო სტუდენტებს სთავაზობს ინტერაქტიულ და პრაქტიკულ სწავლებას ერთ სივრცეში.',
     instructorCard: {
       title: 'ინსტრუქტორებისთვის',
       buttonText: 'დაიწყე სწავლება დღესვე',
@@ -58,8 +58,8 @@ export const defaultHomeContent = {
     },
   },
   classroom: {
-    title: 'ყველაფერი, რაც ფიზიკურ აუდიტორიაშია შესაძლებელი, ხელმისაწვდომია TOTC-ში',
-    description: 'TOTC-ის სასწავლო მართვის სისტემა ეხმარება ტრადიციულ და ონლაინ სკოლებს მართონ განრიგი, დასწრება, გადახდები და ვირტუალური გაკვეთილები ერთ დაცულ ღრუბლოვან სისტემაში.',
+    title: 'ყველაფერი, რაც ფიზიკურ აუდიტორიაშია შესაძლებელი, ხელმისაწვდომია Unario-ში',
+    description: 'Unario-ს სასწავლო მართვის სისტემა ეხმარება ტრადიციულ და ონლაინ სკოლებს მართონ განრიგი, დასწრება, გადახდები და ვირტუალური გაკვეთილები ერთ დაცულ ღრუბლოვან სისტემაში.',
     buttonText: 'გაიგეთ მეტი',
     image: '/assets/classroom_feature.png',
   },
@@ -77,8 +77,8 @@ export const defaultHomeContent = {
   },
   testimonials: {
     badge: 'შეფასებები',
-    title: 'რას ამბობენ TOTC-ის კურსდამთავრებულები',
-    description: 'TOTC-ს უკვე 6,800-ზე მეტი დადებითი შეფასება აქვს. ათასობით სტუდენტმა და ლექტორმა გააუმჯობესა კარიერა ჩვენი პლატფორმით.',
+    title: 'რას ამბობენ Unario-ს კურსდამთავრებულები',
+    description: 'Unario-ს უკვე 6,800-ზე მეტი დადებითი შეფასება აქვს. ათასობით სტუდენტმა და ლექტორმა გააუმჯობესა კარიერა ჩვენი პლატფორმით.',
     buttonText: 'დაწერეთ შეფასება',
     items: [
       {
@@ -96,7 +96,7 @@ export const defaultHomeContent = {
         badge: 'ვერიფიცირებული',
       },
       {
-        quote: '„ჩვენი 25-კაციანი მარკეტინგის გუნდისთვის გამოვიყენეთ TOTC Business. ანალიტიკის პანელმა საშუალება მოგვცა ზუსტად გვენახა ვინ რა ტემპით პროგრესირებდა. გუნდის კვალიფიკაციის ნახტომი პირველივე კვარტალში აისახა ROI-ზე.“',
+        quote: '„ჩვენი 25-კაციანი მარკეტინგის გუნდისთვის გამოვიყენეთ Unario Business. ანალიტიკის პანელმა საშუალება მოგვცა ზუსტად გვენახა ვინ რა ტემპით პროგრესირებდა. გუნდის კვალიფიკაციის ნახტომი პირველივე კვარტალში აისახა ROI-ზე.“',
         name: 'მარიამ ჯაფარიძე',
         role: 'Head of Marketing @ TBC Pay',
         initials: 'მჯ',
@@ -107,7 +107,7 @@ export const defaultHomeContent = {
         name: 'გიორგი ბერიძე',
         role: '.NET Backend Engineer @ BogTech',
         initials: 'გბ',
-        badge: 'TOTC PRO+AI',
+        badge: 'UNARIO PRO+AI',
       },
       {
         quote: '„Figma-ს Auto-Layout და Design Systems მოდულების შემდეგ პორტფოლიოში 3 სრული პროექტი მქონდა. გასაუბრებაზე სწორედ ამ პროექტებმა გადაწყვიტა ჩემი აყვანა.“',
@@ -149,13 +149,13 @@ export const defaultHomeContent = {
         name: 'ნიკა ხუციშვილი',
         role: 'Cloud Engineer @ Sweeft',
         initials: 'ნხ',
-        badge: 'TOTC PRO',
+        badge: 'UNARIO PRO',
       },
     ],
   },
   news: {
     title: 'ბოლო სიახლეები და რესურსები',
-    description: 'გაეცანით TOTC-ის განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში',
+    description: 'გაეცანით Unario-ს განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში',
   },
   learningPaths: {
     enabled: true,
@@ -168,7 +168,7 @@ export const defaultHomeContent = {
   mentors: {
     enabled: true,
     badge: 'პრაქტიკოსი ექსპერტები',
-    title: 'გაიცანი TOTC-ის ტოპ ინსტრუქტორები',
+    title: 'გაიცანი Unario-ს ტოპ ინსტრუქტორები',
     subtitle: 'ისწავლე სპეციალისტებისგან, რომლებიც ყოველდღიურად ქმნიან რეალურ პროდუქტებს წამყვან ტექ-კომპანიებში.',
     verificationText: 'ყველა ლექტორი გადის ავტორიზაციას',
     mode: 'auto', // 'auto' | 'custom'
@@ -194,8 +194,8 @@ export const defaultHomeContent = {
       {
         id: 'pro-vs-single',
         category: 'ფასები & Pro',
-        question: 'რა განსხვავებაა ერთჯერად კურსსა და TOTC PRO გამოწერას შორის?',
-        answer: 'ერთჯერადი შეძენისას კონკრეტულ კურსზე გეძლევათ მუდმივი წვდომა. ხოლო TOTC PRO (და PRO + AI) გამოწერით იხსნება კატალოგის ყველა პრემიუმ კურსი, მასტერკლასი და ყოველთვიურად დამატებული ახალი გაკვეთილები ერთ ფასად.',
+        question: 'რა განსხვავებაა ერთჯერად კურსსა და Unario PRO გამოწერას შორის?',
+        answer: 'ერთჯერადი შეძენისას კონკრეტულ კურსზე გეძლევათ მუდმივი წვდომა. ხოლო Unario PRO (და PRO + AI) გამოწერით იხსნება კატალოგის ყველა პრემიუმ კურსი, მასტერკლასი და ყოველთვიურად დამატებული ახალი გაკვეთილები ერთ ფასად.',
       },
       {
         id: 'ai-mentor',
@@ -229,7 +229,7 @@ export const defaultMembershipContent = {
   header: {
     badgeText: 'შეუზღუდავი სწავლების პაკეტი',
     title: 'მარტივი, სრული წვდომის წევრობა',
-    subtitle: 'გამოიწერეთ ერთხელ და გახსენით ყველა კურსი, ვიდეო გაკვეთილი და სერტიფიკატი მთელ TOTC პლატფორმაზე.',
+    subtitle: 'გამოიწერეთ ერთხელ და გახსენით ყველა კურსი, ვიდეო გაკვეთილი და სერტიფიკატი მთელ Unario პლატფორმაზე.',
     monthlyBillingText: 'ყოველთვიური გადახდა',
     annualBillingText: 'წლიური გადახდა',
     discountBadge: 'დაზოგე 25%',
@@ -320,10 +320,10 @@ export const defaultMembershipContent = {
 
 const defaultSettings = {
   logoUrl: '',
-  siteName: 'TOTC',
+  siteName: 'Unario',
   heroTitle: 'ისწავლეთ ონლაინ შეუზღუდავად',
   heroSubtitle: 'თანამედროვე საგანმანათლებლო პლატფორმა პროფესიონალური კურსებით, სერტიფიკატებითა და ინტერაქტიული ლექციებით.',
-  contactEmail: 'support@totc.edu.ge',
+  contactEmail: 'support@unario.ge',
   contactPhone: '+995 32 200 00 00',
   footerText: 'ვირტუალური საკლასო ოთახი და ონლაინ განათლების სისტემა',
   instructorReferralShare: 80,
@@ -342,7 +342,7 @@ const defaultSettings = {
     { levelNumber: 2, levelTitle: 'აქტიური სტუდენტი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 2-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
     { levelNumber: 3, levelTitle: 'პრაქტიკოსი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 3-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
     { levelNumber: 4, levelTitle: 'პროფესიონალი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 4-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
-    { levelNumber: 5, levelTitle: 'TOTC ექსპერტი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 5-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
+    { levelNumber: 5, levelTitle: 'Unario ექსპერტი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 5-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
   ],
   partners: [
     {
@@ -357,7 +357,7 @@ const defaultSettings = {
       featured: true,
       isActive: true,
       metrics: ['140+ დასაქმებული სტუდენტი', 'კორპორატიული აკადემია', 'Data & AI ტრეკი'],
-      quote: 'TOTC-ის კურსდამთავრებულები რეალური პორტფოლიოთი და პრაქტიკული გამოცდილებით გამოირჩევიან, რაც გუნდში ინტეგრაციას მნიშვნელოვნად აჩქარებს.',
+      quote: 'Unario-ს კურსდამთავრებულები რეალური პორტფოლიოთი და პრაქტიკული გამოცდილებით გამოირჩევიან, რაც გუნდში ინტეგრაციას მნიშვნელოვნად აჩქარებს.',
       quoteAuthor: 'ტალანტების მოზიდვის და განვითარების დეპარტამენტი',
     },
     {
@@ -383,11 +383,11 @@ const defaultSettings = {
       categoryLabel: 'ტექნოლოგიები & IT',
       since: '2024',
       accentFrom: '#1E293B',
-      accentTo: '#4F46E5',
+      accentTo: '#6C2BFF',
       featured: true,
       isActive: true,
       metrics: ['საერთაშორისო სტანდარტი', 'Senior Tech მენტორები', 'Capstone პროექტები'],
-      quote: 'TOTC-თან თანამშრომლობით ვაძლიერებთ ადგილობრივ საინჟინრო ეკოსისტემას და ვამზადებთ გლობალური ბაზრისთვის მზა დეველოპერებს.',
+      quote: 'Unario-სთან თანამშრომლობით ვაძლიერებთ ადგილობრივ საინჟინრო ეკოსისტემას და ვამზადებთ გლობალური ბაზრისთვის მზა დეველოპერებს.',
       quoteAuthor: 'EPAM Georgia Engineering Hub',
     },
     {
@@ -447,7 +447,7 @@ const defaultSettings = {
       featured: false,
       isActive: true,
       metrics: ['სტემ ჰაკათონები', 'ალგორითმების ლაბი', 'საერთაშორისო მენტორები'],
-      quote: 'ძლიერი თეორიული ბაზის და TOTC-ის ინდუსტრიული პრაქტიკის სინთეზი საუკეთესო შედეგებს იძლევა.',
+      quote: 'ძლიერი თეორიული ბაზის და Unario-ს ინდუსტრიული პრაქტიკის სინთეზი საუკეთესო შედეგებს იძლევა.',
       quoteAuthor: 'კომპიუტერული მეცნიერებების მიმართულება',
     },
     {
@@ -590,7 +590,7 @@ export function SettingsProvider({ children }) {
 
         setSettings({
           logoUrl: data.logoUrl || '',
-          siteName: data.siteName || 'TOTC',
+          siteName: data.siteName || 'Unario',
           heroTitle: data.heroTitle || defaultSettings.heroTitle,
           heroSubtitle: data.heroSubtitle || defaultSettings.heroSubtitle,
           contactEmail: data.contactEmail || defaultSettings.contactEmail,

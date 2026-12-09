@@ -25,9 +25,9 @@ function getDaysRemaining(dateStr) {
 function resolvePlanLabel(plan) {
   switch ((plan || '').toLowerCase()) {
     case 'pro':
-      return 'TOTC Pro პაკეტი';
+      return 'Unario Pro პაკეტი';
     case 'proai':
-      return 'TOTC Pro + AI სრული პაკეტი';
+      return 'Unario Pro + AI სრული პაკეტი';
     case 'aiaddon':
       return 'AI ასისტენტის პაკეტი';
     case 'enterprise':
@@ -122,7 +122,7 @@ export default function SettingsSubscriptionTab({
   if (loading) {
     return (
       <div className="bg-white rounded-2xl p-10 border border-[#E2E8F0] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-7 h-7 text-[#4F46E5] animate-spin" />
+        <Loader2 className="w-7 h-7 text-[#6C2BFF] animate-spin" />
         <span className="text-xs text-[#777587]">იტვირთება გამოწერის სტატუსი...</span>
       </div>
     );
@@ -134,11 +134,11 @@ export default function SettingsSubscriptionTab({
       <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F46E5] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#6C2BFF] flex items-center justify-center">
               <Crown className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#131B2E]">გამოწერის მართვა</h2>
+              <h2 className="text-base font-bold text-[#0B0719]">გამოწერის მართვა</h2>
               <p className="text-xs text-[#777587]">მიმდინარე პაკეტი, მოქმედების ვადა და AI წვდომა.</p>
             </div>
           </div>
@@ -155,18 +155,18 @@ export default function SettingsSubscriptionTab({
         </div>
 
         {/* Current Plan Summary */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF8FF] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#F8F7FC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#777587]">აქტიური ტარიფი</p>
-            <h3 className="text-lg font-extrabold text-[#131B2E] flex flex-wrap items-center gap-2">
+            <h3 className="text-lg font-extrabold text-[#0B0719] flex flex-wrap items-center gap-2">
               <span>{isSubscribed ? resolvePlanLabel(planCode) : hasOrgAccess ? `კორპორატიული (${currentUser.activeOrganizationName || 'B2B'})` : 'Free საბაზისო პაკეტი'}</span>
             </h3>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#464555]">
               {isSubscribed ? (
                 <>
                   <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-[#4F46E5]" />
-                    ვადა: <strong className="text-[#131B2E]">{formatDateKa(expiresAt)}</strong>
+                    <Calendar className="w-3.5 h-3.5 text-[#6C2BFF]" />
+                    ვადა: <strong className="text-[#0B0719]">{formatDateKa(expiresAt)}</strong>
                   </span>
                   {daysLeft !== null && (
                     <span className="text-[#006C49] font-bold">დარჩა {daysLeft} დღე</span>
@@ -191,7 +191,7 @@ export default function SettingsSubscriptionTab({
                   setActivePage('membership');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="px-4 py-2.5 rounded-xl bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] border border-[#E2E8F0] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] border border-[#E2E8F0] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>პაკეტის შეცვლა</span>
@@ -209,7 +209,7 @@ export default function SettingsSubscriptionTab({
                   setActivePage('membership');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="px-4 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Pro პაკეტზე გადასვლა</span>
@@ -238,7 +238,7 @@ export default function SettingsSubscriptionTab({
               <Bot className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs sm:text-sm font-bold text-[#131B2E]">
+              <p className="text-xs sm:text-sm font-bold text-[#0B0719]">
                 AI სასწავლო ასისტენტი {hasAi ? '— აქტიურია' : '— გამორთულია'}
               </p>
               <p className="text-[11px] text-[#777587]">
@@ -258,7 +258,7 @@ export default function SettingsSubscriptionTab({
             <button
               type="button"
               onClick={() => setActivePage('membership')}
-              className="px-3.5 py-2 rounded-xl bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] text-xs font-bold transition-colors cursor-pointer self-start sm:self-center"
+              className="px-3.5 py-2 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-xs font-bold transition-colors cursor-pointer self-start sm:self-center"
             >
               AI დამატება
             </button>
@@ -274,7 +274,7 @@ export default function SettingsSubscriptionTab({
               <Gift className="w-5 h-5" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-[#131B2E]">თქვენი რეფერალური კოდი</h3>
+              <h3 className="text-sm font-bold text-[#0B0719]">თქვენი რეფერალური კოდი</h3>
               <p className="text-xs text-[#777587]">
                 გაუზიარეთ მეგობრებს — Pro პაკეტის შეძენისას ორივე მიიღებთ <strong>1-თვიან უფასო AI გამოწერას</strong>.
               </p>
@@ -287,7 +287,7 @@ export default function SettingsSubscriptionTab({
           <button
             type="button"
             onClick={handleCopyReferral}
-            className="px-4 py-2.5 rounded-xl bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] border border-[#E2E8F0] text-xs font-mono font-bold flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-center"
+            className="px-4 py-2.5 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] border border-[#E2E8F0] text-xs font-mono font-bold flex items-center gap-2 shrink-0 cursor-pointer self-start sm:self-center"
           >
             <span>{currentUser.referralCode}</span>
             {copiedCode ? <Check className="w-3.5 h-3.5 text-[#006C49]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -312,7 +312,7 @@ export default function SettingsSubscriptionTab({
               </button>
             </div>
             <div>
-              <h3 className="text-base font-bold text-[#131B2E]">გამოწერის გაუქმება</h3>
+              <h3 className="text-base font-bold text-[#0B0719]">გამოწერის გაუქმება</h3>
               <p className="text-xs text-[#464555] mt-1 leading-relaxed">
                 დარწმუნებული ხართ, რომ გსურთ მიმდინარე გამოწერის გაუქმება? გაუქმების შემდეგ დაკარგავთ წვდომას Pro კურსებზე და AI ასისტენტზე (ცალკე შეძენილი კურსები შეგინარჩუნდებათ).
               </p>
@@ -322,7 +322,7 @@ export default function SettingsSubscriptionTab({
                 type="button"
                 onClick={() => setShowCancelModal(false)}
                 disabled={cancelling}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#131B2E] text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0B0719] text-xs font-bold cursor-pointer"
               >
                 დარჩენა
               </button>

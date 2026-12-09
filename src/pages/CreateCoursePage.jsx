@@ -1036,7 +1036,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
         // CREATE BRAND NEW COURSE
         await api.instructor.createFullCourse(payload);
         if (currentUser?.role === 'Admin') {
-          setSuccessMessage('🎉 კურსი წარმატებით გამოქვეყნდა TOTC LMS კატალოგში!');
+          setSuccessMessage('🎉 კურსი წარმატებით გამოქვეყნდა Unario LMS კატალოგში!');
         } else {
           setSuccessMessage('🎉 კურსი გაიგზავნა განხილვაზე! ადმინისტრატორი შეამოწმებს პროგრამას და დამტკიცების შემდეგ გამოაქვეყნებს.');
         }
@@ -1085,7 +1085,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
       <div className="max-w-[1400px] mx-auto space-y-6">
         
         {/* Sticky Studio Action Header & Step Switcher */}
-        <div className="sticky top-16 z-20 -mx-4 sm:-mx-8 px-4 sm:px-8 py-3.5 bg-[#FAF8FF]/95 backdrop-blur-md border-b border-[#E2E8F0] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="sticky top-16 z-20 -mx-4 sm:-mx-8 px-4 sm:px-8 py-3.5 bg-[#F8F7FC]/95 backdrop-blur-md border-b border-[#E2E8F0] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -1102,8 +1102,8 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
                 onClick={() => setBuilderStep('details')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   builderStep === 'details'
-                    ? 'bg-[#4F46E5] text-white shadow-xs'
-                    : 'text-[#464555] hover:bg-[#F2F3FF]'
+                    ? 'bg-[#6C2BFF] text-white shadow-xs'
+                    : 'text-[#464555] hover:bg-[#F3F0FF]'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -1114,8 +1114,8 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
                 onClick={() => setBuilderStep('curriculum')}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   builderStep === 'curriculum'
-                    ? 'bg-[#4F46E5] text-white shadow-xs'
-                    : 'text-[#464555] hover:bg-[#F2F3FF]'
+                    ? 'bg-[#6C2BFF] text-white shadow-xs'
+                    : 'text-[#464555] hover:bg-[#F3F0FF]'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -1139,7 +1139,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
               type="button"
               onClick={() => handleSubmitCourse(true)}
               disabled={submitting || loadingCourse}
-              className="px-5 py-2 rounded-full font-bold text-xs bg-[#4F46E5] text-white hover:bg-[#3525CD] transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2 rounded-full font-bold text-xs bg-[#6C2BFF] text-white hover:bg-[#5218E5] transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>
@@ -1155,7 +1155,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
 
         {/* Loading Spinner in Edit Mode */}
         {loadingCourse && (
-          <div className="p-6 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs flex items-center justify-center gap-3 text-[#4F46E5] font-bold text-sm">
+          <div className="p-6 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs flex items-center justify-center gap-3 text-[#6C2BFF] font-bold text-sm">
             <RefreshCw className="w-5 h-5 animate-spin" />
             <span>იტვირთება კურსის სრული პროგრამა და ვიდეო ლექციები...</span>
           </div>
@@ -1189,7 +1189,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
             </h1>
           </div>
 
-          <div className="flex items-center gap-4 bg-[#F2F3FF] px-4 py-3 rounded-xl border border-[#E2E8F0] text-xs shrink-0">
+          <div className="flex items-center gap-4 bg-[#F3F0FF] px-4 py-3 rounded-xl border border-[#E2E8F0] text-xs shrink-0">
             <div>
               <p className="text-totc-gray font-semibold">მოდული</p>
               <p className="font-black text-base text-totc-navy">{sections.length}</p>
@@ -1197,7 +1197,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
             <div className="h-7 w-px bg-gray-200" />
             <div>
               <p className="text-totc-gray font-semibold">ლექცია</p>
-              <p className="font-black text-base text-[#4F46E5]">{totalLecturesCount}</p>
+              <p className="font-black text-base text-[#6C2BFF]">{totalLecturesCount}</p>
             </div>
             <div className="h-7 w-px bg-gray-200" />
             <div>
@@ -1249,7 +1249,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
                   setBuilderStep('curriculum');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="px-6 py-3 rounded-full bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs sm:text-sm font-bold shadow-md flex items-center gap-2 transition-colors cursor-pointer"
+                className="px-6 py-3 rounded-full bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs sm:text-sm font-bold shadow-md flex items-center gap-2 transition-colors cursor-pointer"
               >
                 <span>შემდეგი: სასწავლო გეგმა და ვიდეოები</span>
                 <ArrowRight className="w-4 h-4" />

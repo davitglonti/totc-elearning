@@ -187,7 +187,7 @@ public class AdminController : BaseApiController
             await _adminService.ApproveCourseAsync(id);
             return Ok(new 
             { 
-                message = "Course approved and successfully published to the TOTC LMS catalog!", 
+                message = "Course approved and successfully published to the Unario catalog!", 
                 courseId = id, 
                 approvalStatus = "Approved", 
                 isPublished = true 

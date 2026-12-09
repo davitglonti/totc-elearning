@@ -873,7 +873,7 @@ public partial class WatchTimeService : IWatchTimeService
                 BuildAchievement("l4_rate_6", "6 ლექციის შეფასება", "შეაფასეთ 6 ლექცია", "onboarding", 100, "continue-course", "ლექციის შეფასება", lessonRatingsCount, 6, isUnlocked),
                 BuildAchievement("l4_ai_10", "AI პრაქტიკოსი", "გამოიყენეთ AI ასისტენტი 10-ჯერ", "mastery", 120, "continue-course", "AI სტუდია", aiRequestsCount, 10, isUnlocked),
             }),
-            (5, "TOTC ექსპერტი", "15 ელიტური დავალება მაქსიმალური ოსტატობისა და სერტიფიცირებისთვის", (isUnlocked) => new List<StudentAchievementBadgeDto>
+            (5, "Unario ექსპერტი", "15 ელიტური დავალება მაქსიმალური ოსტატობისა და სერტიფიცირებისთვის", (isUnlocked) => new List<StudentAchievementBadgeDto>
             {
                 BuildAchievement("l5_watch_1080m", "18 საათი ცოდნაში", "დააგროვეთ 18 საათი (1080 წთ) სწავლა", "mastery", 200, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 1080, isUnlocked),
                 BuildAchievement("l5_watch_1500m", "25 საათი ცოდნაში", "დააგროვეთ 25 საათი (1500 წთ) სწავლა", "mastery", 250, "continue-course", "ყურების გაგრძელება", totalWatchMinutes, 1500, isUnlocked),

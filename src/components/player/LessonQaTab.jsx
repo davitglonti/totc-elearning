@@ -16,9 +16,9 @@ export function LessonQaTab({
     <div className="space-y-6 animate-in fade-in duration-200">
       
       {/* Ask a Question Box */}
-      <form onSubmit={handleAddQuestion} className="bg-[#F2F3FF] p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] space-y-3">
+      <form onSubmit={handleAddQuestion} className="bg-[#F3F0FF] p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] space-y-3">
         <div className="flex items-center justify-between">
-          <span className="font-bold text-xs text-[#131B2E] uppercase tracking-wider">დასვით კითხვა</span>
+          <span className="font-bold text-xs text-[#0B0719] uppercase tracking-wider">დასვით კითხვა</span>
           <label className="flex items-center gap-2 text-xs text-totc-cyan cursor-pointer">
             <input
               type="checkbox"
@@ -36,7 +36,7 @@ export function LessonQaTab({
           placeholder="დაუსვით კითხვა ინსტრუქტორს ამ ლექციასთან დაკავშირებით..."
           value={newQuestionText}
           onChange={(e) => setNewQuestionText(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-xl bg-[#FAF8FF] border border-[#E2E8F0] text-xs text-[#131B2E] focus:outline-none focus:border-totc-teal"
+          className="w-full px-4 py-2.5 rounded-xl bg-[#F8F7FC] border border-[#E2E8F0] text-xs text-[#0B0719] focus:outline-none focus:border-totc-teal"
         />
 
         <div className="flex justify-end">
@@ -53,7 +53,7 @@ export function LessonQaTab({
       {/* Questions Thread */}
       <div className="space-y-4">
         {questionsList.map((q) => (
-          <div key={q.id} className="p-4 sm:p-5 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] space-y-3">
+          <div key={q.id} className="p-4 sm:p-5 bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0] space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img
@@ -62,7 +62,7 @@ export function LessonQaTab({
                   className="w-8 h-8 rounded-full object-cover border border-totc-teal"
                 />
                 <div>
-                  <span className="font-bold text-xs text-[#131B2E]">{q.author}</span>
+                  <span className="font-bold text-xs text-[#0B0719]">{q.author}</span>
                   <span className="text-[10px] text-[#464555] ml-2">{q.date}</span>
                 </div>
               </div>
@@ -70,7 +70,7 @@ export function LessonQaTab({
               {q.timestamp !== 'General' && (
                 <button
                   onClick={() => handleSeekToTime(q.timeSeconds)}
-                  className="px-2.5 py-1 rounded-full bg-totc-cyan/15 text-totc-cyan font-mono text-[11px] font-bold hover:bg-totc-cyan hover:text-[#131B2E] transition-colors flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-full bg-totc-cyan/15 text-totc-cyan font-mono text-[11px] font-bold hover:bg-totc-cyan hover:text-[#0B0719] transition-colors flex items-center gap-1"
                 >
                   <Play className="w-2.5 h-2.5 fill-current" />
                   <span>{q.timestamp}</span>
@@ -78,7 +78,7 @@ export function LessonQaTab({
               )}
             </div>
 
-            <p className="text-xs text-[#131B2E] leading-relaxed pl-11">
+            <p className="text-xs text-[#0B0719] leading-relaxed pl-11">
               {q.question}
             </p>
 
@@ -86,7 +86,7 @@ export function LessonQaTab({
             {q.replies && q.replies.length > 0 && (
               <div className="ml-11 mt-3 space-y-2 border-l-2 border-[#E2E8F0] pl-4">
                 {q.replies.map((reply, rIdx) => (
-                  <div key={rIdx} className="bg-[#F2F3FF] p-3 rounded-xl border border-[#E2E8F0] space-y-1.5">
+                  <div key={rIdx} className="bg-[#F3F0FF] p-3 rounded-xl border border-[#E2E8F0] space-y-1.5">
                     <div className="flex items-center gap-2">
                       <img
                         src={reply.avatar}

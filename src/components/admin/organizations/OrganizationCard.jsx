@@ -86,7 +86,7 @@ export function OrganizationCard({
               )}
 
               {org.includesAiAccess ? (
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-indigo-50 text-[#3525CD] border border-indigo-200 inline-flex items-center gap-1">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-indigo-50 text-[#5218E5] border border-indigo-200 inline-flex items-center gap-1">
                   <Bot className="w-3 h-3" />
                   <span>AI Pro ჩართულია</span>
                 </span>
@@ -136,8 +136,8 @@ export function OrganizationCard({
             disabled={togglingAiOrgId === org.id}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
               org.includesAiAccess
-                ? 'bg-[#4F46E5] text-white border-[#4F46E5] hover:bg-[#3525CD]'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#4F46E5] hover:text-[#3525CD]'
+                ? 'bg-[#6C2BFF] text-white border-[#6C2BFF] hover:bg-[#5218E5]'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-[#6C2BFF] hover:text-[#5218E5]'
             }`}
             title={org.includesAiAccess ? 'დააჭირეთ AI Pro წვდომის გამოსართავად' : 'დააჭირეთ AI Pro წვდომის გასახსნელად'}
           >
@@ -185,7 +185,7 @@ export function OrganizationCard({
       {/* Seat Utilization & Selected Courses Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-center">
         {/* Seat Counter + Progress Bar */}
-        <div className="lg:col-span-2 p-4 rounded-2xl bg-[#F2F3FF]/80 border border-slate-100 space-y-2.5">
+        <div className="lg:col-span-2 p-4 rounded-2xl bg-[#F3F0FF]/80 border border-slate-100 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-bold text-totc-navy flex items-center gap-1.5">
               <Users className="w-4 h-4 text-totc-teal" />
@@ -243,7 +243,7 @@ export function OrganizationCard({
         </div>
 
         {/* Selected Courses or AllCourses Preview */}
-        <div className="p-4 rounded-2xl bg-[#F2F3FF]/80 border border-slate-100 space-y-2 h-full flex flex-col justify-center">
+        <div className="p-4 rounded-2xl bg-[#F3F0FF]/80 border border-slate-100 space-y-2 h-full flex flex-col justify-center">
           <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
             კურსებზე წვდომა
           </span>

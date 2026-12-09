@@ -34,8 +34,8 @@ const PARTNERSHIP_MODELS = [
       'ერთობლივი ტექნიკური გასაუბრებები და სტაჟირების ნაკადები',
       '0₾ დასაქმების საკომისიო სტრატეგიული პარტნიორებისთვის',
     ],
-    colorClass: 'from-[#3525CD] to-[#4F46E5]',
-    lightBg: 'bg-[#EEF2FF] text-[#3525CD]',
+    colorClass: 'from-[#5218E5] to-[#6C2BFF]',
+    lightBg: 'bg-[#EEF2FF] text-[#5218E5]',
     ctaLabel: 'დასაქმების პარტნიორობა',
   },
   {
@@ -44,7 +44,7 @@ const PARTNERSHIP_MODELS = [
     badge: 'B2B Enterprise',
     title: 'კორპორატიული აკადემია',
     description:
-      'აღჭურვეთ თქვენი თანამშრომლები TOTC-ის ერთიანი სასწავლო პლატფორმით, ინდივიდუალური ტრეკებითა და HR ანალიტიკით.',
+      'აღჭურვეთ თქვენი თანამშრომლები Unario-ს ერთიანი სასწავლო პლატფორმით, ინდივიდუალური ტრეკებითა და HR ანალიტიკით.',
     points: [
       'ცენტრალიზებული B2B მართვის პანელი და გუნდური ლიცენზიები',
       'თანამშრომელთა პროგრესის, ქვიზების და სერტიფიკატების რეპორტინგი',
@@ -67,7 +67,7 @@ const PARTNERSHIP_MODELS = [
       'უნივერსიტეტებთან კრედიტებისა და კარიერული ცენტრის ინტეგრაცია',
     ],
     colorClass: 'from-[#0F172A] to-[#334155]',
-    lightBg: 'bg-slate-100 text-[#131B2E]',
+    lightBg: 'bg-slate-100 text-[#0B0719]',
     ctaLabel: 'აკადემიური / ტექ ალიანსი',
   },
 ];
@@ -180,12 +180,12 @@ export default function PartnersPage({ setActivePage, currentUser }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8FF] pt-24 pb-24">
+    <div className="min-h-screen bg-[#F8F7FC] pt-24 pb-24">
       {/* 1. HERO SHOWCASE — Architectural Midnight Navy + Glowing Mesh */}
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-4">
         <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#0F172A] via-[#1B1F4B] to-[#0D2137] text-white p-7 sm:p-11 lg:p-14 shadow-[0_24px_70px_-15px_rgba(19,27,46,0.45)] border border-white/10">
           {/* Atmospheric Gradient Blobs */}
-          <div className="pointer-events-none absolute -top-28 -right-24 w-96 h-96 rounded-full bg-[#4F46E5]/30 blur-3xl" />
+          <div className="pointer-events-none absolute -top-28 -right-24 w-96 h-96 rounded-full bg-[#6C2BFF]/30 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-[#00C896]/20 blur-3xl" />
           <div
             className="pointer-events-none absolute inset-0 opacity-[0.06]"
@@ -213,7 +213,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
               </h1>
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                წამყვანი ბანკები, საერთაშორისო IT კომპანიები, ტელეკომი და უნივერსიტეტები TOTC-თან ერთად
+                წამყვანი ბანკები, საერთაშორისო IT კომპანიები, ტელეკომი და უნივერსიტეტები Unario-სთან ერთად
                 ზრდიან კვალიფიციურ სპეციალისტებს, აშენებენ კორპორატიულ აკადემიებს და ნერგავენ თანამედროვე სტანდარტებს.
               </p>
 
@@ -221,7 +221,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                 <button
                   type="button"
                   onClick={() => scrollToPartnershipForm('დასაქმების პარტნიორობა')}
-                  className="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#6366F1] hover:from-[#4338CA] hover:to-[#4F46E5] text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/30 transition-all inline-flex items-center gap-2 cursor-pointer"
+                  className="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#6C2BFF] to-[#6366F1] hover:from-[#4338CA] hover:to-[#6C2BFF] text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-500/30 transition-all inline-flex items-center gap-2 cursor-pointer"
                 >
                   <span>პარტნიორობის დაწყება</span>
                   <ArrowRight className="w-4 h-4" />
@@ -291,7 +291,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                     <div
                       className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-base tracking-tight shadow-lg shrink-0"
                       style={{
-                        background: `linear-gradient(135deg, ${heroFeatured.accentFrom || '#3525CD'}, ${heroFeatured.accentTo || '#6366F1'})`,
+                        background: `linear-gradient(135deg, ${heroFeatured.accentFrom || '#5218E5'}, ${heroFeatured.accentTo || '#6366F1'})`,
                       }}
                     >
                       {heroFeatured.monogram || heroFeatured.name?.slice(0, 3).toUpperCase()}
@@ -340,15 +340,15 @@ export default function PartnersPage({ setActivePage, currentUser }) {
       {/* 2. PARTNER DIRECTORY */}
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-16">
         <div className="mb-8 space-y-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-[#3525CD]">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-[#5218E5]">
             <Globe2 className="w-3.5 h-3.5" />
             <span>პარტნიორი ორგანიზაციები</span>
           </span>
-          <h2 className="font-poppins font-black text-2xl sm:text-3xl text-[#131B2E]">
+          <h2 className="font-poppins font-black text-2xl sm:text-3xl text-[#0B0719]">
             კომპანიები და უნივერსიტეტები, რომლებიც გვენდობიან
           </h2>
           <p className="text-sm text-[#464555] max-w-2xl">
-            ქვეყნის წამყვანი ფინანსური, ტექნოლოგიური და აკადემიური ორგანიზაციები, რომლებიც TOTC-თან თანამშრომლობენ.
+            ქვეყნის წამყვანი ფინანსური, ტექნოლოგიური და აკადემიური ორგანიზაციები, რომლებიც Unario-სთან თანამშრომლობენ.
           </p>
         </div>
 
@@ -357,13 +357,13 @@ export default function PartnersPage({ setActivePage, currentUser }) {
           {activePartners.map((partner, idx) => (
             <div
               key={partner.id || `${partner.name}_${idx}`}
-              className="group bg-white rounded-[24px] p-6 border border-[#E2E8F0] hover:border-[#4F46E5]/50 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex items-center gap-4 text-left relative overflow-hidden"
+              className="group bg-white rounded-[24px] p-6 border border-[#E2E8F0] hover:border-[#6C2BFF]/50 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex items-center gap-4 text-left relative overflow-hidden"
             >
               {/* Top subtle gradient stripe */}
               <div
                 className="absolute top-0 left-0 right-0 h-1 opacity-85 group-hover:opacity-100 transition-opacity"
                 style={{
-                  background: `linear-gradient(90deg, ${partner.accentFrom || '#3525CD'}, ${partner.accentTo || '#6366F1'})`,
+                  background: `linear-gradient(90deg, ${partner.accentFrom || '#5218E5'}, ${partner.accentTo || '#6366F1'})`,
                 }}
               />
 
@@ -377,14 +377,14 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                 <div
                   className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-black text-sm tracking-wider shadow-md shrink-0 group-hover:scale-105 transition-transform"
                   style={{
-                    background: `linear-gradient(135deg, ${partner.accentFrom || '#3525CD'}, ${partner.accentTo || '#6366F1'})`,
+                    background: `linear-gradient(135deg, ${partner.accentFrom || '#5218E5'}, ${partner.accentTo || '#6366F1'})`,
                   }}
                 >
                   {partner.monogram || partner.name?.slice(0, 3).toUpperCase()}
                 </div>
               )}
 
-              <h3 className="font-poppins font-extrabold text-base sm:text-lg text-[#131B2E] group-hover:text-[#3525CD] transition-colors leading-snug">
+              <h3 className="font-poppins font-extrabold text-base sm:text-lg text-[#0B0719] group-hover:text-[#5218E5] transition-colors leading-snug">
                 {partner.name}
               </h3>
             </div>
@@ -395,15 +395,15 @@ export default function PartnersPage({ setActivePage, currentUser }) {
       {/* 3. PARTNERSHIP MODELS (Bento Cards) */}
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-20">
         <div className="text-center max-w-2xl mx-auto space-y-2.5 mb-10">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#3525CD] text-[11px] font-extrabold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#5218E5] text-[11px] font-extrabold uppercase tracking-wider">
             <Layers className="w-3.5 h-3.5" />
             <span>თანამშრომლობის ფორმატები</span>
           </span>
-          <h2 className="font-poppins font-black text-2xl sm:text-3xl text-[#131B2E]">
+          <h2 className="font-poppins font-black text-2xl sm:text-3xl text-[#0B0719]">
             აირჩიეთ თქვენს ორგანიზაციაზე მორგებული მოდელი
           </h2>
           <p className="text-sm text-[#464555]">
-            იქნება ეს ტოპ დეველოპერების აყვანა, გუნდის გადამზადება თუ ერთობლივი აკადემიური პროგრამა — TOTC გთავაზობთ მოქნილ არქიტექტურას.
+            იქნება ეს ტოპ დეველოპერების აყვანა, გუნდის გადამზადება თუ ერთობლივი აკადემიური პროგრამა — Unario გთავაზობთ მოქნილ არქიტექტურას.
           </p>
         </div>
 
@@ -420,13 +420,13 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                     <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${model.lightBg}`}>
                       <Icon className="w-6 h-6" />
                     </div>
-                    <span className="px-3 py-1 rounded-full bg-[#FAF8FF] border border-[#E2E8F0] text-[10px] font-extrabold uppercase tracking-wider text-[#464555]">
+                    <span className="px-3 py-1 rounded-full bg-[#F8F7FC] border border-[#E2E8F0] text-[10px] font-extrabold uppercase tracking-wider text-[#464555]">
                       {model.badge}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="font-poppins font-extrabold text-xl text-[#131B2E]">
+                    <h3 className="font-poppins font-extrabold text-xl text-[#0B0719]">
                       {model.title}
                     </h3>
                     <p className="text-xs sm:text-sm text-[#464555] mt-2 leading-relaxed">
@@ -436,7 +436,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
 
                   <ul className="space-y-2.5 pt-2">
                     {model.points.map((pt) => (
-                      <li key={pt} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#131B2E]">
+                      <li key={pt} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#0B0719]">
                         <CheckCircle2 className="w-4 h-4 text-[#00C896] shrink-0 mt-0.5" />
                         <span>{pt}</span>
                       </li>
@@ -466,7 +466,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
               <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#006C49]">
                 ინტეგრაციის პროცესი
               </span>
-              <h2 className="font-poppins font-black text-2xl sm:text-3xl text-[#131B2E] mt-1">
+              <h2 className="font-poppins font-black text-2xl sm:text-3xl text-[#0B0719] mt-1">
                 როგორ იწყება პარტნიორობა 4 ნაბიჯში
               </h2>
             </div>
@@ -480,12 +480,12 @@ export default function PartnersPage({ setActivePage, currentUser }) {
             {WORKFLOW_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl bg-[#FAF8FF] border border-[#E2E8F0] p-5 space-y-3 hover:border-[#4F46E5]/40 transition-colors"
+                className="rounded-2xl bg-[#F8F7FC] border border-[#E2E8F0] p-5 space-y-3 hover:border-[#6C2BFF]/40 transition-colors"
               >
-                <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#3525CD] text-white text-xs font-black">
+                <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#5218E5] text-white text-xs font-black">
                   {item.step}
                 </span>
-                <h3 className="font-bold text-sm sm:text-base text-[#131B2E] leading-snug">
+                <h3 className="font-bold text-sm sm:text-base text-[#0B0719] leading-snug">
                   {item.title}
                 </h3>
                 <p className="text-xs text-[#464555] leading-relaxed">{item.desc}</p>
@@ -501,12 +501,12 @@ export default function PartnersPage({ setActivePage, currentUser }) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             {/* Left Pitch */}
             <div className="lg:col-span-5 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#C7D2FE] text-[#3525CD] text-xs font-bold">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#C7D2FE] text-[#5218E5] text-xs font-bold">
                 <Handshake className="w-4 h-4" />
-                <span>გახდი TOTC-ის პარტნიორი</span>
+                <span>გახდი Unario-ს პარტნიორი</span>
               </div>
 
-              <h2 className="font-poppins font-black text-2xl sm:text-4xl text-[#131B2E] leading-tight">
+              <h2 className="font-poppins font-black text-2xl sm:text-4xl text-[#0B0719] leading-tight">
                 დატოვეთ განაცხადი და დავგეგმოთ თანამშრომლობა
               </h2>
 
@@ -524,10 +524,10 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                   const Icon = feature.icon;
                   return (
                     <div key={feature.text} className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-white border border-[#E2E8F0] text-[#3525CD] flex items-center justify-center shrink-0 shadow-2xs">
+                      <div className="w-8 h-8 rounded-xl bg-white border border-[#E2E8F0] text-[#5218E5] flex items-center justify-center shrink-0 shadow-2xs">
                         <Icon className="w-4 h-4" />
                       </div>
-                      <span className="text-xs sm:text-sm font-medium text-[#131B2E] pt-1">
+                      <span className="text-xs sm:text-sm font-medium text-[#0B0719] pt-1">
                         {feature.text}
                       </span>
                     </div>
@@ -544,7 +544,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                     <CheckCircle2 className="w-9 h-9" />
                   </div>
                   <div className="space-y-2">
-                    <h3 className="text-xl sm:text-2xl font-black text-[#131B2E]">
+                    <h3 className="text-xl sm:text-2xl font-black text-[#0B0719]">
                       პარტნიორობის განაცხადი მიღებულია!
                     </h3>
                     <p className="text-sm text-[#464555] max-w-md mx-auto">
@@ -564,7 +564,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                           message: '',
                         }));
                       }}
-                      className="px-6 py-2.5 rounded-full bg-[#F2F3FF] text-[#3525CD] font-bold text-xs hover:bg-[#E2E7FF] transition-colors cursor-pointer"
+                      className="px-6 py-2.5 rounded-full bg-[#F3F0FF] text-[#5218E5] font-bold text-xs hover:bg-[#E2D9FF] transition-colors cursor-pointer"
                     >
                       ახალი განაცხადის გაგზავნა
                     </button>
@@ -574,7 +574,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                         setActivePage('courses');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="px-6 py-2.5 rounded-full bg-[#3525CD] text-white font-bold text-xs hover:bg-[#4F46E5] transition-colors cursor-pointer"
+                      className="px-6 py-2.5 rounded-full bg-[#5218E5] text-white font-bold text-xs hover:bg-[#6C2BFF] transition-colors cursor-pointer"
                     >
                       კურსების ნახვა
                     </button>
@@ -583,7 +583,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-[#131B2E]">
+                    <label className="block text-xs font-bold text-[#0B0719]">
                       თანამშრომლობის ფორმატი
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -598,8 +598,8 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                           onClick={() => setFormData((prev) => ({ ...prev, partnershipType: opt }))}
                           className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                             formData.partnershipType === opt
-                              ? 'bg-[#3525CD] text-white border-[#3525CD] shadow-sm'
-                              : 'bg-[#FAF8FF] text-[#464555] border-[#E2E8F0] hover:border-[#4F46E5]/50'
+                              ? 'bg-[#5218E5] text-white border-[#5218E5] shadow-sm'
+                              : 'bg-[#F8F7FC] text-[#464555] border-[#E2E8F0] hover:border-[#6C2BFF]/50'
                           }`}
                         >
                           {opt}
@@ -610,7 +610,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-[#131B2E]">
+                      <label className="block text-xs font-bold text-[#0B0719]">
                         კომპანია / უნივერსიტეტი *
                       </label>
                       <div className="relative">
@@ -620,13 +620,13 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                           value={formData.companyName}
                           onChange={(e) => setFormData((p) => ({ ...p, companyName: e.target.value }))}
                           placeholder="მაგ: TBC Bank, BTU, EPAM..."
-                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] bg-[#FAF8FF] focus:bg-white text-sm text-[#131B2E] outline-none transition-all"
+                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#6C2BFF] bg-[#F8F7FC] focus:bg-white text-sm text-[#0B0719] outline-none transition-all"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-[#131B2E]">
+                      <label className="block text-xs font-bold text-[#0B0719]">
                         საკონტაქტო პირი *
                       </label>
                       <div className="relative">
@@ -636,7 +636,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                           value={formData.contactPerson}
                           onChange={(e) => setFormData((p) => ({ ...p, contactPerson: e.target.value }))}
                           placeholder="სახელი და გვარი"
-                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] bg-[#FAF8FF] focus:bg-white text-sm text-[#131B2E] outline-none transition-all"
+                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#6C2BFF] bg-[#F8F7FC] focus:bg-white text-sm text-[#0B0719] outline-none transition-all"
                         />
                       </div>
                     </div>
@@ -644,7 +644,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-[#131B2E]">
+                      <label className="block text-xs font-bold text-[#0B0719]">
                         სამუშაო ელ-ფოსტა *
                       </label>
                       <div className="relative">
@@ -654,13 +654,13 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                           value={formData.email}
                           onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))}
                           placeholder="name@company.ge"
-                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] bg-[#FAF8FF] focus:bg-white text-sm text-[#131B2E] outline-none transition-all"
+                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#6C2BFF] bg-[#F8F7FC] focus:bg-white text-sm text-[#0B0719] outline-none transition-all"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-[#131B2E]">
+                      <label className="block text-xs font-bold text-[#0B0719]">
                         ტელეფონის ნომერი *
                       </label>
                       <div className="relative">
@@ -670,14 +670,14 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                           value={formData.phone}
                           onChange={(e) => setFormData((p) => ({ ...p, phone: e.target.value }))}
                           placeholder="+995 5XX XX XX XX"
-                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] bg-[#FAF8FF] focus:bg-white text-sm text-[#131B2E] outline-none transition-all"
+                          className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#6C2BFF] bg-[#F8F7FC] focus:bg-white text-sm text-[#0B0719] outline-none transition-all"
                         />
                       </div>
                     </div>
                   </div>
 
                   <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-[#131B2E]">
+                    <label className="block text-xs font-bold text-[#0B0719]">
                       თანამშრომლობის დეტალები / მიზანი (არასავალდებულო)
                     </label>
                     <textarea
@@ -685,7 +685,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                       value={formData.message}
                       onChange={(e) => setFormData((p) => ({ ...p, message: e.target.value }))}
                       placeholder="მაგ: გვაინტერესებს .NET და React კურსდამთავრებულთა სტაჟირება ან 30 თანამშრომლის გადამზადება..."
-                      className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] bg-[#FAF8FF] focus:bg-white text-sm text-[#131B2E] outline-none transition-all resize-none"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#6C2BFF] bg-[#F8F7FC] focus:bg-white text-sm text-[#0B0719] outline-none transition-all resize-none"
                     />
                   </div>
 
@@ -698,7 +698,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full py-3.5 px-6 rounded-2xl bg-[#3525CD] hover:bg-[#4F46E5] text-white font-bold text-sm shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                    className="w-full py-3.5 px-6 rounded-2xl bg-[#5218E5] hover:bg-[#6C2BFF] text-white font-bold text-sm shadow-lg shadow-indigo-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
                   >
                     {submitting ? (
                       <>

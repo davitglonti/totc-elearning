@@ -68,7 +68,7 @@ export function AdminCoursesTab({
           </thead>
           <tbody className="divide-y divide-gray-100">
             {filteredCourses.map(course => (
-              <tr key={course.id} className="hover:bg-[#F2F3FF]/60 transition-colors">
+              <tr key={course.id} className="hover:bg-[#F3F0FF]/60 transition-colors">
                 <td className="py-3.5 px-4">
                   <div className="flex items-center gap-3">
                     <img
@@ -173,7 +173,7 @@ export function AdminCoursesTab({
                           ? 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
                           : (course.slug || course.seoTitle || course.seoDescription || course.seoKeywords)
                           ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
-                          : 'bg-[#EEF2FF] text-[#4F46E5] hover:bg-[#E0E7FF]'
+                          : 'bg-[#EEF2FF] text-[#6C2BFF] hover:bg-[#E0E7FF]'
                       }`}
                       title={
                         course.seoNoIndex

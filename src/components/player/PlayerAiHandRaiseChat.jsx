@@ -216,8 +216,8 @@ export function PlayerAiHandRaiseChat({
       onDoubleClick={(e) => e.stopPropagation()}
       onMouseMove={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.stopPropagation()}
-      className={`absolute bottom-24 right-4 sm:right-6 z-30 flex flex-col rounded-2xl bg-[#131B2E]/95 backdrop-blur-xl border border-white/15 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] text-white overflow-hidden select-text ${
-        isInteracting ? 'ring-2 ring-[#00CBB8]/60' : 'animate-in fade-in slide-in-from-bottom-3 duration-200'
+      className={`absolute bottom-24 right-4 sm:right-6 z-30 flex flex-col rounded-2xl bg-[#0B0719]/95 backdrop-blur-xl border border-white/15 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] text-white overflow-hidden select-text ${
+        isInteracting ? 'ring-2 ring-[#8B5CF6]/60' : 'animate-in fade-in slide-in-from-bottom-3 duration-200'
       }`}
       style={{
         width: `min(${Math.round(size.width)}px, calc(100% - 2rem))`,
@@ -231,16 +231,16 @@ export function PlayerAiHandRaiseChat({
       <div
         onPointerDown={(e) => startInteraction('top', e)}
         title="გაწიეთ ზევით/ქვევით სიმაღლის შესაცვლელად"
-        className="h-2.5 w-full cursor-ns-resize flex items-center justify-center bg-white/[0.03] hover:bg-[#00CBB8]/25 transition-colors shrink-0 group/topres"
+        className="h-2.5 w-full cursor-ns-resize flex items-center justify-center bg-white/[0.03] hover:bg-[#8B5CF6]/25 transition-colors shrink-0 group/topres"
       >
-        <span className="w-10 h-1 rounded-full bg-white/25 group-hover/topres:bg-[#00CBB8] transition-colors" />
+        <span className="w-10 h-1 rounded-full bg-white/25 group-hover/topres:bg-[#8B5CF6] transition-colors" />
       </div>
 
       {/* Left Edge & Top-Left Corner Elastic Resize Handles */}
       <div
         onPointerDown={(e) => startInteraction('left', e)}
         title="გაწიეთ მარცხნივ სიგანის შესაცვლელად"
-        className="absolute top-3 bottom-3 left-0 w-2 cursor-ew-resize hover:bg-[#00CBB8]/35 transition-colors z-10"
+        className="absolute top-3 bottom-3 left-0 w-2 cursor-ew-resize hover:bg-[#8B5CF6]/35 transition-colors z-10"
       />
       <div
         onPointerDown={(e) => startInteraction('top-left', e)}
@@ -255,16 +255,16 @@ export function PlayerAiHandRaiseChat({
           startInteraction('move', e);
         }}
         title="გადააადგილეთ მაუსით ზევით ან გვერდით"
-        className="px-4 py-2.5 bg-gradient-to-r from-[#4F46E5]/30 via-[#1E293B]/90 to-[#131B2E] border-b border-white/10 flex items-center justify-between gap-2 shrink-0 cursor-grab active:cursor-grabbing"
+        className="px-4 py-2.5 bg-gradient-to-r from-[#6C2BFF]/30 via-[#1E293B]/90 to-[#0B0719] border-b border-white/10 flex items-center justify-between gap-2 shrink-0 cursor-grab active:cursor-grabbing"
       >
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-[#4F46E5] flex items-center justify-center shrink-0 shadow-sm">
+          <div className="w-7 h-7 rounded-lg bg-[#6C2BFF] flex items-center justify-center shrink-0 shadow-sm">
             <Hand className="w-3.5 h-3.5 text-white" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-bold text-white truncate">AI ასისტენტი</span>
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#00CBB8]/20 text-[#00CBB8] border border-[#00CBB8]/30 text-[10px] font-mono font-bold">
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/30 text-[10px] font-mono font-bold">
                 <Clock className="w-2.5 h-2.5" />
                 {timeLabel}
               </span>
@@ -309,12 +309,12 @@ export function PlayerAiHandRaiseChat({
             <div
               className={`max-w-[88%] rounded-2xl px-3 py-2 leading-relaxed whitespace-pre-wrap ${
                 msg.role === 'user'
-                  ? 'bg-[#4F46E5] text-white rounded-br-sm'
+                  ? 'bg-[#6C2BFF] text-white rounded-br-sm'
                   : 'bg-white/10 border border-white/10 text-slate-100 rounded-bl-sm'
               }`}
             >
               {msg.role === 'model' && (
-                <div className="flex items-center gap-1 text-[10px] font-bold text-[#00CBB8] mb-1">
+                <div className="flex items-center gap-1 text-[10px] font-bold text-[#8B5CF6] mb-1">
                   <Sparkles className="w-3 h-3" />
                   <span>AI განმარტება{msg.timestampLabel ? ` (${msg.timestampLabel})` : ''}</span>
                 </div>
@@ -327,7 +327,7 @@ export function PlayerAiHandRaiseChat({
         {loading && (
           <div className="flex justify-start">
             <div className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-white/10 border border-white/10 text-slate-200">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00CBB8]" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8B5CF6]" />
               <span>AI ხსნის {timeLabel} მონაკვეთს...</span>
             </div>
           </div>
@@ -352,7 +352,7 @@ export function PlayerAiHandRaiseChat({
                 key={q}
                 type="button"
                 onClick={() => handleSendFollowup(q)}
-                className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#4F46E5]/50 border border-white/10 text-[10px] font-semibold text-slate-200 transition-colors cursor-pointer"
+                className="px-2.5 py-1 rounded-full bg-white/10 hover:bg-[#6C2BFF]/50 border border-white/10 text-[10px] font-semibold text-slate-200 transition-colors cursor-pointer"
               >
                 {q}
               </button>
@@ -372,12 +372,12 @@ export function PlayerAiHandRaiseChat({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="დასვით დამატებითი კითხვა ამ მონაკვეთზე..."
-            className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-[#00CBB8] outline-none text-xs text-white placeholder-slate-400"
+            className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-[#8B5CF6] outline-none text-xs text-white placeholder-slate-400"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
-            className="p-2 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] disabled:opacity-40 text-white transition-colors shrink-0 cursor-pointer"
+            className="p-2 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] disabled:opacity-40 text-white transition-colors shrink-0 cursor-pointer"
             title="გაგზავნა"
           >
             <Send className="w-3.5 h-3.5" />

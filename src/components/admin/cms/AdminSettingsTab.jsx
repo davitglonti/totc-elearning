@@ -48,7 +48,7 @@ export function AdminSettingsTab({
           {showBranding && (
           <>
           {/* 1. Logo Branding Section */}
-          <div className="p-5 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-4">
+          <div className="p-5 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-4">
             <h4 className="font-poppins font-bold text-sm text-totc-navy flex items-center gap-2">
               <Image className="w-4 h-4 text-totc-teal" />
               <span>პლატფორმის ლოგო (Logo Management)</span>
@@ -69,7 +69,7 @@ export function AdminSettingsTab({
                     <div className="w-8 h-8 rounded-lg bg-totc-teal flex items-center justify-center text-white font-black text-xs">
                       {(settingsForm.siteName || 'T').charAt(0)}
                     </div>
-                    <span className="font-bold text-totc-navy">{settingsForm.siteName || 'TOTC'}</span>
+                    <span className="font-bold text-totc-navy">{settingsForm.siteName || 'Unario'}</span>
                   </div>
                 )}
               </div>
@@ -85,7 +85,7 @@ export function AdminSettingsTab({
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
                 />
                 <p className="text-[11px] text-totc-gray">
-                  მიუთითეთ პირდაპირი ბმული გამჭვირვალე PNG ან SVG ლოგოზე. თუ ველი ცარიელია, გამოიყენება სტანდარტული TOTC ემბლემა.
+                  მიუთითეთ პირდაპირი ბმული გამჭვირვალე PNG ან SVG ლოგოზე. თუ ველი ცარიელია, გამოიყენება სტანდარტული Unario ემბლემა.
                 </p>
                 
                 {/* Presets */}
@@ -122,7 +122,7 @@ export function AdminSettingsTab({
                 required
                 value={settingsForm.siteName}
                 onChange={(e) => setSettingsForm({ ...settingsForm, siteName: e.target.value })}
-                placeholder="მაგ: TOTC E-Learning"
+                placeholder="მაგ: Unario"
                 className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
               />
               <p className="text-[10px] text-totc-gray">ჩნდება ნავბარში, ფუტერში და ბრაუზერის სათაურში.</p>
@@ -184,7 +184,7 @@ export function AdminSettingsTab({
                   type="email"
                   value={settingsForm.contactEmail}
                   onChange={(e) => setSettingsForm({ ...settingsForm, contactEmail: e.target.value })}
-                  placeholder="support@totc.edu.ge"
+                  placeholder="support@unario.ge"
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
                 />
               </div>
@@ -315,7 +315,7 @@ export function AdminSettingsTab({
                   </div>
                 </div>
                 <p className="text-[10px] text-slate-500">
-                  მოქმედებს, როცა სტუდენტი პოულობს კურსს TOTC-ის კატალოგიდან, რეკლამიდან ან ძიებიდან (ნაგულისხმევი 60/40).
+                  მოქმედებს, როცა სტუდენტი პოულობს კურსს Unario-ს კატალოგიდან, რეკლამიდან ან ძიებიდან (ნაგულისხმევი 60/40).
                 </p>
               </div>
 

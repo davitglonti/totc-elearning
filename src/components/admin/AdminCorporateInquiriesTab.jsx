@@ -385,7 +385,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
 
                     <button
                       onClick={() => handleDelete(inquiry.id, inquiry.companyName)}
-                      className="w-8 h-8 rounded-lg bg-[#F2F3FF] hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors"
+                      className="w-8 h-8 rounded-lg bg-[#F3F0FF] hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors"
                       title="მოთხოვნის წაშლა"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -461,7 +461,7 @@ export function AdminCorporateInquiriesTab({ inquiries = [], setInquiries, onRel
 
                   {/* Inquirer Message / Comments */}
                   {inquiry.message && (
-                    <div className="p-3.5 rounded-xl bg-[#F2F3FF] border border-slate-100 text-xs space-y-1">
+                    <div className="p-3.5 rounded-xl bg-[#F3F0FF] border border-slate-100 text-xs space-y-1">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
                         <MessageSquare className="w-3 h-3 text-slate-400" />
                         კომპანიის შეტყობინება / მოთხოვნა:

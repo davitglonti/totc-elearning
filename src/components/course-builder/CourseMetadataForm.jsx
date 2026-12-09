@@ -202,11 +202,11 @@ export function CourseMetadataForm({
                 name="courseAccessMode"
                 checked={isOpenAccess}
                 onChange={() => setIsOpenAccess(true)}
-                className="mt-0.5 text-[#4F46E5] focus:ring-[#4F46E5] cursor-pointer shrink-0"
+                className="mt-0.5 text-[#6C2BFF] focus:ring-[#6C2BFF] cursor-pointer shrink-0"
               />
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 font-bold text-xs text-totc-navy">
-                  <Unlock className="w-3.5 h-3.5 text-[#4F46E5] shrink-0" />
+                  <Unlock className="w-3.5 h-3.5 text-[#6C2BFF] shrink-0" />
                   <span>სრულად ღია კურსი</span>
                 </div>
                 <p className="text-[11px] text-gray-500 leading-relaxed">

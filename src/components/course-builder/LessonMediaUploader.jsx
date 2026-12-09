@@ -62,19 +62,19 @@ export function LessonMediaUploader({
       <div className={`grid grid-cols-1 ${isQuizOnly ? '' : 'md:grid-cols-2'} gap-3`}>
         {!isQuizOnly && (
           <div
-            className={`p-3.5 rounded-xl bg-[#FAF8FF] border flex flex-col justify-between gap-3 ${
+            className={`p-3.5 rounded-xl bg-[#F8F7FC] border flex flex-col justify-between gap-3 ${
               videoHasError ? 'border-rose-400 ring-2 ring-rose-200' : 'border-[#E2E8F0]'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#131B2E]">
-                <Video className="w-4 h-4 text-[#4F46E5]" />
+              <div className="flex items-center gap-2 text-xs font-bold text-[#0B0719]">
+                <Video className="w-4 h-4 text-[#6C2BFF]" />
                 <span>ლექციის ვიდეო <span className="text-red-500">*</span></span>
               </div>
               {lesson.videoUrl && !isVideoUploading && (
                 <div className="flex items-center gap-1.5">
                   {isAiAnalyzing ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-[#3525CD] text-[10px] font-bold">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 text-[#5218E5] text-[10px] font-bold">
                       <Loader2 className="w-3 h-3 animate-spin" />
                       <span>AI ამუშავებს...</span>
                     </span>
@@ -87,7 +87,7 @@ export function LessonMediaUploader({
                     <button
                       type="button"
                       onClick={() => handleRetryAiAnalysis(sIdx, lIdx)}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-[#3525CD] text-[10px] font-bold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50 hover:bg-indigo-100 text-[#5218E5] text-[10px] font-bold transition-colors cursor-pointer"
                       title="ვიდეოდან ტექსტის ამოღება და AI ანალიზის გაშვება"
                     >
                       <Sparkles className="w-3 h-3" />
@@ -104,16 +104,16 @@ export function LessonMediaUploader({
 
             {isVideoUploading ? (
               <div className="space-y-2 py-1">
-                <div className="flex items-center justify-between text-[11px] font-bold text-[#3525CD]">
+                <div className="flex items-center justify-between text-[11px] font-bold text-[#5218E5]">
                   <span className="flex items-center gap-1.5">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     იტვირთება...
                   </span>
                   <span className="font-mono">{currentUploadProgress}%</span>
                 </div>
-                <div className="w-full h-1.5 bg-[#E2E7FF] rounded-full overflow-hidden">
+                <div className="w-full h-1.5 bg-[#E2D9FF] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#4F46E5] transition-all duration-200 rounded-full"
+                    className="h-full bg-[#6C2BFF] transition-all duration-200 rounded-full"
                     style={{ width: `${currentUploadProgress}%` }}
                   />
                 </div>
@@ -124,14 +124,14 @@ export function LessonMediaUploader({
                 className={`cursor-pointer flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white border border-dashed transition-colors ${
                   videoHasError
                     ? 'border-rose-400 bg-rose-50/40'
-                    : 'border-[#C7C4D8] hover:border-[#4F46E5] hover:bg-[#F2F3FF]/60'
+                    : 'border-[#C7C4D8] hover:border-[#6C2BFF] hover:bg-[#F3F0FF]/60'
                 }`}
               >
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#131B2E]">აირჩიეთ ვიდეო ფაილი</p>
+                  <p className="text-xs font-bold text-[#0B0719]">აირჩიეთ ვიდეო ფაილი</p>
                   <p className="text-[10px] text-[#777587] truncate">MP4, MOV, WebM • მაქს. 2GB</p>
                 </div>
-                <span className="px-3 py-1.5 rounded-lg bg-[#4F46E5] text-white text-[11px] font-bold shrink-0">
+                <span className="px-3 py-1.5 rounded-lg bg-[#6C2BFF] text-white text-[11px] font-bold shrink-0">
                   ატვირთვა
                 </span>
                 <input
@@ -158,14 +158,14 @@ export function LessonMediaUploader({
                     href={resolveAuthorizedMediaUrl(lesson.videoUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-1.5 rounded-lg text-[#4F46E5] hover:bg-[#F2F3FF] transition-colors"
+                    className="p-1.5 rounded-lg text-[#6C2BFF] hover:bg-[#F3F0FF] transition-colors"
                     title="ვიდეოს ნახვა"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                   <label
                     htmlFor={`lesson-video-replace-${sIdx}-${lIdx}`}
-                    className="cursor-pointer px-2.5 py-1 rounded-lg bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] text-[11px] font-bold transition-colors"
+                    className="cursor-pointer px-2.5 py-1 rounded-lg bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-[11px] font-bold transition-colors"
                   >
                     შეცვლა
                     <input
@@ -201,10 +201,10 @@ export function LessonMediaUploader({
         )}
 
         {/* Downloadable Resources Card */}
-        <div className="p-3.5 rounded-xl bg-[#FAF8FF] border border-[#E2E8F0] flex flex-col justify-between gap-2.5">
+        <div className="p-3.5 rounded-xl bg-[#F8F7FC] border border-[#E2E8F0] flex flex-col justify-between gap-2.5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs font-bold text-[#131B2E]">
-              <Paperclip className="w-4 h-4 text-[#4F46E5]" />
+            <div className="flex items-center gap-2 text-xs font-bold text-[#0B0719]">
+              <Paperclip className="w-4 h-4 text-[#6C2BFF]" />
               <span>დამატებითი მასალები ({lesson.resources?.length || 0})</span>
             </div>
 
@@ -213,7 +213,7 @@ export function LessonMediaUploader({
               className={`cursor-pointer px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors inline-flex items-center gap-1 border ${
                 isResourceUploading
                   ? 'bg-amber-50 text-amber-700 border-amber-300 pointer-events-none'
-                  : 'bg-white hover:bg-[#F2F3FF] text-[#3525CD] border-[#E2E8F0]'
+                  : 'bg-white hover:bg-[#F3F0FF] text-[#5218E5] border-[#E2E8F0]'
               }`}
             >
               {isResourceUploading ? (
@@ -251,8 +251,8 @@ export function LessonMediaUploader({
                   className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-between gap-2 text-[11px]"
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <FileText className="w-3.5 h-3.5 text-[#4F46E5] shrink-0" />
-                    <span className="font-semibold text-[#131B2E] truncate">{res.name}</span>
+                    <FileText className="w-3.5 h-3.5 text-[#6C2BFF] shrink-0" />
+                    <span className="font-semibold text-[#0B0719] truncate">{res.name}</span>
                     <span className="text-[10px] text-[#777587] font-mono shrink-0">
                       {res.size || res.fileSize}
                     </span>
@@ -289,7 +289,7 @@ export function LessonMediaUploader({
         >
           <span className="flex items-center gap-2 min-w-0">
             {currentNotice.status === 'analyzing' && (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#4F46E5] shrink-0" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#6C2BFF] shrink-0" />
             )}
             <span>{currentNotice.message}</span>
           </span>
@@ -317,10 +317,10 @@ export function LessonMediaUploader({
 
       {!isQuizOnly && lesson.aiTranscript && (
         <details className="p-2.5 rounded-xl bg-[#EEF2FF]/60 border border-[#C7C4D8]/60 text-[11px]">
-          <summary className="font-bold text-[#3525CD] cursor-pointer select-none flex items-center justify-between">
+          <summary className="font-bold text-[#5218E5] cursor-pointer select-none flex items-center justify-between">
             <span>📄 ვიდეოს ტრანსკრიპტი მზადაა AI-სთვის</span>
             {lesson.aiTranscriptFile && (
-              <span className="font-mono text-[10px] text-[#4F46E5]">{lesson.aiTranscriptFile}</span>
+              <span className="font-mono text-[10px] text-[#6C2BFF]">{lesson.aiTranscriptFile}</span>
             )}
           </summary>
           <p className="mt-2 p-2.5 rounded-lg bg-white border border-[#E2E8F0] text-totc-navy whitespace-pre-wrap max-h-40 overflow-y-auto leading-relaxed">

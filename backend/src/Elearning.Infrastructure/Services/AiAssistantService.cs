@@ -23,7 +23,7 @@ public partial class AiAssistantService : IAiAssistantService
     private const string AiSettingsKey = "AiSettingsJson";
     private const long MaxVideoBytesForAnalysis = 150L * 1024 * 1024; // 150 MB safety cap
     private const string DefaultSystemPrompt =
-        "შენ ხარ TOTC ონლაინ აკადემიის AI მენტორი. უპასუხე ქართულ ენაზე (თუ მომხმარებელი სხვა ენაზე არ გწერს), ზუსტად, მოკლედ და მკაფიოდ — მხოლოდ კურსისა და მიმდინარე გაკვეთილის რეალურ მასალაზე დაყრდნობით.";
+        "შენ ხარ Unario ონლაინ აკადემიის AI მენტორი. უპასუხე ქართულ ენაზე (თუ მომხმარებელი სხვა ენაზე არ გწერს), ზუსტად, მოკლედ და მკაფიოდ — მხოლოდ კურსისა და მიმდინარე გაკვეთილის რეალურ მასალაზე დაყრდნობით.";
 
     private readonly ElearningDbContext _context;
     private readonly HttpClient _httpClient;

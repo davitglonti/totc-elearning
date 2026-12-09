@@ -60,9 +60,9 @@ export function StudentSidebarWidgets({
 
   const referralCode = (
     currentUser?.referralCode ||
-    (currentUser?.id ? String(currentUser.id).replace(/-/g, '').slice(0, 8).toUpperCase() : 'TOTCPRO1')
+    (currentUser?.id ? String(currentUser.id).replace(/-/g, '').slice(0, 8).toUpperCase() : 'UNARIO01')
   );
-  const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://totc.ge';
+  const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://unario.ge';
   const referralLink = `${originUrl}/ref/${referralCode}`;
   const successfulRefs = Number(currentUser?.successfulReferralsCount || 0);
 
@@ -77,7 +77,7 @@ export function StudentSidebarWidgets({
             <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-sm ${
               currentStreak > 0
                 ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white'
-                : 'bg-[#F2F3FF] text-[#4F46E5]'
+                : 'bg-[#F3F0FF] text-[#6C2BFF]'
             }`}>
               <Flame className={`w-5 h-5 ${currentStreak > 0 ? 'fill-white/90' : ''}`} />
             </div>
@@ -86,7 +86,7 @@ export function StudentSidebarWidgets({
                 სწავლის სტრიქი
               </span>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-xl font-extrabold text-[#131B2E]">
+                <span className="text-xl font-extrabold text-[#0B0719]">
                   {currentStreak} დღე
                 </span>
                 {longestStreak > 0 && (
@@ -98,7 +98,7 @@ export function StudentSidebarWidgets({
             </div>
           </div>
 
-          <span className="px-2.5 py-1 rounded-full bg-[#F2F3FF] text-[#3525CD] text-[10px] font-bold whitespace-nowrap">
+          <span className="px-2.5 py-1 rounded-full bg-[#F3F0FF] text-[#5218E5] text-[10px] font-bold whitespace-nowrap">
             {activeStudyDays} დღე სულ
           </span>
         </div>
@@ -122,7 +122,7 @@ export function StudentSidebarWidgets({
                       ? 'bg-gradient-to-br from-amber-400 to-orange-500 border-orange-400 text-white shadow-xs'
                       : isToday
                       ? 'bg-amber-50 border-dashed border-amber-400 text-amber-600'
-                      : 'bg-[#FAF8FF] border-[#E2E8F0] text-[#94A3B8]'
+                      : 'bg-[#F8F7FC] border-[#E2E8F0] text-[#94A3B8]'
                   }`}
                 >
                   {active ? (
@@ -144,7 +144,7 @@ export function StudentSidebarWidgets({
             ? 'bg-emerald-50 text-[#006C49] border border-emerald-200/80'
             : currentStreak > 0
             ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
-            : 'bg-[#F2F3FF] text-[#464555] border border-[#E2E8F0]'
+            : 'bg-[#F3F0FF] text-[#464555] border border-[#E2E8F0]'
         }`}>
           {studiedToday
             ? '✅ დღევანდელი სწავლა ჩათვლილია — განაგრძე ამ ტემპში!'
@@ -158,7 +158,7 @@ export function StudentSidebarWidgets({
       <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-[#131B2E]">კვირის მიზანი</span>
+            <span className="text-sm font-bold text-[#0B0719]">კვირის მიზანი</span>
             <button
               type="button"
               onClick={() => {
@@ -166,7 +166,7 @@ export function StudentSidebarWidgets({
                 setActivePage('settings');
               }}
               title="კვირის მიზნის შეცვლა სეთინგებში"
-              className="p-1 rounded-lg bg-[#F2F3FF] text-[#4F46E5] hover:bg-[#E2E7FF] transition-colors cursor-pointer"
+              className="p-1 rounded-lg bg-[#F3F0FF] text-[#6C2BFF] hover:bg-[#E2D9FF] transition-colors cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5" />
             </button>
@@ -195,10 +195,10 @@ export function StudentSidebarWidgets({
                 <div
                   className={`w-full rounded-t-lg transition-all duration-300 ${
                     sec === 0
-                      ? 'bg-[#E2E7FF]'
+                      ? 'bg-[#E2D9FF]'
                       : metDailyGoal || isToday
                       ? 'bg-[#006C49]'
-                      : 'bg-[#4F46E5]/85'
+                      : 'bg-[#6C2BFF]/85'
                   }`}
                   style={{ height: `${barHeight}%` }}
                 />
@@ -216,7 +216,7 @@ export function StudentSidebarWidgets({
 
         <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#E2E8F0]">
           <span className="text-[#464555]">{pct}% მიღწეულია</span>
-          <span className="font-semibold text-[#4F46E5]">
+          <span className="font-semibold text-[#6C2BFF]">
             {remainingSec === 0
               ? 'მიზანი შესრულებულია! 🎉'
               : `დარჩენილია ${formatWatchedTime(remainingSec)}`}
@@ -233,7 +233,7 @@ export function StudentSidebarWidgets({
       />
 
       {/* Live Q&A Card */}
-      <div className="bg-gradient-to-br from-[#3525CD] to-[#4F46E5] rounded-2xl p-5 text-white shadow-sm space-y-3">
+      <div className="bg-gradient-to-br from-[#5218E5] to-[#6C2BFF] rounded-2xl p-5 text-white shadow-sm space-y-3">
         <div className="flex items-center justify-between text-[11px] font-semibold">
           <span className="px-2.5 py-0.5 rounded-full bg-white/15">• Live Q&amp;A</span>
           <span className="text-white/80">ხუთშაბათი 20:00</span>
@@ -247,7 +247,7 @@ export function StudentSidebarWidgets({
         <button
           type="button"
           onClick={() => continueCourse && onStartLearning(continueCourse)}
-          className="w-full py-2.5 rounded-xl bg-white text-[#3525CD] hover:bg-[#F2F3FF] text-xs font-bold transition-colors cursor-pointer"
+          className="w-full py-2.5 rounded-xl bg-white text-[#5218E5] hover:bg-[#F3F0FF] text-xs font-bold transition-colors cursor-pointer"
         >
           შეხვედრაზე გადასვლა
         </button>
@@ -255,7 +255,7 @@ export function StudentSidebarWidgets({
 
       {/* Corporate License or Pro Card */}
       <div className="bg-white rounded-2xl p-5 border border-[#E2E8F0] shadow-sm space-y-3">
-        <div className="flex items-center gap-2 text-xs font-bold text-[#131B2E]">
+        <div className="flex items-center gap-2 text-xs font-bold text-[#0B0719]">
           <ShieldCheck className="w-4 h-4 text-[#006C49]" />
           <span>
             {currentUser?.hasActiveOrganizationAccess
@@ -271,20 +271,20 @@ export function StudentSidebarWidgets({
         <button
           type="button"
           onClick={() => setActivePage(currentUser?.isOrgAdmin ? 'company-dashboard' : 'corporate-inquiry')}
-          className="text-xs font-bold text-[#3525CD] hover:underline flex items-center gap-1 cursor-pointer"
+          className="text-xs font-bold text-[#5218E5] hover:underline flex items-center gap-1 cursor-pointer"
         >
           <span>{currentUser?.isOrgAdmin ? 'B2B გუნდის პროგრესის დაფა →' : 'B2B პორტალის ნახვა →'}</span>
         </button>
       </div>
 
       {/* Referral Invite Widget */}
-      <div className="bg-[#F2F3FF] rounded-2xl p-5 border border-[#E2E8F0] space-y-3.5">
+      <div className="bg-[#F3F0FF] rounded-2xl p-5 border border-[#E2E8F0] space-y-3.5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-[#4F46E5]/10 text-[#4F46E5] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[#6C2BFF]/10 text-[#6C2BFF] flex items-center justify-center shrink-0">
               <Gift className="w-4 h-4" />
             </div>
-            <h4 className="font-bold text-sm text-[#131B2E]">მოიწვიე კოლეგა ან მეგობარი</h4>
+            <h4 className="font-bold text-sm text-[#0B0719]">მოიწვიე კოლეგა ან მეგობარი</h4>
           </div>
           {successfulRefs > 0 && (
             <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-[#006C49] text-[10px] font-bold whitespace-nowrap">
@@ -294,7 +294,7 @@ export function StudentSidebarWidgets({
         </div>
 
         <p className="text-xs text-[#464555] leading-relaxed">
-          გაუზიარე რეფერალური კოდი ან ბმული — თუ მოწვეული მეგობარი <strong className="text-[#131B2E]">Pro პაკეტს</strong> შეიძენს, ორივე მიიღებთ <strong className="text-[#006C49]">1-თვიან უფასო AI გამოწერას</strong>.
+          გაუზიარე რეფერალური კოდი ან ბმული — თუ მოწვეული მეგობარი <strong className="text-[#0B0719]">Pro პაკეტს</strong> შეიძენს, ორივე მიიღებთ <strong className="text-[#006C49]">1-თვიან უფასო AI გამოწერას</strong>.
         </p>
 
         {currentUser?.hasPendingReferralBonus && (
@@ -303,7 +303,7 @@ export function StudentSidebarWidgets({
             <button
               type="button"
               onClick={() => setActivePage('membership')}
-              className="text-[#3525CD] font-bold hover:underline cursor-pointer"
+              className="text-[#5218E5] font-bold hover:underline cursor-pointer"
             >
               Pro პაკეტის ნახვა →
             </button>
@@ -320,7 +320,7 @@ export function StudentSidebarWidgets({
               readOnly
               value={referralCode}
               aria-label="რეფერალური კოდი"
-              className="flex-1 min-w-0 bg-transparent px-2.5 text-sm font-bold tracking-widest text-[#3525CD] font-mono outline-none select-all"
+              className="flex-1 min-w-0 bg-transparent px-2.5 text-sm font-bold tracking-widest text-[#5218E5] font-mono outline-none select-all"
             />
             <button
               type="button"
@@ -329,7 +329,7 @@ export function StudentSidebarWidgets({
                 setCopiedRefCode(true);
                 setTimeout(() => setCopiedRefCode(false), 2000);
               }}
-              className="px-3 py-1.5 rounded-lg bg-[#EEF2FF] hover:bg-[#4F46E5] text-[#3525CD] hover:text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#EEF2FF] hover:bg-[#6C2BFF] text-[#5218E5] hover:text-white text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0 cursor-pointer"
               title="რეფერალური კოდის კოპირება"
             >
               {copiedRefCode ? <CheckCheck className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -357,7 +357,7 @@ export function StudentSidebarWidgets({
                 setCopiedRefLink(true);
                 setTimeout(() => setCopiedRefLink(false), 2000);
               }}
-              className="p-2 rounded-lg bg-[#4F46E5] text-white hover:bg-[#3525CD] shrink-0 cursor-pointer"
+              className="p-2 rounded-lg bg-[#6C2BFF] text-white hover:bg-[#5218E5] shrink-0 cursor-pointer"
               title="ბმულის კოპირება"
             >
               {copiedRefLink ? <CheckCheck className="w-4 h-4" /> : <Copy className="w-4 h-4" />}

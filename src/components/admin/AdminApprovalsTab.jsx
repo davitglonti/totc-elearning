@@ -30,7 +30,7 @@ export function AdminApprovalsTab({
       </div>
 
       {pendingCourses.length === 0 ? (
-        <div className="py-16 text-center space-y-3 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]">
+        <div className="py-16 text-center space-y-3 bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0]">
           <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
             <CheckCircle className="w-6 h-6" />
           </div>
@@ -127,14 +127,14 @@ export function AdminApprovalsTab({
         <span className={`px-3 py-1.5 rounded-full font-black text-xs border ${
           deletionRequests.length > 0
             ? 'bg-red-50 border-red-200 text-red-700'
-            : 'bg-[#F2F3FF] border-[#E2E8F0] text-slate-500'
+            : 'bg-[#F3F0FF] border-[#E2E8F0] text-slate-500'
         }`}>
           {deletionRequests.length} მოთხოვნა
         </span>
       </div>
 
       {deletionRequests.length === 0 ? (
-        <div className="py-10 text-center space-y-2 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0]">
+        <div className="py-10 text-center space-y-2 bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0]">
           <p className="text-xs text-totc-gray">
             ამჟამად კურსის წაშლის მოთხოვნები არ არის.
           </p>

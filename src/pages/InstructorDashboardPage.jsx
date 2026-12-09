@@ -148,7 +148,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
         <button
           type="button"
           onClick={() => setActivePage('create-course')}
-          className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
+          className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>ახალი კურსის შექმნა</span>
@@ -160,13 +160,13 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
             <span className="text-[#464555]">ხელმისაწვდომი ბალანსი</span>
             <span className="w-2 h-2 rounded-full bg-[#006C49]" />
           </div>
-          <div className="text-lg font-extrabold text-[#131B2E]">
+          <div className="text-lg font-extrabold text-[#0B0719]">
             {availableBalance.toLocaleString()} ₾
           </div>
           <button
             type="button"
             onClick={() => setActiveTab('finance')}
-            className="w-full py-2 rounded-lg bg-[#E2E7FF] hover:bg-[#DAE2FD] text-[#3525CD] text-xs font-bold transition-colors cursor-pointer"
+            className="w-full py-2 rounded-lg bg-[#E2D9FF] hover:bg-[#DAE2FD] text-[#5218E5] text-xs font-bold transition-colors cursor-pointer"
           >
             გამოტანა / Withdraw
           </button>
@@ -327,7 +327,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
             className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 ${
               activeTab === 'courses'
                 ? 'bg-totc-navy text-white shadow-md'
-                : 'bg-white text-totc-gray hover:text-totc-navy hover:bg-[#F2F3FF] border border-[#E2E8F0]'
+                : 'bg-white text-totc-gray hover:text-totc-navy hover:bg-[#F3F0FF] border border-[#E2E8F0]'
             }`}
           >
             <BookOpen className="w-4 h-4" />
@@ -344,7 +344,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
             className={`px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 ${
               activeTab === 'finance'
                 ? 'bg-totc-navy text-white shadow-md'
-                : 'bg-white text-totc-gray hover:text-totc-navy hover:bg-[#F2F3FF] border border-[#E2E8F0]'
+                : 'bg-white text-totc-gray hover:text-totc-navy hover:bg-[#F3F0FF] border border-[#E2E8F0]'
             }`}
           >
             <DollarSign className="w-4 h-4" />
@@ -380,7 +380,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs text-totc-gray">
-              <thead className="bg-[#F2F3FF]/80 text-[10px] font-bold uppercase tracking-wider text-totc-navy border-b border-[#E2E8F0]">
+              <thead className="bg-[#F3F0FF]/80 text-[10px] font-bold uppercase tracking-wider text-totc-navy border-b border-[#E2E8F0]">
                 <tr>
                   <th className="px-6 py-4">კურსი</th>
                   <th className="px-6 py-4">კატეგორია და დონე</th>
@@ -395,7 +395,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {courses.map((c) => (
-                  <tr key={c.id} className="hover:bg-[#F2F3FF]/60 transition-colors">
+                  <tr key={c.id} className="hover:bg-[#F3F0FF]/60 transition-colors">
                     {/* Course Title & Thumbnail */}
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
@@ -446,7 +446,7 @@ export default function InstructorDashboardPage({ currentUser, setActivePage, se
                             ? 'bg-[#ECFDF5] border-[#10B981]/50 ring-2 ring-[#10B981]/25'
                             : 'bg-[#FFFBEB] border-[#F59E0B]/30'
                         }`}>
-                          <span className="inline-flex items-center gap-1 font-bold text-[#131B2E] text-xs">
+                          <span className="inline-flex items-center gap-1 font-bold text-[#0B0719] text-xs">
                             <Star className="w-3.5 h-3.5 text-[#F59E0B] fill-[#F59E0B]" />
                             <span>{Number(c.lessonAverageRating ?? 0).toFixed(1)}</span>
                           </span>

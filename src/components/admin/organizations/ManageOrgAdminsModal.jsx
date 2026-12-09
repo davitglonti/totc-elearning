@@ -131,7 +131,7 @@ export function ManageOrgAdminsModal({ organization, onClose, onRefresh, setActi
         )}
 
         {/* Add HR OrgAdmin Form */}
-        <form onSubmit={handleAddAdmin} className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-200/80 space-y-3">
+        <form onSubmit={handleAddAdmin} className="p-4 rounded-2xl bg-[#F3F0FF] border border-slate-200/80 space-y-3">
           <h4 className="text-xs font-black text-totc-navy flex items-center gap-2">
             <UserPlus className="w-4 h-4 text-totc-teal" />
             <span>ახალი HR OrgAdmin-ის დამატება</span>
@@ -155,7 +155,7 @@ export function ManageOrgAdminsModal({ organization, onClose, onRefresh, setActi
             <button
               type="submit"
               disabled={adding}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-totc-teal hover:bg-[#3525CD] text-white transition-all shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50 shrink-0 cursor-pointer"
+              className="px-5 py-2.5 rounded-xl text-xs font-bold bg-totc-teal hover:bg-[#5218E5] text-white transition-all shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50 shrink-0 cursor-pointer"
             >
               {adding ? (
                 <>
@@ -218,7 +218,7 @@ export function ManageOrgAdminsModal({ organization, onClose, onRefresh, setActi
                   <div
                     key={admin.memberId || `${admin.email}-${idx}`}
                     className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
-                      isRevoked ? 'bg-[#F2F3FF]/70 border-[#E2E8F0] opacity-75' : 'bg-white border-[#E2E8F0]'
+                      isRevoked ? 'bg-[#F3F0FF]/70 border-[#E2E8F0] opacity-75' : 'bg-white border-[#E2E8F0]'
                     }`}
                   >
                     <div className="min-w-0 space-y-1">

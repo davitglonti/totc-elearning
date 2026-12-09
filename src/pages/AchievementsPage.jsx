@@ -125,9 +125,9 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
     const referralCode =
       currentUser?.referralCode ||
       (currentUser?.id ? String(currentUser.id).replace(/-/g, '').slice(0, 8).toUpperCase() : '');
-    const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://totc.ge';
+    const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://unario.ge';
     const shareUrl = referralCode ? `${originUrl}/ref/${referralCode}` : originUrl;
-    const shareText = `🏆 TOTC აკადემიაში შევასრულე დონე ${viewedLevel.levelNumber}-ის მიზანი «${badge.title}» (+${badge.xpReward} XP)! შემოუერთდით სწავლას: ${shareUrl}`;
+    const shareText = `🏆 Unario აკადემიაში შევასრულე დონე ${viewedLevel.levelNumber}-ის მიზანი «${badge.title}» (+${badge.xpReward} XP)! შემოუერთდით სწავლას: ${shareUrl}`;
 
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(shareText).catch(() => {});
@@ -178,7 +178,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8FF] pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-10">
+    <div className="min-h-screen bg-[#F8F7FC] pt-24 sm:pt-28 pb-16 px-4 sm:px-6 lg:px-10">
       <div className="max-w-[1320px] mx-auto space-y-8">
         {/* Top Back Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -188,7 +188,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
               setActivePage('dashboard');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E2E8F0] hover:border-[#4F46E5] text-xs sm:text-sm font-bold text-[#131B2E] hover:text-[#3525CD] shadow-2xs transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E2E8F0] hover:border-[#6C2BFF] text-xs sm:text-sm font-bold text-[#0B0719] hover:text-[#5218E5] shadow-2xs transition-all cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>ჩემს სწავლაზე დაბრუნება</span>
@@ -204,7 +204,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
             <button
               type="button"
               onClick={() => handleBadgeAction('continue-course')}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#3525CD] hover:bg-[#4F46E5] text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#5218E5] hover:bg-[#6C2BFF] text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer"
             >
               <Sparkles className="w-4 h-4" />
               <span>სწავლის გაგრძელება</span>
@@ -213,7 +213,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
         </div>
 
         {/* Hero XP & Active Level Banner */}
-        <div className="bg-gradient-to-br from-[#0F172A] via-totc-navy to-[#3525CD] rounded-[28px] p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-white/10">
+        <div className="bg-gradient-to-br from-[#0F172A] via-totc-navy to-[#5218E5] rounded-[28px] p-6 sm:p-8 text-white shadow-xl relative overflow-hidden border border-white/10">
           <div className="absolute -top-20 -right-20 w-72 h-72 bg-totc-teal/20 rounded-full blur-3xl pointer-events-none" />
 
           <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -314,12 +314,12 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
         <div className="bg-white rounded-2xl p-5 sm:p-6 border border-[#E2E8F0] shadow-xs space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-[#131B2E]">დონეების გზამკვლევი (დონე 1 → დონე 5)</h2>
+              <h2 className="text-base sm:text-lg font-bold text-[#0B0719]">დონეების გზამკვლევი (დონე 1 → დონე 5)</h2>
               <p className="text-xs text-[#777587]">
                 დააჭირეთ დონეს მისი 10–15 დავალებისა და ჯილდოს სანახავად. შემდეგი დონე იხსნება წინა დონის სრულად დასრულების შემდეგ.
               </p>
             </div>
-            <span className="px-3 py-1 rounded-full bg-[#EEF2FF] text-[#3525CD] text-xs font-extrabold">
+            <span className="px-3 py-1 rounded-full bg-[#EEF2FF] text-[#5218E5] text-xs font-extrabold">
               აქტიური: დონე {activeUserLevelNumber}
             </span>
           </div>
@@ -337,12 +337,12 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                   }}
                   className={`text-left rounded-xl p-3.5 border transition-all cursor-pointer flex flex-col justify-between gap-2.5 ${
                     isSelected
-                      ? 'bg-[#EEF2FF] border-[#3525CD] ring-2 ring-[#3525CD]/20 shadow-sm'
+                      ? 'bg-[#EEF2FF] border-[#5218E5] ring-2 ring-[#5218E5]/20 shadow-sm'
                       : lvl.isCompleted
                       ? 'bg-emerald-50/70 border-emerald-200 hover:border-emerald-300'
                       : lvl.isUnlocked
-                      ? 'bg-white border-[#C7D2FE] hover:border-[#3525CD]'
-                      : 'bg-[#FAF8FF] border-[#E2E8F0] opacity-75 hover:opacity-95'
+                      ? 'bg-white border-[#C7D2FE] hover:border-[#5218E5]'
+                      : 'bg-[#F8F7FC] border-[#E2E8F0] opacity-75 hover:opacity-95'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -351,7 +351,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                         lvl.isCompleted
                           ? 'bg-[#006C49] text-white'
                           : lvl.isUnlocked
-                          ? 'bg-[#3525CD] text-white'
+                          ? 'bg-[#5218E5] text-white'
                           : 'bg-slate-200 text-slate-600'
                       }`}
                     >
@@ -363,21 +363,21 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                     ) : !lvl.isUnlocked ? (
                       <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     ) : (
-                      <span className="text-[11px] font-extrabold text-[#3525CD]">
+                      <span className="text-[11px] font-extrabold text-[#5218E5]">
                         {lvl.completedQuestsCount}/{lvl.totalQuestsCount}
                       </span>
                     )}
                   </div>
 
                   <div>
-                    <p className="text-xs sm:text-[13px] font-bold text-[#131B2E] leading-snug">{lvl.title}</p>
+                    <p className="text-xs sm:text-[13px] font-bold text-[#0B0719] leading-snug">{lvl.title}</p>
                     <p className="text-[10px] text-[#777587] mt-0.5">{lvl.totalQuestsCount} დავალება</p>
                   </div>
 
                   <div className="w-full h-1.5 bg-white/80 border border-black/5 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        lvl.isCompleted ? 'bg-[#006C49]' : 'bg-[#4F46E5]'
+                        lvl.isCompleted ? 'bg-[#006C49]' : 'bg-[#6C2BFF]'
                       }`}
                       style={{ width: `${lvl.isUnlocked ? Math.max(4, lvl.progressPercent) : 0}%` }}
                     />
@@ -404,14 +404,14 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                     viewedLevel.isCompleted
                       ? 'bg-[#006C49] text-white'
                       : viewedLevel.isUnlocked
-                      ? 'bg-[#3525CD] text-white'
+                      ? 'bg-[#5218E5] text-white'
                       : 'bg-slate-300 text-slate-700'
                   }`}>
                     დონე {viewedLevel.levelNumber}
                   </span>
-                  <h2 className="text-lg sm:text-xl font-bold text-[#131B2E]">{viewedLevel.title}</h2>
+                  <h2 className="text-lg sm:text-xl font-bold text-[#0B0719]">{viewedLevel.title}</h2>
                 </div>
-                <span className="text-xs font-extrabold text-[#3525CD]">
+                <span className="text-xs font-extrabold text-[#5218E5]">
                   {viewedLevel.completedQuestsCount} / {viewedLevel.totalQuestsCount} შესრულებული ({viewedLevel.progressPercent}%)
                 </span>
               </div>
@@ -436,14 +436,14 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
             }`}>
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-[#3525CD]/10 text-[#3525CD] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#5218E5]/10 text-[#5218E5] flex items-center justify-center shrink-0">
                     <Gift className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#3525CD] block">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#5218E5] block">
                       დონე {viewedLevel.levelNumber}-ის ჯილდო
                     </span>
-                    <h3 className="text-sm font-bold text-[#131B2E] leading-snug">
+                    <h3 className="text-sm font-bold text-[#0B0719] leading-snug">
                       {viewedLevel.rewardEnabled || viewedLevel.rewardType !== 'open'
                         ? viewedLevel.rewardTitle
                         : 'ჯილდო მალე დაემატება'}
@@ -469,7 +469,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
         <div className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-xs">
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-[#131B2E]">
+              <h2 className="text-base sm:text-lg font-bold text-[#0B0719]">
                 დონე {viewedLevel?.levelNumber}-ის დავალებები ({filteredQuests.length})
               </h2>
               <p className="text-xs text-[#777587]">
@@ -485,8 +485,8 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                   onClick={() => setFilterTab(tab.id)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                     filterTab === tab.id
-                      ? 'bg-[#3525CD] text-white shadow-xs'
-                      : 'bg-[#FAF8FF] text-[#464555] border border-[#E2E8F0] hover:border-[#4F46E5]/40'
+                      ? 'bg-[#5218E5] text-white shadow-xs'
+                      : 'bg-[#F8F7FC] text-[#464555] border border-[#E2E8F0] hover:border-[#6C2BFF]/40'
                   }`}
                 >
                   {tab.label}
@@ -497,7 +497,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
 
           {loading ? (
             <div className="bg-white rounded-2xl border border-[#E2E8F0] p-12 flex items-center justify-center gap-3 text-sm text-[#464555]">
-              <Loader2 className="w-5 h-5 animate-spin text-[#3525CD]" />
+              <Loader2 className="w-5 h-5 animate-spin text-[#5218E5]" />
               <span>მიღწევები იტვირთება...</span>
             </div>
           ) : (
@@ -514,10 +514,10 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                     key={badge.key}
                     className={`rounded-2xl p-5 border transition-all flex flex-col justify-between gap-4 ${
                       badge.unlocked
-                        ? `${visual.ring} shadow-xs ${isFocused ? 'ring-2 ring-[#3525CD]' : ''}`
+                        ? `${visual.ring} shadow-xs ${isFocused ? 'ring-2 ring-[#5218E5]' : ''}`
                         : levelLocked
                         ? 'bg-slate-50/80 border-[#E2E8F0] opacity-75'
-                        : `bg-white border-[#E2E8F0] ${isFocused ? 'ring-2 ring-[#4F46E5]' : ''}`
+                        : `bg-white border-[#E2E8F0] ${isFocused ? 'ring-2 ring-[#6C2BFF]' : ''}`
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -531,10 +531,10 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                         </div>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <h3 className="text-sm sm:text-base font-bold text-[#131B2E] leading-snug">
+                            <h3 className="text-sm sm:text-base font-bold text-[#0B0719] leading-snug">
                               {badge.title}
                             </h3>
-                            <span className="px-2 py-0.5 rounded-full bg-white border border-[#E2E8F0] text-[10px] font-extrabold text-[#3525CD]">
+                            <span className="px-2 py-0.5 rounded-full bg-white border border-[#E2E8F0] text-[10px] font-extrabold text-[#5218E5]">
                               +{badge.xpReward} XP
                             </span>
                           </div>
@@ -564,7 +564,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
                             isCopied
                               ? 'bg-emerald-600 text-white'
-                              : 'bg-white border border-[#E2E8F0] text-[#131B2E] hover:border-[#3525CD] hover:text-[#3525CD]'
+                              : 'bg-white border border-[#E2E8F0] text-[#0B0719] hover:border-[#5218E5] hover:text-[#5218E5]'
                           }`}
                         >
                           {isCopied ? <CheckCheck className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
@@ -587,7 +587,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                           </div>
                           <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-[#4F46E5] rounded-full transition-all"
+                              className="h-full bg-[#6C2BFF] rounded-full transition-all"
                               style={{ width: `${Math.min(100, Math.max(0, badge.progressPercent))}%` }}
                             />
                           </div>
@@ -596,7 +596,7 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
                         <button
                           type="button"
                           onClick={() => handleBadgeAction(badge.actionKey)}
-                          className="w-full py-2.5 px-3 rounded-xl bg-[#F2F3FF] hover:bg-[#3525CD] text-[#3525CD] hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="w-full py-2.5 px-3 rounded-xl bg-[#F3F0FF] hover:bg-[#5218E5] text-[#5218E5] hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <span>{badge.actionLabel}</span>
                           <ArrowRight className="w-3.5 h-3.5" />

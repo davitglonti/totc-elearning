@@ -45,7 +45,7 @@ export function toggleWishlistCourse(course, user = null) {
           title: course.title || 'კურსი',
           category: course.category || course.categoryName || 'კურსი',
           image: course.image || course.thumbnailUrl || '/assets/course_placeholder.png',
-          instructor: course.instructor || course.instructorName || 'TOTC მენტორი',
+          instructor: course.instructor || course.instructorName || 'Unario მენტორი',
           price: course.price ?? 0,
           rating: course.rating ?? course.averageRating ?? 4.9,
           hours: course.hours || '',

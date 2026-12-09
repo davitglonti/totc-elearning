@@ -90,7 +90,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
   };
 
   return (
-    <div className="pt-28 pb-24 bg-[#FAF8FF] min-h-screen">
+    <div className="pt-28 pb-24 bg-[#F8F7FC] min-h-screen">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Back Link */}
@@ -123,7 +123,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-100 text-xs text-slate-600 max-w-md mx-auto space-y-1">
+            <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-slate-100 text-xs text-slate-600 max-w-md mx-auto space-y-1">
               <p>საკონტაქტო ელ-ფოსტა: <strong>{formData.email}</strong></p>
               <p>ტელეფონი: <strong>{formData.phone}</strong></p>
               <p>გუნდის ზომა: <strong>{formData.teamSize} მომხმარებელი</strong></p>
@@ -138,7 +138,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
               </button>
               <button
                 onClick={() => setActivePage('courses')}
-                className="px-8 py-3.5 rounded-full bg-totc-teal text-white hover:bg-[#3525CD] font-bold text-xs transition-all shadow-md"
+                className="px-8 py-3.5 rounded-full bg-totc-teal text-white hover:bg-[#5218E5] font-bold text-xs transition-all shadow-md"
               >
                 კურსების კატალოგი
               </button>
@@ -158,7 +158,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                 </div>
                 
                 <h1 className="font-poppins font-black text-3xl sm:text-4xl text-totc-navy tracking-tight leading-tight">
-                  გააძლიერეთ თქვენი გუნდი TOTC-ის კორპორატიული აკადემიით
+                  გააძლიერეთ თქვენი გუნდი Unario-ს კორპორატიული აკადემიით
                 </h1>
                 
                 <p className="text-sm text-totc-gray leading-relaxed">
@@ -330,7 +330,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                             className={`p-2.5 rounded-xl text-center text-xs font-bold transition-all border ${
                               isSelected
                                 ? 'bg-totc-navy text-white border-totc-navy shadow-sm'
-                                : 'bg-[#F2F3FF] text-slate-700 border-[#E2E8F0] hover:bg-slate-100'
+                                : 'bg-[#F3F0FF] text-slate-700 border-[#E2E8F0] hover:bg-slate-100'
                             }`}
                           >
                             {size.label}
@@ -356,7 +356,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                             className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 border ${
                               selected
                                 ? 'bg-totc-teal text-white border-totc-teal shadow-xs'
-                                : 'bg-white text-slate-600 border-[#E2E8F0] hover:bg-[#F2F3FF]'
+                                : 'bg-white text-slate-600 border-[#E2E8F0] hover:bg-[#F3F0FF]'
                             }`}
                           >
                             {selected && <Check className="w-3.5 h-3.5" />}
@@ -386,7 +386,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full py-4 rounded-full bg-totc-teal hover:bg-[#3525CD] text-white font-bold text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                      className="w-full py-4 rounded-full bg-totc-teal hover:bg-[#5218E5] text-white font-bold text-sm transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                     >
                       {loading ? (
                         <span className="flex items-center gap-2">

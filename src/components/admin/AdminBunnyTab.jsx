@@ -73,7 +73,7 @@ export function AdminBunnyTab({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div>
             <h4 className="font-poppins font-bold text-lg text-totc-navy">Bunny Stream API პარამეტრები</h4>
-            <p className="text-xs text-totc-gray">მართეთ და შეამოწმეთ კავშირი TOTC LMS-სა და Bunny.net-ს შორის.</p>
+            <p className="text-xs text-totc-gray">მართეთ და შეამოწმეთ კავშირი Unario LMS-სა და Bunny.net-ს შორის.</p>
           </div>
 
           <div className="flex items-center gap-2">
@@ -214,7 +214,7 @@ export function AdminBunnyTab({
             </div>
             <h5 className="font-bold text-xs text-white">ბრაუზერიდან სტრიმინგი</h5>
             <p className="text-[11px] text-slate-400">
-              ლექტორი ირჩევს MP4/MOV ფაილს. TOTC აჩვენებს ატვირთვის პროგრესს (0-100%).
+              ლექტორი ირჩევს MP4/MOV ფაილს. Unario აჩვენებს ატვირთვის პროგრესს (0-100%).
             </p>
           </div>
 

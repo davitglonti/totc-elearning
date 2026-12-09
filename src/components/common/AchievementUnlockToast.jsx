@@ -61,7 +61,7 @@ function ToastCard({ toast, onDismiss, onNavigate }) {
       className={`pointer-events-auto relative overflow-hidden w-[calc(100vw-2rem)] max-w-[370px] rounded-2xl border p-4 shadow-[0_20px_50px_-14px_rgba(19,27,46,0.28)] backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-bottom-4 ${visual.ring}`}
     >
       {/* Top highlight bar */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#4F46E5] via-[#00C896] to-[#F59E0B]" />
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#6C2BFF] via-[#00C896] to-[#F59E0B]" />
 
       <div className="flex items-start gap-3">
         {/* Badge Icon with checkmark */}
@@ -90,18 +90,18 @@ function ToastCard({ toast, onDismiss, onNavigate }) {
               type="button"
               onClick={() => onDismiss(toast.toastId)}
               aria-label="შეტყობინების დახურვა"
-              className="p-1 -mr-1 -mt-1 rounded-lg text-[#777587] hover:text-[#131B2E] hover:bg-slate-100/80 transition-colors cursor-pointer shrink-0"
+              className="p-1 -mr-1 -mt-1 rounded-lg text-[#777587] hover:text-[#0B0719] hover:bg-slate-100/80 transition-colors cursor-pointer shrink-0"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
 
           <div className="mt-1 flex items-center gap-2 flex-wrap">
-            <h4 className="text-sm font-extrabold text-[#131B2E] leading-snug">
+            <h4 className="text-sm font-extrabold text-[#0B0719] leading-snug">
               {toast.title}
             </h4>
             {toast.xpReward > 0 && (
-              <span className="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#3525CD] border border-[#C7D2FE]/70 text-[10px] font-extrabold shrink-0">
+              <span className="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#5218E5] border border-[#C7D2FE]/70 text-[10px] font-extrabold shrink-0">
                 +{toast.xpReward} XP
               </span>
             )}
@@ -117,7 +117,7 @@ function ToastCard({ toast, onDismiss, onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate(toast)}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#3525CD] hover:text-[#4F46E5] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#5218E5] hover:text-[#6C2BFF] transition-colors cursor-pointer"
             >
               <span>მიღწევების ნახვა</span>
               <ArrowRight className="w-3.5 h-3.5" />

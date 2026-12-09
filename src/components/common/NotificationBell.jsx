@@ -27,7 +27,7 @@ function getTypeMeta(type) {
     case 'CourseAdded':
       return {
         icon: Sparkles,
-        bgClass: 'bg-[#EAEDFF] text-[#3525CD]',
+        bgClass: 'bg-[#ECE6FF] text-[#5218E5]',
         label: 'ახალი კურსი',
       };
     case 'CourseUpdated':
@@ -76,7 +76,7 @@ function getTypeMeta(type) {
     default:
       return {
         icon: BookOpen,
-        bgClass: 'bg-[#F2F3FF] text-[#4F46E5]',
+        bgClass: 'bg-[#F3F0FF] text-[#6C2BFF]',
         label: 'შეტყობინება',
       };
   }
@@ -197,7 +197,7 @@ export function NotificationBell({ currentUser, setActivePage }) {
         aria-label="Notifications"
         aria-expanded={open}
         onClick={handleToggle}
-        className="p-2 rounded-lg text-[#464555] hover:bg-[#EAEDFF] hover:text-[#131B2E] transition-colors relative cursor-pointer"
+        className="p-2 rounded-lg text-[#464555] hover:bg-[#ECE6FF] hover:text-[#0B0719] transition-colors relative cursor-pointer"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
@@ -211,9 +211,9 @@ export function NotificationBell({ currentUser, setActivePage }) {
 
       {open && (
         <div className="fixed left-3 right-3 top-20 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_16px_40px_rgba(19,27,46,0.16)] z-50 overflow-hidden">
-          <div className="px-4 py-3 border-b border-[#E2E8F0] bg-[#FAF8FF] flex items-center justify-between gap-2">
+          <div className="px-4 py-3 border-b border-[#E2E8F0] bg-[#F8F7FC] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-[#131B2E]">შეტყობინებები</span>
+              <span className="text-sm font-bold text-[#0B0719]">შეტყობინებები</span>
               {unreadCount > 0 && (
                 <span className="px-2 py-0.5 rounded-full bg-[#D1FAE5] text-[#006C49] text-[11px] font-bold">
                   {unreadCount} ახალი
@@ -225,7 +225,7 @@ export function NotificationBell({ currentUser, setActivePage }) {
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="flex items-center gap-1 text-[11px] font-semibold text-[#4F46E5] hover:text-[#3525CD] transition-colors cursor-pointer"
+                className="flex items-center gap-1 text-[11px] font-semibold text-[#6C2BFF] hover:text-[#5218E5] transition-colors cursor-pointer"
               >
                 <CheckCheck className="w-3.5 h-3.5" />
                 <span>ყველას წაკითხვა</span>
@@ -240,10 +240,10 @@ export function NotificationBell({ currentUser, setActivePage }) {
               </div>
             ) : items.length === 0 ? (
               <div className="py-10 px-4 text-center">
-                <div className="w-10 h-10 rounded-full bg-[#F2F3FF] text-[#4F46E5] flex items-center justify-center mx-auto mb-2.5">
+                <div className="w-10 h-10 rounded-full bg-[#F3F0FF] text-[#6C2BFF] flex items-center justify-center mx-auto mb-2.5">
                   <Bell className="w-5 h-5" />
                 </div>
-                <p className="text-xs font-semibold text-[#131B2E]">ახალი შეტყობინებები არ არის</p>
+                <p className="text-xs font-semibold text-[#0B0719]">ახალი შეტყობინებები არ არის</p>
                 <p className="text-[11px] text-[#777587] mt-1">
                   აქ გამოჩნდება ინფორმაცია ახალი კურსების, განახლებებისა და გადახდების შესახებ.
                 </p>
@@ -258,7 +258,7 @@ export function NotificationBell({ currentUser, setActivePage }) {
                     type="button"
                     onClick={() => handleItemClick(item)}
                     className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors cursor-pointer ${
-                      item.isRead ? 'bg-white hover:bg-[#FAF8FF]' : 'bg-[#F5F7FF] hover:bg-[#EAEDFF]/60'
+                      item.isRead ? 'bg-white hover:bg-[#F8F7FC]' : 'bg-[#F5F7FF] hover:bg-[#ECE6FF]/60'
                     }`}
                   >
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${meta.bgClass}`}>
@@ -267,7 +267,7 @@ export function NotificationBell({ currentUser, setActivePage }) {
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-[#131B2E] truncate">
+                        <span className="text-xs font-bold text-[#0B0719] truncate">
                           {item.title}
                         </span>
                         <span className="text-[10px] text-[#777587] shrink-0">

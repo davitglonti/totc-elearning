@@ -74,7 +74,7 @@ export default function VerifyEmailPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#F2F3FF] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-poppins">
+    <div className="min-h-screen bg-[#F3F0FF] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-poppins">
       <div className="max-w-md w-full bg-white rounded-[28px] p-6 sm:p-8 shadow-xl border border-[#E2E8F0] space-y-6 text-center">
         {status === 'verifying' && (
           <div className="py-6 space-y-4">
@@ -106,7 +106,7 @@ export default function VerifyEmailPage({
                 ანგარიში გააქტიურდა!
               </h2>
               <p className="text-xs text-totc-gray leading-relaxed">
-                თქვენი ელ-ფოსტა წარმატებით დადასტურდა. ახლა შეგიძლიათ სრულად ისარგებლოთ TOTC E-Learning პლატფორმით.
+                თქვენი ელ-ფოსტა წარმატებით დადასტურდა. ახლა შეგიძლიათ სრულად ისარგებლოთ Unario პლატფორმით.
               </p>
             </div>
             <button

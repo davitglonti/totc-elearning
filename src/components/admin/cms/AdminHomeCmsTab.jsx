@@ -76,7 +76,7 @@ export function AdminHomeCmsTab({
             { id: 'hero', label: '1. Hero ბანერი', icon: Home },
             { id: 'stats', label: '2. წარმატების სტატისტიკა', icon: Activity },
             { id: 'cloudSoftware', label: '3. ღრუბლოვანი პროგრამა', icon: Cloud },
-            { id: 'whatIsTotc', label: '4. რა არის TOTC?', icon: HelpCircle },
+            { id: 'whatIsTotc', label: '4. რა არის Unario?', icon: HelpCircle },
             { id: 'classroom', label: '5. ფიზიკური აუდიტორია', icon: School },
             { id: 'features', label: '6. შესაძლებლობები', icon: Award },
             { id: 'testimonials', label: '7. შეფასებები', icon: MessageSquare },
@@ -95,7 +95,7 @@ export function AdminHomeCmsTab({
                 className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all ${
                   isCurrent
                     ? 'bg-totc-teal text-white shadow-sm'
-                    : 'bg-[#F2F3FF] text-totc-gray hover:text-totc-navy hover:bg-slate-100 border border-slate-200/60'
+                    : 'bg-[#F3F0FF] text-totc-gray hover:text-totc-navy hover:bg-slate-100 border border-slate-200/60'
                 }`}
               >
                 <SecIcon className="w-3.5 h-3.5" />
@@ -110,7 +110,7 @@ export function AdminHomeCmsTab({
           
           {/* 1. HERO SECTION */}
           {cmsSection === 'hero' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Home className="w-4 h-4 text-totc-teal" />
@@ -151,7 +151,7 @@ export function AdminHomeCmsTab({
                   rows={3}
                   value={homeCmsForm.hero?.description || ''}
                   onChange={(e) => updateNestedCms('hero', 'description', e.target.value)}
-                  placeholder="TOTC არის თანამედროვე საგანმანათლებლო პლატფორმა..."
+                  placeholder="Unario არის თანამედროვე საგანმანათლებლო პლატფორმა..."
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
                 />
               </div>
@@ -206,7 +206,7 @@ export function AdminHomeCmsTab({
                     onClick={() => updateNestedCms('hero', 'imageUrl', '/assets/hero_student_cards.png')}
                     className="px-2 py-0.5 rounded bg-white border border-[#E2E8F0] text-[10px] font-bold text-totc-navy hover:bg-gray-100"
                   >
-                    სტანდარტული TOTC გრაფიკა
+                    სტანდარტული Unario გრაფიკა
                   </button>
                 </div>
               </div>
@@ -215,7 +215,7 @@ export function AdminHomeCmsTab({
 
           {/* 2. SUCCESS STATS SECTION */}
           {cmsSection === 'stats' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Activity className="w-4 h-4 text-totc-teal" />
@@ -286,7 +286,7 @@ export function AdminHomeCmsTab({
 
           {/* 3. CLOUD SOFTWARE SECTION */}
           {cmsSection === 'cloudSoftware' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Cloud className="w-4 h-4 text-totc-teal" />
@@ -325,7 +325,7 @@ export function AdminHomeCmsTab({
                   rows={2}
                   value={homeCmsForm.cloudSoftware?.description || ''}
                   onChange={(e) => updateNestedCms('cloudSoftware', 'description', e.target.value)}
-                  placeholder="TOTC არის ერთიანი პლატფორმა..."
+                  placeholder="Unario არის ერთიანი პლატფორმა..."
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
                 />
               </div>
@@ -378,11 +378,11 @@ export function AdminHomeCmsTab({
 
           {/* 4. WHAT IS TOTC SECTION */}
           {cmsSection === 'whatIsTotc' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <HelpCircle className="w-4 h-4 text-totc-teal" />
-                  <span>რა არის TOTC? (What is TOTC Section)</span>
+                  <span>რა არის Unario? (What is Unario Section)</span>
                 </h4>
                 <span className="text-[11px] font-semibold text-totc-gray">სექცია 4</span>
               </div>
@@ -393,7 +393,7 @@ export function AdminHomeCmsTab({
                   type="text"
                   value={homeCmsForm.whatIsTotc?.title || ''}
                   onChange={(e) => updateNestedCms('whatIsTotc', 'title', e.target.value)}
-                  placeholder="რა არის TOTC?"
+                  placeholder="რა არის Unario?"
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
                 />
               </div>
@@ -404,7 +404,7 @@ export function AdminHomeCmsTab({
                   rows={3}
                   value={homeCmsForm.whatIsTotc?.description || ''}
                   onChange={(e) => updateNestedCms('whatIsTotc', 'description', e.target.value)}
-                  placeholder="TOTC არის ინოვაციური საგანმანათლებლო პლატფორმა..."
+                  placeholder="Unario არის ინოვაციური საგანმანათლებლო პლატფორმა..."
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
                 />
               </div>
@@ -491,7 +491,7 @@ export function AdminHomeCmsTab({
 
           {/* 5. PHYSICAL CLASSROOM SECTION */}
           {cmsSection === 'classroom' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <School className="w-4 h-4 text-totc-teal" />
@@ -506,7 +506,7 @@ export function AdminHomeCmsTab({
                   type="text"
                   value={homeCmsForm.classroom?.title || ''}
                   onChange={(e) => updateNestedCms('classroom', 'title', e.target.value)}
-                  placeholder="ყველაფერი, რაც ფიზიკურ აუდიტორიაშია შესაძლებელი, ხელმისაწვდომია TOTC-ში"
+                  placeholder="ყველაფერი, რაც ფიზიკურ აუდიტორიაშია შესაძლებელი, ხელმისაწვდომია Unario-ში"
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
                 />
               </div>
@@ -517,7 +517,7 @@ export function AdminHomeCmsTab({
                   rows={3}
                   value={homeCmsForm.classroom?.description || ''}
                   onChange={(e) => updateNestedCms('classroom', 'description', e.target.value)}
-                  placeholder="TOTC-ის სასწავლო მართვის სისტემა ეხმარება ტრადიციულ და ონლაინ სკოლებს..."
+                  placeholder="Unario-ს სასწავლო მართვის სისტემა ეხმარება ტრადიციულ და ონლაინ სკოლებს..."
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
                 />
               </div>
@@ -550,7 +550,7 @@ export function AdminHomeCmsTab({
 
           {/* 6. FEATURES SECTION */}
           {cmsSection === 'features' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Award className="w-4 h-4 text-totc-teal" />
@@ -645,7 +645,7 @@ export function AdminHomeCmsTab({
 
           {/* 7. TESTIMONIALS SECTION */}
           {cmsSection === 'testimonials' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 text-totc-teal" />
@@ -684,7 +684,7 @@ export function AdminHomeCmsTab({
                   rows={3}
                   value={homeCmsForm.testimonials?.description || ''}
                   onChange={(e) => updateNestedCms('testimonials', 'description', e.target.value)}
-                  placeholder="TOTC-ს უკვე 100,000-ზე მეტი დადებითი შეფასება აქვს მთელი მსოფლიოდან..."
+                  placeholder="Unario-ს უკვე 100,000-ზე მეტი დადებითი შეფასება აქვს მთელი მსოფლიოდან..."
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
                 />
               </div>
@@ -812,7 +812,7 @@ export function AdminHomeCmsTab({
 
           {/* 8. LATEST NEWS SECTION */}
           {cmsSection === 'news' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Newspaper className="w-4 h-4 text-totc-teal" />
@@ -838,7 +838,7 @@ export function AdminHomeCmsTab({
                   rows={2}
                   value={homeCmsForm.news?.description || ''}
                   onChange={(e) => updateNestedCms('news', 'description', e.target.value)}
-                  placeholder="გაეცანით TOTC-ის განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში"
+                  placeholder="გაეცანით Unario-ს განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში"
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
                 />
               </div>
@@ -847,7 +847,7 @@ export function AdminHomeCmsTab({
 
           {/* 9. LEARNING PATHS / CATEGORIES SECTION */}
           {cmsSection === 'learningPaths' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Layers className="w-4 h-4 text-totc-teal" />
@@ -1027,7 +1027,7 @@ export function AdminHomeCmsTab({
 
           {/* 10. FEATURED MENTORS SECTION */}
           {cmsSection === 'mentors' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <Users className="w-4 h-4 text-totc-teal" />
@@ -1229,7 +1229,7 @@ export function AdminHomeCmsTab({
 
           {/* 11. FAQ ACCORDION SECTION */}
           {cmsSection === 'faq' && (
-            <div className="p-6 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+            <div className="p-6 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <HelpCircle className="w-4 h-4 text-totc-teal" />
@@ -1326,7 +1326,7 @@ export function AdminHomeCmsTab({
                           base[idx] = { ...base[idx], category: e.target.value };
                           updateNestedCms('faq', 'items', base);
                         }}
-                        className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-bold bg-[#FAF8FF]"
+                        className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-bold bg-[#F8F7FC]"
                       >
                         <option value="სწავლა & სერტიფიკატი">სწავლა & სერტიფიკატი</option>
                         <option value="ფასები & Pro">ფასები & Pro</option>

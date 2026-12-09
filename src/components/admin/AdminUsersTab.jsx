@@ -34,7 +34,7 @@ export function AdminUsersTab({
             <button
               type="button"
               onClick={onOpenCreateInstructor}
-              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-sm hover:shadow flex items-center gap-2 shrink-0 cursor-pointer"
+              className="px-4 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#5218E5] transition-all shadow-sm hover:shadow flex items-center gap-2 shrink-0 cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               <span>+ ახალი ინსტრუქტორის დამატება</span>
@@ -83,7 +83,7 @@ export function AdminUsersTab({
             {filteredUsers.map(user => {
               const isSelf = currentUser && currentUser.email === user.email;
               return (
-                <tr key={user.id} className="hover:bg-[#F2F3FF]/60 transition-colors">
+                <tr key={user.id} className="hover:bg-[#F3F0FF]/60 transition-colors">
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
                       <img

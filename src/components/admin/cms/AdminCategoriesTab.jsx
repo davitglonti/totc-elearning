@@ -176,7 +176,7 @@ export function AdminCategoriesTab({
         <div className="overflow-x-auto rounded-2xl border border-[#E2E8F0]">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-[#F2F3FF] text-totc-gray font-bold border-b border-[#E2E8F0]">
+              <tr className="bg-[#F3F0FF] text-totc-gray font-bold border-b border-[#E2E8F0]">
                 <th className="py-3 px-4">ხატულა / ლოგო</th>
                 <th className="py-3 px-4">დასახელება</th>
                 <th className="py-3 px-4">Slug (იდენტიფიკატორი)</th>
@@ -191,7 +191,7 @@ export function AdminCategoriesTab({
                   cat.slug.toLowerCase().includes(categorySearch.toLowerCase())
                 )
                 .map(cat => (
-                  <tr key={cat.id} className="hover:bg-[#F2F3FF]/60 transition-colors">
+                  <tr key={cat.id} className="hover:bg-[#F3F0FF]/60 transition-colors">
                     <td className="py-3.5 px-4">
                       <CategoryIcon iconUrl={cat.iconUrl} name={cat.name} className="w-9 h-9" />
                     </td>
@@ -293,7 +293,7 @@ export function AdminCategoriesTab({
               </div>
 
               {/* Live Preview Box */}
-              <div className="p-3.5 rounded-2xl bg-[#F2F3FF] border border-slate-200 flex items-center gap-3">
+              <div className="p-3.5 rounded-2xl bg-[#F3F0FF] border border-slate-200 flex items-center gap-3">
                 <CategoryIcon iconUrl={categoryForm.iconUrl} name={categoryForm.name || 'კატეგორია'} className="w-12 h-12" />
                 <div className="min-w-0 flex-1">
                   <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ვიზუალური გადახედვა</div>
@@ -322,7 +322,7 @@ export function AdminCategoriesTab({
                   <span className="text-[11px] text-slate-400 font-normal">PNG, JPG, WEBP, GIF (მაქს. 10MB)</span>
                 </label>
                 <label className={`w-full p-5 border-2 border-dashed rounded-2xl flex flex-col items-center justify-center gap-2 cursor-pointer transition-all ${
-                  uploadingIcon ? 'border-totc-teal bg-[#EEF2FF]/20' : 'border-[#E2E8F0] hover:border-totc-teal hover:bg-[#F2F3FF]'
+                  uploadingIcon ? 'border-totc-teal bg-[#EEF2FF]/20' : 'border-[#E2E8F0] hover:border-totc-teal hover:bg-[#F3F0FF]'
                 }`}>
                   <input
                     type="file"
@@ -371,7 +371,7 @@ export function AdminCategoriesTab({
                         className={`p-2 rounded-xl border flex flex-col items-center justify-center gap-1 transition-all text-center ${
                           isSelected
                             ? 'bg-totc-teal text-white border-totc-teal shadow-xs'
-                            : 'bg-white hover:bg-[#F2F3FF] text-slate-600 border-[#E2E8F0]'
+                            : 'bg-white hover:bg-[#F3F0FF] text-slate-600 border-[#E2E8F0]'
                         }`}
                         title={preset.label}
                       >

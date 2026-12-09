@@ -26,12 +26,12 @@ export function CourseSeoModal({ course, onClose, onSaved, setActionMessage }) {
 
   const autoSlug = slugify(course.title, course.id);
   const previewSlug = (slug.trim() || autoSlug);
-  const previewTitle = (seoTitle.trim() || `${course.title} | TOTC Pro`);
+  const previewTitle = (seoTitle.trim() || `${course.title} | Unario`);
   const fallbackDesc =
     stripTextForMeta(course.description, 160) ||
-    `${course.title} — პრაქტიკული ონლაინ კურსი ვიდეო ლექციებით, AI მენტორით და სერტიფიკატით TOTC Pro-ზე.`;
+    `${course.title} — პრაქტიკული ონლაინ კურსი ვიდეო ლექციებით, AI მენტორით და სერტიფიკატით Unario-ზე.`;
   const previewDescription = seoDescription.trim() || fallbackDesc;
-  const originHost = typeof window !== 'undefined' ? window.location.origin : 'https://totc.ge';
+  const originHost = typeof window !== 'undefined' ? window.location.origin : 'https://unario.ge';
 
   const handleResetToAuto = () => {
     setSlug('');
@@ -77,7 +77,7 @@ export function CourseSeoModal({ course, onClose, onSaved, setActionMessage }) {
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-[#EEF2FF] border border-[#4F46E5]/20 flex items-center justify-center text-[#4F46E5] shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-[#EEF2FF] border border-[#6C2BFF]/20 flex items-center justify-center text-[#6C2BFF] shrink-0">
               <Globe className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -104,10 +104,10 @@ export function CourseSeoModal({ course, onClose, onSaved, setActionMessage }) {
         </div>
 
         {/* Google Search Live Preview */}
-        <div className="p-4 rounded-2xl bg-[#FAF8FF] border border-[#E2E8F0] space-y-1.5">
+        <div className="p-4 rounded-2xl bg-[#F8F7FC] border border-[#E2E8F0] space-y-1.5">
           <div className="flex items-center justify-between gap-2 mb-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <Search className="w-3 h-3 text-[#4F46E5]" />
+              <Search className="w-3 h-3 text-[#6C2BFF]" />
               <span>Google ძებნის Live Preview</span>
             </span>
             {seoNoIndex && (
@@ -145,12 +145,12 @@ export function CourseSeoModal({ course, onClose, onSaved, setActionMessage }) {
               <button
                 type="button"
                 onClick={() => setSlug(autoSlug)}
-                className="text-[11px] font-bold text-[#4F46E5] hover:underline cursor-pointer"
+                className="text-[11px] font-bold text-[#6C2BFF] hover:underline cursor-pointer"
               >
                 სათაურიდან გენერაცია
               </button>
             </div>
-            <div className="flex items-center rounded-xl border border-[#E2E8F0] bg-[#F2F3FF]/50 overflow-hidden focus-within:border-[#4F46E5]">
+            <div className="flex items-center rounded-xl border border-[#E2E8F0] bg-[#F3F0FF]/50 overflow-hidden focus-within:border-[#6C2BFF]">
               <span className="px-3 py-2.5 text-[11px] font-mono text-slate-500 bg-slate-100 border-r border-[#E2E8F0] shrink-0">
                 /courses/
               </span>
@@ -180,8 +180,8 @@ export function CourseSeoModal({ course, onClose, onSaved, setActionMessage }) {
               maxLength={160}
               value={seoTitle}
               onChange={(e) => setSeoTitle(e.target.value)}
-              placeholder={`${course.title} | TOTC Pro`}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-[#4F46E5]"
+              placeholder={`${course.title} | Unario`}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-[#6C2BFF]"
             />
           </div>
 
@@ -201,7 +201,7 @@ export function CourseSeoModal({ course, onClose, onSaved, setActionMessage }) {
               value={seoDescription}
               onChange={(e) => setSeoDescription(e.target.value)}
               placeholder={fallbackDesc}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-[#4F46E5]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-[#6C2BFF]"
             />
           </div>
 
@@ -216,12 +216,12 @@ export function CourseSeoModal({ course, onClose, onSaved, setActionMessage }) {
               value={seoKeywords}
               onChange={(e) => setSeoKeywords(e.target.value)}
               placeholder="მაგ: React კურსი, ვებ დეველოპმენტი, ონლაინ სწავლა"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-[#4F46E5]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-[#6C2BFF]"
             />
           </div>
 
           {/* NoIndex Toggle */}
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]">
+          <div className="flex items-center justify-between p-4 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]">
             <div className="pr-3">
               <p className="text-xs font-bold text-totc-navy">ინდექსაციის დაბლოკვა (noindex)</p>
               <p className="text-[11px] text-totc-gray">
@@ -268,7 +268,7 @@ export function CourseSeoModal({ course, onClose, onSaved, setActionMessage }) {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-6 py-2.5 rounded-full text-xs font-bold bg-[#4F46E5] hover:bg-[#3525CD] text-white shadow-md transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="px-6 py-2.5 rounded-full text-xs font-bold bg-[#6C2BFF] hover:bg-[#5218E5] text-white shadow-md transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
               >
                 <Check className="w-4 h-4" />
                 <span>{saving ? 'ინახება...' : 'SEO-ს შენახვა'}</span>

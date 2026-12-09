@@ -310,7 +310,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
     : 'შემდეგი გადახდის ციკლი (30 დღე)';
 
   return (
-    <div className="pt-32 pb-24 bg-[#FAF8FF]">
+    <div className="pt-32 pb-24 bg-[#F8F7FC]">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12">
         
         {/* =====================================================================
@@ -370,13 +370,13 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
             </div>
 
             {!currentUser?.hasAiSubscription && aiSection?.isEnabled !== false && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#4F46E5]/25 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#6C2BFF]/25 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="space-y-2 max-w-2xl">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#4F46E5] text-[11px] font-bold uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#6C2BFF] text-[11px] font-bold uppercase tracking-wider">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>AI Add-on კორპორატიული წევრებისთვის</span>
                   </span>
-                  <h2 className="font-poppins font-bold text-xl sm:text-2xl text-[#131B2E]">
+                  <h2 className="font-poppins font-bold text-xl sm:text-2xl text-[#0B0719]">
                     გაააქტიურე პერსონალური AI მენტორი ცალკე
                   </h2>
                   <p className="text-xs sm:text-sm text-[#464555] leading-relaxed">
@@ -385,13 +385,13 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                 </div>
                 <div className="flex flex-col sm:flex-row md:flex-col items-start md:items-end gap-3 shrink-0">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="font-poppins font-black text-3xl text-[#131B2E]">{aiStandalonePlan.price}</span>
+                    <span className="font-poppins font-black text-3xl text-[#0B0719]">{aiStandalonePlan.price}</span>
                     <span className="text-xs text-[#464555] font-medium">/ თვეში</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleSelectPlan(aiStandalonePlan)}
-                    className="px-6 py-3 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#3525CD] hover:brightness-110 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-md cursor-pointer transition-all whitespace-nowrap"
+                    className="px-6 py-3 rounded-full bg-gradient-to-r from-[#6C2BFF] to-[#5218E5] hover:brightness-110 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-md cursor-pointer transition-all whitespace-nowrap"
                   >
                     <Bot className="w-4 h-4 shrink-0" />
                     <span>AI პაკეტის გააქტიურება</span>
@@ -541,7 +541,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
 
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm text-totc-gray">
-                  <thead className="bg-[#F2F3FF] text-xs font-semibold uppercase text-totc-navy">
+                  <thead className="bg-[#F3F0FF] text-xs font-semibold uppercase text-totc-navy">
                     <tr>
                       <th className="px-6 py-3.5">ინვოისი</th>
                       <th className="px-6 py-3.5">გადახდის თარიღი</th>
@@ -552,7 +552,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    <tr className="hover:bg-[#F2F3FF]/50">
+                    <tr className="hover:bg-[#F3F0FF]/50">
                       <td className="px-6 py-4 font-semibold text-totc-navy">#INV-2026-0941</td>
                       <td className="px-6 py-4 text-xs">დღეს</td>
                       <td className="px-6 py-4 text-xs font-medium text-totc-navy">სტუდენტური Pro სრული წვდომის წევრობა</td>
@@ -596,7 +596,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                 </button>
                 <button
                   onClick={() => setViewOtherPlans(true)}
-                  className="px-4 py-2.5 rounded-full text-xs font-bold bg-white text-totc-navy border border-gray-300 hover:bg-[#F2F3FF] shadow-sm"
+                  className="px-4 py-2.5 rounded-full text-xs font-bold bg-white text-totc-navy border border-gray-300 hover:bg-[#F3F0FF] shadow-sm"
                 >
                   სხვა პაკეტების შედარება
                 </button>
@@ -629,7 +629,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                 {headerContent.title || 'მარტივი, სრული წვდომის წევრობა'}
               </h1>
               <p className="text-totc-gray text-base sm:text-lg">
-                {headerContent.subtitle || 'გამოიწერეთ ერთხელ და გახსენით ყველა კურსი, ვიდეო გაკვეთილი და სერტიფიკატი მთელ TOTC პლატფორმაზე.'}
+                {headerContent.subtitle || 'გამოიწერეთ ერთხელ და გახსენით ყველა კურსი, ვიდეო გაკვეთილი და სერტიფიკატი მთელ Unario პლატფორმაზე.'}
               </p>
 
               {/* Billing Switch (1-to-1 Stitch Pill Switcher) */}
@@ -638,7 +638,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                   type="button"
                   onClick={() => setAnnualBilling(false)}
                   className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                    !annualBilling ? 'bg-[#3525CD] text-white shadow-sm' : 'text-[#464555]'
+                    !annualBilling ? 'bg-[#5218E5] text-white shadow-sm' : 'text-[#464555]'
                   }`}
                 >
                   {headerContent.monthlyBillingText || 'თვიური'}
@@ -647,7 +647,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                   type="button"
                   onClick={() => setAnnualBilling(true)}
                   className={`px-4 sm:px-5 py-2 rounded-full text-xs sm:text-[13px] font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
-                    annualBilling ? 'bg-[#3525CD] text-white shadow-sm' : 'text-[#464555]'
+                    annualBilling ? 'bg-[#5218E5] text-white shadow-sm' : 'text-[#464555]'
                   }`}
                 >
                   <span>{headerContent.annualBillingText || 'წლიური'}</span>
@@ -681,7 +681,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                   key={index}
                   className={`bg-white rounded-3xl p-8 flex flex-col justify-between transition-all duration-300 relative ${
                     effectivePlan.isPopular || plan.isPopular
-                      ? 'shadow-xl ring-2 ring-[#3525CD] z-10'
+                      ? 'shadow-xl ring-2 ring-[#5218E5] z-10'
                       : 'border border-[#E2E8F0] shadow-sm hover:shadow-lg'
                   }`}
                 >
@@ -786,13 +786,13 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
 
             {/* Standalone AI Add-on Banner (useful for B2B or individual-course learners) */}
             {!currentUser?.hasAiSubscription && aiSection?.isEnabled !== false && (
-              <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#F2F3FF] via-white to-[#EEF2FF] border border-[#4F46E5]/25 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+              <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#F3F0FF] via-white to-[#EEF2FF] border border-[#6C2BFF]/25 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
                 <div className="space-y-2 max-w-2xl">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#4F46E5] text-[11px] font-bold uppercase tracking-wider">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF2FF] text-[#6C2BFF] text-[11px] font-bold uppercase tracking-wider">
                     <Bot className="w-3.5 h-3.5" />
                     <span>დამოუკიდებელი AI პაკეტი (Add-on)</span>
                   </span>
-                  <h3 className="font-poppins font-bold text-xl text-[#131B2E]">
+                  <h3 className="font-poppins font-bold text-xl text-[#0B0719]">
                     გაააქტიურე მხოლოდ AI სასწავლო სტუდია
                   </h3>
                   <p className="text-xs sm:text-sm text-[#464555] leading-relaxed">
@@ -801,13 +801,13 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                 </div>
                 <div className="flex flex-col sm:flex-row md:flex-col items-start md:items-end gap-3 shrink-0">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="font-poppins font-black text-3xl text-[#131B2E]">{aiStandalonePlan.price}</span>
+                    <span className="font-poppins font-black text-3xl text-[#0B0719]">{aiStandalonePlan.price}</span>
                     <span className="text-xs text-[#464555] font-medium">/ თვეში</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleSelectPlan(aiStandalonePlan)}
-                    className="px-6 py-3 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#3525CD] hover:brightness-110 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-md cursor-pointer transition-all whitespace-nowrap"
+                    className="px-6 py-3 rounded-full bg-gradient-to-r from-[#6C2BFF] to-[#5218E5] hover:brightness-110 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-md cursor-pointer transition-all whitespace-nowrap"
                   >
                     <Sparkles className="w-4 h-4 shrink-0" />
                     <span>AI პაკეტის ყიდვა</span>
@@ -865,7 +865,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                 </div>
 
                 {subscriptionSuccess.order && (
-                  <div className="p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] text-xs text-left max-w-md mx-auto space-y-2">
+                  <div className="p-4 bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0] text-xs text-left max-w-md mx-auto space-y-2">
                     <div className="flex justify-between text-totc-gray font-medium">
                       <span>შეკვეთის # ID:</span>
                       <span className="font-mono font-bold text-totc-navy">{subscriptionSuccess.order.id}</span>
@@ -946,10 +946,10 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                       </div>
                     </div>
                   ) : !currentUser?.referralRewardClaimed ? (
-                    <div className="p-3.5 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0] space-y-2">
-                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#131B2E]">
+                    <div className="p-3.5 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0] space-y-2">
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0B0719]">
                         <div className="flex items-center gap-1.5">
-                          <Gift className="w-4 h-4 text-[#4F46E5]" />
+                          <Gift className="w-4 h-4 text-[#6C2BFF]" />
                           <span>გაქვთ რეფერალური კოდი? (არასავალდებულო)</span>
                         </div>
                         {checkoutReferralCode && referralValidation && (
@@ -963,7 +963,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                         value={checkoutReferralCode}
                         onChange={(e) => setCheckoutReferralCode(e.target.value.toUpperCase())}
                         placeholder="შეიყვანეთ მეგობრის კოდი (მაგ. 09901C5F)"
-                        className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] text-xs font-mono uppercase text-[#131B2E] focus:outline-none focus:border-[#4F46E5]"
+                        className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#E2E8F0] text-xs font-mono uppercase text-[#0B0719] focus:outline-none focus:border-[#6C2BFF]"
                       />
                       <p className="text-[11px] text-[#464555]">
                         Pro პაკეტის შეძენისას ორივეს დაგერიცხებათ <strong>1-თვიანი უფასო AI გამოწერა</strong>.
@@ -1021,7 +1021,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
 
                 {/* Card Fields Form */}
                 {paymentMethod === 'card' && (
-                  <div className="space-y-3.5 bg-[#F2F3FF]/70 p-4 rounded-2xl border border-[#E2E8F0]/80">
+                  <div className="space-y-3.5 bg-[#F3F0FF]/70 p-4 rounded-2xl border border-[#E2E8F0]/80">
                     <SavedCardSelector
                       currentUser={currentUser}
                       selectedCard={selectedSavedCard}
@@ -1036,7 +1036,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                         <button
                           type="button"
                           onClick={() => setSelectedSavedCard(null)}
-                          className="text-[11px] font-bold text-[#3525CD] hover:underline cursor-pointer"
+                          className="text-[11px] font-bold text-[#5218E5] hover:underline cursor-pointer"
                         >
                           შეცვლა
                         </button>
@@ -1160,7 +1160,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                 )}
 
                 {paymentMethod !== 'card' && (
-                  <div className="p-4 bg-[#F2F3FF] rounded-2xl border border-[#E2E8F0] text-center space-y-2">
+                  <div className="p-4 bg-[#F3F0FF] rounded-2xl border border-[#E2E8F0] text-center space-y-2">
                     <p className="text-xs text-totc-gray font-medium">
                       თქვენ გადამისამართდებით {paymentMethod === 'paypal' ? 'PayPal-ის' : 'Google Pay-ს'} დაცულ გვერდზე ავტორიზაციისა და გადახდის დასადასტურებლად.
                     </p>

@@ -19,7 +19,7 @@ import { useSettings } from '../../context/SettingsContext';
 import { api, resolveBackendUrl } from '../../services/api';
 
 const GRADIENT_PRESETS = [
-  { label: 'ინდიგო', from: '#3525CD', to: '#6366F1' },
+  { label: 'ინდიგო', from: '#5218E5', to: '#6366F1' },
   { label: 'ზურმუხტი', from: '#0D9488', to: '#00C896' },
   { label: 'ნარინჯისფერი', from: '#FF6B00', to: '#FF9E2C' },
   { label: 'ლურჯი', from: '#00AEEF', to: '#2563EB' },
@@ -34,7 +34,7 @@ const createEmptyPartner = () => ({
   logoUrl: '',
   categoryLabel: 'კორპორატიული პარტნიორი',
   since: String(new Date().getFullYear()),
-  accentFrom: '#3525CD',
+  accentFrom: '#5218E5',
   accentTo: '#6366F1',
   featured: false,
   isActive: true,
@@ -189,11 +189,11 @@ export default function AdminPartnersTab({ setActivePage }) {
       {/* Header Bar */}
       <div className="bg-white rounded-3xl border border-[#E2E8F0] p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#3525CD]">
+          <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#5218E5]">
             <Handshake className="w-4 h-4" />
             <span>პარტნიორების მართვა (CMS)</span>
           </div>
-          <h3 className="text-lg sm:text-xl font-black text-[#131B2E]">
+          <h3 className="text-lg sm:text-xl font-black text-[#0B0719]">
             პარტნიორი კომპანიების სია ({partners.length})
           </h3>
           <p className="text-xs text-[#464555]">
@@ -209,7 +209,7 @@ export default function AdminPartnersTab({ setActivePage }) {
                 setActivePage('partners');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="px-4 py-2.5 rounded-xl bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] text-xs font-bold transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] text-xs font-bold transition-colors cursor-pointer"
             >
               გვერდის ნახვა
             </button>
@@ -218,7 +218,7 @@ export default function AdminPartnersTab({ setActivePage }) {
             type="button"
             onClick={openAddModal}
             disabled={saving}
-            className="px-4 py-2.5 rounded-xl bg-[#3525CD] hover:bg-[#4F46E5] text-white text-xs font-bold shadow-sm transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+            className="px-4 py-2.5 rounded-xl bg-[#5218E5] hover:bg-[#6C2BFF] text-white text-xs font-bold shadow-sm transition-colors inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
           >
             <Plus className="w-4 h-4" />
             <span>პარტნიორის დამატება</span>
@@ -242,11 +242,11 @@ export default function AdminPartnersTab({ setActivePage }) {
       {partners.length === 0 ? (
         <div className="bg-white rounded-3xl border border-dashed border-[#CBD5E1] p-12 text-center space-y-3">
           <Handshake className="w-10 h-10 text-slate-300 mx-auto" />
-          <p className="text-sm font-bold text-[#131B2E]">პარტნიორები ჯერ არ არის დამატებული</p>
+          <p className="text-sm font-bold text-[#0B0719]">პარტნიორები ჯერ არ არის დამატებული</p>
           <button
             type="button"
             onClick={openAddModal}
-            className="px-5 py-2.5 rounded-xl bg-[#3525CD] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#5218E5] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>პირველი პარტნიორის დამატება</span>
@@ -275,7 +275,7 @@ export default function AdminPartnersTab({ setActivePage }) {
                       <div
                         className="w-12 h-12 rounded-xl flex items-center justify-center text-white font-black text-xs tracking-wider shadow-sm shrink-0"
                         style={{
-                          background: `linear-gradient(135deg, ${partner.accentFrom || '#3525CD'}, ${partner.accentTo || '#6366F1'})`,
+                          background: `linear-gradient(135deg, ${partner.accentFrom || '#5218E5'}, ${partner.accentTo || '#6366F1'})`,
                         }}
                       >
                         {partner.monogram || partner.name.slice(0, 3).toUpperCase()}
@@ -283,7 +283,7 @@ export default function AdminPartnersTab({ setActivePage }) {
                     )}
 
                     <div className="min-w-0">
-                      <h4 className="font-bold text-sm text-[#131B2E] truncate">{partner.name}</h4>
+                      <h4 className="font-bold text-sm text-[#0B0719] truncate">{partner.name}</h4>
                       <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                         {partner.featured && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">
@@ -313,7 +313,7 @@ export default function AdminPartnersTab({ setActivePage }) {
                       onClick={() => handleMove(idx, -1)}
                       disabled={idx === 0 || saving}
                       title="ზემოთ აწევა"
-                      className="p-1.5 rounded-lg border border-[#E2E8F0] text-[#464555] hover:bg-[#F2F3FF] disabled:opacity-40 cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[#E2E8F0] text-[#464555] hover:bg-[#F3F0FF] disabled:opacity-40 cursor-pointer"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
                     </button>
@@ -322,7 +322,7 @@ export default function AdminPartnersTab({ setActivePage }) {
                       onClick={() => handleMove(idx, 1)}
                       disabled={idx === partners.length - 1 || saving}
                       title="ქვემოთ ჩამოწევა"
-                      className="p-1.5 rounded-lg border border-[#E2E8F0] text-[#464555] hover:bg-[#F2F3FF] disabled:opacity-40 cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[#E2E8F0] text-[#464555] hover:bg-[#F3F0FF] disabled:opacity-40 cursor-pointer"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
                     </button>
@@ -334,7 +334,7 @@ export default function AdminPartnersTab({ setActivePage }) {
                       onClick={() => handleToggleActive(idx)}
                       disabled={saving}
                       title={active ? 'დამალვა' : 'გამოჩენა'}
-                      className="p-1.5 rounded-lg border border-[#E2E8F0] text-[#464555] hover:bg-[#F2F3FF] cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[#E2E8F0] text-[#464555] hover:bg-[#F3F0FF] cursor-pointer"
                     >
                       {active ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                     </button>
@@ -343,7 +343,7 @@ export default function AdminPartnersTab({ setActivePage }) {
                       onClick={() => openEditModal(idx)}
                       disabled={saving}
                       title="რედაქტირება"
-                      className="p-1.5 rounded-lg border border-[#E2E8F0] text-[#3525CD] hover:bg-[#EEF2FF] cursor-pointer"
+                      className="p-1.5 rounded-lg border border-[#E2E8F0] text-[#5218E5] hover:bg-[#EEF2FF] cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
@@ -367,7 +367,7 @@ export default function AdminPartnersTab({ setActivePage }) {
       {/* Add / Edit Modal */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-[90] bg-[#131B2E]/60 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[90] bg-[#0B0719]/60 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setModalOpen(false)}
         >
           <div
@@ -375,7 +375,7 @@ export default function AdminPartnersTab({ setActivePage }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
-              <h4 className="font-black text-base text-[#131B2E]">
+              <h4 className="font-black text-base text-[#0B0719]">
                 {editingIndex !== null ? 'პარტნიორის რედაქტირება' : 'ახალი პარტნიორის დამატება'}
               </h4>
               <button
@@ -389,7 +389,7 @@ export default function AdminPartnersTab({ setActivePage }) {
 
             <form onSubmit={handleSavePartner} className="p-6 space-y-4 overflow-y-auto">
               {/* Live Preview */}
-              <div className="p-4 rounded-2xl bg-[#FAF8FF] border border-[#E2E8F0] flex items-center gap-3.5">
+              <div className="p-4 rounded-2xl bg-[#F8F7FC] border border-[#E2E8F0] flex items-center gap-3.5">
                 {form.logoUrl ? (
                   <img
                     src={resolveBackendUrl(form.logoUrl)}
@@ -403,12 +403,12 @@ export default function AdminPartnersTab({ setActivePage }) {
                       background: `linear-gradient(135deg, ${form.accentFrom}, ${form.accentTo})`,
                     }}
                   >
-                    {(form.monogram || form.name.slice(0, 3) || 'TOTC').toUpperCase()}
+                    {(form.monogram || form.name.slice(0, 3) || 'Unario').toUpperCase()}
                   </div>
                 )}
                 <div>
                   <p className="text-xs font-bold text-[#777587]">ბარათის პრევიუ</p>
-                  <p className="font-extrabold text-base text-[#131B2E]">
+                  <p className="font-extrabold text-base text-[#0B0719]">
                     {form.name || 'კომპანიის დასახელება'}
                   </p>
                 </div>
@@ -416,7 +416,7 @@ export default function AdminPartnersTab({ setActivePage }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2 space-y-1">
-                  <label className="block text-xs font-bold text-[#131B2E]">
+                  <label className="block text-xs font-bold text-[#0B0719]">
                     კომპანიის დასახელება *
                   </label>
                   <input
@@ -424,11 +424,11 @@ export default function AdminPartnersTab({ setActivePage }) {
                     value={form.name}
                     onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
                     placeholder="მაგ: TBC ბანკი"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] text-sm outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#6C2BFF] text-sm outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-[#131B2E]">
+                  <label className="block text-xs font-bold text-[#0B0719]">
                     მონოგრამა (ლოგო)
                   </label>
                   <input
@@ -437,18 +437,18 @@ export default function AdminPartnersTab({ setActivePage }) {
                     value={form.monogram}
                     onChange={(e) => setForm((p) => ({ ...p, monogram: e.target.value.toUpperCase() }))}
                     placeholder="მაგ: TBC"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#4F46E5] text-sm uppercase outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-[#6C2BFF] text-sm uppercase outline-none"
                   />
                 </div>
               </div>
 
               {/* Optional Image Logo Upload */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#131B2E]">
+                <label className="block text-xs font-bold text-[#0B0719]">
                   ლოგოს სურათი (არასავალდებულო — თუ არ ატვირთავთ, გამოჩნდება მონოგრამა)
                 </label>
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="px-3.5 py-2 rounded-xl border border-[#E2E8F0] hover:border-[#4F46E5] bg-[#FAF8FF] text-xs font-bold text-[#3525CD] inline-flex items-center gap-1.5 cursor-pointer">
+                  <label className="px-3.5 py-2 rounded-xl border border-[#E2E8F0] hover:border-[#6C2BFF] bg-[#F8F7FC] text-xs font-bold text-[#5218E5] inline-flex items-center gap-1.5 cursor-pointer">
                     {uploadingLogo ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
@@ -478,7 +478,7 @@ export default function AdminPartnersTab({ setActivePage }) {
 
               {/* Gradient Colors */}
               <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#131B2E]">ფერის თემა</label>
+                <label className="block text-xs font-bold text-[#0B0719]">ფერის თემა</label>
                 <div className="flex flex-wrap items-center gap-2">
                   {GRADIENT_PRESETS.map((preset) => (
                     <button
@@ -490,7 +490,7 @@ export default function AdminPartnersTab({ setActivePage }) {
                       title={preset.label}
                       className={`w-7 h-7 rounded-lg border-2 transition-transform cursor-pointer ${
                         form.accentFrom === preset.from
-                          ? 'border-[#131B2E] scale-110'
+                          ? 'border-[#0B0719] scale-110'
                           : 'border-white shadow-xs'
                       }`}
                       style={{
@@ -508,9 +508,9 @@ export default function AdminPartnersTab({ setActivePage }) {
                     type="checkbox"
                     checked={form.isActive !== false}
                     onChange={(e) => setForm((p) => ({ ...p, isActive: e.target.checked }))}
-                    className="rounded text-[#3525CD]"
+                    className="rounded text-[#5218E5]"
                   />
-                  <span className="text-xs font-bold text-[#131B2E]">გამოჩნდეს გვერდზე</span>
+                  <span className="text-xs font-bold text-[#0B0719]">გამოჩნდეს გვერდზე</span>
                 </label>
 
                 <label className="flex items-center gap-2.5 p-3 rounded-xl border border-[#E2E8F0] cursor-pointer">
@@ -518,9 +518,9 @@ export default function AdminPartnersTab({ setActivePage }) {
                     type="checkbox"
                     checked={Boolean(form.featured)}
                     onChange={(e) => setForm((p) => ({ ...p, featured: e.target.checked }))}
-                    className="rounded text-[#3525CD]"
+                    className="rounded text-[#5218E5]"
                   />
-                  <span className="text-xs font-bold text-[#131B2E]">Hero ბლოკში ჩვენება</span>
+                  <span className="text-xs font-bold text-[#0B0719]">Hero ბლოკში ჩვენება</span>
                 </label>
               </div>
 
@@ -576,7 +576,7 @@ export default function AdminPartnersTab({ setActivePage }) {
                 <button
                   type="submit"
                   disabled={saving || uploadingLogo}
-                  className="px-5 py-2.5 rounded-xl bg-[#3525CD] hover:bg-[#4F46E5] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#5218E5] hover:bg-[#6C2BFF] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
                 >
                   {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>შენახვა</span>

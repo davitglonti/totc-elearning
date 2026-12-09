@@ -32,23 +32,23 @@
 }
 
 /* =========================================================================
-   Bunny Stream Player Custom Theme & Plyr Overrides
-   Matches Bunny Stream's sleek dark UI with vibrant teal highlights
+   Unario Stream Player Custom Theme & Plyr Overrides
+   Matches Unario's dark obsidian UI with electric violet highlights
    ========================================================================= */
 :root {
-  --plyr-color-main: #4F46E5;
-  --plyr-video-control-background-hover: #4F46E5;
-  --plyr-video-controls-background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.95) 100%);
+  --plyr-color-main: #6C2BFF;
+  --plyr-video-control-background-hover: #6C2BFF;
+  --plyr-video-controls-background: linear-gradient(180deg, rgba(11, 7, 25, 0) 0%, rgba(11, 7, 25, 0.96) 100%);
   --plyr-control-radius: 8px;
   --plyr-control-spacing: 12px;
-  --plyr-video-control-color: #F8FAFC;
+  --plyr-video-control-color: #F8F7FC;
   --plyr-video-control-color-hover: #FFFFFF;
-  --plyr-menu-background: rgba(19, 27, 46, 0.96);
-  --plyr-menu-color: #F8FAFC;
+  --plyr-menu-background: rgba(11, 7, 25, 0.96);
+  --plyr-menu-color: #F8F7FC;
   --plyr-menu-radius: 12px;
-  --plyr-menu-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
-  --plyr-tooltip-background: #0F172A;
-  --plyr-tooltip-color: #F8FAFC;
+  --plyr-menu-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.55), 0 8px 10px -6px rgba(108, 43, 255, 0.25);
+  --plyr-tooltip-background: #0B0719;
+  --plyr-tooltip-color: #F8F7FC;
   --plyr-tooltip-radius: 6px;
   --plyr-range-track-height: 6px;
   --plyr-range-thumb-height: 14px;
@@ -62,25 +62,25 @@
   overflow: hidden;
   height: 100%;
   width: 100%;
-  background: #000;
+  background: #0B0719;
 }
 
 .bunny-stream-player .plyr__control--overlaid {
-  background: #4F46E5 !important;
-  box-shadow: 0 0 35px rgba(79, 70, 229, 0.55);
+  background: linear-gradient(135deg, #6C2BFF 0%, #8B5CF6 100%) !important;
+  box-shadow: 0 0 38px rgba(108, 43, 255, 0.6);
   padding: 22px !important;
   border-radius: 9999px !important;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.28);
   display: flex !important;
   align-items: center;
   justify-content: center;
 }
 
 .bunny-stream-player .plyr__control--overlaid:hover {
-  background: #3525CD !important;
+  background: linear-gradient(135deg, #5218E5 0%, #7C3AED 100%) !important;
   transform: translate(-50%, -50%) scale(1.12);
-  box-shadow: 0 0 50px rgba(79, 70, 229, 0.8);
+  box-shadow: 0 0 54px rgba(108, 43, 255, 0.85);
 }
 
 .bunny-stream-player .plyr__control--overlaid svg {
@@ -109,7 +109,7 @@
 }
 
 .bunny-stream-player .plyr__menu__container .plyr__control[role="menuitemradio"][aria-checked="true"]::before {
-  background: #00CBB8;
+  background: #A855F7;
 }
 
 .no-scrollbar {

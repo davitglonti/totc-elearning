@@ -358,10 +358,10 @@ export function OrganizationFormModal({
           </div>
 
           {/* AI Pro License Toggle */}
-          <div className="p-4 rounded-2xl border border-[#E2E8F0] bg-gradient-to-r from-[#FAF8FF] to-[#EEF2FF]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl border border-[#E2E8F0] bg-gradient-to-r from-[#F8F7FC] to-[#EEF2FF]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                form.includesAiAccess ? 'bg-[#4F46E5] text-white' : 'bg-slate-200 text-slate-500'
+                form.includesAiAccess ? 'bg-[#6C2BFF] text-white' : 'bg-slate-200 text-slate-500'
               }`}>
                 <Bot className="w-4 h-4" />
               </div>
@@ -380,8 +380,8 @@ export function OrganizationFormModal({
               onClick={() => handleFieldChange('includesAiAccess', !form.includesAiAccess)}
               className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all shrink-0 inline-flex items-center gap-1.5 cursor-pointer border ${
                 form.includesAiAccess
-                  ? 'bg-[#4F46E5] text-white border-[#4F46E5] shadow-sm'
-                  : 'bg-white text-slate-600 border-slate-300 hover:border-[#4F46E5]'
+                  ? 'bg-[#6C2BFF] text-white border-[#6C2BFF] shadow-sm'
+                  : 'bg-white text-slate-600 border-slate-300 hover:border-[#6C2BFF]'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -390,7 +390,7 @@ export function OrganizationFormModal({
           </div>
 
           {/* Billing Model & Seat Pricing */}
-          <div className="p-4 rounded-2xl bg-[#F2F3FF]/90 border border-slate-200 space-y-3">
+          <div className="p-4 rounded-2xl bg-[#F3F0FF]/90 border border-slate-200 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs font-bold text-totc-navy flex items-center gap-1.5">
                 <Receipt className="w-4 h-4 text-totc-teal" />
@@ -602,7 +602,7 @@ export function OrganizationFormModal({
                         className={`flex items-center justify-between gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-colors ${
                           isChecked
                             ? 'bg-indigo-100/70 border-indigo-400'
-                            : 'bg-white border-[#E2E8F0] hover:bg-[#F2F3FF]'
+                            : 'bg-white border-[#E2E8F0] hover:bg-[#F3F0FF]'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -627,7 +627,7 @@ export function OrganizationFormModal({
 
           {/* Searchable Multi-Select Courses List */}
           {form.accessType === 'SelectedCourses' && (
-            <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-200/80 space-y-3">
+            <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-slate-200/80 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="text-xs font-bold text-totc-navy flex items-center gap-2">
                   <span>აირჩიეთ კურსები</span>
@@ -709,7 +709,7 @@ export function OrganizationFormModal({
                         className={`flex items-center justify-between gap-3 p-2.5 rounded-xl border cursor-pointer transition-colors ${
                           isChecked
                             ? 'bg-[#EEF2FF]/70 border-totc-teal/50'
-                            : 'bg-white border-[#E2E8F0] hover:bg-[#F2F3FF]'
+                            : 'bg-white border-[#E2E8F0] hover:bg-[#F3F0FF]'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -783,7 +783,7 @@ export function OrganizationFormModal({
           )}
 
           {/* IsActive Toggle */}
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-[#F2F3FF] border border-[#E2E8F0]">
+          <div className="flex items-center justify-between p-4 rounded-2xl bg-[#F3F0FF] border border-[#E2E8F0]">
             <div>
               <p className="text-xs font-bold text-totc-navy">ორგანიზაციის სტატუსი (IsActive)</p>
               <p className="text-[11px] text-totc-gray">
@@ -820,7 +820,7 @@ export function OrganizationFormModal({
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2.5 rounded-full text-xs font-bold bg-totc-teal hover:bg-[#3525CD] text-white shadow-md hover:shadow-lg transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="px-6 py-2.5 rounded-full text-xs font-bold bg-totc-teal hover:bg-[#5218E5] text-white shadow-md hover:shadow-lg transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {submitting ? (
                 <>

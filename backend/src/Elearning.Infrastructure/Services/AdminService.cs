@@ -206,7 +206,7 @@ public class AdminService : IAdminService
             Role = UserRole.Instructor,
             AvatarUrl = !string.IsNullOrWhiteSpace(dto.AvatarUrl) ? dto.AvatarUrl.Trim() : defaultAvatar,
             Headline = !string.IsNullOrWhiteSpace(dto.Headline) ? dto.Headline.Trim() : "EdTech Instructor",
-            Bio = !string.IsNullOrWhiteSpace(dto.Bio) ? dto.Bio.Trim() : "Expert instructor at TOTC LMS.",
+            Bio = !string.IsNullOrWhiteSpace(dto.Bio) ? dto.Bio.Trim() : "Expert instructor at Unario.",
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };

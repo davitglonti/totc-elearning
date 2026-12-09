@@ -41,7 +41,7 @@ public class SettingsService : ISettingsService
         "featured": true,
         "isActive": true,
         "metrics": ["140+ დასაქმებული სტუდენტი", "კორპორატიული აკადემია", "Data & AI ტრეკი"],
-        "quote": "TOTC-ის კურსდამთავრებულები რეალური პორტფოლიოთი და პრაქტიკული გამოცდილებით გამოირჩევიან, რაც გუნდში ინტეგრაციას მნიშვნელოვნად აჩქარებს.",
+        "quote": "Unario-ს კურსდამთავრებულები რეალური პორტფოლიოთი და პრაქტიკული გამოცდილებით გამოირჩევიან, რაც გუნდში ინტეგრაციას მნიშვნელოვნად აჩქარებს.",
         "quoteAuthor": "ტალანტების მოზიდვის და განვითარების დეპარტამენტი"
       },
       {
@@ -71,7 +71,7 @@ public class SettingsService : ISettingsService
         "featured": true,
         "isActive": true,
         "metrics": ["საერთაშორისო სტანდარტი", "Senior Tech მენტორები", "Capstone პროექტები"],
-        "quote": "TOTC-თან თანამშრომლობით ვაძლიერებთ ადგილობრივ საინჟინრო ეკოსისტემას და ვამზადებთ გლობალური ბაზრისთვის მზა დეველოპერებს.",
+        "quote": "Unario-სთან თანამშრომლობით ვაძლიერებთ ადგილობრივ საინჟინრო ეკოსისტემას და ვამზადებთ გლობალური ბაზრისთვის მზა დეველოპერებს.",
         "quoteAuthor": "EPAM Georgia Engineering Hub"
       },
       {
@@ -131,7 +131,7 @@ public class SettingsService : ISettingsService
         "featured": false,
         "isActive": true,
         "metrics": ["სტემ ჰაკათონები", "ალგორითმების ლაბი", "საერთაშორისო მენტორები"],
-        "quote": "ძლიერი თეორიული ბაზის და TOTC-ის ინდუსტრიული პრაქტიკის სინთეზი საუკეთესო შედეგებს იძლევა.",
+        "quote": "ძლიერი თეორიული ბაზის და Unario-ს ინდუსტრიული პრაქტიკის სინთეზი საუკეთესო შედეგებს იძლევა.",
         "quoteAuthor": "კომპიუტერული მეცნიერებების მიმართულება"
       },
       {
@@ -183,7 +183,7 @@ public class SettingsService : ISettingsService
       "header": {
         "badgeText": "შეუზღუდავი სწავლების პაკეტი",
         "title": "მარტივი, სრული წვდომის წევრობა",
-        "subtitle": "გამოიწერეთ ერთხელ და გახსენით ყველა კურსი, ვიდეო გაკვეთილი და სერტიფიკატი მთელ TOTC პლატფორმაზე.",
+        "subtitle": "გამოიწერეთ ერთხელ და გახსენით ყველა კურსი, ვიდეო გაკვეთილი და სერტიფიკატი მთელ Unario პლატფორმაზე.",
         "monthlyBillingText": "ყოველთვიური გადახდა",
         "annualBillingText": "წლიური გადახდა",
         "discountBadge": "დაზოგე 25%",
@@ -288,10 +288,10 @@ public class SettingsService : ISettingsService
         var result = new SiteSettingsDto
         {
             LogoUrl = dict.GetValueOrDefault(KeyLogoUrl, string.Empty),
-            SiteName = dict.GetValueOrDefault(KeySiteName, "TOTC"),
+            SiteName = dict.GetValueOrDefault(KeySiteName, "Unario"),
             HeroTitle = dict.GetValueOrDefault(KeyHeroTitle, "ისწავლეთ ონლაინ შეუზღუდავად"),
             HeroSubtitle = dict.GetValueOrDefault(KeyHeroSubtitle, "თანამედროვე საგანმანათლებლო პლატფორმა პროფესიონალური კურსებით, სერტიფიკატებითა და ინტერაქტიული ლექციებით."),
-            ContactEmail = dict.GetValueOrDefault(KeyContactEmail, "support@totc.edu.ge"),
+            ContactEmail = dict.GetValueOrDefault(KeyContactEmail, "support@unario.ge"),
             ContactPhone = dict.GetValueOrDefault(KeyContactPhone, "+995 32 200 00 00"),
             FooterText = dict.GetValueOrDefault(KeyFooterText, "ვირტუალური საკლასო ოთახი და ონლაინ განათლების სისტემა"),
             HomeContentJson = dict.GetValueOrDefault(KeyHomeContent, string.Empty),

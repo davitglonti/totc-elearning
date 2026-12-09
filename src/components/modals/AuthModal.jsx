@@ -16,6 +16,7 @@ import {
   Gift
 } from 'lucide-react';
 import { api } from '../../services/api';
+import BrandLogo from '../common/BrandLogo';
 import { GoogleAccountChooserModal } from './GoogleAccountChooserModal';
 
 export function GoogleIcon({ className = "w-4 h-4" }) {
@@ -211,17 +212,10 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
         </button>
 
         {/* Left Side Graphic */}
-        <div className="hidden md:flex md:w-5/12 bg-gradient-to-br from-[#2F327D] via-[#242766] to-[#14163c] p-8 flex-col justify-between text-white relative overflow-hidden">
+        <div className="hidden md:flex md:w-5/12 bg-gradient-to-br from-[#0B0719] via-[#1B103A] to-[#3B149E] p-8 flex-col justify-between text-white relative overflow-hidden">
+          <div className="pointer-events-none absolute -bottom-20 -right-20 w-56 h-56 rounded-full bg-[#6C2BFF]/30 blur-3xl" />
           <div className="space-y-4 z-10">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#49BBBD] to-[#23BDEE] flex items-center justify-center transform rotate-45 shadow-md shadow-[#49BBBD]/30">
-                <span className="font-poppins font-black text-white text-xs -rotate-45">T</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-poppins font-extrabold text-lg tracking-wider">TOTC</span>
-                <span className="text-[9px] uppercase font-bold text-[#49BBBD] tracking-wider">E-Learning</span>
-              </div>
-            </div>
+            <BrandLogo variant="dark" size="sm" siteName="Unario" />
             
             <div className="pt-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-white text-[11px] font-semibold backdrop-blur-md border border-white/15 mb-3">
@@ -241,11 +235,11 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
 
           <div className="z-10 mt-6 rounded-2xl overflow-hidden shadow-lg border border-white/15 bg-white/5 backdrop-blur-sm p-3.5 space-y-2">
             <div className="flex items-center gap-2.5 text-xs text-white/90 font-medium">
-              <GraduationCap className="w-4 h-4 text-[#49BBBD]" />
+              <GraduationCap className="w-4 h-4 text-[#C084FC]" />
               <span>100+ ინტერაქტიული კურსი</span>
             </div>
             <div className="flex items-center gap-2.5 text-xs text-white/90 font-medium">
-              <CheckCircle2 className="w-4 h-4 text-[#49BBBD]" />
+              <CheckCircle2 className="w-4 h-4 text-[#C084FC]" />
               <span>ვერიფიცირებული სერტიფიკატები</span>
             </div>
           </div>

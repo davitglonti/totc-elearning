@@ -136,7 +136,7 @@ export function AdminAiSettingsTab() {
             </p>
           </div>
 
-          <label className="flex items-center gap-2 cursor-pointer px-4 py-2 rounded-full bg-[#F2F3FF] border border-[#E2E8F0] text-xs font-bold text-totc-navy">
+          <label className="flex items-center gap-2 cursor-pointer px-4 py-2 rounded-full bg-[#F3F0FF] border border-[#E2E8F0] text-xs font-bold text-totc-navy">
             <input
               type="checkbox"
               checked={form.isEnabled}

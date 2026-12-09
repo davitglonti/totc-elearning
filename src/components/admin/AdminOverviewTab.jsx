@@ -114,13 +114,13 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
               const paidOrders = ordersList.filter(o => String(o.paymentStatus).toLowerCase() === 'paid');
               if (paidOrders.length === 0) {
                 return (
-                  <div className="p-8 text-center text-totc-gray text-xs bg-[#F2F3FF]/50 rounded-2xl border border-dashed border-[#E2E8F0]">
+                  <div className="p-8 text-center text-totc-gray text-xs bg-[#F3F0FF]/50 rounded-2xl border border-dashed border-[#E2E8F0]">
                     დადასტურებული ფინანსური ტრანზაქციები ჯერ არ არის.
                   </div>
                 );
               }
               return paidOrders.slice(0, 4).map(order => (
-                <div key={order.id} className="p-4 bg-[#F2F3FF]/80 rounded-2xl border border-[#E2E8F0] flex items-center justify-between gap-4">
+                <div key={order.id} className="p-4 bg-[#F3F0FF]/80 rounded-2xl border border-[#E2E8F0] flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-totc-navy truncate">
                       {order.orderType === 'Subscription' ? '⭐ Pro გამოწერა' : order.itemTitle}
@@ -178,7 +178,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
               const percent = Math.min(100, Math.round((currentMetric / maxMetric) * 100));
 
               return (
-                <div key={c.courseId || c.CourseId || idx} className="p-4 bg-[#F2F3FF]/80 rounded-2xl border border-[#E2E8F0]/80 space-y-2">
+                <div key={c.courseId || c.CourseId || idx} className="p-4 bg-[#F3F0FF]/80 rounded-2xl border border-[#E2E8F0]/80 space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${
@@ -215,7 +215,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
             })}
 
             {topCourses.length === 0 && (
-              <div className="p-8 text-center text-totc-gray text-xs bg-[#F2F3FF]/50 rounded-2xl border border-dashed border-[#E2E8F0]">
+              <div className="p-8 text-center text-totc-gray text-xs bg-[#F3F0FF]/50 rounded-2xl border border-dashed border-[#E2E8F0]">
                 ყურების დროის მონაცემები ჯერ არ არის დაფიქსირებული.
               </div>
             )}
@@ -247,7 +247,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
               const payout = Number(inst.estimatedPayoutFromPool ?? inst.EstimatedPayoutFromPool ?? 0).toFixed(2);
 
               return (
-                <div key={inst.instructorId || inst.InstructorId || idx} className="p-4 bg-[#F2F3FF]/80 rounded-2xl border border-[#E2E8F0]/80 space-y-2">
+                <div key={inst.instructorId || inst.InstructorId || idx} className="p-4 bg-[#F3F0FF]/80 rounded-2xl border border-[#E2E8F0]/80 space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-totc-navy truncate">
@@ -278,7 +278,7 @@ export function AdminOverviewTab({ stats, ordersList = [], watchTimeOverview: in
             })}
 
             {instructorShares.length === 0 && (
-              <div className="p-8 text-center text-totc-gray text-xs bg-[#F2F3FF]/50 rounded-2xl border border-dashed border-[#E2E8F0]">
+              <div className="p-8 text-center text-totc-gray text-xs bg-[#F3F0FF]/50 rounded-2xl border border-dashed border-[#E2E8F0]">
                 სააბონენტო ფონდის განაწილების მონაცემები ჯერ არ არის დაფიქსირებული.
               </div>
             )}

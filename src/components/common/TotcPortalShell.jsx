@@ -4,11 +4,12 @@ import {
   BadgeCheck, BookOpen, Layers, MessageSquare, DollarSign, Settings,
   Users, BarChart3, CreditCard, ShieldCheck, Plus, Menu, LogOut, Sparkles, Home
 } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 import NotificationBell from './NotificationBell';
 
 /**
  * Shared 1-to-1 TOTC Pro / Hub / Business sidebar + top header shell
- * matching the Stitch design system (#FAF8FF surface, #F2F3FF sidebar, #4F46E5 indigo).
+ * matching the Stitch design system (#F8F7FC surface, #F3F0FF sidebar, #6C2BFF indigo).
  */
 export function TotcPortalShell({
   variant = 'student', // 'student' | 'instructor' | 'b2b' | 'admin'
@@ -89,18 +90,18 @@ export function TotcPortalShell({
   };
 
   return (
-    <div className="bg-[#FAF8FF] text-[#131B2E] min-h-screen font-sans antialiased">
+    <div className="bg-[#F8F7FC] text-[#0B0719] min-h-screen font-sans antialiased">
       {/* Mobile Sidebar Backdrop */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-[#131B2E]/40 backdrop-blur-xs z-40 lg:hidden"
+          className="fixed inset-0 bg-[#0B0719]/40 backdrop-blur-xs z-40 lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
         />
       )}
 
       {/* Fixed Left Navigation Sidebar */}
       <aside
-        className={`fixed left-0 top-0 h-full w-64 bg-[#F2F3FF] z-50 flex flex-col justify-between py-6 px-4 shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-transform duration-200 ${
+        className={`fixed left-0 top-0 h-full w-64 bg-[#F3F0FF] border-r border-[#E5E0F5] z-50 flex flex-col justify-between py-6 px-4 shadow-[0_1px_10px_rgba(11,7,25,0.04)] transition-transform duration-200 ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
@@ -112,24 +113,19 @@ export function TotcPortalShell({
                 setMobileMenuOpen(false);
                 if (setActivePage) setActivePage('home');
               }}
-              className="flex items-center gap-2.5 text-left cursor-pointer"
+              className="flex items-center gap-2 text-left cursor-pointer"
             >
-              <img src="/assets/header_logo.png" alt="TOTC Logo" className="h-7 w-auto object-contain" />
-              <span className="text-xl text-[#3525CD] font-bold tracking-tight">TOTC</span>
-              <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
-                  variant === 'b2b'
-                    ? 'bg-[#131B2E] text-white'
-                    : 'bg-[#E2E7FF] text-[#3525CD]'
-                }`}
-              >
-                {badgeLabel}
-              </span>
+              <BrandLogo
+                variant="light"
+                size="sm"
+                siteName="Unario"
+                badgeLabel={badgeLabel}
+              />
             </button>
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-[#464555] hover:bg-[#E2E7FF]"
+              className="lg:hidden p-1.5 rounded-lg text-[#4A455C] hover:bg-[#E2D9FF]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -146,8 +142,8 @@ export function TotcPortalShell({
                   onClick={() => handleNavClick(item)}
                   className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors cursor-pointer text-left ${
                     isActive
-                      ? 'bg-[#4F46E5] text-white font-semibold shadow-sm'
-                      : 'text-[#464555] hover:bg-[#E2E7FF] hover:text-[#131B2E] font-semibold'
+                      ? 'bg-[#6C2BFF] text-white font-semibold shadow-sm'
+                      : 'text-[#464555] hover:bg-[#E2D9FF] hover:text-[#0B0719] font-semibold'
                   }`}
                 >
                   <Icon className="w-5 h-5 shrink-0" />
@@ -165,8 +161,8 @@ export function TotcPortalShell({
                 }}
                 className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs transition-colors cursor-pointer ${
                   activeNavId === 'settings'
-                    ? 'bg-[#4F46E5] text-white font-semibold shadow-sm'
-                    : 'text-[#464555] hover:bg-[#E2E7FF] hover:text-[#131B2E] font-medium'
+                    ? 'bg-[#6C2BFF] text-white font-semibold shadow-sm'
+                    : 'text-[#464555] hover:bg-[#E2D9FF] hover:text-[#0B0719] font-medium'
                 }`}
               >
                 <Settings className="w-4 h-4 shrink-0" />
@@ -178,7 +174,7 @@ export function TotcPortalShell({
                   setMobileMenuOpen(false);
                   if (setActivePage) setActivePage('home');
                 }}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg text-[#464555] hover:bg-[#E2E7FF] hover:text-[#131B2E] font-medium text-xs transition-colors cursor-pointer"
+                className="flex items-center gap-3 px-3 py-2 rounded-lg text-[#464555] hover:bg-[#E2D9FF] hover:text-[#0B0719] font-medium text-xs transition-colors cursor-pointer"
               >
                 <Home className="w-4 h-4 shrink-0" />
                 <span>მთავარი გვერდი</span>
@@ -204,12 +200,12 @@ export function TotcPortalShell({
       {/* Right Shell Container */}
       <div className="lg:pl-64">
         {/* Fixed Top Header Bar */}
-        <header className="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-[#FAF8FF]/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-30 flex items-center justify-between px-4 sm:px-8 gap-3">
+        <header className="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-[#F8F7FC]/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-30 flex items-center justify-between px-4 sm:px-8 gap-3">
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg bg-[#F2F3FF] text-[#131B2E] hover:bg-[#E2E7FF]"
+              className="lg:hidden p-2 rounded-lg bg-[#F3F0FF] text-[#0B0719] hover:bg-[#E2D9FF]"
               aria-label="მენიუ"
             >
               <Menu className="w-5 h-5" />
@@ -220,7 +216,7 @@ export function TotcPortalShell({
                 e.preventDefault();
                 if (onSearchSubmit) onSearchSubmit(searchValue);
               }}
-              className="w-full max-w-xs sm:max-w-sm flex items-center gap-2 px-3 py-1.5 bg-[#F2F3FF] rounded-lg border border-[#E2E8F0] focus-within:border-[#4F46E5]"
+              className="w-full max-w-xs sm:max-w-sm flex items-center gap-2 px-3 py-1.5 bg-[#F3F0FF] rounded-lg border border-[#E2E8F0] focus-within:border-[#6C2BFF]"
             >
               <Search className="w-4 h-4 text-[#777587] shrink-0" />
               <input
@@ -228,9 +224,9 @@ export function TotcPortalShell({
                 value={searchValue}
                 onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full bg-transparent text-xs sm:text-sm text-[#131B2E] placeholder-[#777587] outline-none"
+                className="w-full bg-transparent text-xs sm:text-sm text-[#0B0719] placeholder-[#777587] outline-none"
               />
-              <span className="hidden sm:inline text-[11px] px-1.5 py-0.5 rounded bg-[#E2E7FF] text-[#464555] font-mono shrink-0">
+              <span className="hidden sm:inline text-[11px] px-1.5 py-0.5 rounded bg-[#E2D9FF] text-[#464555] font-mono shrink-0">
                 ⌘K
               </span>
             </form>
@@ -246,7 +242,7 @@ export function TotcPortalShell({
                   setActivePage &&
                   setActivePage(currentUser?.isOrgAdmin ? 'company-dashboard' : 'corporate-inquiry')
                 }
-                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EAEDFF] text-[11px] font-semibold text-[#464555] hover:bg-[#E2E7FF] transition-colors cursor-pointer"
+                className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#ECE6FF] text-[11px] font-semibold text-[#464555] hover:bg-[#E2D9FF] transition-colors cursor-pointer"
               >
                 <BadgeCheck className="w-4 h-4 text-[#006C49]" />
                 <span>B2B პორტალი</span>
@@ -256,11 +252,11 @@ export function TotcPortalShell({
             <NotificationBell currentUser={currentUser} setActivePage={setActivePage} />
 
             <div className="flex items-center gap-2.5 pl-1">
-              <div className="w-8 h-8 rounded-full bg-[#4F46E5] text-white flex items-center justify-center font-bold text-xs uppercase shrink-0">
+              <div className="w-8 h-8 rounded-full bg-[#6C2BFF] text-white flex items-center justify-center font-bold text-xs uppercase shrink-0">
                 {(currentUser?.fullName || 'U').charAt(0)}
               </div>
               <div className="hidden md:flex flex-col text-left">
-                <span className="text-[13px] text-[#131B2E] font-semibold leading-tight truncate max-w-[130px]">
+                <span className="text-[13px] text-[#0B0719] font-semibold leading-tight truncate max-w-[130px]">
                   {currentUser?.fullName || 'მომხმარებელი'}
                 </span>
                 <span className="text-[11px] text-[#464555] leading-none">{roleLabel}</span>
@@ -270,7 +266,7 @@ export function TotcPortalShell({
         </header>
 
         {/* Main Workspace Content */}
-        <main className="pt-20 pb-16 px-4 sm:px-8 bg-[#FAF8FF] min-h-screen">{children}</main>
+        <main className="pt-20 pb-16 px-4 sm:px-8 bg-[#F8F7FC] min-h-screen">{children}</main>
       </div>
     </div>
   );

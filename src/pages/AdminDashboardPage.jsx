@@ -52,7 +52,7 @@ const AdminPartnersTab = lazy(() => import('../components/admin/AdminPartnersTab
 function AdminTabFallback() {
   return (
     <div className="bg-white rounded-3xl border border-[#E2E8F0] p-12 flex items-center justify-center gap-3 text-xs font-bold text-[#464555]">
-      <Loader2 className="w-4 h-4 animate-spin text-[#3525CD]" />
+      <Loader2 className="w-4 h-4 animate-spin text-[#5218E5]" />
       <span>სექცია იტვირთება...</span>
     </div>
   );
@@ -93,10 +93,10 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
   // Site Settings & Logo form state
   const [settingsForm, setSettingsForm] = useState({
     logoUrl: '',
-    siteName: 'TOTC',
+    siteName: 'Unario',
     heroTitle: 'ისწავლეთ ონლაინ შეუზღუდავად',
     heroSubtitle: '',
-    contactEmail: 'support@totc.edu.ge',
+    contactEmail: 'support@unario.ge',
     contactPhone: '+995 32 200 00 00',
     footerText: '',
     instructorReferralShare: 80,
@@ -143,10 +143,10 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
     if (globalSettings) {
       setSettingsForm({
         logoUrl: globalSettings.logoUrl || '',
-        siteName: globalSettings.siteName || 'TOTC',
+        siteName: globalSettings.siteName || 'Unario',
         heroTitle: globalSettings.heroTitle || 'ისწავლეთ ონლაინ შეუზღუდავად',
-        heroSubtitle: globalSettings.heroSubtitle || 'TOTC არის თანამედროვე საგანმანათლებლო პლატფორმა, რომელიც აერთიანებს ონლაინ და ფიზიკურ სწავლებას.',
-        contactEmail: globalSettings.contactEmail || 'support@totc.edu.ge',
+        heroSubtitle: globalSettings.heroSubtitle || 'Unario არის თანამედროვე საგანმანათლებლო პლატფორმა, რომელიც აერთიანებს ონლაინ და ფიზიკურ სწავლებას.',
+        contactEmail: globalSettings.contactEmail || 'support@unario.ge',
         contactPhone: globalSettings.contactPhone || '+995 32 200 00 00',
         footerText: globalSettings.footerText || 'ვირტუალური საკლასო ოთახი და ონლაინ განათლების სისტემა',
         instructorReferralShare: globalSettings.instructorReferralShare ?? 80,
@@ -833,7 +833,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
   const CurrentTabIcon = activeTabMeta.icon;
 
   return (
-    <div className="pt-24 pb-24 bg-[#FAF8FF] min-h-screen overflow-x-hidden">
+    <div className="pt-24 pb-24 bg-[#F8F7FC] min-h-screen overflow-x-hidden">
       <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 w-full min-w-0">
         
         {/* Mobile Header / Quick Switcher Bar (< lg) */}
@@ -861,7 +861,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
             {currentSection.id === 'users_section' && (
               <button
                 onClick={() => setIsCreateInstructorOpen(true)}
-                className="p-2.5 rounded-xl bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-sm"
+                className="p-2.5 rounded-xl bg-totc-teal text-white hover:bg-[#5218E5] transition-all shadow-sm"
                 title="+ ახალი ინსტრუქტორი"
               >
                 <UserPlus className="w-4 h-4" />
@@ -892,7 +892,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                     <Shield className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-poppins font-black text-sm text-totc-navy">TOTC Admin Center</h3>
+                    <h3 className="font-poppins font-black text-sm text-totc-navy">Unario Admin Center</h3>
                     <p className="text-[10px] font-semibold text-slate-400">სუპერ ადმინისტრატორი</p>
                   </div>
                 </div>
@@ -964,7 +964,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                         <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">სუპერ ადმინი</span>
                       </div>
                       <h2 className="font-poppins font-black text-sm text-white truncate">
-                        TOTC Admin Center
+                        Unario Admin Center
                       </h2>
                     </div>
                   </div>
@@ -1009,7 +1009,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
 
               {/* Sidebar Footer: Compact Server Health */}
               <div className="mt-5 pt-4 border-t border-[#E2E8F0] space-y-2">
-                <div className="p-3 rounded-xl bg-[#F2F3FF] border border-slate-100 flex items-center justify-between text-[11px]">
+                <div className="p-3 rounded-xl bg-[#F3F0FF] border border-slate-100 flex items-center justify-between text-[11px]">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span className="font-bold text-slate-700">სერვერი: 200 OK</span>
@@ -1060,7 +1060,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                   {currentSection.id === 'users_section' && (
                     <button
                       onClick={() => setIsCreateInstructorOpen(true)}
-                      className="px-5 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#3525CD] transition-all shadow-md flex items-center gap-2 cursor-pointer"
+                      className="px-5 py-2.5 rounded-full font-bold text-xs bg-totc-teal text-white hover:bg-[#5218E5] transition-all shadow-md flex items-center gap-2 cursor-pointer"
                     >
                       <UserPlus className="w-3.5 h-3.5" />
                       <span>+ ახალი ინსტრუქტორი</span>
@@ -1083,10 +1083,10 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                   <button
                     onClick={loadAdminData}
                     disabled={refreshing}
-                    className="px-4 py-2.5 rounded-full font-bold text-xs bg-[#F2F3FF] text-totc-navy hover:bg-[#E2E7FF] transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+                    className="px-4 py-2.5 rounded-full font-bold text-xs bg-[#F3F0FF] text-totc-navy hover:bg-[#E2D9FF] transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                     title="სერვერის მონაცემების განახლება"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 text-[#3525CD] ${refreshing ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`w-3.5 h-3.5 text-[#5218E5] ${refreshing ? 'animate-spin' : ''}`} />
                     <span>განახლება</span>
                   </button>
                 </div>
@@ -1105,11 +1105,11 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                         onClick={() => setActiveTab(sub.id)}
                         className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all cursor-pointer ${
                           isSubActive
-                            ? 'bg-[#3525CD] text-white shadow-sm'
+                            ? 'bg-[#5218E5] text-white shadow-sm'
                             : 'bg-[#F8FAFC] text-slate-600 hover:text-totc-navy hover:bg-[#EEF2FF] border border-[#E2E8F0]'
                         }`}
                       >
-                        <SubIcon className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-white' : 'text-[#3525CD]'}`} />
+                        <SubIcon className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-white' : 'text-[#5218E5]'}`} />
                         <span>{sub.label}</span>
                         {sub.count !== null && sub.count !== undefined && (
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${

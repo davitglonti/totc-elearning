@@ -97,7 +97,7 @@ export function BunnyPlayerControlsBar({
                       style={{ width: `${segBuffered}%` }}
                     />
                     <div
-                      className="absolute inset-y-0 left-0 bg-[#00CBB8]"
+                      className="absolute inset-y-0 left-0 bg-[#8B5CF6]"
                       style={{ width: `${segPlayed}%` }}
                     />
                   </div>
@@ -106,7 +106,7 @@ export function BunnyPlayerControlsBar({
             })}
 
             <div
-              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-[0_0_12px_rgba(0,203,184,0.9)] border-2 border-[#00CBB8] scale-0 group-hover/bar:scale-100 transition-transform duration-150 pointer-events-none z-10"
+              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-[0_0_12px_rgba(0,203,184,0.9)] border-2 border-[#8B5CF6] scale-0 group-hover/bar:scale-100 transition-transform duration-150 pointer-events-none z-10"
               style={{ left: `${progressPercent}%` }}
             />
           </>
@@ -117,10 +117,10 @@ export function BunnyPlayerControlsBar({
               style={{ width: `${bufferedPercent}%` }}
             />
             <div
-              className="relative h-full bg-[#00CBB8] rounded-full"
+              className="relative h-full bg-[#8B5CF6] rounded-full"
               style={{ width: `${progressPercent}%` }}
             >
-              <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-[0_0_12px_rgba(0,203,184,0.9)] border-2 border-[#00CBB8] scale-0 group-hover/bar:scale-100 transition-transform duration-150" />
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-4 h-4 rounded-full bg-white shadow-[0_0_12px_rgba(0,203,184,0.9)] border-2 border-[#8B5CF6] scale-0 group-hover/bar:scale-100 transition-transform duration-150" />
             </div>
           </div>
         )}
@@ -138,7 +138,7 @@ export function BunnyPlayerControlsBar({
                 {hoveredSegment.shortTitle || hoveredSegment.title}
               </span>
             )}
-            <span className="text-[10px] font-mono font-bold text-[#00CBB8]">
+            <span className="text-[10px] font-mono font-bold text-[#8B5CF6]">
               {formatTime(hoverTime)}
             </span>
           </div>
@@ -159,7 +159,7 @@ export function BunnyPlayerControlsBar({
 
           <button
             onClick={() => seekRelative(-10)}
-            className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn shrink-0"
+            className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-[#8B5CF6] hover:bg-white/10 transition-colors relative group/btn shrink-0"
             title="Rewind 10s (←)"
           >
             <RotateCcw className="w-4 h-4" />
@@ -168,7 +168,7 @@ export function BunnyPlayerControlsBar({
 
           <button
             onClick={() => seekRelative(10)}
-            className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-[#00CBB8] hover:bg-white/10 transition-colors relative group/btn shrink-0"
+            className="p-1 sm:p-2 rounded-xl text-white/80 hover:text-[#8B5CF6] hover:bg-white/10 transition-colors relative group/btn shrink-0"
             title="Forward 10s (→)"
           >
             <RotateCw className="w-4 h-4" />
@@ -197,7 +197,7 @@ export function BunnyPlayerControlsBar({
               step="0.05"
               value={isMuted ? 0 : volume}
               onChange={(e) => handleVolumeChange(e.target.value)}
-              className="hidden md:block w-14 xl:w-16 h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-[#00CBB8] transition-all"
+              className="hidden md:block w-14 xl:w-16 h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-[#8B5CF6] transition-all"
             />
           </div>
 
@@ -230,7 +230,7 @@ export function BunnyPlayerControlsBar({
                 <span className="truncate font-semibold min-w-0">
                   {activeChapter ? activeChapter.title : normalizedChapters[0].title}
                 </span>
-                <ChevronRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${showChaptersMenu ? '-rotate-90 text-[#00CBB8]' : ''}`} />
+                <ChevronRight className={`w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform ${showChaptersMenu ? '-rotate-90 text-[#8B5CF6]' : ''}`} />
               </button>
 
               {showChaptersMenu && (
@@ -240,10 +240,10 @@ export function BunnyPlayerControlsBar({
                 >
                   <div className="text-[10px] uppercase font-bold text-slate-400 px-2.5 py-1.5 tracking-wider border-b border-white/10 mb-1 flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
-                      <ListVideo className="w-3.5 h-3.5 text-[#00CBB8]" />
+                      <ListVideo className="w-3.5 h-3.5 text-[#8B5CF6]" />
                       ვიდეოს თავები
                     </span>
-                    <span className="text-[#00CBB8]">{normalizedChapters.length}</span>
+                    <span className="text-[#8B5CF6]">{normalizedChapters.length}</span>
                   </div>
                   <div className="space-y-1">
                     {normalizedChapters.map((ch) => {
@@ -255,13 +255,13 @@ export function BunnyPlayerControlsBar({
                           onClick={() => handleSeekToChapterSeconds(ch.seconds)}
                           className={`w-full px-2.5 py-2 rounded-lg text-xs flex items-center gap-2.5 text-left transition-colors cursor-pointer ${
                             isActive
-                              ? 'bg-[#00CBB8]/20 text-white border border-[#00CBB8]/40'
+                              ? 'bg-[#8B5CF6]/20 text-white border border-[#8B5CF6]/40'
                               : 'text-slate-300 hover:bg-white/10 hover:text-white border border-transparent'
                           }`}
                         >
                           <span
                             className={`px-1.5 py-0.5 rounded font-mono text-[10px] font-bold shrink-0 ${
-                              isActive ? 'bg-[#00CBB8] text-slate-950' : 'bg-white/10 text-[#00CBB8]'
+                              isActive ? 'bg-[#8B5CF6] text-slate-950' : 'bg-white/10 text-[#8B5CF6]'
                             }`}
                           >
                             {ch.timestamp}
@@ -286,9 +286,9 @@ export function BunnyPlayerControlsBar({
               title="AI თავების შექმნა ვიდეოს პროგრეს-ბარზე"
             >
               {generatingChapters ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00CBB8]" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#8B5CF6]" />
               ) : (
-                <ListVideo className="w-3.5 h-3.5 text-[#00CBB8]" />
+                <ListVideo className="w-3.5 h-3.5 text-[#8B5CF6]" />
               )}
             </button>
           ) : null}
@@ -304,13 +304,13 @@ export function BunnyPlayerControlsBar({
             }}
             className={`px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1 sm:gap-1.5 border cursor-pointer ${
               showAiChat
-                ? 'bg-[#4F46E5] text-white border-[#4F46E5] shadow-[0_0_16px_rgba(79,70,229,0.55)]'
-                : 'bg-white/10 hover:bg-[#4F46E5]/85 text-white border-white/15 hover:border-[#4F46E5]'
+                ? 'bg-[#6C2BFF] text-white border-[#6C2BFF] shadow-[0_0_16px_rgba(79,70,229,0.55)]'
+                : 'bg-white/10 hover:bg-[#6C2BFF]/85 text-white border-white/15 hover:border-[#6C2BFF]'
             }`}
             title={hasAiAccess ? 'ხელის აწევა — ამ მონაკვეთის AI ახსნა' : 'AI ახსნა — ხელმისაწვდომია AI Pro პაკეტით'}
           >
             {hasAiAccess ? (
-              <Hand className={`w-3.5 h-3.5 ${showAiChat ? 'text-white' : 'text-[#00CBB8]'}`} />
+              <Hand className={`w-3.5 h-3.5 ${showAiChat ? 'text-white' : 'text-[#8B5CF6]'}`} />
             ) : (
               <Lock className={`w-3 h-3 ${showAiChat ? 'text-white' : 'text-amber-300'}`} />
             )}
@@ -338,7 +338,7 @@ export function BunnyPlayerControlsBar({
               }}
               className={`p-1.5 sm:p-2 rounded-xl text-xs font-semibold transition-all flex items-center justify-center border cursor-pointer ${
                 showSettingsMenu
-                  ? 'bg-[#00CBB8] text-slate-950 border-[#00CBB8]'
+                  ? 'bg-[#8B5CF6] text-slate-950 border-[#8B5CF6]'
                   : 'bg-white/10 hover:bg-white/20 text-white/90 hover:text-white border-white/10'
               }`}
               title="ვიდეოს პარამეტრები (ხარისხი, სიჩქარე, პროგრეს-ბარი)"
@@ -355,7 +355,7 @@ export function BunnyPlayerControlsBar({
                   <div className="space-y-1">
                     <div className="text-[10px] uppercase font-bold text-slate-400 px-2.5 py-1 tracking-wider border-b border-white/10 mb-1 flex items-center justify-between">
                       <span>ვიდეოს პარამეტრები</span>
-                      <span className="text-[#00CBB8] text-[9px]">{selectedQuality.toUpperCase()} • {playbackSpeed}x</span>
+                      <span className="text-[#8B5CF6] text-[9px]">{selectedQuality.toUpperCase()} • {playbackSpeed}x</span>
                     </div>
 
                     {hasAiAccess ? (
@@ -365,12 +365,12 @@ export function BunnyPlayerControlsBar({
                         className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
                       >
                         <span className="flex items-center gap-2">
-                          <ListVideo className={`w-3.5 h-3.5 ${showChapterSegments ? 'text-[#00CBB8]' : 'text-slate-400'}`} />
+                          <ListVideo className={`w-3.5 h-3.5 ${showChapterSegments ? 'text-[#8B5CF6]' : 'text-slate-400'}`} />
                           <span>თავებად დაყოფა</span>
                         </span>
                         <span
                           className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
-                            showChapterSegments ? 'bg-[#00CBB8]' : 'bg-white/20'
+                            showChapterSegments ? 'bg-[#8B5CF6]' : 'bg-white/20'
                           }`}
                         >
                           <span
@@ -406,7 +406,7 @@ export function BunnyPlayerControlsBar({
                                 setShowSettingsMenu(false);
                                 onRequireAiPro();
                               }}
-                              className="text-[#00CBB8] hover:underline font-bold shrink-0 cursor-pointer"
+                              className="text-[#8B5CF6] hover:underline font-bold shrink-0 cursor-pointer"
                             >
                               გააქტიურება →
                             </button>
@@ -421,7 +421,7 @@ export function BunnyPlayerControlsBar({
                       className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2">
-                        <SlidersHorizontal className="w-3.5 h-3.5 text-[#00CBB8]" />
+                        <SlidersHorizontal className="w-3.5 h-3.5 text-[#8B5CF6]" />
                         <span>ხარისხი</span>
                       </span>
                       <span className="flex items-center gap-1 text-[11px] text-slate-300 font-medium">
@@ -436,7 +436,7 @@ export function BunnyPlayerControlsBar({
                       className="w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-slate-200 hover:bg-white/10 transition-colors cursor-pointer"
                     >
                       <span className="flex items-center gap-2">
-                        <Tv className="w-3.5 h-3.5 text-[#00CBB8]" />
+                        <Tv className="w-3.5 h-3.5 text-[#8B5CF6]" />
                         <span>სიჩქარე</span>
                       </span>
                       <span className="flex items-center gap-1 text-[11px] text-slate-300 font-medium">
@@ -452,7 +452,7 @@ export function BunnyPlayerControlsBar({
                     <button
                       type="button"
                       onClick={() => setSettingsPanel('main')}
-                      className="w-full px-2 py-1.5 mb-1 border-b border-white/10 flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#00CBB8] transition-colors cursor-pointer"
+                      className="w-full px-2 py-1.5 mb-1 border-b border-white/10 flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#8B5CF6] transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                       <span>ხარისხი</span>
@@ -465,20 +465,20 @@ export function BunnyPlayerControlsBar({
                           onClick={() => handleQualitySelect(opt.id)}
                           className={`w-full px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center justify-between text-left transition-colors cursor-pointer ${
                             selectedQuality === opt.id
-                              ? 'bg-[#00CBB8]/20 text-[#00CBB8]'
+                              ? 'bg-[#8B5CF6]/20 text-[#8B5CF6]'
                               : 'text-slate-300 hover:bg-white/10 hover:text-white'
                           }`}
                         >
                           <div>
                             <div className="flex items-center gap-1.5">
                               <span>{opt.id}</span>
-                              <span className={`text-[9px] px-1 py-0.2 rounded font-bold ${opt.badge === 'HD' ? 'bg-[#00CBB8]/30 text-[#00CBB8]' : 'bg-slate-700 text-slate-300'}`}>
+                              <span className={`text-[9px] px-1 py-0.2 rounded font-bold ${opt.badge === 'HD' ? 'bg-[#8B5CF6]/30 text-[#8B5CF6]' : 'bg-slate-700 text-slate-300'}`}>
                                 {opt.badge}
                               </span>
                             </div>
                             <div className="text-[10px] text-slate-400 font-normal">{opt.desc}</div>
                           </div>
-                          {selectedQuality === opt.id && <Check className="w-4 h-4 text-[#00CBB8] shrink-0" />}
+                          {selectedQuality === opt.id && <Check className="w-4 h-4 text-[#8B5CF6] shrink-0" />}
                         </button>
                       ))}
                     </div>
@@ -490,7 +490,7 @@ export function BunnyPlayerControlsBar({
                     <button
                       type="button"
                       onClick={() => setSettingsPanel('main')}
-                      className="w-full px-2 py-1.5 mb-1 border-b border-white/10 flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#00CBB8] transition-colors cursor-pointer"
+                      className="w-full px-2 py-1.5 mb-1 border-b border-white/10 flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#8B5CF6] transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                       <span>დაკვრის სიჩქარე</span>
@@ -503,12 +503,12 @@ export function BunnyPlayerControlsBar({
                           onClick={() => handleSpeedSelect(s)}
                           className={`w-full px-2.5 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between text-left transition-colors cursor-pointer ${
                             playbackSpeed === s
-                              ? 'bg-[#00CBB8]/20 text-[#00CBB8]'
+                              ? 'bg-[#8B5CF6]/20 text-[#8B5CF6]'
                               : 'text-slate-300 hover:bg-white/10 hover:text-white'
                           }`}
                         >
                           <span>{s === 1 ? '1x (ჩვეულებრივი)' : `${s}x`}</span>
-                          {playbackSpeed === s && <Check className="w-3.5 h-3.5 text-[#00CBB8]" />}
+                          {playbackSpeed === s && <Check className="w-3.5 h-3.5 text-[#8B5CF6]" />}
                         </button>
                       ))}
                     </div>

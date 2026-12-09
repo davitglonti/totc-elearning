@@ -49,7 +49,7 @@ public class CertificateServiceTests
 
         // Assert
         certDto.Should().NotBeNull();
-        certDto.CertificateNumber.Should().StartWith("TOTC-");
+        certDto.CertificateNumber.Should().StartWith("UNARIO-");
         certDto.VerificationHash.Should().HaveLength(32);
         certDto.CourseTitle.Should().Be("Mastering Clean Architecture");
         certDto.StudentName.Should().Be("Graduating Student");

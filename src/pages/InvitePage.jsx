@@ -200,7 +200,7 @@ export default function InvitePage({
 
   if (loading) {
     return (
-      <div className="pt-28 pb-24 bg-[#FAF8FF] min-h-screen">
+      <div className="pt-28 pb-24 bg-[#F8F7FC] min-h-screen">
         <div className="max-w-xl mx-auto px-6 flex flex-col items-center justify-center min-h-[55vh] space-y-4">
           <div className="w-12 h-12 border-4 border-totc-teal border-t-transparent rounded-full animate-spin" />
           <p className="text-sm font-semibold text-totc-gray">
@@ -225,7 +225,7 @@ export default function InvitePage({
     const isAlreadyAccepted = !error && validation?.status === 'AlreadyAccepted';
 
     return (
-      <div className="pt-28 pb-24 bg-[#FAF8FF] min-h-screen">
+      <div className="pt-28 pb-24 bg-[#F8F7FC] min-h-screen">
         <div className="max-w-lg mx-auto px-6">
           <div className="bg-white rounded-[28px] p-8 border border-[#E2E8F0] shadow-lg text-center space-y-6">
             <div className={`w-16 h-16 rounded-2xl border mx-auto flex items-center justify-center ${details.toneClass}`}>
@@ -294,7 +294,7 @@ export default function InvitePage({
               <button
                 type="button"
                 onClick={() => setActivePage && setActivePage('home')}
-                className="px-5 py-3 rounded-full bg-white border border-[#E2E8F0] hover:bg-[#F2F3FF] text-totc-navy font-bold text-xs transition-colors inline-flex items-center gap-2 cursor-pointer"
+                className="px-5 py-3 rounded-full bg-white border border-[#E2E8F0] hover:bg-[#F3F0FF] text-totc-navy font-bold text-xs transition-colors inline-flex items-center gap-2 cursor-pointer"
               >
                 <Home className="w-4 h-4" />
                 <span>მთავარ გვერდზე დაბრუნება</span>
@@ -334,7 +334,7 @@ export default function InvitePage({
               <p className="text-xs sm:text-sm text-totc-gray leading-relaxed">
                 {validation.orgRole === 'OrgAdmin'
                   ? 'თქვენ მოწვეული ხართ კომპანიის ადმინისტრატორად (HR / OrgAdmin), თანამშრომლების და ადგილების სამართავად.'
-                  : 'თქვენ მოწვეული ხართ კორპორატიული სასწავლო ლიცენზიით სარგებლობისთვის TOTC პლატფორმაზე.'}
+                  : 'თქვენ მოწვეული ხართ კორპორატიული სასწავლო ლიცენზიით სარგებლობისთვის Unario პლატფორმაზე.'}
               </p>
             </div>
 

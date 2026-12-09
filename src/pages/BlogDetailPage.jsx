@@ -157,7 +157,7 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
   };
 
   return (
-    <div className="pt-32 pb-24 bg-[#FAF8FF]">
+    <div className="pt-32 pb-24 bg-[#F8F7FC]">
       <div className="max-w-[960px] mx-auto px-6 md:px-12">
 
         {/* Back Button */}
@@ -253,9 +253,9 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
                 disabled={togglingLike}
                 className={`flex items-center gap-2 px-4 py-2 rounded-full transition-all text-sm font-semibold cursor-pointer disabled:opacity-60 ${
                   !isAuthenticated
-                    ? 'bg-slate-100 text-slate-600 hover:bg-[#EEF2FF] hover:text-[#3525CD] border border-[#E2E8F0]'
+                    ? 'bg-slate-100 text-slate-600 hover:bg-[#EEF2FF] hover:text-[#5218E5] border border-[#E2E8F0]'
                     : liked
-                    ? 'bg-[#4F46E5] text-white shadow-sm'
+                    ? 'bg-[#6C2BFF] text-white shadow-sm'
                     : 'bg-totc-teal/10 text-totc-teal hover:bg-totc-teal/20'
                 }`}
                 title={isAuthenticated ? (liked ? 'მოწონების გაუქმება' : 'სტატიის მოწონება') : 'მოსაწონებლად გაიარეთ ავტორიზაცია'}
@@ -272,7 +272,7 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
                 type="button"
                 onClick={handleToggleBookmark}
                 className={`p-2.5 rounded-full transition-colors cursor-pointer ${
-                  bookmarked ? 'bg-[#EEF2FF] text-[#4F46E5]' : 'hover:bg-gray-100 text-gray-500'
+                  bookmarked ? 'bg-[#EEF2FF] text-[#6C2BFF]' : 'hover:bg-gray-100 text-gray-500'
                 }`}
                 title={isAuthenticated ? 'სტატიის შენახვა' : 'შესანახად გაიარეთ ავტორიზაცია'}
               >
@@ -287,7 +287,7 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer ${
                   copiedLink
                     ? 'bg-[#ECFDF5] border-[#10B981]/40 text-[#006C49]'
-                    : 'bg-white hover:bg-[#F2F3FF] border-[#E2E8F0] text-totc-navy'
+                    : 'bg-white hover:bg-[#F3F0FF] border-[#E2E8F0] text-totc-navy'
                 }`}
                 title="სტატიის ბმულის კოპირება"
               >
@@ -298,7 +298,7 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
               <button
                 type="button"
                 onClick={handleNativeOrCopyShare}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#EEF2FF] hover:bg-[#E2E7FF] text-[#3525CD] text-xs font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#EEF2FF] hover:bg-[#E2D9FF] text-[#5218E5] text-xs font-bold transition-colors cursor-pointer"
                 title="სტატიის გაზიარება"
               >
                 <Share2 className="w-3.5 h-3.5" />
@@ -312,7 +312,7 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setShowShareMenu(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-totc-navy hover:bg-[#F2F3FF]"
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-totc-navy hover:bg-[#F3F0FF]"
                   >
                     <span>Facebook-ზე გაზიარება</span>
                     <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -322,7 +322,7 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setShowShareMenu(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-totc-navy hover:bg-[#F2F3FF]"
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-totc-navy hover:bg-[#F3F0FF]"
                   >
                     <span>LinkedIn-ზე გაზიარება</span>
                     <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -332,7 +332,7 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setShowShareMenu(false)}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-totc-navy hover:bg-[#F2F3FF]"
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold text-totc-navy hover:bg-[#F3F0FF]"
                   >
                     <span>Telegram-ზე გაზიარება</span>
                     <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
@@ -343,7 +343,7 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
           </div>
 
           {likeAuthNotice && (
-            <div className="px-4 py-2.5 rounded-xl bg-[#EEF2FF] border border-[#4F46E5]/20 text-xs font-semibold text-[#131B2E] flex flex-wrap items-center justify-between gap-2 animate-in fade-in">
+            <div className="px-4 py-2.5 rounded-xl bg-[#EEF2FF] border border-[#6C2BFF]/20 text-xs font-semibold text-[#0B0719] flex flex-wrap items-center justify-between gap-2 animate-in fade-in">
               <span>{likeAuthNotice}</span>
               {!isAuthenticated && (
                 <button
@@ -352,7 +352,7 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
                     setActivePage('auth');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="px-3 py-1 rounded-full bg-[#3525CD] text-white text-[11px] font-bold hover:bg-[#4F46E5] transition-colors cursor-pointer"
+                  className="px-3 py-1 rounded-full bg-[#5218E5] text-white text-[11px] font-bold hover:bg-[#6C2BFF] transition-colors cursor-pointer"
                 >
                   შესვლა / რეგისტრაცია →
                 </button>

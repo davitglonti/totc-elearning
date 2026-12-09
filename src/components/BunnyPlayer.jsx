@@ -573,7 +573,7 @@ export default function BunnyPlayer({
       if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
         e.preventDefault();
         e.stopPropagation();
-        triggerDrmNotice('🛡️ გვერდის და ვიდეოს შენახვა შეზღუდულია TOTC DRM უსაფრთხოებით');
+        triggerDrmNotice('🛡️ გვერდის და ვიდეოს შენახვა შეზღუდულია Unario DRM უსაფრთხოებით');
         return;
       }
 
@@ -848,7 +848,7 @@ export default function BunnyPlayer({
   if (playbackLockStatus === 'checking') {
     return (
       <div className="relative w-full h-full bg-slate-950 rounded-2xl sm:rounded-[24px] overflow-hidden shadow-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center">
-        <Loader2 className="w-8 h-8 text-[#00CBB8] animate-spin mb-3" />
+        <Loader2 className="w-8 h-8 text-[#8B5CF6] animate-spin mb-3" />
         <p className="text-xs sm:text-sm text-slate-300 font-medium">მოწმდება აქტიური სესია...</p>
       </div>
     );
@@ -882,7 +882,7 @@ export default function BunnyPlayer({
             type="button"
             disabled={isRetryingLock}
             onClick={() => handleRetryPlaybackLock(true)}
-            className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-[#4F46E5] hover:bg-[#4338CA] text-white text-[11px] sm:text-sm font-semibold shadow-lg transition-all cursor-pointer disabled:opacity-50"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl bg-[#6C2BFF] hover:bg-[#4338CA] text-white text-[11px] sm:text-sm font-semibold shadow-lg transition-all cursor-pointer disabled:opacity-50"
           >
             ამ მოწყობილობაზე გადმორთვა
           </button>
@@ -903,7 +903,7 @@ export default function BunnyPlayer({
       <div className="relative w-full h-full bg-black rounded-2xl sm:rounded-[24px] overflow-hidden shadow-2xl border border-slate-800 group">
         {/* Compact Quality Badge (Desktop Hover Only) */}
         <div className="hidden sm:flex absolute top-3.5 right-3.5 z-20 items-center gap-2 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <span className="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/15 text-[10px] font-bold text-[#00CBB8] shrink-0">
+          <span className="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/15 text-[10px] font-bold text-[#8B5CF6] shrink-0">
             HD 1080p
           </span>
         </div>
@@ -933,13 +933,13 @@ export default function BunnyPlayer({
           onClick={handleToggleAiHandRaise}
           className={`absolute bottom-12 sm:bottom-14 right-3 sm:right-4 z-30 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all flex items-center gap-1.5 border shadow-lg cursor-pointer ${
             showAiChat
-              ? 'bg-[#4F46E5] text-white border-[#4F46E5]'
-              : 'bg-slate-900/85 hover:bg-[#4F46E5] text-white border-white/20 backdrop-blur-md'
+              ? 'bg-[#6C2BFF] text-white border-[#6C2BFF]'
+              : 'bg-slate-900/85 hover:bg-[#6C2BFF] text-white border-white/20 backdrop-blur-md'
           }`}
           title={hasAiAccess ? 'ხელის აწევა — ამ მონაკვეთის AI ახსნა' : 'AI ახსნა — ხელმისაწვდომია AI Pro პაკეტით'}
         >
           {hasAiAccess ? (
-            <Hand className="w-3.5 h-3.5 text-[#00CBB8]" />
+            <Hand className="w-3.5 h-3.5 text-[#8B5CF6]" />
           ) : (
             <Lock className="w-3 h-3 text-amber-300" />
           )}
@@ -956,7 +956,7 @@ export default function BunnyPlayer({
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/35 flex items-center justify-center shrink-0">
-                  <Sparkles className="w-4 h-4 text-[#00CBB8]" />
+                  <Sparkles className="w-4 h-4 text-[#8B5CF6]" />
                 </div>
                 <div>
                   <p className="text-xs font-bold text-white">AI ხელის აწევა • PRO</p>
@@ -978,7 +978,7 @@ export default function BunnyPlayer({
                   setShowAiChat(false);
                   onRequireAiPro();
                 }}
-                className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#00CBB8] to-cyan-400 hover:brightness-110 text-slate-950 font-extrabold text-xs cursor-pointer transition-all"
+                className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-cyan-400 hover:brightness-110 text-slate-950 font-extrabold text-xs cursor-pointer transition-all"
               >
                 AI პაკეტის გააქტიურება →
               </button>
@@ -1004,7 +1004,7 @@ export default function BunnyPlayer({
   if (!finalSrc) {
     return (
       <div className="relative w-full h-full bg-slate-950 rounded-[24px] overflow-hidden shadow-2xl border border-slate-800 flex flex-col items-center justify-center p-6 text-center space-y-3 font-poppins">
-        <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-[#00CBB8]">
+        <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-slate-700/80 flex items-center justify-center text-[#8B5CF6]">
           <Film className="w-8 h-8" />
         </div>
         <div className="space-y-1 max-w-md">
@@ -1096,7 +1096,7 @@ export default function BunnyPlayer({
                 videoRef.current.load();
               }
             }}
-            className="px-4 py-2 rounded-full bg-[#00CBB8] hover:bg-[#00b5a3] text-white text-xs font-bold transition-colors"
+            className="px-4 py-2 rounded-full bg-[#8B5CF6] hover:bg-[#00b5a3] text-white text-xs font-bold transition-colors"
           >
             ხელახლა ცდა
           </button>
@@ -1133,7 +1133,7 @@ export default function BunnyPlayer({
         <div className="flex items-center gap-2 min-w-0">
           {moduleTitle && (
             <span className="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[11px] font-medium text-white/90 drop-shadow truncate max-w-xs flex items-center gap-1.5">
-              <Film className="w-3 h-3 text-[#00CBB8] shrink-0" />
+              <Film className="w-3 h-3 text-[#8B5CF6] shrink-0" />
               <span className="truncate">{moduleTitle}</span>
             </span>
           )}
@@ -1146,7 +1146,7 @@ export default function BunnyPlayer({
             <span className="tracking-wider">DRM SECURE</span>
           </div>
 
-          <span className="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[10px] font-bold text-[#00CBB8] shrink-0 uppercase tracking-wide">
+          <span className="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[10px] font-bold text-[#8B5CF6] shrink-0 uppercase tracking-wide">
             {selectedQuality}
           </span>
         </div>
@@ -1154,8 +1154,8 @@ export default function BunnyPlayer({
 
       {/* Quality Switch Toast Notification */}
       {qualityNotice && (
-        <div className="absolute top-16 right-4 z-20 px-3.5 py-1.5 rounded-xl bg-slate-900/90 backdrop-blur-md border border-[#00CBB8]/50 text-xs font-semibold text-[#00CBB8] shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <Sparkles className="w-3.5 h-3.5 text-[#00CBB8]" />
+        <div className="absolute top-16 right-4 z-20 px-3.5 py-1.5 rounded-xl bg-slate-900/90 backdrop-blur-md border border-[#8B5CF6]/50 text-xs font-semibold text-[#8B5CF6] shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
+          <Sparkles className="w-3.5 h-3.5 text-[#8B5CF6]" />
           <span>{qualityNotice}</span>
         </div>
       )}
@@ -1164,7 +1164,7 @@ export default function BunnyPlayer({
       {isBuffering && (
         <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
           <div className="p-4 rounded-full bg-black/60 backdrop-blur-md">
-            <Loader2 className="w-10 h-10 text-[#00CBB8] animate-spin" />
+            <Loader2 className="w-10 h-10 text-[#8B5CF6] animate-spin" />
           </div>
         </div>
       )}
@@ -1177,11 +1177,11 @@ export default function BunnyPlayer({
         >
           <div className="relative group/play">
             {/* Outer Glow Ring */}
-            <div className="absolute -inset-4 rounded-full bg-[#00CBB8]/30 blur-xl group-hover/play:bg-[#00CBB8]/50 transition-all duration-500 animate-pulse" />
+            <div className="absolute -inset-4 rounded-full bg-[#8B5CF6]/30 blur-xl group-hover/play:bg-[#8B5CF6]/50 transition-all duration-500 animate-pulse" />
             
             <button
               aria-label="Play Video"
-              className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-[#00CBB8] hover:bg-[#00b5a3] text-white flex items-center justify-center shadow-[0_0_40px_rgba(0,203,184,0.7)] group-hover/play:scale-110 active:scale-95 transition-all duration-300 border-2 border-white/40"
+              className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-[#8B5CF6] hover:bg-[#00b5a3] text-white flex items-center justify-center shadow-[0_0_40px_rgba(0,203,184,0.7)] group-hover/play:scale-110 active:scale-95 transition-all duration-300 border-2 border-white/40"
             >
               <Play className="w-7 h-7 sm:w-11 sm:h-11 fill-white ml-1" />
             </button>
@@ -1207,7 +1207,7 @@ export default function BunnyPlayer({
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/35 flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4 text-[#00CBB8]" />
+                <Sparkles className="w-4 h-4 text-[#8B5CF6]" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-white">AI ხელის აწევა • PRO</p>
@@ -1231,7 +1231,7 @@ export default function BunnyPlayer({
                 setShowAiChat(false);
                 onRequireAiPro();
               }}
-              className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#00CBB8] to-cyan-400 hover:brightness-110 text-slate-950 font-extrabold text-xs cursor-pointer transition-all"
+              className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-cyan-400 hover:brightness-110 text-slate-950 font-extrabold text-xs cursor-pointer transition-all"
             >
               AI პაკეტის გააქტიურება →
             </button>

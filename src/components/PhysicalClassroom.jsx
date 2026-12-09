@@ -18,12 +18,12 @@ export default function PhysicalClassroom({ openVideoModal }) {
               <div className="absolute -top-4 -left-6 w-16 h-16 rounded-full bg-totc-mint/20 -z-10 blur-md" />
               
               <h2 className="font-poppins font-bold text-3xl sm:text-4xl md:text-5xl text-totc-purple leading-[1.25] tracking-tight">
-                {classroom.title || 'ყველაფერი, რაც ფიზიკურ აუდიტორიაშია შესაძლებელი, ხელმისაწვდომია TOTC-ში'}
+                {classroom.title || 'ყველაფერი, რაც ფიზიკურ აუდიტორიაშია შესაძლებელი, ხელმისაწვდომია Unario-ში'}
               </h2>
             </div>
 
             <p className="font-poppins font-normal text-totc-gray text-base sm:text-lg leading-relaxed">
-              {classroom.description || 'TOTC-ის სასწავლო მართვის სისტემა ეხმარება ტრადიციულ და ონლაინ სკოლებს მართონ განრიგი, დასწრება, გადახდები და ვირტუალური გაკვეთილები ერთ დაცულ ღრუბლოვან სისტემაში.'}
+              {classroom.description || 'Unario-ს სასწავლო მართვის სისტემა ეხმარება ტრადიციულ და ონლაინ სკოლებს მართონ განრიგი, დასწრება, გადახდები და ვირტუალური გაკვეთილები ერთ დაცულ ღრუბლოვან სისტემაში.'}
             </p>
 
             <div className="pt-2">
@@ -49,7 +49,7 @@ export default function PhysicalClassroom({ openVideoModal }) {
             >
               <img
                 src={classroom.image || '/assets/classroom_feature.png'}
-                alt="Physical classroom features in TOTC"
+                alt="Physical classroom features in Unario"
                 className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
               />
 

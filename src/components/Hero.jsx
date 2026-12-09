@@ -14,19 +14,19 @@ export default function Hero({ openAuthModal, openVideoModal }) {
   };
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#FAF8FF] pt-28 md:pt-36 pb-16 md:pb-24 border-b border-[#E2E8F0]">
+    <section className="relative w-full overflow-hidden bg-[#F8F7FC] pt-28 md:pt-36 pb-16 md:pb-24 border-b border-[#E2E8F0]">
       <div className="max-w-[1280px] mx-auto px-6 md:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Content Column */}
           <div className="lg:col-span-6 z-10 text-center lg:text-left space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E2E7FF] text-[#3525CD] text-xs font-semibold">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E2D9FF] text-[#5218E5] text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>TOTC Pro ეკოსისტემა • ინდივიდუალური &amp; B2B სწავლება</span>
+              <span>Unario ეკოსისტემა • ინდივიდუალური &amp; B2B სწავლება</span>
             </div>
 
-            <h1 className="font-bold text-3xl sm:text-4xl lg:text-[48px] leading-[1.2] tracking-tight text-[#131B2E]">
+            <h1 className="font-bold text-3xl sm:text-4xl lg:text-[48px] leading-[1.2] tracking-tight text-[#0B0719]">
               <span>{hero.titlePart1 || 'დაეუფლე მოთხოვნად'}</span>{' '}
-              <span className="text-[#4F46E5]">{hero.titlePart2 || 'პროფესიებს'}</span>{' '}
+              <span className="text-[#6C2BFF]">{hero.titlePart2 || 'პროფესიებს'}</span>{' '}
               <span>პრაქტიკოსი მენტორებისგან</span>
             </h1>
 
@@ -47,12 +47,12 @@ export default function Hero({ openAuthModal, openVideoModal }) {
                   value={heroSearch}
                   onChange={(e) => setHeroSearch(e.target.value)}
                   placeholder="რისი სწავლა გსურს დღეს? (UI/UX, Python, AI...)"
-                  className="w-full bg-transparent text-xs sm:text-sm text-[#131B2E] placeholder-[#777587] outline-none"
+                  className="w-full bg-transparent text-xs sm:text-sm text-[#0B0719] placeholder-[#777587] outline-none"
                 />
               </div>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-lg bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0"
+                className="px-5 py-2.5 rounded-lg bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0"
               >
                 ძებნა
               </button>
@@ -66,7 +66,7 @@ export default function Hero({ openAuthModal, openVideoModal }) {
                   key={tag}
                   type="button"
                   onClick={handleSearchJump}
-                  className="px-2.5 py-1 rounded-full bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#3525CD] font-medium transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-full bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#5218E5] font-medium transition-colors cursor-pointer"
                 >
                   {tag}
                 </button>
@@ -77,7 +77,7 @@ export default function Hero({ openAuthModal, openVideoModal }) {
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
               <button
                 onClick={() => openAuthModal('register')}
-                className="px-6 py-3.5 rounded-xl font-semibold text-sm text-white bg-[#4F46E5] hover:bg-[#3525CD] transition-all shadow-totc-float flex items-center gap-2 cursor-pointer"
+                className="px-6 py-3.5 rounded-xl font-semibold text-sm text-white bg-[#6C2BFF] hover:bg-[#5218E5] transition-all shadow-totc-float flex items-center gap-2 cursor-pointer"
               >
                 <span>{hero.button1Text || 'დაიწყე სწავლა უფასოდ'}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -85,12 +85,12 @@ export default function Hero({ openAuthModal, openVideoModal }) {
 
               <button
                 onClick={openVideoModal}
-                className="group flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-[#F2F3FF] transition-all cursor-pointer"
+                className="group flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-[#F3F0FF] transition-all cursor-pointer"
               >
                 <div className="w-8 h-8 rounded-full bg-[#EEF2FF] flex items-center justify-center">
-                  <Play className="w-4 h-4 text-[#4F46E5] fill-[#4F46E5] ml-0.5" />
+                  <Play className="w-4 h-4 text-[#6C2BFF] fill-[#6C2BFF] ml-0.5" />
                 </div>
-                <span className="font-semibold text-sm text-[#131B2E]">
+                <span className="font-semibold text-sm text-[#0B0719]">
                   {hero.button2Text || 'ნახე როგორ მუშაობს'}
                 </span>
               </button>
@@ -106,16 +106,16 @@ export default function Hero({ openAuthModal, openVideoModal }) {
                 <span>სერთიფიცირებული აკადემია • ISO 9001 / LinkedIn</span>
               </div>
 
-              <div className="relative rounded-2xl overflow-hidden bg-[#131B2E]">
+              <div className="relative rounded-2xl overflow-hidden bg-[#0B0719]">
                 <img
                   src={hero.imageUrl || '/assets/hero_student_cards.png'}
-                  alt="Student learning with TOTC interactive online platform"
+                  alt="Student learning with Unario interactive online platform"
                   className="w-full h-auto object-cover select-none pointer-events-none"
                   loading="eager"
                 />
-                <div className="absolute bottom-3 left-3 right-3 bg-[#131B2E]/85 backdrop-blur-md rounded-xl p-3 border border-white/10 flex items-center justify-between text-white">
+                <div className="absolute bottom-3 left-3 right-3 bg-[#0B0719]/85 backdrop-blur-md rounded-xl p-3 border border-white/10 flex items-center justify-between text-white">
                   <div>
-                    <span className="px-2 py-0.5 rounded bg-[#4F46E5] text-[10px] font-bold uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded bg-[#6C2BFF] text-[10px] font-bold uppercase tracking-wider">
                       LIVE MASTERCLASS
                     </span>
                     <p className="text-xs font-bold mt-1">UX არქიტექტურა &amp; AI სასწავლო სტუდია</p>

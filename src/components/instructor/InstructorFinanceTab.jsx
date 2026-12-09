@@ -121,19 +121,19 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
     },
     {
       q: 'რა ხდება, თუ სტუდენტი მოითხოვს თანხის დაბრუნებას (Refund)?',
-      a: `TOTC-ის პოლიტიკით, სტუდენტს აქვს უფლება მოითხოვოს თანხის დაბრუნება შეძენიდან ${refundBufferDays} დღის განმავლობაში მხოლოდ მაშინ, თუ მას არ აქვს ნანახი კურსის 20% ან მეტი, არ ჩამოუტვირთავს მასალები, არ ჩაუბარებია ტესტი და არ გაცემულა სერტიფიკატი. ახალი გაყიდვების თანხა გადის ${refundBufferDays}-დღიან უსაფრთხოების ბუფერს და ვადაზე ადრეც იხსნება, როგორც კი სტუდენტი გადალახავს 20%-იან ზღვარს ან შეასრულებს რომელიმე აღნიშნულ აქტივობას.`
+      a: `Unario-ს პოლიტიკით, სტუდენტს აქვს უფლება მოითხოვოს თანხის დაბრუნება შეძენიდან ${refundBufferDays} დღის განმავლობაში მხოლოდ მაშინ, თუ მას არ აქვს ნანახი კურსის 20% ან მეტი, არ ჩამოუტვირთავს მასალები, არ ჩაუბარებია ტესტი და არ გაცემულა სერტიფიკატი. ახალი გაყიდვების თანხა გადის ${refundBufferDays}-დღიან უსაფრთხოების ბუფერს და ვადაზე ადრეც იხსნება, როგორც კი სტუდენტი გადალახავს 20%-იან ზღვარს ან შეასრულებს რომელიმე აღნიშნულ აქტივობას.`
     },
     {
       q: 'როგორ იანგარიშება შემოსავალი, როცა სტუდენტი ჩემს კურსს საერთო გამოწერით (Membership) უყურებს?',
-      a: 'TOTC-ზე მოქმედებს ნახვის დროის პროპორციული მოდელი (Watch-Time Pro-Rata Pool). ყველა აქტიური გამომწერის გადახდილი თანხის 80% შედის ინსტრუქტორთა საერთო ყოველთვიურ საპრიზო ფონდში. თვის ბოლოს სისტემა აჯამებს, რამდენი წუთი უყურეს თქვენს კურსებს გამომწერებმა. თქვენი წილი შეესაბამება თქვენს პროცენტულ წილს პლატფორმის მთლიან ნანახ წუთებში. მაგალითად: თუ პლატფორმის ყველა კურსი ჯამში ნანახი იყო 100,000 წუთი, ხოლო თქვენი კურსი 10,000 წუთი (10%), თქვენ მიიღებთ სააბონენტო ფონდის 10%-ს.'
+      a: 'Unario-ზე მოქმედებს ნახვის დროის პროპორციული მოდელი (Watch-Time Pro-Rata Pool). ყველა აქტიური გამომწერის გადახდილი თანხის 80% შედის ინსტრუქტორთა საერთო ყოველთვიურ საპრიზო ფონდში. თვის ბოლოს სისტემა აჯამებს, რამდენი წუთი უყურეს თქვენს კურსებს გამომწერებმა. თქვენი წილი შეესაბამება თქვენს პროცენტულ წილს პლატფორმის მთლიან ნანახ წუთებში. მაგალითად: თუ პლატფორმის ყველა კურსი ჯამში ნანახი იყო 100,000 წუთი, ხოლო თქვენი კურსი 10,000 წუთი (10%), თქვენ მიიღებთ სააბონენტო ფონდის 10%-ს.'
     },
     {
       q: 'შეუძლია თუ არა სტუდენტს კურსის ცალკე ყიდვაც და გამოწერით სარგებლობაც?',
-      a: 'დიახ, ორივე მოდელი სრულ ჰარმონიაშია. თუ სტუდენტს სურს მხოლოდ თქვენი კონკრეტული კურსი უვადო წვდომით, ის ყიდულობს მას ცალკე (თქვენ იღებთ 80%-ს). ხოლო თუ სტუდენტი არის TOTC-ის საერთო გამოწერის მფლობელი, თქვენ გამოიმუშავებთ თანხას მისი ყურების ყოველი წუთიდან. ორივე შემთხვევაში თქვენი შრომა დაცულია და მაქსიმალურად ანაზღაურებადი.'
+      a: 'დიახ, ორივე მოდელი სრულ ჰარმონიაშია. თუ სტუდენტს სურს მხოლოდ თქვენი კონკრეტული კურსი უვადო წვდომით, ის ყიდულობს მას ცალკე (თქვენ იღებთ 80%-ს). ხოლო თუ სტუდენტი არის Unario-ს საერთო გამოწერის მფლობელი, თქვენ გამოიმუშავებთ თანხას მისი ყურების ყოველი წუთიდან. ორივე შემთხვევაში თქვენი შრომა დაცულია და მაქსიმალურად ანაზღაურებადი.'
     },
     {
       q: 'როგორ ხდება დაბეგვრა და საგადასახადო ანგარიშგება?',
-      a: 'საქართველოს კანონმდებლობის შესაბამისად, ინსტრუქტორი თავად განსაზღვრავს თავის საგადასახადო სტატუსს: ფიზიკური პირი, მცირე ბიზნესის სტატუსის მქონე ინდ. მეწარმე (სადაც საშემოსავლო გადასახადი არის მხოლოდ 1%), ან იურიდიული პირი. TOTC მოთხოვნისთანავე გასცემს ოფიციალურ შედარების აქტს.'
+      a: 'საქართველოს კანონმდებლობის შესაბამისად, ინსტრუქტორი თავად განსაზღვრავს თავის საგადასახადო სტატუსს: ფიზიკური პირი, მცირე ბიზნესის სტატუსის მქონე ინდ. მეწარმე (სადაც საშემოსავლო გადასახადი არის მხოლოდ 1%), ან იურიდიული პირი. Unario მოთხოვნისთანავე გასცემს ოფიციალურ შედარების აქტს.'
     }
   ];
 
@@ -342,13 +342,13 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EEF2FF] text-totc-teal text-xs font-bold mb-2">
               <Zap className="w-3.5 h-3.5" />
-              <span>როგორ გამოიმუშავებთ შემოსავალს TOTC-ზე</span>
+              <span>როგორ გამოიმუშავებთ შემოსავალს Unario-ზე</span>
             </div>
             <h3 className="font-poppins font-black text-xl sm:text-2xl text-totc-navy">
               ორი ძირითადი წყარო: პირდაპირი გაყიდვა vs საერთო გამოწერა
             </h3>
             <p className="text-xs sm:text-sm text-totc-gray max-w-2xl mt-1">
-              TOTC-ის პლატფორმაზე თქვენი შემოსავალი გენერირდება ორი დამოუკიდებელი ნაკადით: როდესაც სტუდენტი ყიდულობს თქვენს კურსს ცალკე (რეფერალით ან ორგანულად), ან როდესაც უყურებს მას საერთო გამოწერის (Membership) ფარგლებში.
+              Unario-ს პლატფორმაზე თქვენი შემოსავალი გენერირდება ორი დამოუკიდებელი ნაკადით: როდესაც სტუდენტი ყიდულობს თქვენს კურსს ცალკე (რეფერალით ან ორგანულად), ან როდესაც უყურებს მას საერთო გამოწერის (Membership) ფარგლებში.
             </p>
           </div>
           <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold border border-slate-200">
@@ -415,7 +415,7 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-600 leading-relaxed pl-7">
-                  თუ სტუდენტმა კურსი აღმოაჩინა TOTC-ის მთავარი გვერდიდან, ძიების კატალოგიდან ან რეკლამიდან, <strong>ინსტრუქტორს ერიცხება {organicShare}%</strong>, ხოლო {organicPlatformShare}% ხმარდება რეკლამირებას, SEO-ს და მარკეტინგს.
+                  თუ სტუდენტმა კურსი აღმოაჩინა Unario-ს მთავარი გვერდიდან, ძიების კატალოგიდან ან რეკლამიდან, <strong>ინსტრუქტორს ერიცხება {organicShare}%</strong>, ხოლო {organicPlatformShare}% ხმარდება რეკლამირებას, SEO-ს და მარკეტინგს.
                 </p>
                 <div className="ml-7 text-[10px] font-semibold text-blue-800 bg-blue-50 p-2 rounded-lg border border-blue-100">
                   მაგ: ₾100-იანი კურსიდან → <strong>₾{organicShare} თქვენია</strong>, ₾{organicPlatformShare} პლატფორმის.
@@ -435,7 +435,7 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
               </div>
             </div>
 
-            <div className="mt-4 p-3 rounded-xl bg-[#F2F3FF] border border-slate-200 text-[10px] text-slate-500">
+            <div className="mt-4 p-3 rounded-xl bg-[#F3F0FF] border border-slate-200 text-[10px] text-slate-500">
               ⚙️ ორივე პროცენტის ({referralShare}/{referralPlatformShare} და {organicShare}/{organicPlatformShare}) შეცვლა შეუძლია მთავარ ადმინისტრატორს ადმინ პანელიდან.
             </div>
           </div>
@@ -465,7 +465,7 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
               </div>
 
               <p className="text-xs text-slate-600 leading-relaxed">
-                სტუდენტი იხდის TOTC-ის ყოველთვიურ სააბონენტო გადასახადს. ყველა გამოწერიდან შემოსული თანხის <strong>{subPoolShare}% ერთიანდება საინსტრუქტორო ფონდში</strong> და ნაწილდება <strong>ნახვის წუთების პროპორციით (Watch-Time)</strong>.
+                სტუდენტი იხდის Unario-ს ყოველთვიურ სააბონენტო გადასახადს. ყველა გამოწერიდან შემოსული თანხის <strong>{subPoolShare}% ერთიანდება საინსტრუქტორო ფონდში</strong> და ნაწილდება <strong>ნახვის წუთების პროპორციით (Watch-Time)</strong>.
               </p>
 
               {/* Concrete Arithmetic Example Box */}
@@ -518,7 +518,7 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
               </div>
             </div>
 
-            <div className="mt-4 p-3 rounded-xl bg-[#F2F3FF] border border-slate-200 text-[10px] text-slate-500">
+            <div className="mt-4 p-3 rounded-xl bg-[#F3F0FF] border border-slate-200 text-[10px] text-slate-500">
               ⚙️ საინსტრუქტორო ფონდის პროცენტის ({subPoolShare}%) რეგულირება ასევე შესაძლებელია ადმინ პანელიდან.
             </div>
           </div>
@@ -528,7 +528,7 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
         {/* Comparison Summary Table */}
         <div className="overflow-x-auto pt-2">
           <table className="w-full text-left text-xs border border-[#E2E8F0] rounded-2xl overflow-hidden">
-            <thead className="bg-[#F2F3FF] text-[11px] font-bold uppercase text-totc-navy border-b border-[#E2E8F0]">
+            <thead className="bg-[#F3F0FF] text-[11px] font-bold uppercase text-totc-navy border-b border-[#E2E8F0]">
               <tr>
                 <th className="px-5 py-3.5">მახასიათებელი</th>
                 <th className="px-5 py-3.5 text-emerald-700">🛒 ლექტორის რეფერალი</th>
@@ -537,37 +537,37 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-slate-700">
-              <tr className="hover:bg-[#F2F3FF]/60 transition-colors">
+              <tr className="hover:bg-[#F3F0FF]/60 transition-colors">
                 <td className="px-5 py-3 font-semibold text-totc-navy">სტუდენტის გადახდა</td>
                 <td className="px-5 py-3">კურსის ფასი (ერთჯერადი)</td>
                 <td className="px-5 py-3">კურსის ფასი (ერთჯერადი)</td>
                 <td className="px-5 py-3">თვიური / წლიური აბონემენტი</td>
               </tr>
-              <tr className="hover:bg-[#F2F3FF]/60 transition-colors">
+              <tr className="hover:bg-[#F3F0FF]/60 transition-colors">
                 <td className="px-5 py-3 font-semibold text-totc-navy">ინსტრუქტორის წილი</td>
                 <td className="px-5 py-3 font-bold text-emerald-600">{referralShare}% (უმაღლესი წილი)</td>
                 <td className="px-5 py-3 font-bold text-blue-600">{organicShare}% (პლატფორმის მარკეტინგი)</td>
                 <td className="px-5 py-3 font-bold text-indigo-600">{subPoolShare}% ფონდიდან (Watch-Time-ით)</td>
               </tr>
-              <tr className="hover:bg-[#F2F3FF]/60 transition-colors">
+              <tr className="hover:bg-[#F3F0FF]/60 transition-colors">
                 <td className="px-5 py-3 font-semibold text-totc-navy">პლატფორმის საკომისიო</td>
                 <td className="px-5 py-3 text-slate-600">{referralPlatformShare}%</td>
                 <td className="px-5 py-3 text-slate-600">{organicPlatformShare}%</td>
                 <td className="px-5 py-3 text-slate-600">{subPlatformShare}%</td>
               </tr>
-              <tr className="hover:bg-[#F2F3FF]/60 transition-colors">
+              <tr className="hover:bg-[#F3F0FF]/60 transition-colors">
                 <td className="px-5 py-3 font-semibold text-totc-navy">სტუდენტის წვდომა</td>
                 <td className="px-5 py-3">უვადო (Lifetime) წვდომა</td>
                 <td className="px-5 py-3">უვადო (Lifetime) წვდომა</td>
                 <td className="px-5 py-3">აქტიური გამოწერის პერიოდში</td>
               </tr>
-              <tr className="hover:bg-[#F2F3FF]/60 transition-colors">
+              <tr className="hover:bg-[#F3F0FF]/60 transition-colors">
                 <td className="px-5 py-3 font-semibold text-totc-navy">დარიცხვის დრო</td>
                 <td className="px-5 py-3">გაყიდვისთანავე ({refundBufferDays}-დღიანი ბუფერი)</td>
                 <td className="px-5 py-3">გაყიდვისთანავე ({refundBufferDays}-დღიანი ბუფერი)</td>
                 <td className="px-5 py-3">თვის ბოლოს საათების დაჯამებით</td>
               </tr>
-              <tr className="hover:bg-[#F2F3FF]/60 transition-colors">
+              <tr className="hover:bg-[#F3F0FF]/60 transition-colors">
                 <td className="px-5 py-3 font-semibold text-totc-navy">სერტიფიკატი</td>
                 <td className="px-5 py-3">ოფიციალური QR სერტიფიკატი</td>
                 <td className="px-5 py-3">ოფიციალური QR სერტიფიკატი</td>
@@ -599,18 +599,18 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
             </div>
 
             {/* Rule 1: Revenue Share */}
-            <div className="p-5 rounded-2xl bg-[#F2F3FF] border border-slate-100 space-y-2">
+            <div className="p-5 rounded-2xl bg-[#F3F0FF] border border-slate-100 space-y-2">
               <div className="flex items-center gap-2 text-totc-navy font-bold text-sm">
                 <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 text-xs flex items-center justify-center font-black">1</span>
                 <span>თანხის გაყოფის მოდელი — {referralShare}% რეფერალი / {organicShare}% ორგანული გაყიდვა</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed pl-8">
-                TOTC-ის პლატფორმაზე მოქმედებს მოქნილი და სამართლიანი წილი: როდესაც ინსტრუქტორს მოჰყავს სტუდენტი პირადი რეფერალური ბმულით, ის იღებს <strong>{referralShare}%-ს</strong> (პლატფორმის საკომისიო {referralPlatformShare}%). ხოლო როდესაც სტუდენტი კურსს პლატფორმაზე პოულობს ორგანულად, ინსტრუქტორი იღებს <strong>{organicShare}%-ს</strong> (პლატფორმის წილი {organicPlatformShare}%, რაც ფარავს რეკლამას, SEO-სა და მარკეტინგს).
+                Unario-ს პლატფორმაზე მოქმედებს მოქნილი და სამართლიანი წილი: როდესაც ინსტრუქტორს მოჰყავს სტუდენტი პირადი რეფერალური ბმულით, ის იღებს <strong>{referralShare}%-ს</strong> (პლატფორმის საკომისიო {referralPlatformShare}%). ხოლო როდესაც სტუდენტი კურსს პლატფორმაზე პოულობს ორგანულად, ინსტრუქტორი იღებს <strong>{organicShare}%-ს</strong> (პლატფორმის წილი {organicPlatformShare}%, რაც ფარავს რეკლამას, SEO-სა და მარკეტინგს).
               </p>
             </div>
 
             {/* Rule 2: Schedule & Dates */}
-            <div className="p-5 rounded-2xl bg-[#F2F3FF] border border-slate-100 space-y-2">
+            <div className="p-5 rounded-2xl bg-[#F3F0FF] border border-slate-100 space-y-2">
               <div className="flex items-center gap-2 text-totc-navy font-bold text-sm">
                 <span className="w-6 h-6 rounded-lg bg-teal-100 text-teal-700 text-xs flex items-center justify-center font-black">2</span>
                 <span>ჩარიცხვის გრაფიკი — ყოველი თვის {payoutScheduleDays} რიცხვამდე</span>
@@ -621,7 +621,7 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
             </div>
 
             {/* Rule 3: Minimum Payout & Threshold */}
-            <div className="p-5 rounded-2xl bg-[#F2F3FF] border border-slate-100 space-y-2">
+            <div className="p-5 rounded-2xl bg-[#F3F0FF] border border-slate-100 space-y-2">
               <div className="flex items-center gap-2 text-totc-navy font-bold text-sm">
                 <span className="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 text-xs flex items-center justify-center font-black">3</span>
                 <span>მინიმალური განაღდების ზღვარი — ₾{minPayoutThreshold}</span>
@@ -632,7 +632,7 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
             </div>
 
             {/* Rule 4: 14-Day Refund Buffer */}
-            <div className="p-5 rounded-2xl bg-[#F2F3FF] border border-slate-100 space-y-2">
+            <div className="p-5 rounded-2xl bg-[#F3F0FF] border border-slate-100 space-y-2">
               <div className="flex items-center gap-2 text-totc-navy font-bold text-sm">
                 <span className="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-700 text-xs flex items-center justify-center font-black">4</span>
                 <span>თანხის დაბრუნების (Refund) {refundBufferDays}-დღიანი უსაფრთხოების ბუფერი</span>
@@ -643,13 +643,13 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
             </div>
 
             {/* Rule 5: Taxes & Compliance */}
-            <div className="p-5 rounded-2xl bg-[#F2F3FF] border border-slate-100 space-y-2">
+            <div className="p-5 rounded-2xl bg-[#F3F0FF] border border-slate-100 space-y-2">
               <div className="flex items-center gap-2 text-totc-navy font-bold text-sm">
                 <span className="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 text-xs flex items-center justify-center font-black">5</span>
                 <span>საგადასახადო ვალდებულებები და ინვოისირება</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed pl-8">
-                ინსტრუქტორთან ანგარიშსწორება ხდება საქართველოს საგადასახადო კოდექსის შესაბამისად. ინსტრუქტორს შეუძლია მიიღოს ანაზღაურება როგორც ფიზიკურმა პირმა, ინდივიდუალურმა მეწარმემ (1%-იანი მცირე ბიზნესის სტატუსით), ან იურიდიულმა პირმა (შპს). მოთხოვნის შემთხვევაში TOTC გასცემს ოფიციალურ შედარების აქტს.
+                ინსტრუქტორთან ანგარიშსწორება ხდება საქართველოს საგადასახადო კოდექსის შესაბამისად. ინსტრუქტორს შეუძლია მიიღოს ანაზღაურება როგორც ფიზიკურმა პირმა, ინდივიდუალურმა მეწარმემ (1%-იანი მცირე ბიზნესის სტატუსით), ან იურიდიულმა პირმა (შპს). მოთხოვნის შემთხვევაში Unario გასცემს ოფიციალურ შედარების აქტს.
               </p>
             </div>
 
@@ -662,25 +662,25 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
               <span>როგორ მუშაობს პროცესი ნაბიჯ-ნაბიჯ:</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-              <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-100 text-center space-y-1">
+              <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-slate-100 text-center space-y-1">
                 <div className="w-8 h-8 rounded-full bg-teal-100 text-totc-teal font-black text-xs flex items-center justify-center mx-auto">1</div>
                 <p className="text-xs font-bold text-totc-navy mt-1">კურსის გაყიდვა</p>
                 <p className="text-[11px] text-totc-gray">სტუდენტი ყიდულობს თქვენს კურსს პლატფორმაზე.</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-100 text-center space-y-1">
+              <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-slate-100 text-center space-y-1">
                 <div className="w-8 h-8 rounded-full bg-teal-100 text-totc-teal font-black text-xs flex items-center justify-center mx-auto">2</div>
                 <p className="text-xs font-bold text-totc-navy mt-1">80% დარიცხვა</p>
                 <p className="text-[11px] text-totc-gray">თანხის 80% მომენტალურად აღირიცხება თქვენს ბალანსზე.</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-100 text-center space-y-1">
+              <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-slate-100 text-center space-y-1">
                 <div className="w-8 h-8 rounded-full bg-teal-100 text-totc-teal font-black text-xs flex items-center justify-center mx-auto">3</div>
                 <p className="text-xs font-bold text-totc-navy mt-1">თვის ბოლო რეესტრი</p>
                 <p className="text-[11px] text-totc-gray">თვის ბოლო დღეს ავტომატურად ჯამდება თვის ბალანსი.</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F2F3FF] border border-slate-100 text-center space-y-1">
+              <div className="p-4 rounded-2xl bg-[#F3F0FF] border border-slate-100 text-center space-y-1">
                 <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-black text-xs flex items-center justify-center mx-auto">4</div>
                 <p className="text-xs font-bold text-emerald-700 mt-1">IBAN ჩარიცხვა</p>
                 <p className="text-[11px] text-totc-gray">5-10 რიცხვში თანხა ირიცხება თქვენს საბანკო ანგარიშზე.</p>
@@ -822,7 +822,7 @@ export function InstructorFinanceTab({ summary, currentUser, watchEarnings }) {
           <div className="p-4 rounded-2xl bg-[#EEF2FF] border border-teal-150 flex items-start gap-3">
             <Info className="w-4 h-4 text-totc-teal shrink-0 mt-0.5" />
             <div className="text-xs text-totc-navy leading-relaxed">
-              <span className="font-bold">ფინანსური მხარდაჭერა:</span> კითხვების ან ინვოისის მოთხოვნის შემთხვევაში დაუკავშირდით ფინანსურ განყოფილებას ელ-ფოსტაზე: <a href="mailto:finance@totc.ge" className="text-totc-teal font-bold underline">finance@totc.ge</a>
+              <span className="font-bold">ფინანსური მხარდაჭერა:</span> კითხვების ან ინვოისის მოთხოვნის შემთხვევაში დაუკავშირდით ფინანსურ განყოფილებას ელ-ფოსტაზე: <a href="mailto:finance@unario.ge" className="text-totc-teal font-bold underline">finance@unario.ge</a>
             </div>
           </div>
 

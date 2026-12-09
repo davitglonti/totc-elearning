@@ -216,7 +216,7 @@ export function LessonRatingWidget({
     <div
       className={
         isCelebration
-          ? 'relative overflow-hidden rounded-2xl border-2 border-[#4F46E5]/30 bg-gradient-to-br from-[#FAF8FF] via-white to-[#EEF2FF] p-5 sm:p-6 shadow-md animate-in fade-in duration-300'
+          ? 'relative overflow-hidden rounded-2xl border-2 border-[#6C2BFF]/30 bg-gradient-to-br from-[#F8F7FC] via-white to-[#EEF2FF] p-5 sm:p-6 shadow-md animate-in fade-in duration-300'
           : 'rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 shadow-totc-card'
       }
     >
@@ -231,7 +231,7 @@ export function LessonRatingWidget({
                   <span>ლექცია სრულად ნახეთ!</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F2F3FF] text-[#4F46E5] border border-[#4F46E5]/20 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F0FF] text-[#6C2BFF] border border-[#6C2BFF]/20 text-[11px] font-bold">
                   <Star className="w-3 h-3 text-[#F59E0B] fill-[#F59E0B]" />
                   <span>ლექციის შეფასება</span>
                 </span>
@@ -257,7 +257,7 @@ export function LessonRatingWidget({
               )}
             </div>
 
-            <h3 className="text-sm sm:text-base font-bold text-[#131B2E] leading-snug">
+            <h3 className="text-sm sm:text-base font-bold text-[#0B0719] leading-snug">
               {isCelebration
                 ? (myRating
                     ? `შეაფასეთ ეს ლექცია ★ 1–5 — თქვენი შეფასება: ${myRating}/5`
@@ -290,7 +290,7 @@ export function LessonRatingWidget({
               <button
                 type="button"
                 onClick={onNextLesson}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
               >
                 <span>შემდეგ ლექციაზე გადასვლა</span>
                 <ArrowRight className="w-4 h-4" />
@@ -302,7 +302,7 @@ export function LessonRatingWidget({
                 type="button"
                 onClick={onDismiss}
                 aria-label="დახურვა"
-                className="p-2 rounded-xl bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#464555] hover:text-[#131B2E] transition-colors cursor-pointer"
+                className="p-2 rounded-xl bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#464555] hover:text-[#0B0719] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -312,7 +312,7 @@ export function LessonRatingWidget({
 
         {/* Interactive Stars OR Locked State */}
         {!isCompleted ? (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] px-4 py-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] px-4 py-3">
             <div className="flex items-center gap-2.5 text-xs text-[#464555]">
               <span className="w-7 h-7 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-center text-[#777587] shrink-0">
                 <Lock className="w-3.5 h-3.5" />
@@ -329,7 +329,7 @@ export function LessonRatingWidget({
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FAF8FF] border border-[#E2E8F0] px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F8F7FC] border border-[#E2E8F0] px-4 py-3">
               <div className="flex items-center gap-1.5" onMouseLeave={() => setHoveredStar(0)}>
                 {[1, 2, 3, 4, 5].map((star) => {
                   const active = star <= displayStar;
@@ -342,7 +342,7 @@ export function LessonRatingWidget({
                       onClick={() => submitRating(star)}
                       aria-label={`${star} ვარსკვლავი`}
                       title={`${star} - ${STAR_LABELS[star]}`}
-                      className="p-1 rounded-lg transition-transform hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30 cursor-pointer disabled:opacity-60"
+                      className="p-1 rounded-lg transition-transform hover:scale-110 active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#6C2BFF]/30 cursor-pointer disabled:opacity-60"
                     >
                       <Star
                         className={`w-6 h-6 sm:w-7 sm:h-7 transition-colors ${
@@ -355,7 +355,7 @@ export function LessonRatingWidget({
                   );
                 })}
                 {displayStar > 0 && (
-                  <span className="ml-2 text-xs font-bold text-[#131B2E] bg-white border border-[#E2E8F0] px-2.5 py-1 rounded-full">
+                  <span className="ml-2 text-xs font-bold text-[#0B0719] bg-white border border-[#E2E8F0] px-2.5 py-1 rounded-full">
                     {displayStar}/5 • {STAR_LABELS[displayStar]}
                   </span>
                 )}
@@ -369,12 +369,12 @@ export function LessonRatingWidget({
                   </span>
                 )}
                 {isSaving && (
-                  <span className="text-xs font-semibold text-[#4F46E5]">ინახება...</span>
+                  <span className="text-xs font-semibold text-[#6C2BFF]">ინახება...</span>
                 )}
                 <button
                   type="button"
                   onClick={() => setShowCommentBox((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F2F3FF] hover:bg-[#E2E7FF] text-[#4F46E5] text-xs font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F3F0FF] hover:bg-[#E2D9FF] text-[#6C2BFF] text-xs font-semibold transition-colors cursor-pointer"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
                   <span>{showCommentBox ? 'კომენტარის დამალვა' : (comment ? 'კომენტარის რედაქტირება' : 'მოკლე კომენტარი')}</span>
@@ -390,12 +390,12 @@ export function LessonRatingWidget({
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="დატოვეთ მოკლე უკუკავშირი ამ ლექციაზე (არასავალდებულო)..."
-                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#F2F3FF] border border-[#E2E8F0] focus:border-[#4F46E5] text-xs sm:text-sm text-[#131B2E] placeholder:text-[#777587] outline-none transition-colors"
+                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#F3F0FF] border border-[#E2E8F0] focus:border-[#6C2BFF] text-xs sm:text-sm text-[#0B0719] placeholder:text-[#777587] outline-none transition-colors"
                 />
                 <button
                   type="submit"
                   disabled={isSaving || !myRating}
-                  className="px-4 py-2.5 rounded-xl bg-[#4F46E5] hover:bg-[#3525CD] disabled:opacity-50 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+                  className="px-4 py-2.5 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] disabled:opacity-50 text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
                 >
                   კომენტარის შენახვა
                 </button>

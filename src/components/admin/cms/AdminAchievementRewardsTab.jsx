@@ -87,7 +87,7 @@ export function AdminAchievementRewardsTab({ setActivePage }) {
             <div key={lvl.levelNumber} className="p-5 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="px-2.5 py-1 rounded-lg bg-[#3525CD] text-white text-xs font-extrabold">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#5218E5] text-white text-xs font-extrabold">
                     დონე {lvl.levelNumber}
                   </span>
                   <span className="text-sm font-bold text-totc-navy">{lvl.levelTitle}</span>

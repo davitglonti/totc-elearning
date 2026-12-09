@@ -79,7 +79,7 @@ public class AdminInstructorTests
         var userInDb = await context.Users.FirstOrDefaultAsync(u => u.Email == "grace.hopper@totc.com");
         userInDb.Should().NotBeNull();
         userInDb!.Headline.Should().Be("EdTech Instructor");
-        userInDb.Bio.Should().Be("Expert instructor at TOTC LMS.");
+        userInDb.Bio.Should().Be("Expert instructor at Unario.");
     }
 
     [Fact]
