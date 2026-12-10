@@ -58,7 +58,7 @@ export default function BunnyPlayer({
     return Number.isFinite(s) && s >= 0.5 && s <= 2 ? s : 1;
   })();
   const [playbackSpeed, setPlaybackSpeed] = useState(defaultSpeed);
-  const [selectedQuality, setSelectedQuality] = useState('1080p');
+  const [selectedQuality, setSelectedQuality] = useState('Auto');
   const [isBuffering, setIsBuffering] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPiP, setIsPiP] = useState(false);
@@ -909,13 +909,6 @@ export default function BunnyPlayer({
           className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-7 h-7 sm:w-8 sm:h-8 object-contain pointer-events-none select-none opacity-85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]"
         />
 
-        {/* Compact Quality Badge (Desktop Hover Only) */}
-        <div className="hidden sm:flex absolute top-4 right-14 z-20 items-center gap-2 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-          <span className="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/15 text-[10px] font-bold text-[#8B5CF6] shrink-0">
-            HD 1080p
-          </span>
-        </div>
-
         <iframe
           src={iframeUrl}
           loading="lazy"
@@ -1143,7 +1136,7 @@ export default function BunnyPlayer({
         className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-7 h-7 sm:w-9 sm:h-9 object-contain pointer-events-none select-none opacity-85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]"
       />
 
-      {/* Top Header Banner: Specific Lesson Name & Quality Indicator */}
+      {/* Top Header Banner: Specific Lesson Name */}
       <div className={`hidden sm:flex absolute top-4 left-4 right-16 z-20 items-center justify-between pointer-events-none transition-opacity duration-300 ${showControls ? 'opacity-100' : 'opacity-0'}`}>
         {/* Left: Module / Section name */}
         <div className="flex items-center gap-2 min-w-0">
@@ -1153,18 +1146,6 @@ export default function BunnyPlayer({
               <span className="truncate">{moduleTitle}</span>
             </span>
           )}
-        </div>
-
-        {/* Right: DRM & Quality Badges (Hover-only so paused IDE/code videos remain clear) */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-emerald-500/30 text-[10px] font-bold text-emerald-400 flex items-center gap-1.5 shrink-0" title="DRM Content Protection Active: Anti-Download & Screen Recording Guard">
-            <Shield className="w-3 h-3 text-emerald-400" />
-            <span className="tracking-wider">DRM SECURE</span>
-          </div>
-
-          <span className="px-2.5 py-1 rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-[10px] font-bold text-[#8B5CF6] shrink-0 uppercase tracking-wide">
-            {selectedQuality}
-          </span>
         </div>
       </div>
 
