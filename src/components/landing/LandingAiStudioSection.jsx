@@ -89,7 +89,7 @@ export function LandingAiStudioSection({ isLoggedIn, onPrimaryAction, onExploreC
   return (
     <section
       id="ai-studio"
-      className="w-full py-16 lg:py-24 bg-[#FAFAFB] border-y border-zinc-200/70"
+      className="w-full py-16 lg:py-24 bg-white border-y border-zinc-200/70"
     >
       <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-10 lg:gap-12">
         {/* Section Header */}

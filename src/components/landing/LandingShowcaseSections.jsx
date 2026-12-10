@@ -126,7 +126,7 @@ export function LandingCategoriesSection({ categories = [], cmsConfig = null, on
     : autoItems;
 
   return (
-    <section className="w-full py-14 lg:py-20 bg-[#FAFAFB]" id="learning-paths">
+    <section className="w-full py-14 lg:py-20 bg-white border-y border-[#E2E8F0]/70" id="learning-paths">
       <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
@@ -267,7 +267,7 @@ export function LandingMentorsSection({ mentors = [], cmsConfig = null, onSelect
       : FALLBACK_MENTORS;
 
   return (
-    <section className="w-full py-16 lg:py-24 bg-white border-y border-[#E2E8F0]/70" id="mentors">
+    <section className="w-full py-16 lg:py-24 bg-[#FAFAFB]" id="mentors">
       <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
