@@ -252,4 +252,22 @@ public class QuizServiceTests
         var updatedSession = await _context.QuizSessions.FindAsync(session.Id);
         updatedSession!.Status.Should().Be("Expired");
     }
+
+    [Theory]
+    [InlineData("საიდან იწყება პრაქტიკული პროექტის შექმნა ვიდეოს მიხედვით?", "საიდან იწყება პრაქტიკული პროექტის შექმნა?")]
+    [InlineData("ამ ლექციის მიხედვით, რა არის REST API?", "რა არის REST API?")]
+    [InlineData("ლექტორის თქმით: რომელი HTTP მეთოდია იდემპოტენტური?", "რომელი HTTP მეთოდია იდემპოტენტური?")]
+    [InlineData("რა  არის   Dependency   Injection?", "რა არის Dependency Injection?")]
+    public void SanitizeQuizQuestionText_RemovesVideoAndLectureMetaReferences(string input, string expected)
+    {
+        var sanitized = AiAssistantService.SanitizeQuizQuestionText(input);
+        sanitized.Should().Be(expected);
+    }
+
+    [Fact]
+    public void SanitizeQuizOptionText_NormalizesWhitespace()
+    {
+        var sanitized = AiAssistantService.SanitizeQuizOptionText("  მონაცემთა   ბაზის   ინდექსირება  ");
+        sanitized.Should().Be("მონაცემთა ბაზის ინდექსირება");
+    }
 }

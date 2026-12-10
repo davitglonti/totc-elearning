@@ -424,10 +424,7 @@ public partial class AiAssistantService
         var prompt = BuildQuizGenerationPrompt(contextSummary, count, forExamBank: false);
 
         var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
-        var quizSystem =
-            "შენ ხარ უმაღლესი კლასის საგანმანათლებლო მეთოდისტი და ტესტების ავტორი. " +
-            "ქმნი მხოლოდ გააზრებულ, პრაქტიკულ, კონცეფციის გამამოწმებელ კითხვებს ზუსტად მოცემული ლექციის მიხედვით. უპასუხე გამართული ქართულით.";
-        var (jsonText, pt, ct) = await CallGeminiAsync(apiKey, config.Model, quizSystem, contents, responseMimeType: "application/json", maxOutputTokens: 2800);
+        var (jsonText, pt, ct) = await CallGeminiAsync(apiKey, config.Model, QuizAuthorSystemPrompt, contents, responseMimeType: "application/json", maxOutputTokens: 3200);
         await LogUsageAsync(userId, courseId, lessonId, "GenerateQuiz", config.Model, pt, ct);
 
         var parsed = ParseJsonPayload<GeneratedQuizJsonPayload>(jsonText);
@@ -438,10 +435,10 @@ public partial class AiAssistantService
             .Where(q => !string.IsNullOrWhiteSpace(q.QuestionText) && q.Options != null && q.Options.Count >= 2)
             .Select(q => new GeneratedQuizQuestionDto
             {
-                QuestionText = q.QuestionText.Trim(),
-                Options = q.Options.Take(4).Select(o => o.Trim()).ToList(),
+                QuestionText = SanitizeQuizQuestionText(q.QuestionText),
+                Options = q.Options.Take(4).Select(SanitizeQuizOptionText).ToList(),
                 CorrectIndex = Math.Clamp(q.CorrectIndex, 0, Math.Min(3, q.Options.Count - 1)),
-                Explanation = (q.Explanation ?? string.Empty).Trim()
+                Explanation = SanitizeQuizOptionText(q.Explanation ?? string.Empty)
             })
             .ToList();
 
@@ -454,27 +451,65 @@ public partial class AiAssistantService
         };
     }
 
+    private const string QuizAuthorSystemPrompt =
+        "შენ ხარ საერთაშორისო სასერტიფიკაციო გამოცდების (AWS, Coursera, Google) დონის მეთოდისტი და ტესტების ავტორი. " +
+        "ქმნი მხოლოდ თვითკმარ, აკადემიურად გამართულ, კონცეპტუალურ და პრაქტიკულ კითხვებს მოცემული თემატიკის ფარგლებში. " +
+        "კატეგორიულად გეკრძალება კითხვის ან პასუხის ტექსტში ვიდეოზე, ლექციაზე ან ლექტორზე მინიშნება („ვიდეოს მიხედვით“, „ამ ლექციაში“, „ლექტორის თქმით“). " +
+        "უპასუხე უშეცდომო, გამართული, ბუნებრივი ქართული მართლწერით.";
+
+    public static string SanitizeQuizQuestionText(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+        var text = System.Text.RegularExpressions.Regex.Replace(raw.Trim(), @"\s+", " ");
+        text = System.Text.RegularExpressions.Regex.Replace(
+            text,
+            @"(?:,\s*|\s+)(?:ამ\s+)?(?:ვიდეოს|ლექციის|გაკვეთილის|ლექტორის|ავტორის)\s+(?:მიხედვით|თქმით|თანახმად)(?=\s*\??$)",
+            string.Empty,
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        text = System.Text.RegularExpressions.Regex.Replace(
+            text,
+            @"^(?:ამ\s+)?(?:ვიდეოს|ლექციის|გაკვეთილის|ლექტორის|ავტორის)\s+(?:მიხედვით|თქმით|თანახმად)[,:\s]+",
+            string.Empty,
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+\?", "?");
+        text = text.Trim();
+        if (text.Length > 0 && char.IsAsciiLetterLower(text[0]))
+            text = char.ToUpperInvariant(text[0]) + text[1..];
+        return text;
+    }
+
+    public static string SanitizeQuizOptionText(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+        return System.Text.RegularExpressions.Regex.Replace(raw.Trim(), @"\s+", " ");
+    }
+
     private static string BuildQuizGenerationPrompt(string contextSummary, int count, bool forExamBank)
     {
         var examNote = forExamBank
-            ? "კითხვები იყოს თემატურად მრავალფეროვანი, რათა გამოცდაზე შემთხვევითად შერჩეული 15 კითხვა სრულად ამოწმებდეს ლექციის ყველა მთავარ საკითხს.\n"
+            ? "კითხვები იყოს თემატურად მრავალფეროვანი, რათა გამოცდაზე შემთხვევითად შერჩეული 15 კითხვა სრულად ამოწმებდეს გაკვეთილის ყველა მთავარ კონცეფციას.\n"
             : string.Empty;
 
         return
             $"{contextSummary}\n\n" +
-            $"დავალება: შეადგინე ზუსტად {count} მაღალი ხარისხის Multiple Choice კითხვა ქართულ ენაზე **მხოლოდ და უშუალოდ ზემოთ მოცემული ლექციის/ვიდეოს რეალური შინაარსის მიხედვით**!\n" +
+            $"დავალება: შეადგინე ზუსტად {count} სასერტიფიკაციო დონის Multiple Choice კითხვა ქართულ ენაზე, რომელიც ამოწმებს ზემოთ მოცემულ მასალაში განხილული ცოდნის რეალურ გააზრებასა და პრაქტიკულ გამოყენებას.\n" +
             examNote +
-            "მკაცრი პედაგოგიური წესები (დარღვევა დაუშვებელია):\n" +
-            "1. შინაარსობრივი სიზუსტე: არ მოიგონო ისეთი ტექნიკური დეტალები ან თემები, რაც ამ ლექციაში არ განხილულა. თუ ვიდეოში სიმღერა ან არასასწავლო მასალაა, ჰკითხე მხოლოდ იმაზე, რაც ვიდეოში რეალურად იყო.\n" +
-            "2. აკრძალულია ზედაპირული და „ფუჭი“ კითხვები! არ დასვა კითხვები სტილით: „რა ჰქვია ამ ლექციას?“, „რის შესახებ ვისაუბრეთ?“, „რომელ წუთზე თქვა ლექტორმა X?“ ან „რა პროგრამა ჩანს ფონზე?“.\n" +
-            "3. პრაქტიკული და კონცეპტუალური სიღრმე:\n" +
-            "   - თუ ლექცია ტექნიკურ/პროგრამირების თემაზეა (მაგ: ოპერატორები, ლოგიკა, HTML/CSS/JS/კოდი): დასვი კონკრეტული ამოცანები, კოდის/გამოსახულების შედეგის გამოცნობა, შეცდომის პოვნა, განსხვავებები და edge-case სცენარები, რაც უშუალოდ ამ ლექციაში იყო ნაჩვენები.\n" +
-            "   - თუ ლექცია დიზაინზე, ბიზნესზე ან ზოგად თემაზეა: დასვი რეალური ქეისები, პრინციპების გამოყენება, სწორი vs არასწორი გადაწყვეტილებების შედარება.\n" +
-            "4. თანაბარი და დამაჯერებელი 4 სავარაუდო პასუხი (options):\n" +
-            "   - აკრძალულია ბანალური ფრაზები („არასწორი ვარიანტი“, „ყველა ზემოთ ჩამოთვლილი“, „არცერთი“).\n" +
-            "   - ოთხივე ვარიანტი უნდა იყოს დაახლოებით ერთნაირი სიგრძის, სერიოზული და რეალისტური მოსატყუებელი ვარიანტებით, რათა სტუდენტმა ვერ გამოიცნოს პასუხი მხოლოდ სიგრძით ან ტონით.\n" +
-            "   - გადაანაწილე `correctIndex` (0, 1, 2, 3) თანაბრად სხვადასხვა კითხვაზე — ნუ დასვამ ყველა სწორ პასუხს 0 ინდექსზე.\n" +
-            "5. explanation: 1-2 მოკლე, გამართული ქართული წინადადებით ახსენი რატომაა სწორი არჩეული პასუხი და რატომ ცდება ტიპური ალტერნატივა.\n\n" +
+            "მკაცრი სასერტიფიკაციო წესები (დარღვევა დაუშვებელია):\n" +
+            "1. თვითკმარი, პროფესიონალური ფორმულირება (მეტა-ფრაზების სრული აკრძალვა):\n" +
+            "   - კატეგორიულად აკრძალულია კითხვაში ან პასუხებში სიტყვები: „ვიდეოს მიხედვით“, „ამ ვიდეოში“, „ლექციის მიხედვით“, „ამ გაკვეთილში“, „ლექტორის თქმით“, „ავტორმა აჩვენა“, „კადრში ჩანს“.\n" +
+            "   - ყოველი კითხვა უნდა იყოს სრულად დამოუკიდებელი (standalone) და ცალსახად შეფასებადი საგნობრივი ცოდნით — ისე, თითქოს ოფიციალურ საერთაშორისო გამოცდაზეა დასმული.\n" +
+            "   - ❌ აკრძალული მაგალითი: „საიდან იწყება პროექტის შექმნა ვიდეოს მიხედვით?“ ან „რა თემაზე ვისაუბრეთ ამ ლექციაში?“\n" +
+            "   - ✅ სწორი სტილი: კონკრეტული კონცეპტუალური, ლოგიკური ან სცენარული კითხვა („რომელი მიდგომა უზრუნველყოფს X-ს?“, „რა შედეგს დააბრუნებს მოცემული კოდი?“, „რა იწვევს Y პრობლემას და როგორ სწორდება?“).\n" +
+            "2. შინაარსობრივი ჩარჩო: დარჩი მხოლოდ ზემოთ მოცემულ მასალაში განხილული კონცეფციების, ინსტრუმენტებისა და თემების ფარგლებში — ნუ შემოიტან ისეთ მოწინავე თემებს, რაც ამ მასალაში საერთოდ არ ყოფილა.\n" +
+            "3. პრაქტიკული და კონცეპტუალური სიღრმე (Bloom — გააზრება, გამოყენება, ანალიზი):\n" +
+            "   - ტექნიკურ/პროგრამირების თემებზე: დასვი კონკრეტული მცირე ამოცანები, კოდის/გამოსახულების შედეგის გამოცნობა, შეცდომის (bug) პოვნა, ოპერატორების/მეთოდების განსხვავება და edge-case სცენარები.\n" +
+            "   - დიზაინის, ბიზნესის ან ზოგად თემებზე: დასვი რეალური სამუშაო ქეისები, პრინციპების სწორი გამოყენება, საუკეთესო პრაქტიკისა და ტიპური შეცდომის გარჩევა.\n" +
+            "4. ოთხივე სავარაუდო პასუხი (options) უნდა იყოს მაღალი კლასის:\n" +
+            "   - აკრძალულია აბსურდული, არასერიოზული ან აშკარად მოსაშორებელი ვარიანტები (მაგ: „ინტერნეტიდან კოდის კოპირება“, „არაფრის გაკეთება“, „ყველა ზემოთ ჩამოთვლილი“, „არცერთი“).\n" +
+            "   - ოთხივე ვარიანტი უნდა იყოს სერიოზული, პროფესიონალური, დაახლოებით ერთნაირი სიგრძისა და დამაჯერებელი დისტრაქტორებით.\n" +
+            "   - გადაანაწილე `correctIndex` (0, 1, 2, 3) თანაბრად სხვადასხვა კითხვაზე.\n" +
+            "5. უშეცდომო ქართული მართლწერა და სფეისები: გადაამოწმე, რომ არცერთ სიტყვაში არ იყოს გამოტოვებული ინტერვალი (სფეისი) ან გრამატიკული ხარვეზი.\n" +
+            "6. explanation: 1-2 მოკლე, გამართული ქართული წინადადებით ახსენი რატომაა სწორი არჩეული პასუხი და რატომ ცდება ალტერნატივა (მეტა-ფრაზების გარეშე).\n\n" +
             "დააბრუნე მხოლოდ JSON: {\"title\":\"...\",\"questions\":[{\"questionText\":\"...\",\"options\":[\"...\",\"...\",\"...\",\"...\"],\"correctIndex\":1,\"explanation\":\"...\"}]}";
     }
 
@@ -695,15 +730,14 @@ public partial class AiAssistantService
         var prompt = BuildQuizGenerationPrompt(contextSummary, 25, forExamBank: true);
 
         var contents = new List<object> { new { role = "user", parts = new[] { new { text = prompt } } } };
-        var quizSystem = "შენ ხარ საგანმანათლებლო საგამოცდო კითხვების ბანკის ავტორი. კითხვებს ადგენ მხოლოდ მოცემულ ვიდეოზე/ტრანსკრიპტზე დაყრდნობით. უპასუხე გამართული ქართულით.";
 
         var (jsonText, pt, ct) = await CallGeminiAsync(
             apiKey,
             model,
-            quizSystem,
+            QuizAuthorSystemPrompt,
             contents,
             responseMimeType: "application/json",
-            maxOutputTokens: 4800);
+            maxOutputTokens: 5200);
 
         await LogUsageAsync(userId, lesson.Section?.CourseId, lesson.Id, "AutoQuizBank", model, pt, ct);
 
@@ -736,15 +770,15 @@ public partial class AiAssistantService
         for (var i = 0; i < validQuestions.Count; i++)
         {
             var q = validQuestions[i];
-            var options = q.Options.Take(4).Select(o => o.Trim()).ToList();
+            var options = q.Options.Take(4).Select(SanitizeQuizOptionText).ToList();
             var correctIdx = Math.Clamp(q.CorrectIndex, 0, Math.Max(0, options.Count - 1));
 
             var question = new QuizQuestion
             {
                 Id = Guid.NewGuid(),
                 QuizId = quiz.Id,
-                QuestionText = q.QuestionText.Trim(),
-                Explanation = string.IsNullOrWhiteSpace(q.Explanation) ? string.Empty : q.Explanation.Trim(),
+                QuestionText = SanitizeQuizQuestionText(q.QuestionText),
+                Explanation = SanitizeQuizOptionText(q.Explanation ?? string.Empty),
                 OrderIndex = i + 1,
                 Options = options.Select((optText, optIdx) => new QuizOption
                 {
