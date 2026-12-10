@@ -334,7 +334,7 @@ export default function InvitePage({
               <p className="text-xs sm:text-sm text-totc-gray leading-relaxed">
                 {validation.orgRole === 'OrgAdmin'
                   ? 'თქვენ მოწვეული ხართ კომპანიის ადმინისტრატორად (HR / OrgAdmin), თანამშრომლების და ადგილების სამართავად.'
-                  : 'თქვენ მოწვეული ხართ კორპორატიული სასწავლო ლიცენზიით სარგებლობისთვის Unario პლატფორმაზე.'}
+                  : 'თქვენ მოწვეული ხართ კორპორატიული სასწავლო ლიცენზიით სარგებლობისთვის UnarAi პლატფორმაზე.'}
               </p>
             </div>
 

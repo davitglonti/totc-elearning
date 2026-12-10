@@ -60,7 +60,7 @@ export default function CourseDetailPage({
     courseId: 'a027e9f8-f06e-48c6-8fab-58222f839625',
     title: 'კურსის მიმოხილვა',
     category: 'განათლება',
-    instructor: 'Unario ინსტრუქტორი',
+    instructor: 'UnarAi ინსტრუქტორი',
     instructorEmail: '',
     instructorAvatar: '',
     rating: 0,
@@ -512,7 +512,7 @@ export default function CourseDetailPage({
                       <span className="text-[11px] font-semibold text-[#52525B] uppercase tracking-wider">
                         მთავარი ლექტორი
                       </span>
-                      <span className="text-xs text-[#71717A]">• ვერიფიცირებული Unario ინსტრუქტორი</span>
+                      <span className="text-xs text-[#71717A]">• ვერიფიცირებული UnarAi ინსტრუქტორი</span>
                     </div>
                     <div className="font-bold text-base text-[#0B0719]">
                       {courseData.instructor}{' '}
@@ -932,7 +932,7 @@ export default function CourseDetailPage({
                     <div className="border-t border-[#E4E4E7] w-full" />
                   </div>
 
-                  {/* Option 2: All-Access Membership Subscription (Unario Pro VIP Card) */}
+                  {/* Option 2: All-Access Membership Subscription (UnarAi Pro VIP Card) */}
                   <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B0719] via-[#150E32] to-[#231252] p-4 sm:p-5 text-white border border-[#6C2BFF]/40 shadow-[0_16px_32px_-12px_rgba(11,7,25,0.55)] space-y-3.5 group">
                     {/* Ambient Violet Glow */}
                     <div className="pointer-events-none -top-10 -right-10 absolute w-36 h-36 rounded-full bg-[#6C2BFF]/35 blur-2xl group-hover:bg-[#A855F7]/40 transition-colors" />
@@ -944,7 +944,7 @@ export default function CourseDetailPage({
                           PRO
                         </span>
                         <span className="text-xs font-extrabold tracking-wide uppercase text-white">
-                          Unario Pro გამოწერა
+                          UnarAi Pro გამოწერა
                         </span>
                       </div>
                       <span className="text-[11px] font-extrabold text-white bg-white/12 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/15 whitespace-nowrap">

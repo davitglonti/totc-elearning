@@ -12,7 +12,7 @@ export default function Footer({ setActivePage }) {
 
   return (
     <footer className="w-full bg-[#0B0719] text-white border-t border-white/10 relative overflow-hidden">
-      {/* Subtle Unario Violet Ambient Glow */}
+      {/* Subtle UnarAi Violet Ambient Glow */}
       <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 w-[560px] h-[220px] rounded-full bg-[#7C3AED]/18 blur-[110px]" />
 
       <div className="relative max-w-[1640px] mx-auto px-6 lg:px-12 pt-16 pb-12">
@@ -22,9 +22,9 @@ export default function Footer({ setActivePage }) {
               type="button"
               onClick={() => go('home')}
               className="flex items-center gap-2.5 w-fit cursor-pointer focus:outline-none"
-              aria-label="Unario"
+              aria-label="UnarAi"
             >
-              <BrandLogo variant="dark" size="md" siteName="Unario" />
+              <BrandLogo variant="dark" size="md" siteName="UnarAi" />
             </button>
             <p className="text-sm text-[#B8B2CC] leading-relaxed">
               ინოვაციური საგანმანათლებლო ეკოსისტემა. თანამედროვე ციფრული უნარები, პერსონალური AI მენტორი, საერთაშორისო სერტიფიკაცია და კარიერული წინსვლა ერთ პლატფორმაზე.
@@ -118,13 +118,13 @@ export default function Footer({ setActivePage }) {
               <li onClick={() => go('terms')} className="hover:text-white transition-colors cursor-pointer">
                 სერვისის გამოყენების წესები
               </li>
-              <li className="text-[#C084FC] font-medium pt-1">კონტაქტი: support@unario.ge</li>
+              <li className="text-[#C084FC] font-medium pt-1">კონტაქტი: support@unarai.ge</li>
             </ul>
           </div>
         </div>
 
         <div className="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-[#9891B2]">© 2026 Unario. ყველა უფლება დაცულია.</p>
+          <p className="text-sm text-[#9891B2]">© 2026 UnarAi. ყველა უფლება დაცულია.</p>
           <div className="flex items-center gap-2">
             <span className="text-[11px] px-2.5 py-1 rounded bg-white/8 border border-white/10 text-[#C8C3DA] font-mono">VISA</span>
             <span className="text-[11px] px-2.5 py-1 rounded bg-white/8 border border-white/10 text-[#C8C3DA] font-mono">MASTERCARD</span>

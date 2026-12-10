@@ -25,9 +25,9 @@ function getDaysRemaining(dateStr) {
 function resolvePlanLabel(plan) {
   switch ((plan || '').toLowerCase()) {
     case 'pro':
-      return 'Unario Pro პაკეტი';
+      return 'UnarAi Pro პაკეტი';
     case 'proai':
-      return 'Unario Pro + AI სრული პაკეტი';
+      return 'UnarAi Pro + AI სრული პაკეტი';
     case 'aiaddon':
       return 'AI ასისტენტის პაკეტი';
     case 'enterprise':

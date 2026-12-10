@@ -5,14 +5,14 @@ export const defaultHomeContent = {
   hero: {
     titlePart1: 'ონლაინ სწავლა',
     titlePart2: 'ახლა ბევრად მარტივია',
-    description: 'Unario არის თანამედროვე საგანმანათლებლო პლატფორმა, რომელიც გასწავლით ინტერაქტიული და პრაქტიკული მეთოდებით',
+    description: 'UnarAi არის თანამედროვე საგანმანათლებლო პლატფორმა, რომელიც გასწავლით ინტერაქტიული და პრაქტიკული მეთოდებით',
     button1Text: 'შეუერთდი უფასოდ',
     button2Text: 'ნახე როგორ მუშაობს',
     imageUrl: '/assets/hero_student_cards.png',
   },
   stats: {
     title: 'ჩვენი წარმატება',
-    description: 'ათასობით სტუდენტმა უკვე გაიუმჯობესა კარიერა Unario-ს პრაქტიკული კურსებითა და ოფიციალური სერტიფიკატებით.',
+    description: 'ათასობით სტუდენტმა უკვე გაიუმჯობესა კარიერა UnarAi-ს პრაქტიკული კურსებითა და ოფიციალური სერტიფიკატებით.',
     items: [
       { number: '15K+', label: 'აქტიური სტუდენტი' },
       { number: '75%', label: 'წარმატების მაჩვენებელი' },
@@ -24,7 +24,7 @@ export const defaultHomeContent = {
   cloudSoftware: {
     titlePart1: 'ყველაფერი ერთ',
     titlePart2: 'ღრუბლოვან სისტემაში',
-    description: 'Unario არის მძლავრი ონლაინ პლატფორმა, რომელიც აერთიანებს ყველა ინსტრუმენტს წარმატებული სწავლებისა და ადმინისტრირებისთვის.',
+    description: 'UnarAi არის მძლავრი ონლაინ პლატფორმა, რომელიც აერთიანებს ყველა ინსტრუმენტს წარმატებული სწავლებისა და ადმინისტრირებისთვის.',
     cards: [
       {
         icon: '/assets/all_in_one_billing.png',
@@ -44,8 +44,8 @@ export const defaultHomeContent = {
     ],
   },
   whatIsTotc: {
-    title: 'რა არის Unario?',
-    description: 'Unario არის ინოვაციური საგანმანათლებლო პლატფორმა, რომელიც პედაგოგებსა და ექსპერტებს აძლევს საშუალებას შექმნან ონლაინ კურსები, მართონ დავალებები და გამოცდები, ხოლო სტუდენტებს სთავაზობს ინტერაქტიულ და პრაქტიკულ სწავლებას ერთ სივრცეში.',
+    title: 'რა არის UnarAi?',
+    description: 'UnarAi არის ინოვაციური საგანმანათლებლო პლატფორმა, რომელიც პედაგოგებსა და ექსპერტებს აძლევს საშუალებას შექმნან ონლაინ კურსები, მართონ დავალებები და გამოცდები, ხოლო სტუდენტებს სთავაზობს ინტერაქტიულ და პრაქტიკულ სწავლებას ერთ სივრცეში.',
     instructorCard: {
       title: 'ინსტრუქტორებისთვის',
       buttonText: 'დაიწყე სწავლება დღესვე',
@@ -58,8 +58,8 @@ export const defaultHomeContent = {
     },
   },
   classroom: {
-    title: 'ყველაფერი, რაც ფიზიკურ აუდიტორიაშია შესაძლებელი, ხელმისაწვდომია Unario-ში',
-    description: 'Unario-ს სასწავლო მართვის სისტემა ეხმარება ტრადიციულ და ონლაინ სკოლებს მართონ განრიგი, დასწრება, გადახდები და ვირტუალური გაკვეთილები ერთ დაცულ ღრუბლოვან სისტემაში.',
+    title: 'ყველაფერი, რაც ფიზიკურ აუდიტორიაშია შესაძლებელი, ხელმისაწვდომია UnarAi-ში',
+    description: 'UnarAi-ს სასწავლო მართვის სისტემა ეხმარება ტრადიციულ და ონლაინ სკოლებს მართონ განრიგი, დასწრება, გადახდები და ვირტუალური გაკვეთილები ერთ დაცულ ღრუბლოვან სისტემაში.',
     buttonText: 'გაიგეთ მეტი',
     image: '/assets/classroom_feature.png',
   },
@@ -77,8 +77,8 @@ export const defaultHomeContent = {
   },
   testimonials: {
     badge: 'შეფასებები',
-    title: 'რას ამბობენ Unario-ს კურსდამთავრებულები',
-    description: 'Unario-ს უკვე 6,800-ზე მეტი დადებითი შეფასება აქვს. ათასობით სტუდენტმა და ლექტორმა გააუმჯობესა კარიერა ჩვენი პლატფორმით.',
+    title: 'რას ამბობენ UnarAi-ს კურსდამთავრებულები',
+    description: 'UnarAi-ს უკვე 6,800-ზე მეტი დადებითი შეფასება აქვს. ათასობით სტუდენტმა და ლექტორმა გააუმჯობესა კარიერა ჩვენი პლატფორმით.',
     buttonText: 'დაწერეთ შეფასება',
     items: [
       {
@@ -96,7 +96,7 @@ export const defaultHomeContent = {
         badge: 'ვერიფიცირებული',
       },
       {
-        quote: '„ჩვენი 25-კაციანი მარკეტინგის გუნდისთვის გამოვიყენეთ Unario Business. ანალიტიკის პანელმა საშუალება მოგვცა ზუსტად გვენახა ვინ რა ტემპით პროგრესირებდა. გუნდის კვალიფიკაციის ნახტომი პირველივე კვარტალში აისახა ROI-ზე.“',
+        quote: '„ჩვენი 25-კაციანი მარკეტინგის გუნდისთვის გამოვიყენეთ UnarAi Business. ანალიტიკის პანელმა საშუალება მოგვცა ზუსტად გვენახა ვინ რა ტემპით პროგრესირებდა. გუნდის კვალიფიკაციის ნახტომი პირველივე კვარტალში აისახა ROI-ზე.“',
         name: 'მარიამ ჯაფარიძე',
         role: 'Head of Marketing @ TBC Pay',
         initials: 'მჯ',
@@ -107,7 +107,7 @@ export const defaultHomeContent = {
         name: 'გიორგი ბერიძე',
         role: '.NET Backend Engineer @ BogTech',
         initials: 'გბ',
-        badge: 'UNARIO PRO+AI',
+        badge: 'UNARAI PRO+AI',
       },
       {
         quote: '„Figma-ს Auto-Layout და Design Systems მოდულების შემდეგ პორტფოლიოში 3 სრული პროექტი მქონდა. გასაუბრებაზე სწორედ ამ პროექტებმა გადაწყვიტა ჩემი აყვანა.“',
@@ -149,13 +149,13 @@ export const defaultHomeContent = {
         name: 'ნიკა ხუციშვილი',
         role: 'Cloud Engineer @ Sweeft',
         initials: 'ნხ',
-        badge: 'UNARIO PRO',
+        badge: 'UNARAI PRO',
       },
     ],
   },
   news: {
     title: 'ბოლო სიახლეები და რესურსები',
-    description: 'გაეცანით Unario-ს განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში',
+    description: 'გაეცანით UnarAi-ს განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში',
   },
   learningPaths: {
     enabled: true,
@@ -168,7 +168,7 @@ export const defaultHomeContent = {
   mentors: {
     enabled: true,
     badge: 'პრაქტიკოსი ექსპერტები',
-    title: 'გაიცანი Unario-ს ტოპ ინსტრუქტორები',
+    title: 'გაიცანი UnarAi-ს ტოპ ინსტრუქტორები',
     subtitle: 'ისწავლე სპეციალისტებისგან, რომლებიც ყოველდღიურად ქმნიან რეალურ პროდუქტებს წამყვან ტექ-კომპანიებში.',
     verificationText: 'ყველა ლექტორი გადის ავტორიზაციას',
     mode: 'auto', // 'auto' | 'custom'
@@ -194,8 +194,8 @@ export const defaultHomeContent = {
       {
         id: 'pro-vs-single',
         category: 'ფასები & Pro',
-        question: 'რა განსხვავებაა ერთჯერად კურსსა და Unario PRO გამოწერას შორის?',
-        answer: 'ერთჯერადი შეძენისას კონკრეტულ კურსზე გეძლევათ მუდმივი წვდომა. ხოლო Unario PRO (და PRO + AI) გამოწერით იხსნება კატალოგის ყველა პრემიუმ კურსი, მასტერკლასი და ყოველთვიურად დამატებული ახალი გაკვეთილები ერთ ფასად.',
+        question: 'რა განსხვავებაა ერთჯერად კურსსა და UnarAi PRO გამოწერას შორის?',
+        answer: 'ერთჯერადი შეძენისას კონკრეტულ კურსზე გეძლევათ მუდმივი წვდომა. ხოლო UnarAi PRO (და PRO + AI) გამოწერით იხსნება კატალოგის ყველა პრემიუმ კურსი, მასტერკლასი და ყოველთვიურად დამატებული ახალი გაკვეთილები ერთ ფასად.',
       },
       {
         id: 'ai-mentor',
@@ -229,7 +229,7 @@ export const defaultMembershipContent = {
   header: {
     badgeText: 'შეუზღუდავი სწავლების პაკეტი',
     title: 'მარტივი, სრული წვდომის წევრობა',
-    subtitle: 'გამოიწერეთ ერთხელ და გახსენით ყველა კურსი, ვიდეო გაკვეთილი და სერტიფიკატი მთელ Unario პლატფორმაზე.',
+    subtitle: 'გამოიწერეთ ერთხელ და გახსენით ყველა კურსი, ვიდეო გაკვეთილი და სერტიფიკატი მთელ UnarAi პლატფორმაზე.',
     monthlyBillingText: 'ყოველთვიური გადახდა',
     annualBillingText: 'წლიური გადახდა',
     discountBadge: 'დაზოგე 25%',
@@ -320,10 +320,10 @@ export const defaultMembershipContent = {
 
 const defaultSettings = {
   logoUrl: '',
-  siteName: 'Unario',
+  siteName: 'UnarAi',
   heroTitle: 'ისწავლეთ ონლაინ შეუზღუდავად',
   heroSubtitle: 'თანამედროვე საგანმანათლებლო პლატფორმა პროფესიონალური კურსებით, სერტიფიკატებითა და ინტერაქტიული ლექციებით.',
-  contactEmail: 'support@unario.ge',
+  contactEmail: 'support@unarai.ge',
   contactPhone: '+995 32 200 00 00',
   footerText: 'ვირტუალური საკლასო ოთახი და ონლაინ განათლების სისტემა',
   instructorReferralShare: 80,
@@ -342,7 +342,7 @@ const defaultSettings = {
     { levelNumber: 2, levelTitle: 'აქტიური სტუდენტი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 2-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
     { levelNumber: 3, levelTitle: 'პრაქტიკოსი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 3-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
     { levelNumber: 4, levelTitle: 'პროფესიონალი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 4-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
-    { levelNumber: 5, levelTitle: 'Unario ექსპერტი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 5-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
+    { levelNumber: 5, levelTitle: 'UnarAi ექსპერტი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 5-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
   ],
   partners: [
     {
@@ -357,7 +357,7 @@ const defaultSettings = {
       featured: true,
       isActive: true,
       metrics: ['140+ დასაქმებული სტუდენტი', 'კორპორატიული აკადემია', 'Data & AI ტრეკი'],
-      quote: 'Unario-ს კურსდამთავრებულები რეალური პორტფოლიოთი და პრაქტიკული გამოცდილებით გამოირჩევიან, რაც გუნდში ინტეგრაციას მნიშვნელოვნად აჩქარებს.',
+      quote: 'UnarAi-ს კურსდამთავრებულები რეალური პორტფოლიოთი და პრაქტიკული გამოცდილებით გამოირჩევიან, რაც გუნდში ინტეგრაციას მნიშვნელოვნად აჩქარებს.',
       quoteAuthor: 'ტალანტების მოზიდვის და განვითარების დეპარტამენტი',
     },
     {
@@ -387,7 +387,7 @@ const defaultSettings = {
       featured: true,
       isActive: true,
       metrics: ['საერთაშორისო სტანდარტი', 'Senior Tech მენტორები', 'Capstone პროექტები'],
-      quote: 'Unario-სთან თანამშრომლობით ვაძლიერებთ ადგილობრივ საინჟინრო ეკოსისტემას და ვამზადებთ გლობალური ბაზრისთვის მზა დეველოპერებს.',
+      quote: 'UnarAi-სთან თანამშრომლობით ვაძლიერებთ ადგილობრივ საინჟინრო ეკოსისტემას და ვამზადებთ გლობალური ბაზრისთვის მზა დეველოპერებს.',
       quoteAuthor: 'EPAM Georgia Engineering Hub',
     },
     {
@@ -447,7 +447,7 @@ const defaultSettings = {
       featured: false,
       isActive: true,
       metrics: ['სტემ ჰაკათონები', 'ალგორითმების ლაბი', 'საერთაშორისო მენტორები'],
-      quote: 'ძლიერი თეორიული ბაზის და Unario-ს ინდუსტრიული პრაქტიკის სინთეზი საუკეთესო შედეგებს იძლევა.',
+      quote: 'ძლიერი თეორიული ბაზის და UnarAi-ს ინდუსტრიული პრაქტიკის სინთეზი საუკეთესო შედეგებს იძლევა.',
       quoteAuthor: 'კომპიუტერული მეცნიერებების მიმართულება',
     },
     {
@@ -590,7 +590,7 @@ export function SettingsProvider({ children }) {
 
         setSettings({
           logoUrl: data.logoUrl || '',
-          siteName: data.siteName || 'Unario',
+          siteName: data.siteName || 'UnarAi',
           heroTitle: data.heroTitle || defaultSettings.heroTitle,
           heroSubtitle: data.heroSubtitle || defaultSettings.heroSubtitle,
           contactEmail: data.contactEmail || defaultSettings.contactEmail,
@@ -700,7 +700,7 @@ export function useSettings() {
 }
 
 /**
- * Resolves the active Unario Pro plan price from dynamic DB SiteSettings (with safe fallback).
+ * Resolves the active UnarAi Pro plan price from dynamic DB SiteSettings (with safe fallback).
  */
 export function getProPlanPricing(settings) {
   const plans = settings?.membershipContent?.plans;

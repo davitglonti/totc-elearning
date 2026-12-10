@@ -2,12 +2,12 @@ import { resolveBackendUrl } from '../services/api/httpClient';
 import { getPathForPage } from './appRouting';
 import { stripTextForMeta } from './formatters';
 
-const SITE_NAME = 'Unario';
-const DEFAULT_TITLE = 'Unario — ონლაინ სწავლებისა და AI მენტორის პლატფორმა';
+const SITE_NAME = 'UnarAi';
+const DEFAULT_TITLE = 'UnarAi — ონლაინ სწავლებისა და AI მენტორის პლატფორმა';
 const DEFAULT_DESCRIPTION =
-  'ისწავლეთ პროგრამირება, დიზაინი და თანამედროვე ტექნოლოგიები Unario-ზე — HD ვიდეო გაკვეთილები, პერსონალური AI მენტორი, პრაქტიკული პროექტები და ვერიფიცირებული სერტიფიკატები.';
+  'ისწავლეთ პროგრამირება, დიზაინი და თანამედროვე ტექნოლოგიები UnarAi-ზე — HD ვიდეო გაკვეთილები, პერსონალური AI მენტორი, პრაქტიკული პროექტები და ვერიფიცირებული სერტიფიკატები.';
 const DEFAULT_KEYWORDS =
-  'ონლაინ კურსები, პროგრამირების კურსები, AI მენტორი, ვიდეო გაკვეთილები, სერტიფიკატი, B2B ტრენინგები, Unario, ქართული ონლაინ აკადემია';
+  'ონლაინ კურსები, პროგრამირების კურსები, AI მენტორი, ვიდეო გაკვეთილები, სერტიფიკატი, B2B ტრენინგები, UnarAi, ქართული ონლაინ აკადემია';
 
 const NOINDEX_PAGES = new Set([
   'dashboard',
@@ -36,7 +36,7 @@ function getOrigin() {
 
 function toAbsoluteUrl(pathOrUrl) {
   const origin = getOrigin();
-  if (!pathOrUrl) return `${origin}/assets/unario-og-banner.png`;
+  if (!pathOrUrl) return `${origin}/assets/unarai-og-banner.png`;
   const resolved = resolveBackendUrl(pathOrUrl);
   if (/^https?:\/\//i.test(resolved)) return resolved;
   const normalized = resolved.startsWith('/') ? resolved : `/${resolved}`;
@@ -312,7 +312,7 @@ export function buildPageSeoConfig({
     case 'partners':
       title = `პარტნიორი კომპანიები | ${SITE_NAME}`;
       description =
-        'გაეცანით Unario-ს პარტნიორ ტექნოლოგიურ კომპანიებსა და კორპორაციულ საგანმანათლებლო პროგრამებს.';
+        'გაეცანით UnarAi-ს პარტნიორ ტექნოლოგიურ კომპანიებსა და კორპორაციულ საგანმანათლებლო პროგრამებს.';
       jsonLd = {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
@@ -327,7 +327,7 @@ export function buildPageSeoConfig({
     case 'corporate_inquiry':
       title = `კორპორაციული B2B სწავლება გუნდებისთვის | ${SITE_NAME}`;
       description =
-        'აიმაღლეთ თქვენი გუნდის კვალიფიკაცია Unario B2B ლიცენზიით — მოქნილი ადგილები, HR ანალიტიკა და AI Pro წვდომა.';
+        'აიმაღლეთ თქვენი გუნდის კვალიფიკაცია UnarAi B2B ლიცენზიით — მოქნილი ადგილები, HR ანალიტიკა და AI Pro წვდომა.';
       jsonLd = {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
@@ -346,7 +346,7 @@ export function buildPageSeoConfig({
       title = `${name} — ლექტორის პროფილი | ${SITE_NAME}`;
       description =
         stripTextForMeta(selectedInstructor?.bio || selectedInstructor?.headline, 160) ||
-        `${name} — Unario-ს ლექტორის კურსები და გამოცდილება.`;
+        `${name} — UnarAi-ს ლექტორის კურსები და გამოცდილება.`;
       image = toAbsoluteUrl(typeof selectedInstructor === 'object' ? selectedInstructor?.avatarUrl : '');
       jsonLd = {
         '@context': 'https://schema.org',
@@ -392,17 +392,17 @@ export function buildPageSeoConfig({
 
     case 'privacy-policy':
       title = `კონფიდენციალურობის პოლიტიკა | ${SITE_NAME}`;
-      description = 'პერსონალური მონაცემების დამუშავებისა და უსაფრთხოების წესები Unario პლატფორმაზე.';
+      description = 'პერსონალური მონაცემების დამუშავებისა და უსაფრთხოების წესები UnarAi პლატფორმაზე.';
       break;
 
     case 'refund-policy':
       title = `თანხის დაბრუნების პოლიტიკა | ${SITE_NAME}`;
-      description = 'კურსებისა და გამოწერების თანხის დაბრუნების პირობები Unario-ზე.';
+      description = 'კურსებისა და გამოწერების თანხის დაბრუნების პირობები UnarAi-ზე.';
       break;
 
     case 'terms':
       title = `მომსახურების პირობები | ${SITE_NAME}`;
-      description = 'Unario პლატფორმის გამოყენების წესები და პირობები.';
+      description = 'UnarAi პლატფორმის გამოყენების წესები და პირობები.';
       break;
 
     case 'course-player': {

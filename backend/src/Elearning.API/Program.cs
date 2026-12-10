@@ -268,9 +268,9 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Unario E-Learning (LMS) API",
+        Title = "UnarAi E-Learning (LMS) API",
         Version = "v1",
-        Description = "Enterprise REST API for Unario Learning Management System built with ASP.NET Core 9 and EF Core."
+        Description = "Enterprise REST API for UnarAi Learning Management System built with ASP.NET Core 9 and EF Core."
     });
 
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
@@ -423,7 +423,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
-        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Unario E-Learning API v1");
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "UnarAi E-Learning API v1");
         c.RoutePrefix = "swagger";
     });
 }

@@ -118,7 +118,7 @@ export function TotcPortalShell({
               <BrandLogo
                 variant="light"
                 size="sm"
-                siteName="Unario"
+                siteName="UnarAi"
                 badgeLabel={badgeLabel}
               />
             </button>

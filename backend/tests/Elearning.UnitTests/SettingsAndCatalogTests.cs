@@ -28,7 +28,7 @@ public class SettingsAndCatalogTests
         var settings = await service.GetSettingsAsync();
 
         Assert.NotNull(settings);
-        Assert.Equal("Unario", settings.SiteName);
+        Assert.Equal("UnarAi", settings.SiteName);
         Assert.Equal(string.Empty, settings.LogoUrl);
         Assert.False(string.IsNullOrWhiteSpace(settings.ContactEmail));
         Assert.False(string.IsNullOrWhiteSpace(settings.MembershipContentJson));

@@ -53,20 +53,20 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
         setDiscountMessage(res.message || `პრომოკოდი "${cleanCoupon}" გააქტიურდა: ${res.discountPercentage}% ფასდაკლება!`);
         setErrorMessage('');
       } else {
-        setErrorMessage(res?.message || 'არასწორი პრომოკოდი. სცადეთ: UNARIO (20% ფასდაკლება)');
+        setErrorMessage(res?.message || 'არასწორი პრომოკოდი. სცადეთ: UNARAI (20% ფასდაკლება)');
         setDiscountPercent(0);
         setDiscountMessage('');
       }
     } catch {
       // Fallback local evaluation if offline
-      if (cleanCoupon === 'UNARIO' || cleanCoupon === 'UNARIO2026' || cleanCoupon === 'TOTC' || cleanCoupon === 'TOTC2026') {
+      if (cleanCoupon === 'UNARAI' || cleanCoupon === 'UNARAI2026' || cleanCoupon === 'TOTC' || cleanCoupon === 'TOTC2026') {
         setDiscountPercent(20);
         setDiscountMessage(`პრომოკოდი "${cleanCoupon}" გააქტიურდა: 20% ფასდაკლება!`);
       } else if (cleanCoupon === 'WELCOME50') {
         setDiscountPercent(50);
         setDiscountMessage(`პრომოკოდი "${cleanCoupon}" გააქტიურდა: 50% ფასდაკლება!`);
       } else {
-        setErrorMessage('არასწორი პრომოკოდი. სცადეთ: UNARIO (20% ფასდაკლება)');
+        setErrorMessage('არასწორი პრომოკოდი. სცადეთ: UNARAI (20% ფასდაკლება)');
         setDiscountPercent(0);
         setDiscountMessage('');
       }
@@ -228,7 +228,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                 </span>
               </h4>
               <p className="text-xs text-totc-gray mt-0.5">
-                მხოლოდ ამ კურსის შეძენის ნაცვლად, მიიღეთ წვდომა მთელ ბიბლიოთეკაზე Unario Pro გამოწერით თვეში {proPricing.currency}{proPricing.displayValue}-დან.
+                მხოლოდ ამ კურსის შეძენის ნაცვლად, მიიღეთ წვდომა მთელ ბიბლიოთეკაზე UnarAi Pro გამოწერით თვეში {proPricing.currency}{proPricing.displayValue}-დან.
               </p>
             </div>
           </div>
@@ -413,7 +413,7 @@ export default function CheckoutPage({ setActivePage, selectedCourse, currentUse
                   type="text"
                   value={coupon}
                   onChange={(e) => setCoupon(e.target.value)}
-                  placeholder="პრომოკოდი (მაგ. UNARIO)"
+                  placeholder="პრომოკოდი (მაგ. UNARAI)"
                   className="flex-1 px-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs sm:text-sm focus:outline-none focus:border-totc-teal uppercase font-mono"
                 />
                 <button

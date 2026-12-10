@@ -215,7 +215,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
         <div className="hidden md:flex md:w-5/12 bg-gradient-to-br from-[#0B0719] via-[#1B103A] to-[#3B149E] p-8 flex-col justify-between text-white relative overflow-hidden">
           <div className="pointer-events-none absolute -bottom-20 -right-20 w-56 h-56 rounded-full bg-[#7C3AED]/30 blur-3xl" />
           <div className="space-y-4 z-10">
-            <BrandLogo variant="dark" size="sm" siteName="Unario" />
+            <BrandLogo variant="dark" size="sm" siteName="UnarAi" />
             
             <div className="pt-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-white text-[11px] font-semibold backdrop-blur-md border border-white/15 mb-3">

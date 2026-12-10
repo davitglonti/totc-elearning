@@ -1036,7 +1036,7 @@ export default function CreateCoursePage({ currentUser, courseToEdit, setActiveP
         // CREATE BRAND NEW COURSE
         await api.instructor.createFullCourse(payload);
         if (currentUser?.role === 'Admin') {
-          setSuccessMessage('🎉 კურსი წარმატებით გამოქვეყნდა Unario LMS კატალოგში!');
+          setSuccessMessage('🎉 კურსი წარმატებით გამოქვეყნდა UnarAi LMS კატალოგში!');
         } else {
           setSuccessMessage('🎉 კურსი გაიგზავნა განხილვაზე! ადმინისტრატორი შეამოწმებს პროგრამას და დამტკიცების შემდეგ გამოაქვეყნებს.');
         }

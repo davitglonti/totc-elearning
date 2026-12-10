@@ -13,12 +13,12 @@ const PAGE_TABS = [
 
 const FAQ_ITEMS = [
   {
-    q: 'როგორ დავიწყო სწავლა Unario პლატფორმაზე?',
-    a: 'გაიარეთ უფასო რეგისტრაცია, აირჩიეთ სასურველი კურსი კატალოგიდან და შეიძინეთ ინდივიდუალურად ან გაააქტიურეთ Unario Pro გამოწერა ყველა კურსზე წვდომისთვის.',
+    q: 'როგორ დავიწყო სწავლა UnarAi პლატფორმაზე?',
+    a: 'გაიარეთ უფასო რეგისტრაცია, აირჩიეთ სასურველი კურსი კატალოგიდან და შეიძინეთ ინდივიდუალურად ან გაააქტიურეთ UnarAi Pro გამოწერა ყველა კურსზე წვდომისთვის.',
   },
   {
-    q: 'რა განსხვავებაა ინდივიდუალურ კურსსა და Unario Pro გამოწერას შორის?',
-    a: 'ინდივიდუალური შეძენით იღებთ სამუდამო წვდომას კონკრეტულ კურსზე. Unario Pro გამოწერა გაძლევთ ულიმიტო წვდომას პლატფორმის ყველა კურსზე, სერტიფიკატებსა და AI სასწავლო ინსტრუმენტებზე (Pro+AI პაკეტში).',
+    q: 'რა განსხვავებაა ინდივიდუალურ კურსსა და UnarAi Pro გამოწერას შორის?',
+    a: 'ინდივიდუალური შეძენით იღებთ სამუდამო წვდომას კონკრეტულ კურსზე. UnarAi Pro გამოწერა გაძლევთ ულიმიტო წვდომას პლატფორმის ყველა კურსზე, სერტიფიკატებსა და AI სასწავლო ინსტრუმენტებზე (Pro+AI პაკეტში).',
   },
   {
     q: 'როგორ მუშაობს რეფერალური ბონუსი?',
@@ -100,7 +100,7 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
               {activeMeta.fullTitle}
             </h1>
             <p className="text-xs sm:text-sm text-[#464555]">
-              ბოლო განახლება: 2026 წელი • Unario პლატფორმა
+              ბოლო განახლება: 2026 წელი • UnarAi პლატფორმა
             </p>
           </div>
         </div>
@@ -157,7 +157,7 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-base font-bold text-[#0B0719]">2. გამოწერების (Unario Pro / Pro+AI) გაუქმება</h2>
+              <h2 className="text-base font-bold text-[#0B0719]">2. გამოწერების (UnarAi Pro / Pro+AI) გაუქმება</h2>
               <p className="text-xs sm:text-sm">
                 გამოწერის გაუქმება ნებისმიერ დროს შეგიძლიათ გამოწერის გვერდიდან — გაუქმების შემდეგ წვდომა გრძელდება მიმდინარე გადახდილი პერიოდის ბოლომდე და მომდევნო ჩამოჭრა აღარ მოხდება.
               </p>
@@ -166,7 +166,7 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
             <div className="p-4 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0] flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-[#7C3AED] shrink-0 mt-0.5" />
               <div className="text-xs sm:text-sm text-[#0B0719]">
-                მოთხოვნის გასაგზავნად ეწვიეთ თქვენს კაბინეტს (<strong>ჩემი სწავლა → შესყიდვები &amp; დაბრუნება</strong>) ან მოგვწერეთ მისამართზე <strong>support@unario.ge</strong>.
+                მოთხოვნის გასაგზავნად ეწვიეთ თქვენს კაბინეტს (<strong>ჩემი სწავლა → შესყიდვები &amp; დაბრუნება</strong>) ან მოგვწერეთ მისამართზე <strong>support@unarai.ge</strong>.
               </div>
             </div>
           </div>
@@ -177,7 +177,7 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
             <div className="space-y-2">
               <h2 className="text-base font-bold text-[#0B0719]">1. რა მონაცემებს ვაგროვებთ</h2>
               <p>
-                Unario აგროვებს მხოლოდ სასწავლო სერვისის მიწოდებისთვის აუცილებელ მონაცემებს: სახელს, ელ-ფოსტას, პროფილის ფოტოსა და ბიოს (თქვენი სურვილით), ასევე სასწავლო პროგრესს, ქვიზების შედეგებს და ვიდეოს ყურების სტატისტიკას.
+                UnarAi აგროვებს მხოლოდ სასწავლო სერვისის მიწოდებისთვის აუცილებელ მონაცემებს: სახელს, ელ-ფოსტას, პროფილის ფოტოსა და ბიოს (თქვენი სურვილით), ასევე სასწავლო პროგრესს, ქვიზების შედეგებს და ვიდეოს ყურების სტატისტიკას.
               </p>
             </div>
             <div className="space-y-2">
@@ -195,7 +195,7 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
             <div className="space-y-2">
               <h2 className="text-base font-bold text-[#0B0719]">4. მომხმარებლის უფლებები</h2>
               <p>
-                პროფილის ინფორმაციის რედაქტირება ნებისმიერ დროს შეგიძლიათ <strong>სეთინგების</strong> გვერდიდან, ხოლო ანგარიშის წაშლის ან მონაცემების მოთხოვნისთვის მოგვწერეთ: <strong>support@unario.ge</strong>.
+                პროფილის ინფორმაციის რედაქტირება ნებისმიერ დროს შეგიძლიათ <strong>სეთინგების</strong> გვერდიდან, ხოლო ანგარიშის წაშლის ან მონაცემების მოთხოვნისთვის მოგვწერეთ: <strong>support@unarai.ge</strong>.
               </p>
             </div>
           </div>
@@ -238,7 +238,7 @@ export default function SupportLegalPage({ pageType = 'faq', setActivePage }) {
             </div>
             <div>
               <p className="text-xs sm:text-sm font-bold text-[#0B0719]">დამატებითი კითხვები გაქვთ?</p>
-              <p className="text-xs text-[#464555]">დაგვიკავშირდით: support@unario.ge</p>
+              <p className="text-xs text-[#464555]">დაგვიკავშირდით: support@unarai.ge</p>
             </div>
           </div>
           <button

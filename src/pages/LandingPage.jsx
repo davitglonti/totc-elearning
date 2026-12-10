@@ -280,7 +280,7 @@ export default function LandingPage({
       title: 'გააღრმავე პრაქტიკული ცოდნა და უნარები',
       description: 'საშუალო და მაღალი დონის კურსები თანამედროვე არქიტექტურაში, ანალიტიკასა და მენეჯმენტში.',
       ctaLabel: 'კვალიფიკაციის კურსები',
-      secondaryLabel: showPricingSection ? 'Unario Pro გამოწერა' : 'კურსების კატალოგი',
+      secondaryLabel: showPricingSection ? 'UnarAi Pro გამოწერა' : 'კურსების კატალოგი',
       secondaryPage: showPricingSection ? 'membership' : 'courses',
       preset: { level: 'Intermediate' },
     },
@@ -472,7 +472,7 @@ export default function LandingPage({
                     ? hasB2B
                       ? `🏢 ${effectiveUser.activeOrganizationName || 'B2B'} — კორპორატიული პრემიუმ წვდომა აქტიურია`
                       : hasPro
-                      ? '👑 Unario Pro წვდომა აქტიურია — ისწავლე შეზღუდვების გარეშე'
+                      ? '👑 UnarAi Pro წვდომა აქტიურია — ისწავლე შეზღუდვების გარეშე'
                       : isInstructor
                       ? '🎓 ლექტორის რეჟიმი — შექმენით და მართეთ კურსები'
                       : isAdmin
@@ -648,7 +648,7 @@ export default function LandingPage({
                       <h3 className="text-base sm:text-lg font-bold leading-snug line-clamp-2">
                         {continueCourse.title}
                       </h3>
-                      <p className="text-xs text-white/80">{continueCourse.instructorName || 'Unario მენტორი'}</p>
+                      <p className="text-xs text-white/80">{continueCourse.instructorName || 'UnarAi მენტორი'}</p>
                     </div>
                   </div>
 
@@ -699,7 +699,7 @@ export default function LandingPage({
                 <div className="absolute inset-0 rounded-2xl overflow-hidden shadow-xl bg-[#EEEEF2]">
                   <img
                     src="/assets/hero_student_cards.png"
-                    alt="Unario ინტერაქტიული კლასრუმი"
+                    alt="UnarAi ინტერაქტიული კლასრუმი"
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0B0719]/85 via-transparent to-transparent" />
@@ -756,7 +756,7 @@ export default function LandingPage({
             <div className="bg-[#F4F4F6]/90 border border-[#E2E8F0] rounded-2xl p-4 sm:px-6 sm:py-5 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
               <div className="flex flex-col">
                 <span className="text-sm sm:text-base font-bold text-[#0B0719] whitespace-nowrap">
-                  რა მიზნით ეწვიეთ Unario-ს დღეს?
+                  რა მიზნით ეწვიეთ UnarAi-ს დღეს?
                 </span>
                 <span className="text-[11px] text-[#464555] font-medium mt-0.5">
                   აირჩიე მიზანი და იხილე შენზე მორგებული კურსები
@@ -1037,11 +1037,11 @@ export default function LandingPage({
                   <div>
                     <div className="flex items-center gap-3 pt-3">
                       <div className="w-9 h-9 rounded-full bg-[#F1F0F5] text-[#6D28D9] flex items-center justify-center font-bold text-xs shrink-0">
-                        {(course.instructorName || 'Unario').slice(0, 2).toUpperCase()}
+                        {(course.instructorName || 'UnarAi').slice(0, 2).toUpperCase()}
                       </div>
                       <div className="flex flex-col min-w-0">
                         <span className="text-[13px] text-[#0B0719] font-semibold truncate">
-                          {course.instructorName || 'Unario მენტორი'}
+                          {course.instructorName || 'UnarAi მენტორი'}
                         </span>
                         <span className="text-[11px] text-[#777587] truncate">
                           {course.instructorRole || 'Senior Instructor'}
@@ -1069,12 +1069,12 @@ export default function LandingPage({
               </div>
             ))}
 
-            {/* Course 6: UNARIO UNLIMITED PASS Promo Card */}
+            {/* Course 6: UNARAI UNLIMITED PASS Promo Card */}
             <div className="bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#3323CC] rounded-2xl p-6 text-white flex flex-col justify-between shadow-md relative overflow-hidden">
               <div className="absolute -right-8 -bottom-8 w-40 h-40 bg-[#006C49]/20 rounded-full blur-2xl" />
               <div className="relative z-10">
                 <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-white font-semibold">
-                  UNARIO UNLIMITED PASS
+                  UNARAI UNLIMITED PASS
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-bold mt-4 leading-tight">
                   მიიღე წვდომა ყველა 120+ კურსზე ერთი გამოწერით
@@ -1093,7 +1093,7 @@ export default function LandingPage({
                   onClick={() => setActivePage('membership')}
                   className="w-full py-3.5 rounded-lg bg-white text-[#6D28D9] text-[13px] font-bold text-center hover:bg-[#6FFBBE] hover:text-[#002113] transition-colors shadow-md cursor-pointer"
                 >
-                  გამოიწერე Unario PRO
+                  გამოიწერე UnarAi PRO
                 </button>
               </div>
             </div>
@@ -1120,7 +1120,7 @@ export default function LandingPage({
               ტექნოლოგიური უპირატესობა
             </span>
             <h2 className="text-3xl sm:text-4xl font-semibold text-[#0B0719] mt-1">
-              რატომ ირჩევენ Unario-ს ეკოსისტემას?
+              რატომ ირჩევენ UnarAi-ს ეკოსისტემას?
             </h2>
             <p className="text-base text-[#464555] mt-2">
               ჩვენ შევქმენით უწყვეტი, მაღალტექნოლოგიური სასწავლო გარემო, სადაც ყოველი წუთი მიმართულია რეალური შედეგისკენ.
@@ -1195,7 +1195,7 @@ export default function LandingPage({
                 <span>კორპორატიული გადაწყვეტილება გუნდებისთვის</span>
               </div>
               <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#EEF0FF] leading-snug sm:leading-tight break-words">
-                გაზარდე შენი გუნდის პროდუქტიულობა Unario Business-ით
+                გაზარდე შენი გუნდის პროდუქტიულობა UnarAi Business-ით
               </h2>
               <p className="text-sm sm:text-base text-[#E4E4E7] leading-relaxed">
                 მიეცი შენს თანამშრომლებს წვდომა ქვეყნის საუკეთესო სასწავლო რესურსებზე. მოამზადე გუნდი ახალი ტექნოლოგიური გამოწვევებისთვის ცენტრალიზებული მართვის სისტემით.
@@ -1308,7 +1308,7 @@ export default function LandingPage({
                 {settings?.homeContent?.testimonials?.badge || 'ისტორიები & წარმატება'}
               </span>
               <h2 className="text-2xl sm:text-4xl font-semibold text-[#0B0719] mt-1 break-words">
-                {settings?.homeContent?.testimonials?.title || 'რას ამბობენ Unario-ს კურსდამთავრებულები'}
+                {settings?.homeContent?.testimonials?.title || 'რას ამბობენ UnarAi-ს კურსდამთავრებულები'}
               </h2>
             </div>
 
@@ -1624,7 +1624,7 @@ export default function LandingPage({
                   : hasB2B
                   ? `🏢 ${effectiveUser.activeOrganizationName || 'B2B'} • კორპორატიული წვდომა`
                   : hasPro
-                  ? '👑 Unario Pro • აქტიური გამოწერა'
+                  ? '👑 UnarAi Pro • აქტიური გამოწერა'
                   : '✨ გახსენი 120+ კურსი შეუზღუდავად'}
               </span>
               <h2 className="text-3xl sm:text-5xl font-bold text-white max-w-3xl leading-tight">

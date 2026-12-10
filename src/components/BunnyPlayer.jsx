@@ -573,7 +573,7 @@ export default function BunnyPlayer({
       if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
         e.preventDefault();
         e.stopPropagation();
-        triggerDrmNotice('🛡️ გვერდის და ვიდეოს შენახვა შეზღუდულია Unario DRM უსაფრთხოებით');
+        triggerDrmNotice('🛡️ გვერდის და ვიდეოს შენახვა შეზღუდულია UnarAi DRM უსაფრთხოებით');
         return;
       }
 

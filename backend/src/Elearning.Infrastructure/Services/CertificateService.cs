@@ -112,10 +112,10 @@ public class CertificateService : ICertificateService
             CertificateNumber = certificate.CertificateNumber,
             StudentName = certificate.User?.FullName ?? "Verified Student",
             CourseTitle = certificate.Course?.Title ?? "Verified Course",
-            InstructorName = certificate.Course?.Instructor?.FullName ?? "Unario Faculty",
+            InstructorName = certificate.Course?.Instructor?.FullName ?? "UnarAi Faculty",
             IssuedAt = certificate.IssuedAt,
             VerificationHash = certificate.VerificationHash,
-            Message = "Certificate authenticity verified successfully by Unario Education Authority."
+            Message = "Certificate authenticity verified successfully by UnarAi Education Authority."
         };
     }
 
@@ -227,7 +227,7 @@ public class CertificateService : ICertificateService
     public static Certificate BuildCertificateEntity(Guid userId, Guid courseId)
     {
         var issuedAt = DateTime.UtcNow;
-        var serialNumber = $"UNARIO-{issuedAt.Year}-{Guid.NewGuid():N}"[..19].ToUpperInvariant();
+        var serialNumber = $"UNARAI-{issuedAt.Year}-{Guid.NewGuid():N}"[..19].ToUpperInvariant();
         var rawHashPayload = $"{userId:N}:{courseId:N}:{serialNumber}:{issuedAt:O}";
         var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawHashPayload));
         var verificationHash = Convert.ToHexString(hashBytes).ToLowerInvariant()[..32];
@@ -266,7 +266,7 @@ public class CertificateService : ICertificateService
 <head>
     <meta charset=""utf-8"" />
     <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"" />
-    <title>Unario Certificate - {certNumber}</title>
+    <title>UnarAi Certificate - {certNumber}</title>
     <link rel=""preconnect"" href=""https://fonts.googleapis.com"">
     <link rel=""preconnect"" href=""https://fonts.gstatic.com"" crossorigin>
     <link href=""https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Poppins:wght@400;500;600;700&display=swap"" rel=""stylesheet"">
@@ -516,7 +516,7 @@ public class CertificateService : ICertificateService
 
         <div class=""header"">
             <div class=""brand"">
-                🎓 Unario Online Academy
+                🎓 UnarAi Online Academy
             </div>
             <div class=""badge-serial"">Certificate ID: {certNumber}</div>
             <h1 class=""cert-title"">სერტიფიკატი • Certificate of Completion</h1>
@@ -541,7 +541,7 @@ public class CertificateService : ICertificateService
 
             <div class=""footer-item"">
                 <div class=""seal"">
-                    <span>★ UNARIO ★</span>
+                    <span>★ UNARAI ★</span>
                     <span style=""font-size:7px;margin:2px 0;"">OFFICIAL</span>
                     <span>VERIFIED</span>
                 </div>
@@ -555,7 +555,7 @@ public class CertificateService : ICertificateService
         </div>
 
         <div class=""verification"">
-            VERIFICATION HASH: {verifyHash} • VERIFY AT UNARIO.GE{verificationUrl}
+            VERIFICATION HASH: {verifyHash} • VERIFY AT UNARAI.GE{verificationUrl}
         </div>
     </div>
 </body>

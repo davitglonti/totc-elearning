@@ -138,13 +138,13 @@ export default function Navbar({
         <button
           onClick={() => handleNavClick('home')}
           className="flex items-center gap-2.5 group focus:outline-none cursor-pointer"
-          aria-label={settings?.siteName || 'Unario'}
+          aria-label={settings?.siteName || 'UnarAi'}
         >
           <BrandLogo
             variant="light"
             size="md"
             customLogoUrl={settings?.logoUrl}
-            siteName={settings?.siteName || 'Unario'}
+            siteName={settings?.siteName || 'UnarAi'}
           />
         </button>
 
@@ -231,7 +231,7 @@ export default function Navbar({
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold text-[#0B0719] truncate">{course.title}</p>
                         <p className="text-[10px] text-[#777587] truncate">
-                          {course.instructorName || 'Unario'} • {Number(course.price) > 0 ? `₾${course.price}` : 'უფასო'}
+                          {course.instructorName || 'UnarAi'} • {Number(course.price) > 0 ? `₾${course.price}` : 'უფასო'}
                         </p>
                       </div>
                     </button>

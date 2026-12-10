@@ -49,7 +49,7 @@ public class EmailService : IEmailService
         var frontendUrl = ResolveFrontendUrl();
         var resetUrl = $"{frontendUrl.TrimEnd('/')}/reset-password?token={Uri.EscapeDataString(resetToken)}";
         var safeRecipientName = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(recipientName) ? "მომხმარებელო" : recipientName);
-        var subject = "პაროლის აღდგენა - Unario";
+        var subject = "პაროლის აღდგენა - UnarAi";
         var htmlBody = GeneratePasswordResetEmailTemplate(safeRecipientName, resetUrl);
 
         await SendTransactionalEmailAsync(
@@ -70,7 +70,7 @@ public class EmailService : IEmailService
         var cleanOrgName = (organizationName ?? string.Empty).Replace("\r", string.Empty).Replace("\n", string.Empty).Trim();
         if (string.IsNullOrWhiteSpace(cleanOrgName))
         {
-            cleanOrgName = "Unario Organization";
+            cleanOrgName = "UnarAi Organization";
         }
 
         var safeOrgName = WebUtility.HtmlEncode(cleanOrgName);
@@ -83,7 +83,7 @@ public class EmailService : IEmailService
         var safeRoleDisplay = WebUtility.HtmlEncode(roleDisplayKa);
         var safeEmail = WebUtility.HtmlEncode(toEmail);
 
-        var subject = $"კორპორატიული მოწვევა - {cleanOrgName} | Unario";
+        var subject = $"კორპორატიული მოწვევა - {cleanOrgName} | UnarAi";
         var htmlBody = GenerateOrganizationInviteEmailTemplate(safeOrgName, safeRoleDisplay, safeEmail, inviteUrl, normalizedRole);
 
         await SendTransactionalEmailAsync(
@@ -102,7 +102,7 @@ public class EmailService : IEmailService
         var frontendUrl = ResolveFrontendUrl();
         var verifyUrl = $"{frontendUrl.TrimEnd('/')}/verify-email?token={Uri.EscapeDataString(verificationToken)}";
         var safeRecipientName = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(recipientName) ? "მომხმარებელო" : recipientName);
-        var subject = "დაადასტურეთ თქვენი ელ-ფოსტა - Unario";
+        var subject = "დაადასტურეთ თქვენი ელ-ფოსტა - UnarAi";
         var htmlBody = GenerateEmailVerificationTemplate(safeRecipientName, verifyUrl);
 
         await SendTransactionalEmailAsync(
@@ -146,7 +146,7 @@ public class EmailService : IEmailService
         var fromAddress = GetConfigValue("Email:FromAddress", "Email__FromAddress");
         if (string.IsNullOrWhiteSpace(fromAddress))
         {
-            fromAddress = "Unario <noreply@unario.ge>";
+            fromAddress = "UnarAi <noreply@unarai.ge>";
         }
 
         _logger.LogInformation("[EmailService] Initiating {EmailKind} email delivery to {Email} via provider '{Provider}'", emailKind, toEmail, provider);
@@ -344,7 +344,7 @@ public class EmailService : IEmailService
                     <a href=""{resetUrl}"" style=""color: #6c2bff; text-decoration: underline;"">{resetUrl}</a>
                 </p>";
 
-        return WrapEmailTemplate("პაროლის აღდგენა - Unario", "სასწავლო პლატფორმა", body);
+        return WrapEmailTemplate("პაროლის აღდგენა - UnarAi", "სასწავლო პლატფორმა", body);
     }
 
     private static string GenerateOrganizationInviteEmailTemplate(
@@ -356,7 +356,7 @@ public class EmailService : IEmailService
     {
         var roleDescription = normalizedRole == "OrgAdmin"
             ? "თქვენ მიიღეთ კომპანიის HR ადმინისტრატორის სტატუსი თანამშრომლებისა და ლიცენზირებული ადგილების სამართავად."
-            : "თქვენ მოწვეული ხართ კორპორატიული სასწავლო ლიცენზიით სარგებლობისთვის Unario პლატფორმაზე.";
+            : "თქვენ მოწვეული ხართ კორპორატიული სასწავლო ლიცენზიით სარგებლობისთვის UnarAi პლატფორმაზე.";
 
         var body = $@"
                 <h2 style=""color: #1e293b; font-size: 20px; font-weight: 600; margin-top: 0; margin-bottom: 14px;"">მოწვევა ორგანიზაციაში: {safeOrgName}</h2>
@@ -398,7 +398,7 @@ public class EmailService : IEmailService
         var body = $@"
                 <h2 style=""color: #1e293b; font-size: 20px; font-weight: 600; margin-top: 0; margin-bottom: 16px;"">გამარჯობა, {recipientName},</h2>
                 <p style=""color: #475569; font-size: 15px; line-height: 1.6; margin-bottom: 24px;"">
-                    მადლობა Unario-ზე რეგისტრაციისთვის. ანგარიშის გასააქტიურებლად გთხოვთ დაადასტუროთ თქვენი ელ-ფოსტის მისამართი ქვემოთ მოცემულ ღილაკზე დაჭერით:
+                    მადლობა UnarAi-ზე რეგისტრაციისთვის. ანგარიშის გასააქტიურებლად გთხოვთ დაადასტუროთ თქვენი ელ-ფოსტის მისამართი ქვემოთ მოცემულ ღილაკზე დაჭერით:
                 </p>
                 <div style=""margin: 28px 0;"">
                     <a href=""{verifyUrl}"" target=""_blank"" style=""background-color: #6c2bff; color: #ffffff; padding: 13px 26px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(108, 43, 255, 0.25);"">
@@ -409,7 +409,7 @@ public class EmailService : IEmailService
                     მადლობა,
                 </p>
                 <p style=""color: #0b0719; font-size: 14px; font-weight: 600; margin-top: 0; margin-bottom: 24px;"">
-                    Unario-ს გუნდი
+                    UnarAi-ს გუნდი
                 </p>
                 <div style=""background-color: #f3f0ff; border-left: 4px solid #6c2bff; padding: 12px 16px; border-radius: 4px; margin-bottom: 20px;"">
                     <p style=""color: #334155; font-size: 13px; margin: 0; line-height: 1.5;"">
@@ -438,7 +438,7 @@ public class EmailService : IEmailService
     <table align=""center"" border=""0"" cellpadding=""0"" cellspacing=""0"" width=""100%"" style=""max-width: 560px; background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05); overflow: hidden; border: 1px solid #e2e8f0;"">
         <tr>
             <td style=""background: linear-gradient(135deg, #0b0719 0%, #5218e5 65%, #8b5cf6 100%); padding: 32px 24px; text-align: center;"">
-                <h1 style=""color: #ffffff; margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.5px;"">Unario</h1>
+                <h1 style=""color: #ffffff; margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.5px;"">UnarAi</h1>
                 <p style=""color: #e9d5ff; margin: 6px 0 0; font-size: 14px;"">{subtitle}</p>
             </td>
         </tr>
@@ -449,7 +449,7 @@ public class EmailService : IEmailService
         <tr>
             <td style=""background-color: #f8f7fc; padding: 16px 24px; text-align: center; border-top: 1px solid #e5e0f5;"">
                 <p style=""color: #7c7592; font-size: 12px; margin: 0;"">
-                    &copy; {DateTime.UtcNow.Year} Unario. ყველა უფლება დაცულია.
+                    &copy; {DateTime.UtcNow.Year} UnarAi. ყველა უფლება დაცულია.
                 </p>
             </td>
         </tr>

@@ -26,12 +26,12 @@ export function CourseSeoModal({ course, onClose, onSaved, setActionMessage }) {
 
   const autoSlug = slugify(course.title, course.id);
   const previewSlug = (slug.trim() || autoSlug);
-  const previewTitle = (seoTitle.trim() || `${course.title} | Unario`);
+  const previewTitle = (seoTitle.trim() || `${course.title} | UnarAi`);
   const fallbackDesc =
     stripTextForMeta(course.description, 160) ||
-    `${course.title} — პრაქტიკული ონლაინ კურსი ვიდეო ლექციებით, AI მენტორით და სერტიფიკატით Unario-ზე.`;
+    `${course.title} — პრაქტიკული ონლაინ კურსი ვიდეო ლექციებით, AI მენტორით და სერტიფიკატით UnarAi-ზე.`;
   const previewDescription = seoDescription.trim() || fallbackDesc;
-  const originHost = typeof window !== 'undefined' ? window.location.origin : 'https://unario.ge';
+  const originHost = typeof window !== 'undefined' ? window.location.origin : 'https://unarai.ge';
 
   const handleResetToAuto = () => {
     setSlug('');
@@ -180,7 +180,7 @@ export function CourseSeoModal({ course, onClose, onSaved, setActionMessage }) {
               maxLength={160}
               value={seoTitle}
               onChange={(e) => setSeoTitle(e.target.value)}
-              placeholder={`${course.title} | Unario`}
+              placeholder={`${course.title} | UnarAi`}
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-[#7C3AED]"
             />
           </div>

@@ -106,7 +106,7 @@ export default function VerifyEmailPage({
                 ანგარიში გააქტიურდა!
               </h2>
               <p className="text-xs text-totc-gray leading-relaxed">
-                თქვენი ელ-ფოსტა წარმატებით დადასტურდა. ახლა შეგიძლიათ სრულად ისარგებლოთ Unario პლატფორმით.
+                თქვენი ელ-ფოსტა წარმატებით დადასტურდა. ახლა შეგიძლიათ სრულად ისარგებლოთ UnarAi პლატფორმით.
               </p>
             </div>
             <button

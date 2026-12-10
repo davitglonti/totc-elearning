@@ -16,7 +16,7 @@ export default function SuccessStats() {
             {statsContent.title || 'ჩვენი წარმატება'}
           </h2>
           <p className="font-poppins font-normal text-totc-gray text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
-            {statsContent.description || 'ათასობით სტუდენტმა უკვე გაიუმჯობესა კარიერა Unario-ს პრაქტიკული კურსებითა და ოფიციალური სერტიფიკატებით.'}
+            {statsContent.description || 'ათასობით სტუდენტმა უკვე გაიუმჯობესა კარიერა UnarAi-ს პრაქტიკული კურსებითა და ოფიციალური სერტიფიკატებით.'}
           </p>
         </div>
 

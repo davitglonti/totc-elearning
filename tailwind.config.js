@@ -7,7 +7,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        unario: {
+        unarai: {
           violet: "#6C2BFF",
           'violet-deep': "#5218E5",
           'violet-light': "#F5F2FF",

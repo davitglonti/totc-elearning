@@ -149,7 +149,7 @@ export const getPathForPage = (page, course, playCourse, instructor, extraToken,
       return '/terms';
     case 'certificate-detail': {
       const activeCert = course || playCourse;
-      const certNum = activeCert?.certificateNumber || activeCert?.verificationHash || activeCert?.id || 'UNARIO-2026-ARCH';
+      const certNum = activeCert?.certificateNumber || activeCert?.verificationHash || activeCert?.id || 'UNARAI-2026-ARCH';
       return `/certificates/${certNum}`;
     }
     default:

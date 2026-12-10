@@ -624,8 +624,8 @@ export default function StudentDashboardPage({ currentUser, setActivePage, onSel
                                 courseId: course.courseId,
                                 courseTitle: course.title,
                                 studentName: currentUser?.fullName || 'Gloria Rose',
-                                instructorName: course.instructorName || 'Unario Faculty',
-                                certificateNumber: `UNARIO-2026-ARCH`,
+                                instructorName: course.instructorName || 'UnarAi Faculty',
+                                certificateNumber: `UNARAI-2026-ARCH`,
                                 verificationHash: `7e8b2a1c0d4e5f6a7b8c9d0e1f2a3b4c`,
                                 issuedAt: new Date().toISOString()
                               };

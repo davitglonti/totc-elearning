@@ -70,7 +70,7 @@ export function GoogleAccountChooserModal({
             შედით Google-ით
           </h3>
           <p className="text-xs text-totc-gray mt-1">
-            აირჩიეთ ანგარიში <strong className="text-totc-navy">Unario</strong>-ზე გადასასვლელად
+            აირჩიეთ ანგარიში <strong className="text-totc-navy">UnarAi</strong>-ზე გადასასვლელად
           </p>
           <div className="inline-block mt-2 px-3 py-1 rounded-full bg-totc-teal/10 text-totc-teal text-xs font-bold">
             როლი: {role === 'Instructor' ? 'ინსტრუქტორი' : 'სტუდენტი'}
@@ -162,7 +162,7 @@ export function GoogleAccountChooserModal({
 
         {/* Google Terms / Disclaimer Footer */}
         <p className="text-[11px] text-totc-gray text-center leading-relaxed mt-5 px-2">
-          Unario-ზე გასაგრძელებლად Google გაუზიარებს თქვენს სახელს, ელფოსტას და პროფილის სურათს.
+          UnarAi-ზე გასაგრძელებლად Google გაუზიარებს თქვენს სახელს, ელფოსტას და პროფილის სურათს.
         </p>
       </div>
     </div>

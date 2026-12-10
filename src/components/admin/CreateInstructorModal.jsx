@@ -29,7 +29,7 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
 
   const generateRandomPassword = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%';
-    let pwd = 'Unario!';
+    let pwd = 'UnarAi!';
     for (let i = 0; i < 8; i++) {
       pwd += chars.charAt(Math.floor(Math.random() * chars.length));
     }
@@ -165,7 +165,7 @@ export function CreateInstructorModal({ isOpen, onClose, onSuccess }) {
               <input
                 type="email"
                 required
-                placeholder="მაგ: g.beridze@unario.ge"
+                placeholder="მაგ: g.beridze@unarai.ge"
                 value={formData.email}
                 onChange={(e) => handleChange('email', e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E2E8F0] text-xs text-totc-navy focus:outline-none focus:border-totc-teal focus:ring-2 focus:ring-totc-teal/10 transition-all font-medium"

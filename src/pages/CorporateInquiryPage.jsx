@@ -158,7 +158,7 @@ export default function CorporateInquiryPage({ setActivePage, currentUser }) {
                 </div>
                 
                 <h1 className="font-poppins font-black text-3xl sm:text-4xl text-totc-navy tracking-tight leading-tight">
-                  გააძლიერეთ თქვენი გუნდი Unario-ს კორპორატიული აკადემიით
+                  გააძლიერეთ თქვენი გუნდი UnarAi-ს კორპორატიული აკადემიით
                 </h1>
                 
                 <p className="text-sm text-totc-gray leading-relaxed">

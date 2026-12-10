@@ -288,7 +288,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
             description: c.description || 'პრაქტიკული ვიდეო ლექციები, დავალებები და ვერიფიცირებული სერტიფიკატი.',
             category: c.categoryName || 'General',
             level: c.level || 'Beginner',
-            instructor: c.instructorName || 'Unario მენტორი',
+            instructor: c.instructorName || 'UnarAi მენტორი',
             instructorAvatar: c.instructorAvatar || '',
             rating: c.averageRating || 5.0,
             reviews: c.reviewsCount || 0,
@@ -1080,13 +1080,13 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                     );
                   })}
 
-                  {/* UNARIO UNLIMITED PASS Promo Card */}
+                  {/* UNARAI UNLIMITED PASS Promo Card */}
                   {!currentUser?.isSubscribed && !currentUser?.hasActiveOrganizationAccess && (
                     <div className="bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#3323CC] rounded-2xl p-6 text-white flex flex-col justify-between shadow-md relative overflow-hidden">
                       <div className="absolute -right-8 -bottom-8 w-40 h-40 bg-[#006C49]/20 rounded-full blur-2xl" />
                       <div className="relative z-10">
                         <span className="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur text-[11px] text-white font-semibold">
-                          UNARIO UNLIMITED PASS
+                          UNARAI UNLIMITED PASS
                         </span>
                         <h3 className="text-2xl font-bold mt-4 leading-tight">
                           მიიღე წვდომა ყველა კურსზე ერთი გამოწერით
@@ -1105,7 +1105,7 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                           onClick={() => setActivePage('membership')}
                           className="w-full py-3.5 rounded-lg bg-white text-[#6D28D9] text-[13px] font-bold text-center hover:bg-[#6FFBBE] hover:text-[#002113] transition-colors shadow-md cursor-pointer"
                         >
-                          გამოიწერე Unario PRO
+                          გამოიწერე UnarAi PRO
                         </button>
                       </div>
                     </div>

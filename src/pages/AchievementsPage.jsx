@@ -125,9 +125,9 @@ export default function AchievementsPage({ currentUser, setActivePage, onSelectC
     const referralCode =
       currentUser?.referralCode ||
       (currentUser?.id ? String(currentUser.id).replace(/-/g, '').slice(0, 8).toUpperCase() : '');
-    const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://unario.ge';
+    const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://unarai.ge';
     const shareUrl = referralCode ? `${originUrl}/ref/${referralCode}` : originUrl;
-    const shareText = `🏆 Unario აკადემიაში შევასრულე დონე ${viewedLevel.levelNumber}-ის მიზანი «${badge.title}» (+${badge.xpReward} XP)! შემოუერთდით სწავლას: ${shareUrl}`;
+    const shareText = `🏆 UnarAi აკადემიაში შევასრულე დონე ${viewedLevel.levelNumber}-ის მიზანი «${badge.title}» (+${badge.xpReward} XP)! შემოუერთდით სწავლას: ${shareUrl}`;
 
     if (navigator?.clipboard?.writeText) {
       navigator.clipboard.writeText(shareText).catch(() => {});

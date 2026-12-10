@@ -102,7 +102,7 @@ export default function CertificateDetailPage({
   };
 
   const handleLinkedInShare = () => {
-    const title = encodeURIComponent(`I earned a verified Certificate for ${cert?.courseTitle || 'Course'} from Unario Academy!`);
+    const title = encodeURIComponent(`I earned a verified Certificate for ${cert?.courseTitle || 'Course'} from UnarAi Academy!`);
     const url = encodeURIComponent(window.location.href);
     window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}&title=${title}`, '_blank');
   };
@@ -233,7 +233,7 @@ export default function CertificateDetailPage({
                 <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               </p>
               <p className="text-[11px] text-slate-400">
-                დამოწმებულია Unario ონლაინ აკადემიის საგანმანათლებლო საბჭოს მიერ • უცვლელი და კრიპტოგრაფიულად დაცული
+                დამოწმებულია UnarAi ონლაინ აკადემიის საგანმანათლებლო საბჭოს მიერ • უცვლელი და კრიპტოგრაფიულად დაცული
               </p>
             </div>
           </div>
@@ -268,10 +268,10 @@ export default function CertificateDetailPage({
               {/* Institution Header */}
               <div className="flex items-center justify-between border-b border-slate-200/90 pb-4">
                 <div className="flex items-center gap-3">
-                  <img src="/assets/unario-icon.png" alt="Unario" className="h-9 w-auto object-contain" />
+                  <img src="/assets/unarai-icon.png" alt="UnarAi" className="h-9 w-auto object-contain" />
                   <div className="text-left">
                     <span className="font-extrabold text-sm sm:text-base tracking-widest uppercase text-slate-900 block font-serif">
-                      UNARIO ONLINE ACADEMY
+                      UNARAI ONLINE ACADEMY
                     </span>
                     <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block">
                       Excellence in Digital Learning & Verified Credentials
@@ -340,7 +340,7 @@ export default function CertificateDetailPage({
                 {/* Golden Official Embossed Seal */}
                 <div className="flex justify-center -mb-2">
                   <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 border-4 border-amber-200/90 shadow-xl flex flex-col items-center justify-center text-slate-950 p-2 text-center ring-4 ring-amber-500/20 transform hover:scale-105 transition-transform">
-                    <span className="text-[8px] font-black uppercase tracking-wider">★ UNARIO ★</span>
+                    <span className="text-[8px] font-black uppercase tracking-wider">★ UNARAI ★</span>
                     <span className="text-[9px] sm:text-[10px] font-black leading-tight uppercase font-serif">OFFICIAL</span>
                     <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-wider">VERIFIED</span>
                   </div>
@@ -365,7 +365,7 @@ export default function CertificateDetailPage({
                 </div>
                 <div className="flex items-center gap-1.5 text-emerald-700 font-semibold font-sans">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>Unario აკადემიური რეესტრი: დამოწმებულია</span>
+                  <span>UnarAi აკადემიური რეესტრი: დამოწმებულია</span>
                 </div>
               </div>
 
@@ -425,7 +425,7 @@ export default function CertificateDetailPage({
               </div>
               <div className="flex items-center justify-between pb-2 border-b border-slate-800">
                 <span className="text-slate-400">აკრედიტაცია:</span>
-                <span className="text-white font-medium">Unario Academy Standards</span>
+                <span className="text-white font-medium">UnarAi Academy Standards</span>
               </div>
               <div className="flex items-center justify-between pb-2 border-b border-slate-800">
                 <span className="text-slate-400">შედეგი:</span>

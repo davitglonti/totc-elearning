@@ -21,7 +21,7 @@ export default function Hero({ openAuthModal, openVideoModal }) {
           <div className="lg:col-span-6 z-10 text-center lg:text-left space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#E4E4E9] text-[#6D28D9] text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5 text-[#6C2BFF]" />
-              <span>Unario ეკოსისტემა • ინდივიდუალური &amp; B2B სწავლება</span>
+              <span>UnarAi ეკოსისტემა • ინდივიდუალური &amp; B2B სწავლება</span>
             </div>
 
             <h1 className="font-bold text-3xl sm:text-4xl lg:text-[48px] leading-[1.2] tracking-tight text-[#0B0719]">
@@ -109,7 +109,7 @@ export default function Hero({ openAuthModal, openVideoModal }) {
               <div className="relative rounded-2xl overflow-hidden bg-[#0B0719]">
                 <img
                   src={hero.imageUrl || '/assets/hero_student_cards.png'}
-                  alt="Student learning with Unario interactive online platform"
+                  alt="Student learning with UnarAi interactive online platform"
                   className="w-full h-auto object-cover select-none pointer-events-none"
                   loading="eager"
                 />

@@ -58,14 +58,14 @@ export default function InstructorProfilePage({
           setProfile({
             id: instructor?.id || '20000000-0000-0000-0000-000000000002',
             fullName: fallbackName,
-            email: instructor?.email || instructor?.instructorEmail || 'lina@unario.ge',
+            email: instructor?.email || instructor?.instructorEmail || 'lina@unarai.ge',
             role: 'Instructor',
             avatarUrl: instructor?.avatarUrl || instructor?.instructorAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
             headline: instructor?.headline || 'მთავარი ქლაუდ არქიტექტორი და EdTech კონსულტანტი',
             bio: instructor?.bio || 'გამოცდილი ლექტორი და ტექნოლოგი 10+ წლიანი პრაქტიკული გამოცდილებით განაწილებული სისტემების, ქლაუდ არქიტექტურისა და ინტერაქტიული სასწავლო პროგრამების შექმნაში.',
             education: instructor?.education || 'კომპიუტერული მეცნიერებების მაგისტრი - სტენფორდის უნივერსიტეტი (2014) • AWS სერტიფიცირებული ინსტრუქტორი',
             experience: instructor?.experience || '12+ წელი ქლაუდ არქიტექტურასა და პროგრამულ ინჟინერიაში. 45,000+ მენტორებული სტუდენტი მსოფლიოს მასშტაბით.',
-            website: instructor?.website || 'https://unario.ge',
+            website: instructor?.website || 'https://unarai.ge',
             createdAt: new Date().toISOString(),
             coursesCount: 2,
             studentsCount: 1420,
@@ -213,7 +213,7 @@ export default function InstructorProfilePage({
                     )}
                     <div className="flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-gray-400" />
-                      <span>Unario-ს საზოგადოების წევრი</span>
+                      <span>UnarAi-ს საზოგადოების წევრი</span>
                     </div>
                   </div>
                 </div>
@@ -240,8 +240,8 @@ export default function InstructorProfilePage({
                 ) : (
                   <button
                     onClick={() => {
-                      const subject = encodeURIComponent(`შეკითხვა Unario ინსტრუქტორთან: ${p.fullName}`);
-                      const targetMail = p.email || 'support@unario.ge';
+                      const subject = encodeURIComponent(`შეკითხვა UnarAi ინსტრუქტორთან: ${p.fullName}`);
+                      const targetMail = p.email || 'support@unarai.ge';
                       window.location.href = `mailto:${targetMail}?subject=${subject}`;
                     }}
                     className="w-full sm:w-auto px-7 py-3 rounded-full bg-totc-teal hover:bg-totc-teal-dark text-white font-bold text-sm shadow-md transition-all active:scale-98 flex items-center justify-center gap-2"
@@ -482,7 +482,7 @@ export default function InstructorProfilePage({
                   </p>
 
                   <div className="p-5 rounded-2xl bg-[#F4F4F6]/60 border border-[#E2E8F0] text-teal-900 text-sm italic">
-                    „ჩემი მისიაა Unario-ზე რთული არქიტექტურული და შემოქმედებითი კონცეფციების დაშლა სტრუქტურირებულ, პრაქტიკულ მასტერკლასებად.“
+                    „ჩემი მისიაა UnarAi-ზე რთული არქიტექტურული და შემოქმედებითი კონცეფციების დაშლა სტრუქტურირებულ, პრაქტიკულ მასტერკლასებად.“
                   </div>
 
                   <h4 className="font-bold text-base text-totc-navy pt-2">სწავლების მეთოდოლოგია და მიდგომა</h4>
@@ -619,9 +619,9 @@ export default function InstructorProfilePage({
               <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
                 <Sparkles className="w-4 h-4 text-amber-400" />
               </div>
-              <h5 className="font-bold text-sm">Unario-ს ოფიციალური ინსტრუქტორი</h5>
+              <h5 className="font-bold text-sm">UnarAi-ს ოფიციალური ინსტრუქტორი</h5>
               <p className="text-xs text-white/70 leading-relaxed">
-                ვერიფიცირებული ინსტრუქტორების ყველა ლექცია აკმაყოფილებს Unario-ს ხარისხის სტანდარტებს, მაღალი გარჩევადობის სტრიმინგსა და პროგრამის შემოწმებას.
+                ვერიფიცირებული ინსტრუქტორების ყველა ლექცია აკმაყოფილებს UnarAi-ს ხარისხის სტანდარტებს, მაღალი გარჩევადობის სტრიმინგსა და პროგრამის შემოწმებას.
               </p>
             </div>
 

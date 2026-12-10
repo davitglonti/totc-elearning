@@ -17,7 +17,7 @@ export default function CloudSoftware() {
             <span className="text-totc-mint">{cloud.titlePart2 || 'ღრუბლოვან სისტემაში'}</span>
           </h2>
           <p className="font-poppins font-normal text-totc-gray text-base sm:text-xl leading-relaxed max-w-2xl mx-auto">
-            {cloud.description || 'Unario არის მძლავრი ონლაინ პლატფორმა, რომელიც აერთიანებს ყველა ინსტრუმენტს წარმატებული სწავლებისა და ადმინისტრირებისთვის.'}
+            {cloud.description || 'UnarAi არის მძლავრი ონლაინ პლატფორმა, რომელიც აერთიანებს ყველა ინსტრუმენტს წარმატებული სწავლებისა და ადმინისტრირებისთვის.'}
           </p>
         </div>
 

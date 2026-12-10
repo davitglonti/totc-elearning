@@ -76,7 +76,7 @@ export function AdminHomeCmsTab({
             { id: 'hero', label: '1. Hero ბანერი', icon: Home },
             { id: 'stats', label: '2. წარმატების სტატისტიკა', icon: Activity },
             { id: 'cloudSoftware', label: '3. ღრუბლოვანი პროგრამა', icon: Cloud },
-            { id: 'whatIsTotc', label: '4. რა არის Unario?', icon: HelpCircle },
+            { id: 'whatIsTotc', label: '4. რა არის UnarAi?', icon: HelpCircle },
             { id: 'classroom', label: '5. ფიზიკური აუდიტორია', icon: School },
             { id: 'features', label: '6. შესაძლებლობები', icon: Award },
             { id: 'testimonials', label: '7. შეფასებები', icon: MessageSquare },
@@ -151,7 +151,7 @@ export function AdminHomeCmsTab({
                   rows={3}
                   value={homeCmsForm.hero?.description || ''}
                   onChange={(e) => updateNestedCms('hero', 'description', e.target.value)}
-                  placeholder="Unario არის თანამედროვე საგანმანათლებლო პლატფორმა..."
+                  placeholder="UnarAi არის თანამედროვე საგანმანათლებლო პლატფორმა..."
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
                 />
               </div>
@@ -206,7 +206,7 @@ export function AdminHomeCmsTab({
                     onClick={() => updateNestedCms('hero', 'imageUrl', '/assets/hero_student_cards.png')}
                     className="px-2 py-0.5 rounded bg-white border border-[#E2E8F0] text-[10px] font-bold text-totc-navy hover:bg-gray-100"
                   >
-                    სტანდარტული Unario გრაფიკა
+                    სტანდარტული UnarAi გრაფიკა
                   </button>
                 </div>
               </div>
@@ -325,7 +325,7 @@ export function AdminHomeCmsTab({
                   rows={2}
                   value={homeCmsForm.cloudSoftware?.description || ''}
                   onChange={(e) => updateNestedCms('cloudSoftware', 'description', e.target.value)}
-                  placeholder="Unario არის ერთიანი პლატფორმა..."
+                  placeholder="UnarAi არის ერთიანი პლატფორმა..."
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
                 />
               </div>
@@ -382,7 +382,7 @@ export function AdminHomeCmsTab({
               <div className="flex items-center justify-between">
                 <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
                   <HelpCircle className="w-4 h-4 text-totc-teal" />
-                  <span>რა არის Unario? (What is Unario Section)</span>
+                  <span>რა არის UnarAi? (What is UnarAi Section)</span>
                 </h4>
                 <span className="text-[11px] font-semibold text-totc-gray">სექცია 4</span>
               </div>
@@ -393,7 +393,7 @@ export function AdminHomeCmsTab({
                   type="text"
                   value={homeCmsForm.whatIsTotc?.title || ''}
                   onChange={(e) => updateNestedCms('whatIsTotc', 'title', e.target.value)}
-                  placeholder="რა არის Unario?"
+                  placeholder="რა არის UnarAi?"
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
                 />
               </div>
@@ -404,7 +404,7 @@ export function AdminHomeCmsTab({
                   rows={3}
                   value={homeCmsForm.whatIsTotc?.description || ''}
                   onChange={(e) => updateNestedCms('whatIsTotc', 'description', e.target.value)}
-                  placeholder="Unario არის ინოვაციური საგანმანათლებლო პლატფორმა..."
+                  placeholder="UnarAi არის ინოვაციური საგანმანათლებლო პლატფორმა..."
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
                 />
               </div>
@@ -506,7 +506,7 @@ export function AdminHomeCmsTab({
                   type="text"
                   value={homeCmsForm.classroom?.title || ''}
                   onChange={(e) => updateNestedCms('classroom', 'title', e.target.value)}
-                  placeholder="ყველაფერი, რაც ფიზიკურ აუდიტორიაშია შესაძლებელი, ხელმისაწვდომია Unario-ში"
+                  placeholder="ყველაფერი, რაც ფიზიკურ აუდიტორიაშია შესაძლებელი, ხელმისაწვდომია UnarAi-ში"
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy font-semibold"
                 />
               </div>
@@ -517,7 +517,7 @@ export function AdminHomeCmsTab({
                   rows={3}
                   value={homeCmsForm.classroom?.description || ''}
                   onChange={(e) => updateNestedCms('classroom', 'description', e.target.value)}
-                  placeholder="Unario-ს სასწავლო მართვის სისტემა ეხმარება ტრადიციულ და ონლაინ სკოლებს..."
+                  placeholder="UnarAi-ს სასწავლო მართვის სისტემა ეხმარება ტრადიციულ და ონლაინ სკოლებს..."
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
                 />
               </div>
@@ -684,7 +684,7 @@ export function AdminHomeCmsTab({
                   rows={3}
                   value={homeCmsForm.testimonials?.description || ''}
                   onChange={(e) => updateNestedCms('testimonials', 'description', e.target.value)}
-                  placeholder="Unario-ს უკვე 100,000-ზე მეტი დადებითი შეფასება აქვს მთელი მსოფლიოდან..."
+                  placeholder="UnarAi-ს უკვე 100,000-ზე მეტი დადებითი შეფასება აქვს მთელი მსოფლიოდან..."
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy leading-relaxed"
                 />
               </div>
@@ -838,7 +838,7 @@ export function AdminHomeCmsTab({
                   rows={2}
                   value={homeCmsForm.news?.description || ''}
                   onChange={(e) => updateNestedCms('news', 'description', e.target.value)}
-                  placeholder="გაეცანით Unario-ს განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში"
+                  placeholder="გაეცანით UnarAi-ს განვითარებას და სიახლეებს საგანმანათლებლო ტექნოლოგიებში"
                   className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
                 />
               </div>

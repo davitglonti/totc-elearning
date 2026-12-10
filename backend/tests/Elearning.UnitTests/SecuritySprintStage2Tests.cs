@@ -145,7 +145,7 @@ public class SecuritySprintStage2Tests
 
         // Assert
         cert.Should().NotBeNull();
-        cert.CertificateNumber.Should().StartWith("UNARIO-2026-");
+        cert.CertificateNumber.Should().StartWith("UNARAI-2026-");
         cert.VerificationHash.Should().NotBeNullOrWhiteSpace();
 
         var dbCert = await context.Certificates.FirstOrDefaultAsync(c => c.UserId == user.Id && c.CourseId == course.Id);

@@ -60,9 +60,9 @@ export function StudentSidebarWidgets({
 
   const referralCode = (
     currentUser?.referralCode ||
-    (currentUser?.id ? String(currentUser.id).replace(/-/g, '').slice(0, 8).toUpperCase() : 'UNARIO01')
+    (currentUser?.id ? String(currentUser.id).replace(/-/g, '').slice(0, 8).toUpperCase() : 'UNARAI01')
   );
-  const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://unario.ge';
+  const originUrl = typeof window !== 'undefined' ? window.location.origin : 'https://unarai.ge';
   const referralLink = `${originUrl}/ref/${referralCode}`;
   const successfulRefs = Number(currentUser?.successfulReferralsCount || 0);
 

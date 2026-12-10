@@ -77,7 +77,7 @@ export function ContinueLearningBanner({
           </h2>
 
           <p className="text-white/75 text-xs sm:text-sm">
-            ინსტრუქტორი: <span className="font-semibold text-white">{continueCourse.instructorName || 'Unario მენტორი'}</span> • დასრულებულია {continueCourse.completedLessonsCount || 0} / {continueCourse.totalLessonsCount || 0} ლექცია
+            ინსტრუქტორი: <span className="font-semibold text-white">{continueCourse.instructorName || 'UnarAi მენტორი'}</span> • დასრულებულია {continueCourse.completedLessonsCount || 0} / {continueCourse.totalLessonsCount || 0} ლექცია
           </p>
 
           {continueCourse.lastWatchedLessonTitle && (

@@ -128,11 +128,11 @@ export function CourseCompletionModal({
                   {/* Top Accreditation Strip */}
                   <div className="flex items-center justify-between border-b border-slate-200/80 pb-3">
                     <div className="flex items-center gap-2.5">
-                      <img src="/assets/unario-logo-light.png" alt="Unario" className="h-6 w-auto object-contain" />
+                      <img src="/assets/unarai-logo-light.png" alt="UnarAi" className="h-6 w-auto object-contain" />
                       <span className="font-extrabold text-[11px] tracking-widest uppercase text-slate-600 hidden sm:inline">ONLINE ACADEMY</span>
                     </div>
                     <div className="text-[11px] font-mono font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
-                      № {earnedCertificate?.certificateNumber || 'UNARIO-2026-ARCH'}
+                      № {earnedCertificate?.certificateNumber || 'UNARAI-2026-ARCH'}
                     </div>
                   </div>
 
@@ -185,7 +185,7 @@ export function CourseCompletionModal({
                     {/* Official Golden Seal */}
                     <div className="flex justify-center">
                       <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-tr from-amber-600 via-amber-400 to-amber-200 border-4 border-amber-700/40 shadow-lg flex flex-col items-center justify-center text-amber-950 font-black leading-none transform rotate-[-6deg] hover:rotate-0 transition-transform cursor-pointer" title="აკადემიური დამოწმების ბეჭედი">
-                        <span className="text-[7px] sm:text-[8px] tracking-wider">★ UNARIO ★</span>
+                        <span className="text-[7px] sm:text-[8px] tracking-wider">★ UNARAI ★</span>
                         <span className="text-[9px] sm:text-[11px] font-extrabold my-0.5">OFFICIAL</span>
                         <span className="text-[7px] sm:text-[8px] tracking-wider">VERIFIED</span>
                       </div>
@@ -209,7 +209,7 @@ export function CourseCompletionModal({
                     </span>
                     <span className="text-emerald-700 font-bold flex items-center gap-1">
                       <CheckCircle className="w-3 h-3" />
-                      Unario აკადემიური რეესტრით დამოწმებული
+                      UnarAi აკადემიური რეესტრით დამოწმებული
                     </span>
                   </div>
 

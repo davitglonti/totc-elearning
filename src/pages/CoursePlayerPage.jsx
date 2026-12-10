@@ -664,7 +664,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
   };
 
   const handleCopyCertLink = () => {
-    const num = earnedCertificate?.certificateNumber || earnedCertificate?.verificationHash || 'UNARIO-2026-ARCH';
+    const num = earnedCertificate?.certificateNumber || earnedCertificate?.verificationHash || 'UNARAI-2026-ARCH';
     const url = `${window.location.origin}/certificates/${num}`;
     navigator.clipboard.writeText(url);
     setCopiedCertLink(true);
@@ -1268,7 +1268,7 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
             onClick={() => setActivePage('home')}
             className="flex items-center gap-2 text-left cursor-pointer shrink-0"
           >
-            <BrandLogo variant="light" size="sm" siteName="Unario" badgeLabel="PRO" />
+            <BrandLogo variant="light" size="sm" siteName="UnarAi" badgeLabel="PRO" />
           </button>
 
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">

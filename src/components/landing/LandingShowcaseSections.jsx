@@ -275,7 +275,7 @@ export function LandingMentorsSection({ mentors = [], cmsConfig = null, onSelect
               {cmsConfig?.badge || 'პრაქტიკოსი ექსპერტები'}
             </span>
             <h2 className="text-3xl sm:text-4xl font-semibold text-[#0B0719] mt-1">
-              {cmsConfig?.title || 'გაიცანი Unario-ს ტოპ ინსტრუქტორები'}
+              {cmsConfig?.title || 'გაიცანი UnarAi-ს ტოპ ინსტრუქტორები'}
             </h2>
             <p className="text-sm sm:text-base text-[#464555] mt-2 max-w-2xl">
               {cmsConfig?.subtitle || 'ისწავლე სპეციალისტებისგან, რომლებიც ყოველდღიურად ქმნიან რეალურ პროდუქტებს წამყვან ტექ-კომპანიებში.'}
@@ -369,9 +369,9 @@ const FAQ_ITEMS = [
   {
     id: 'pro-vs-single',
     category: 'ფასები & Pro',
-    question: 'რა განსხვავებაა ერთჯერად კურსსა და Unario PRO გამოწერას შორის?',
+    question: 'რა განსხვავებაა ერთჯერად კურსსა და UnarAi PRO გამოწერას შორის?',
     answer:
-      'ერთჯერადი შეძენისას კონკრეტულ კურსზე გეძლევათ მუდმივი წვდომა. ხოლო Unario PRO (და PRO + AI) გამოწერით იხსნება კატალოგის ყველა პრემიუმ კურსი, მასტერკლასი და ყოველთვიურად დამატებული ახალი გაკვეთილები ერთ ფასად.',
+      'ერთჯერადი შეძენისას კონკრეტულ კურსზე გეძლევათ მუდმივი წვდომა. ხოლო UnarAi PRO (და PRO + AI) გამოწერით იხსნება კატალოგის ყველა პრემიუმ კურსი, მასტერკლასი და ყოველთვიურად დამატებული ახალი გაკვეთილები ერთ ფასად.',
   },
   {
     id: 'ai-mentor',

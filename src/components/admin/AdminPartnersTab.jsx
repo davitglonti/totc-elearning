@@ -403,7 +403,7 @@ export default function AdminPartnersTab({ setActivePage }) {
                       background: `linear-gradient(135deg, ${form.accentFrom}, ${form.accentTo})`,
                     }}
                   >
-                    {(form.monogram || form.name.slice(0, 3) || 'Unario').toUpperCase()}
+                    {(form.monogram || form.name.slice(0, 3) || 'UnarAi').toUpperCase()}
                   </div>
                 )}
                 <div>

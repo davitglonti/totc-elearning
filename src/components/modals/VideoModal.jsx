@@ -66,7 +66,7 @@ export function VideoModal({
               src={videoUrl}
               poster={poster || '/assets/classroom_feature.png'}
               title={title || 'კურსის გაცნობითი ვიდეო'}
-              moduleTitle={courseTitle || 'Unario'}
+              moduleTitle={courseTitle || 'UnarAi'}
               autoPlay={true}
               currentUser={currentUser}
               hasAiAccess={Boolean(currentUser?.hasAiAccess || (currentUser?.role || '').toLowerCase() === 'admin')}

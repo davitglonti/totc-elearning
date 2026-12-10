@@ -629,7 +629,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                 {headerContent.title || 'მარტივი, სრული წვდომის წევრობა'}
               </h1>
               <p className="text-totc-gray text-base sm:text-lg">
-                {headerContent.subtitle || 'გამოიწერეთ ერთხელ და გახსენით ყველა კურსი, ვიდეო გაკვეთილი და სერტიფიკატი მთელ Unario პლატფორმაზე.'}
+                {headerContent.subtitle || 'გამოიწერეთ ერთხელ და გახსენით ყველა კურსი, ვიდეო გაკვეთილი და სერტიფიკატი მთელ UnarAi პლატფორმაზე.'}
               </p>
 
               {/* Billing Switch (1-to-1 Stitch Pill Switcher) */}

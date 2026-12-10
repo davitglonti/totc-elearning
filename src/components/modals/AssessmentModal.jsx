@@ -34,7 +34,7 @@ export function AssessmentModal({ isOpen, onClose }) {
               გმადლობთ შეფასებისთვის!
             </h4>
             <p className="text-totc-gray text-sm">
-              თქვენი შეფასება ეხმარება სტუდენტებსა და მასწავლებლებს აღმოაჩინონ Unario-ს შესაძლებლობები.
+              თქვენი შეფასება ეხმარება სტუდენტებსა და მასწავლებლებს აღმოაჩინონ UnarAi-ს შესაძლებლობები.
             </p>
           </div>
         ) : (
@@ -84,12 +84,12 @@ export function AssessmentModal({ isOpen, onClose }) {
 
             <div>
               <label className="block text-xs font-semibold text-totc-navy uppercase mb-2">
-                თქვენი გამოცდილება Unario-სთან
+                თქვენი გამოცდილება UnarAi-სთან
               </label>
               <textarea
                 required
                 rows="4"
-                placeholder="როგორ დაგეხმარათ Unario სწავლისა თუ სწავლების პროცესში?..."
+                placeholder="როგორ დაგეხმარათ UnarAi სწავლისა თუ სწავლების პროცესში?..."
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-totc-teal"
               />
             </div>

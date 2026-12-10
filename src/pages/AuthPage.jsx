@@ -295,10 +295,10 @@ export default function AuthPage({
     <div className="lg:col-span-5 hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#0B0719] via-[#1E1047] to-[#6D28D9] p-8 xl:p-10 text-white relative overflow-hidden">
       <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-[#A855F7]/25 rounded-full blur-3xl pointer-events-none" />
       <div className="space-y-6 relative z-10">
-        <BrandLogo variant="dark" size="sm" siteName="Unario" />
+        <BrandLogo variant="dark" size="sm" siteName="UnarAi" />
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold">
           <Sparkles className="w-3.5 h-3.5 text-[#C084FC]" />
-          <span>{mode === 'login' ? 'Unario ციფრული აკადემიის პლატფორმა' : 'მიღება დაწყებულია'}</span>
+          <span>{mode === 'login' ? 'UnarAi ციფრული აკადემიის პლატფორმა' : 'მიღება დაწყებულია'}</span>
         </span>
 
         {mode === 'login' ? (
@@ -327,7 +327,7 @@ export default function AuthPage({
 
             <div className="bg-white/10 backdrop-blur rounded-2xl p-4 border border-white/15 space-y-3 mt-2">
               <p className="text-xs text-white/90 leading-relaxed">
-                „Unario-ს კურსებმა სრულიად შეცვალა ჩემი კარიერული მიმართულება. რეალური პროექტები და მენტორების მხარდაჭერა შეუცვლელია.“
+                „UnarAi-ს კურსებმა სრულიად შეცვალა ჩემი კარიერული მიმართულება. რეალური პროექტები და მენტორების მხარდაჭერა შეუცვლელია.“
               </p>
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-xs font-bold">
@@ -346,7 +346,7 @@ export default function AuthPage({
               დაიწყე სწავლა უფასოდ დღესვე
             </h2>
             <p className="text-sm text-white/80 leading-relaxed">
-              გახდი Unario-ს სტუდენტი და მიიღე წვდომა ქართულენოვან პრაქტიკულ კურსებზე ტექნოლოგიებში, დიზაინსა და ბიზნესში.
+              გახდი UnarAi-ს სტუდენტი და მიიღე წვდომა ქართულენოვან პრაქტიკულ კურსებზე ტექნოლოგიებში, დიზაინსა და ბიზნესში.
             </p>
 
             <div className="space-y-3 pt-1">
@@ -412,7 +412,7 @@ export default function AuthPage({
               ? 'შეიყვანეთ მონაცემები ან გამოიყენეთ სწრაფი Google შესვლა.'
               : mode === 'forgot-password'
               ? 'შეიყვანეთ თქვენი ელ-ფოსტის მისამართი აღდგენის ბმულის მისაღებად.'
-              : 'დაიწყეთ ონლაინ სწავლა Unario-ს სტუდენტურ საზოგადოებაში.'}
+              : 'დაიწყეთ ონლაინ სწავლა UnarAi-ს სტუდენტურ საზოგადოებაში.'}
           </p>
         </div>
 

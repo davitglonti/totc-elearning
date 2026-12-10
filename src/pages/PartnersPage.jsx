@@ -44,7 +44,7 @@ const PARTNERSHIP_MODELS = [
     badge: 'B2B Enterprise',
     title: 'კორპორატიული აკადემია',
     description:
-      'აღჭურვეთ თქვენი თანამშრომლები Unario-ს ერთიანი სასწავლო პლატფორმით, ინდივიდუალური ტრეკებითა და HR ანალიტიკით.',
+      'აღჭურვეთ თქვენი თანამშრომლები UnarAi-ს ერთიანი სასწავლო პლატფორმით, ინდივიდუალური ტრეკებითა და HR ანალიტიკით.',
     points: [
       'ცენტრალიზებული B2B მართვის პანელი და გუნდური ლიცენზიები',
       'თანამშრომელთა პროგრესის, ქვიზების და სერტიფიკატების რეპორტინგი',
@@ -213,7 +213,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
               </h1>
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                წამყვანი ბანკები, საერთაშორისო IT კომპანიები, ტელეკომი და უნივერსიტეტები Unario-სთან ერთად
+                წამყვანი ბანკები, საერთაშორისო IT კომპანიები, ტელეკომი და უნივერსიტეტები UnarAi-სთან ერთად
                 ზრდიან კვალიფიციურ სპეციალისტებს, აშენებენ კორპორატიულ აკადემიებს და ნერგავენ თანამედროვე სტანდარტებს.
               </p>
 
@@ -348,7 +348,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
             კომპანიები და უნივერსიტეტები, რომლებიც გვენდობიან
           </h2>
           <p className="text-sm text-[#464555] max-w-2xl">
-            ქვეყნის წამყვანი ფინანსური, ტექნოლოგიური და აკადემიური ორგანიზაციები, რომლებიც Unario-სთან თანამშრომლობენ.
+            ქვეყნის წამყვანი ფინანსური, ტექნოლოგიური და აკადემიური ორგანიზაციები, რომლებიც UnarAi-სთან თანამშრომლობენ.
           </p>
         </div>
 
@@ -403,7 +403,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
             აირჩიეთ თქვენს ორგანიზაციაზე მორგებული მოდელი
           </h2>
           <p className="text-sm text-[#464555]">
-            იქნება ეს ტოპ დეველოპერების აყვანა, გუნდის გადამზადება თუ ერთობლივი აკადემიური პროგრამა — Unario გთავაზობთ მოქნილ არქიტექტურას.
+            იქნება ეს ტოპ დეველოპერების აყვანა, გუნდის გადამზადება თუ ერთობლივი აკადემიური პროგრამა — UnarAi გთავაზობთ მოქნილ არქიტექტურას.
           </p>
         </div>
 
@@ -503,7 +503,7 @@ export default function PartnersPage({ setActivePage, currentUser }) {
             <div className="lg:col-span-5 space-y-5">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E4E4E7] text-[#6D28D9] text-xs font-bold">
                 <Handshake className="w-4 h-4" />
-                <span>გახდი Unario-ს პარტნიორი</span>
+                <span>გახდი UnarAi-ს პარტნიორი</span>
               </div>
 
               <h2 className="font-poppins font-black text-2xl sm:text-4xl text-[#0B0719] leading-tight">

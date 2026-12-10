@@ -93,10 +93,10 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
   // Site Settings & Logo form state
   const [settingsForm, setSettingsForm] = useState({
     logoUrl: '',
-    siteName: 'Unario',
+    siteName: 'UnarAi',
     heroTitle: 'ისწავლეთ ონლაინ შეუზღუდავად',
     heroSubtitle: '',
-    contactEmail: 'support@unario.ge',
+    contactEmail: 'support@unarai.ge',
     contactPhone: '+995 32 200 00 00',
     footerText: '',
     instructorReferralShare: 80,
@@ -143,10 +143,10 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
     if (globalSettings) {
       setSettingsForm({
         logoUrl: globalSettings.logoUrl || '',
-        siteName: globalSettings.siteName || 'Unario',
+        siteName: globalSettings.siteName || 'UnarAi',
         heroTitle: globalSettings.heroTitle || 'ისწავლეთ ონლაინ შეუზღუდავად',
-        heroSubtitle: globalSettings.heroSubtitle || 'Unario არის თანამედროვე საგანმანათლებლო პლატფორმა, რომელიც აერთიანებს ონლაინ და ფიზიკურ სწავლებას.',
-        contactEmail: globalSettings.contactEmail || 'support@unario.ge',
+        heroSubtitle: globalSettings.heroSubtitle || 'UnarAi არის თანამედროვე საგანმანათლებლო პლატფორმა, რომელიც აერთიანებს ონლაინ და ფიზიკურ სწავლებას.',
+        contactEmail: globalSettings.contactEmail || 'support@unarai.ge',
         contactPhone: globalSettings.contactPhone || '+995 32 200 00 00',
         footerText: globalSettings.footerText || 'ვირტუალური საკლასო ოთახი და ონლაინ განათლების სისტემა',
         instructorReferralShare: globalSettings.instructorReferralShare ?? 80,
@@ -892,7 +892,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                     <Shield className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-poppins font-black text-sm text-totc-navy">Unario Admin Center</h3>
+                    <h3 className="font-poppins font-black text-sm text-totc-navy">UnarAi Admin Center</h3>
                     <p className="text-[10px] font-semibold text-slate-400">სუპერ ადმინისტრატორი</p>
                   </div>
                 </div>
@@ -964,7 +964,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
                         <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wider">სუპერ ადმინი</span>
                       </div>
                       <h2 className="font-poppins font-black text-sm text-white truncate">
-                        Unario Admin Center
+                        UnarAi Admin Center
                       </h2>
                     </div>
                   </div>

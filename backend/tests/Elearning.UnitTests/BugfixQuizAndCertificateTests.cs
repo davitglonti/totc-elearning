@@ -324,7 +324,7 @@ public class BugfixQuizAndCertificateTests
 
         var certificates = await context.Certificates.Where(c => c.UserId == user.Id && c.CourseId == course.Id).ToListAsync();
         certificates.Should().ContainSingle();
-        certificates[0].CertificateNumber.Should().StartWith($"UNARIO-{DateTime.UtcNow.Year}-");
+        certificates[0].CertificateNumber.Should().StartWith($"UNARAI-{DateTime.UtcNow.Year}-");
         certificates[0].VerificationHash.Should().NotBeNullOrWhiteSpace();
         certificates[0].PdfUrl.Should().Be($"/api/certificates/{certificates[0].CertificateNumber}/download");
     }

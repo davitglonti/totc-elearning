@@ -8,21 +8,21 @@ const SIZE_MAP = {
 };
 
 const ASSET_MAP = {
-  light: '/assets/unario-logo-light.png',
-  dark: '/assets/unario-logo-dark.png',
-  icon: '/assets/unario-icon.png',
-  badge: '/assets/unario-app-icon.png',
+  light: '/assets/unarai-logo-light.png',
+  dark: '/assets/unarai-logo-dark.png',
+  icon: '/assets/unarai-icon.png',
+  badge: '/assets/unarai-app-icon.png',
 };
 
 /**
- * Reusable Unario Brand Logo component.
- * Renders the official Unario logo lockup (light/dark/icon/badge) with optional role pill.
+ * Reusable UnarAi Brand Logo component.
+ * Renders the official UnarAi logo lockup (light/dark/icon/badge) with optional role pill.
  */
 export default function BrandLogo({
   variant = 'light',
   size = 'md',
   customLogoUrl = '',
-  siteName = 'Unario',
+  siteName = 'UnarAi',
   badgeLabel = '',
   className = '',
 }) {
@@ -41,7 +41,7 @@ export default function BrandLogo({
     <span className={`inline-flex items-center gap-2 select-none ${className}`}>
       <img
         src={src}
-        alt={siteName || 'Unario'}
+        alt={siteName || 'UnarAi'}
         className={`${isCompactMark ? styles.icon : styles.full} w-auto object-contain shrink-0`}
         draggable={false}
       />

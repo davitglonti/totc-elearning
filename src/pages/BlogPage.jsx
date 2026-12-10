@@ -34,7 +34,7 @@ export default function BlogPage({ setActivePage }) {
         {/* Banner */}
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
           <span className="px-4 py-1.5 rounded-full bg-totc-teal-light text-totc-teal font-semibold text-xs tracking-wider uppercase">
-            Unario ბლოგი და რესურსები
+            UnarAi ბლოგი და რესურსები
           </span>
           <h1 className="font-poppins font-bold text-3xl sm:text-5xl text-totc-navy leading-tight">
             უახლესი ამბები თანამედროვე განათლებაზე
