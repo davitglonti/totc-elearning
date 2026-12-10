@@ -978,6 +978,11 @@ export default function CoursesPage({ setActivePage, setSelectedCourse, currentU
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
+                              if (!currentUser?.id && !currentUser?.email) {
+                                setActivePage('login');
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                                return;
+                              }
                               toggleWishlistCourse(c, currentUser);
                             }}
                             title={wishlistIds.has(String(c.id).toLowerCase()) ? 'სურვილების სიიდან ამოშლა' : 'სურვილების სიაში შენახვა'}

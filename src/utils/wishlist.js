@@ -1,13 +1,19 @@
 const WISHLIST_EVENT = 'totc-wishlist-changed';
 
+export function isWishlistUserAuthenticated(user = null) {
+  return Boolean(user && (user.id || user.email));
+}
+
 function getStorageKey(user) {
-  const uid = user?.id || user?.email || 'guest';
-  return `totc_wishlist_${String(uid).toLowerCase()}`;
+  const uid = user?.id || user?.email;
+  return uid ? `totc_wishlist_${String(uid).toLowerCase()}` : null;
 }
 
 export function getWishlistCourses(user = null) {
+  const key = getStorageKey(user);
+  if (!key) return [];
   try {
-    const raw = localStorage.getItem(getStorageKey(user));
+    const raw = localStorage.getItem(key);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -29,9 +35,11 @@ export function isCourseWishlisted(courseId, user = null) {
 }
 
 export function toggleWishlistCourse(course, user = null) {
+  if (!isWishlistUserAuthenticated(user)) return [];
   const cid = course?.id || course?.courseId;
   if (!cid) return [];
   const key = getStorageKey(user);
+  if (!key) return [];
   const current = getWishlistCourses(user);
   const normalizedId = String(cid).toLowerCase();
   const exists = current.some((c) => String(c.id || c.courseId || '').toLowerCase() === normalizedId);

@@ -387,7 +387,14 @@ export default function CourseDetailPage({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => toggleWishlistCourse(courseData, currentUser)}
+                    onClick={() => {
+                      if (!currentUser?.id && !currentUser?.email) {
+                        setActivePage('login');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                      }
+                      toggleWishlistCourse(courseData, currentUser);
+                    }}
                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-semibold transition-colors cursor-pointer ${
                       isWishlisted
                         ? 'bg-rose-50 border-rose-300 text-rose-600'
