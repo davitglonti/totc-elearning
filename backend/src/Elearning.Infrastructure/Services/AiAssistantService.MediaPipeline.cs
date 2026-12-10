@@ -76,7 +76,7 @@ public partial class AiAssistantService
                 $"-hide_banner -loglevel error -y -i \"{mediaInput}\" " +
                 $"-vn -ac 1 -ar 16000 -b:a 32k -f segment -segment_time {AudioChunkDurationSeconds} -reset_timestamps 1 \"{chunkPattern}\"";
 
-            var exitCode = await RunFfmpegProcessAsync(args, timeoutMs: 240_000);
+            var exitCode = await RunFfmpegProcessAsync(args, timeoutMs: 600_000);
             if (exitCode != 0)
             {
                 _logger.LogDebug("ffmpeg audio extraction exited with code {ExitCode} for {Tag}", exitCode, displayTag);
@@ -397,8 +397,8 @@ public partial class AiAssistantService
         var scenes = new List<int>();
         try
         {
-            // Scan at low FPS (1 frame every 1-3s) for fast, low-CPU scene-change detection
-            var scanFps = durationSeconds > 1800 ? "1/3" : (durationSeconds > 600 ? "1/2" : "1");
+            // Scan at low FPS (1 frame every 1-5s depending on video length) for fast, low-CPU scene-change detection
+            var scanFps = durationSeconds > 3600 ? "1/5" : (durationSeconds > 1800 ? "1/3" : (durationSeconds > 600 ? "1/2" : "1"));
             var args = $"-hide_banner -loglevel info -i \"{mediaInput}\" -vf \"fps={scanFps},select='gt(scene,0.28)',showinfo\" -an -f null -";
 
             using var process = new Process
@@ -417,7 +417,7 @@ public partial class AiAssistantService
             if (!process.Start())
                 return scenes;
 
-            using var cts = new CancellationTokenSource(90_000);
+            using var cts = new CancellationTokenSource(180_000);
             try
             {
                 var stderr = await process.StandardError.ReadToEndAsync(cts.Token);

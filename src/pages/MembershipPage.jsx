@@ -81,8 +81,8 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
       displayPeriod = 'ინდივიდუალური გაანგარიშება';
     } else if (!isFree) {
       if (annualBilling) {
-        const mPrice = plan.annualMonthlyPrice !== undefined ? plan.annualMonthlyPrice : plan.monthlyPrice;
-        const fullAnnual = plan.annualFullPrice || (mPrice * 12);
+        const mPrice = Number(plan.annualMonthlyPrice !== undefined ? plan.annualMonthlyPrice : plan.monthlyPrice) || 0;
+        const fullAnnual = Math.round(mPrice * 12 * 100) / 100;
         displayPrice = `${curr}${mPrice}`;
         displayPeriod = `/ თვეში (წლიური ${curr}${fullAnnual})`;
       } else {
@@ -136,8 +136,9 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
     if (!plan) return '₾0.00';
     const curr = plan.currency || aiCurrency;
     if (plan.checkoutAmount != null) return `${curr}${Number(plan.checkoutAmount).toFixed(2)}`;
+    const annualMonthly = Number(plan.annualMonthlyPrice ?? plan.monthlyPrice ?? 0);
     const raw = annualBilling
-      ? Number(plan.annualFullPrice ?? Number(plan.annualMonthlyPrice ?? plan.monthlyPrice ?? 0) * 12)
+      ? Math.round(annualMonthly * 12 * 100) / 100
       : Number(plan.monthlyPrice ?? 0);
     return `${curr}${raw.toFixed(2)}`;
   };
@@ -150,7 +151,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
         desc: aiSection?.desc || rawProPlan.desc,
         monthlyPrice: Number(rawProPlan.monthlyPrice ?? 65) + aiMonthlyAddon,
         annualMonthlyPrice: Number(rawProPlan.annualMonthlyPrice ?? rawProPlan.monthlyPrice ?? 49) + aiAnnualMonthlyAddon,
-        annualFullPrice: Number(rawProPlan.annualFullPrice ?? Number(rawProPlan.annualMonthlyPrice ?? 49) * 12) + aiAnnualMonthlyAddon * 12,
+        annualFullPrice: Math.round((Number(rawProPlan.annualMonthlyPrice ?? rawProPlan.monthlyPrice ?? 49) + aiAnnualMonthlyAddon) * 12 * 100) / 100,
         features: [
           ...(rawProPlan.features || []),
           ...(aiSection?.extraFeatures || []),
@@ -686,8 +687,8 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                   }`}
                 >
                   {(effectivePlan.isPopular || plan.isPopular) && (
-                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-totc-orange text-white text-[11px] sm:text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1.5 whitespace-nowrap">
-                      <Star className="w-3.5 h-3.5 fill-white shrink-0" />
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-[#0B0719] text-white text-[11px] sm:text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-md flex items-center gap-1.5 whitespace-nowrap">
+                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
                       <span>{activeProAi ? 'Pro + AI კომბო' : 'ყველაზე პოპულარული'}</span>
                     </div>
                   )}
@@ -708,7 +709,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                           <span className="font-poppins font-black text-3xl sm:text-4xl text-totc-navy tracking-tight block">
                             მოთხოვნით
                           </span>
-                          <span className="text-totc-teal text-xs font-bold mt-1 inline-flex items-center gap-1">
+                          <span className="text-zinc-500 text-xs font-semibold mt-1 inline-flex items-center gap-1">
                             ინდივიდუალური ტარიფი • გუნდზე მორგებული
                           </span>
                         </div>
@@ -728,23 +729,23 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
                               aria-pressed={proWithAi}
                               className={`w-full px-3.5 py-2.5 rounded-2xl border text-xs font-bold transition-all flex items-center justify-between gap-2 cursor-pointer ${
                                 proWithAi
-                                  ? 'bg-gradient-to-r from-totc-navy to-totc-teal text-white border-totc-teal shadow-md'
-                                  : 'bg-[#F4F4F6]/70 hover:bg-[#F4F4F6] text-totc-navy border-[#C7C4D8]/60'
+                                  ? 'bg-[#0B0719] text-white border-[#0B0719] shadow-md'
+                                  : 'bg-[#F4F4F6]/80 hover:bg-[#EEEEF2] text-[#0B0719] border-zinc-200'
                               }`}
                             >
                               <span className="inline-flex items-center gap-2">
-                                <Bot className={`w-4 h-4 ${proWithAi ? 'text-amber-300' : 'text-totc-teal'}`} />
-                                <span>With AI</span>
+                                <Bot className={`w-4 h-4 ${proWithAi ? 'text-violet-300' : 'text-[#6C2BFF]'}`} />
+                                <span>AI სტუდიით</span>
                                 {proMonthlyDelta > 0 && (
                                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                                    proWithAi ? 'bg-white/20 text-white' : 'bg-white text-totc-teal border border-[#C7C4D8]/60'
+                                    proWithAi ? 'bg-white/15 text-white' : 'bg-white text-[#6C2BFF] border border-zinc-200'
                                   }`}>
                                     +{plan.currency || '₾'}{proMonthlyDelta}/თვე
                                   </span>
                                 )}
                               </span>
                               <span className={`w-10 h-5 rounded-full p-0.5 transition-colors flex items-center ${
-                                proWithAi ? 'bg-amber-400 justify-end' : 'bg-gray-300 justify-start'
+                                proWithAi ? 'bg-[#6C2BFF] justify-end' : 'bg-zinc-300 justify-start'
                               }`}>
                                 <span className="w-4 h-4 rounded-full bg-white shadow-xs" />
                               </span>
@@ -818,7 +819,7 @@ export default function MembershipPage({ setActivePage, openAuthModal, currentUs
             )}
 
             {headerContent.guaranteeText && (
-              <div className="text-center text-xs text-totc-gray flex items-center justify-center gap-2 -mt-12 mb-16">
+              <div className="text-center text-xs text-totc-gray flex items-center justify-center gap-2 mt-2 mb-8">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>{headerContent.guaranteeText}</span>
               </div>

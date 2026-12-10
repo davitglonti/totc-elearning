@@ -52,7 +52,7 @@ public static class ServiceCollectionExtensions
 
         services.AddHttpClient<IAiAssistantService, AiAssistantService>(client =>
         {
-            client.Timeout = TimeSpan.FromSeconds(150);
+            client.Timeout = TimeSpan.FromMinutes(15);
         });
         services.AddHttpClient<IStudentLearningInsightsService, StudentLearningInsightsService>(client =>
         {

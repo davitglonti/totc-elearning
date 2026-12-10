@@ -114,8 +114,13 @@ public class SubscriptionService : ISubscriptionService
             var planId = item.TryGetProperty("planId", out var pid) ? pid.GetString() : null;
             if (string.Equals(planId, plan, StringComparison.OrdinalIgnoreCase))
             {
-                if (isAnnual && item.TryGetProperty("annualFullPrice", out var ann) && ann.TryGetDecimal(out var annVal) && annVal > 0)
-                    return (annVal, "GEL");
+                if (isAnnual)
+                {
+                    if (item.TryGetProperty("annualMonthlyPrice", out var annMon) && annMon.TryGetDecimal(out var annMonVal) && annMonVal > 0)
+                        return (Math.Round(annMonVal * 12m, 2, MidpointRounding.AwayFromZero), "GEL");
+                    if (item.TryGetProperty("annualFullPrice", out var ann) && ann.TryGetDecimal(out var annVal) && annVal > 0)
+                        return (annVal, "GEL");
+                }
                 if (!isAnnual && item.TryGetProperty("monthlyPrice", out var mon) && mon.TryGetDecimal(out var monVal) && monVal > 0)
                     return (monVal, "GEL");
             }

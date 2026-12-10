@@ -178,6 +178,30 @@ public class AiAccessAndSubscriptionTests
         result.User.AiSubscriptionPlan.Should().Be("AiAddon");
     }
 
+    [Fact]
+    public async Task SubscribeAsync_AnnualProPlan_ComputesAnnualTotalFromAnnualMonthlyPrice()
+    {
+        using var context = CreateDbContext();
+        var user = new User { Email = "annualpro@test.ge", FullName = "Annual Student", PasswordHash = "x", Role = UserRole.Student };
+        context.Users.Add(user);
+        await context.SaveChangesAsync();
+
+        var cmsJson = JsonSerializer.Serialize(new
+        {
+            plans = new[] { new { planId = "Pro", monthlyPrice = 37m, annualMonthlyPrice = 28m, annualFullPrice = 588m } }
+        });
+        var subService = new SubscriptionService(context, new StubSettingsService(cmsJson));
+
+        var act = () => subService.SubscribeAsync(user.Id, new SubscribeRequestDto
+        {
+            Plan = "Pro",
+            BillingCycle = "annual"
+        });
+
+        var ex = await act.Should().ThrowAsync<SubscriptionPaymentRequiredException>();
+        ex.Which.Amount.Should().Be(336.00m);
+    }
+
     private sealed class MockGeminiHandler : HttpMessageHandler
     {
         private readonly Queue<string> _jsonReplies;
