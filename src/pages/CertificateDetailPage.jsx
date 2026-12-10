@@ -109,25 +109,25 @@ export default function CertificateDetailPage({
 
   if (loading) {
     return (
-      <div className="min-h-screen pt-32 pb-24 bg-[#090D16] flex flex-col items-center justify-center text-white space-y-4">
-        <div className="w-12 h-12 border-4 border-amber-400 border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm font-semibold text-slate-300">იტვირთება ოფიციალური აკადემიური სერტიფიკატი...</p>
+      <div className="min-h-screen pt-32 pb-24 bg-[#FAFAFB] flex flex-col items-center justify-center text-[#0B0719] space-y-4">
+        <div className="w-12 h-12 border-4 border-[#6C2BFF] border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm font-semibold text-zinc-600">იტვირთება ოფიციალური სერტიფიკატი...</p>
       </div>
     );
   }
 
   if (error || !cert) {
     return (
-      <div className="min-h-screen pt-32 pb-24 bg-[#090D16] flex flex-col items-center justify-center text-white px-6">
-        <div className="max-w-md w-full bg-slate-900 border border-red-500/30 rounded-3xl p-8 text-center space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-red-500/20 text-red-400 mx-auto flex items-center justify-center">
+      <div className="min-h-screen pt-32 pb-24 bg-[#FAFAFB] flex flex-col items-center justify-center text-[#0B0719] px-6">
+        <div className="max-w-md w-full bg-white border border-zinc-200 rounded-3xl p-8 text-center space-y-5 shadow-sm">
+          <div className="w-16 h-16 rounded-2xl bg-red-50 text-red-500 mx-auto flex items-center justify-center">
             <Award className="w-8 h-8" />
           </div>
-          <h2 className="text-xl font-bold text-white">სერტიფიკატი ვერ მოიძებნა</h2>
-          <p className="text-sm text-slate-400">{error || 'მითითებული ბმულით სერტიფიკატი არ არსებობს.'}</p>
+          <h2 className="text-xl font-bold text-[#0B0719]">სერტიფიკატი ვერ მოიძებნა</h2>
+          <p className="text-sm text-zinc-500">{error || 'მითითებული ბმულით სერტიფიკატი არ არსებობს.'}</p>
           <button
             onClick={() => setActivePage('dashboard')}
-            className="w-full py-3 rounded-full bg-totc-teal hover:bg-totc-teal-dark font-semibold text-sm transition-all"
+            className="w-full py-3 rounded-full bg-[#6C2BFF] hover:bg-[#5B1DF0] text-white font-semibold text-sm transition-all cursor-pointer"
           >
             ჩემს სასწავლო სივრცეში დაბრუნება
           </button>
@@ -136,44 +136,57 @@ export default function CertificateDetailPage({
     );
   }
 
-  const issuedDateFormatted = new Date(cert.issuedAt || Date.now()).toLocaleDateString('ka-GE', {
+  const rawDate = new Date(cert.issuedAt || Date.now());
+  const formatDotDate = (d) => {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: 'Asia/Tbilisi',
+    }).formatToParts(d);
+    const day = parts.find((p) => p.type === 'day')?.value || '01';
+    const month = parts.find((p) => p.type === 'month')?.value || '01';
+    const year = parts.find((p) => p.type === 'year')?.value || '2026';
+    return `${day}.${month}.${year}`;
+  };
+
+  const issuedDateDot = formatDotDate(rawDate);
+  const issuedDateFormatted = rawDate.toLocaleDateString('ka-GE', {
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
+    day: 'numeric',
+    timeZone: 'Asia/Tbilisi',
   });
 
-  const issuedDateEn = new Date(cert.issuedAt || Date.now()).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  });
+  const displayStudentName = cert.studentName || currentUser?.fullName || 'სტუდენტი';
+  const displayCourseTitle = cert.courseTitle || 'სასწავლო პროგრამა';
+  const displayInstructorName = cert.instructorName || 'UnarAi';
 
   return (
-    <div className="min-h-screen pt-24 pb-24 bg-[#0B0F19] text-white">
+    <div className="min-h-screen pt-24 pb-24 bg-[#FAFAFB] text-[#0B0719]">
       {/* Top Navigation & Action Header */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
-          
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 mb-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-zinc-200">
           {/* Breadcrumb & Back */}
           <div className="space-y-1.5">
             <button
               onClick={() => setActivePage('dashboard')}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer group"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-500 hover:text-[#0B0719] transition-colors cursor-pointer group"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
               <span>ჩემს სასწავლო სივრცეში დაბრუნება</span>
             </button>
-            <div className="flex items-center gap-2 text-xs text-slate-500">
+            <div className="flex items-center gap-2 text-xs text-zinc-400">
               <span>მთავარი</span>
               <span>/</span>
               <span>ჩემი სწავლა</span>
               <span>/</span>
               <span>სერტიფიკატები</span>
               <span>/</span>
-              <span className="text-amber-400 font-mono font-bold">{cert.certificateNumber}</span>
+              <span className="text-[#6C2BFF] font-mono font-bold">{cert.certificateNumber}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-              აკადემიური სერტიფიკატის ოფიციალური გვერდი
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0719]">
+              ოფიციალური სერტიფიკატი
             </h1>
           </div>
 
@@ -182,15 +195,15 @@ export default function CertificateDetailPage({
             <button
               onClick={handleCopyLink}
               className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 border cursor-pointer active:scale-95 ${
-                copiedLink 
-                  ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' 
-                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+                copiedLink
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                  : 'bg-white hover:bg-zinc-50 border-zinc-200 text-zinc-700'
               }`}
               title="დააკოპირეთ სერტიფიკატის უნიკალური ბმული"
             >
               {copiedLink ? (
                 <>
-                  <CheckCheck className="w-4 h-4 text-emerald-400" />
+                  <CheckCheck className="w-4 h-4 text-emerald-600" />
                   <span>ბმული დაკოპირდა!</span>
                 </>
               ) : (
@@ -203,16 +216,16 @@ export default function CertificateDetailPage({
 
             <button
               onClick={handlePrintOrDownload}
-              className="px-5 py-2.5 rounded-full text-xs font-extrabold bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+              className="px-5 py-2.5 rounded-full text-xs font-extrabold bg-[#6C2BFF] hover:bg-[#5B1DF0] text-white shadow-md shadow-[#6C2BFF]/20 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
               title="სერტიფიკატის PDF ფორმატში ჩამოტვირთვა"
             >
-              <Printer className="w-4 h-4 text-slate-950" />
+              <Printer className="w-4 h-4 text-white" />
               <span>PDF / ბეჭდვა</span>
             </button>
 
             <button
               onClick={handleLinkedInShare}
-              className="px-4 py-2.5 rounded-full text-xs font-semibold bg-[#0077b5]/20 hover:bg-[#0077b5]/30 text-[#38bdf8] border border-[#0077b5]/40 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="px-4 py-2.5 rounded-full text-xs font-semibold bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 transition-all flex items-center gap-1.5 cursor-pointer"
               title="LinkedIn პროფილში გაზიარება"
             >
               <Share2 className="w-3.5 h-3.5" />
@@ -222,185 +235,141 @@ export default function CertificateDetailPage({
         </div>
 
         {/* Verification Status Pill */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-zinc-200/80 shadow-xs">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <p className="text-xs font-bold text-white flex items-center gap-1.5">
+              <p className="text-xs font-bold text-[#0B0719] flex items-center gap-1.5">
                 <span>ოფიციალურად ვერიფიცირებული და გაცემული დოკუმენტი</span>
-                <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               </p>
-              <p className="text-[11px] text-slate-400">
-                დამოწმებულია UnarAi ონლაინ აკადემიის საგანმანათლებლო საბჭოს მიერ • უცვლელი და კრიპტოგრაფიულად დაცული
+              <p className="text-[11px] text-zinc-500">
+                დამოწმებულია UnarAi-ს აკადემიური რეესტრის მიერ • კრიპტოგრაფიულად დაცული
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-300 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
-            <span className="text-slate-500">ID:</span>
-            <span className="text-amber-400 font-bold">{cert.certificateNumber}</span>
+          <div className="flex items-center gap-2 text-xs font-mono text-zinc-700 bg-zinc-50 px-3 py-1.5 rounded-xl border border-zinc-200">
+            <span className="text-zinc-400">ID:</span>
+            <span className="text-[#0B0719] font-bold">{cert.certificateNumber}</span>
           </div>
         </div>
       </div>
 
-      {/* Main Certificate Presentation */}
+      {/* Main Certificate Presentation — Exact UnarAi Landscape Template */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="relative rounded-3xl p-3 sm:p-5 bg-gradient-to-b from-amber-500/30 via-slate-800/40 to-slate-900/60 border border-amber-500/30 shadow-2xl backdrop-blur-sm">
-          
-          {/* Certificate Inner Canvas (Print-Ready / Paper Look) */}
-          <div 
-            id="certificate-print-area"
-            className="w-full bg-[#FAF9F6] text-slate-900 rounded-2xl border-8 border-slate-900 shadow-2xl p-6 sm:p-14 relative overflow-hidden select-none"
+        <div
+          id="certificate-print-area"
+          className="w-full aspect-[1.414/1] bg-white text-[#111111] rounded-2xl border border-zinc-200/90 shadow-xl shadow-zinc-900/10 relative overflow-hidden select-none flex flex-col items-center justify-between px-[8%] py-[5.5%] text-center"
+        >
+          {/* Geometric Corner Triangles & Floating Rotated Diamond Accents */}
+          <svg
+            className="absolute inset-0 w-full h-full pointer-events-none z-0"
+            viewBox="0 0 1414 1000"
+            preserveAspectRatio="none"
+            aria-hidden="true"
           >
-            {/* Ornamental Corners & Double Gold Borders */}
-            <div className="absolute inset-2 sm:inset-4 border-2 border-amber-500/40 pointer-events-none rounded-xl" />
-            <div className="absolute inset-4 sm:inset-6 border border-dashed border-slate-300 pointer-events-none rounded-lg" />
+            {/* Top-left vivid purple corner triangle */}
+            <polygon points="0,0 232,0 0,232" fill="#5D13F7" />
+            {/* Top-right bright violet corner triangle */}
+            <polygon points="1182,0 1414,0 1414,232" fill="#9D44FF" />
+            {/* Bottom-left pastel lavender corner triangle */}
+            <polygon points="0,768 0,1000 232,1000" fill="#DFBCFF" />
+            {/* Bottom-right deep indigo corner triangle */}
+            <polygon points="1414,768 1414,1000 1182,1000" fill="#38099C" />
 
-            {/* Corner Decorative Accents */}
-            <div className="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-amber-600 pointer-events-none" />
-            <div className="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-amber-600 pointer-events-none" />
-            <div className="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-amber-600 pointer-events-none" />
-            <div className="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-amber-600 pointer-events-none" />
+            {/* Top-right subtle rotated diamond accents */}
+            <rect x="1112" y="128" width="40" height="40" transform="rotate(45 1132 148)" fill="#9D44FF" fillOpacity="0.14" />
+            <rect x="1212" y="130" width="84" height="84" transform="rotate(45 1254 172)" fill="#9D44FF" fillOpacity="0.10" />
+            <rect x="1164" y="244" width="42" height="42" transform="rotate(45 1185 265)" fill="#9D44FF" fillOpacity="0.09" />
+            <rect x="1282" y="248" width="108" height="108" transform="rotate(45 1336 302)" fill="#9D44FF" fillOpacity="0.08" />
+            <rect x="1272" y="392" width="46" height="46" transform="rotate(45 1295 415)" fill="#9D44FF" fillOpacity="0.12" />
 
-            <div className="relative z-10 text-center space-y-6">
-              
-              {/* Institution Header */}
-              <div className="flex items-center justify-between border-b border-slate-200/90 pb-4">
-                <div className="flex items-center gap-3">
-                  <img src="/assets/unarai-icon.png" alt="UnarAi" className="h-9 w-auto object-contain" />
-                  <div className="text-left">
-                    <span className="font-extrabold text-sm sm:text-base tracking-widest uppercase text-slate-900 block font-serif">
-                      UNARAI ONLINE ACADEMY
-                    </span>
-                    <span className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold block">
-                      Excellence in Digital Learning & Verified Credentials
-                    </span>
-                  </div>
-                </div>
+            {/* Bottom-left subtle rotated diamond accents */}
+            <rect x="126" y="568" width="44" height="44" transform="rotate(45 148 590)" fill="#9D44FF" fillOpacity="0.09" />
+            <rect x="4" y="630" width="96" height="96" transform="rotate(45 52 678)" fill="#9D44FF" fillOpacity="0.08" />
+            <rect x="205" y="708" width="38" height="38" transform="rotate(45 224 727)" fill="#9D44FF" fillOpacity="0.10" />
+            <rect x="92" y="746" width="98" height="98" transform="rotate(45 141 795)" fill="#9D44FF" fillOpacity="0.09" />
+            <rect x="298" y="798" width="36" height="36" transform="rotate(45 316 816)" fill="#9D44FF" fillOpacity="0.13" />
+            <rect x="188" y="868" width="54" height="54" transform="rotate(45 215 895)" fill="#9D44FF" fillOpacity="0.11" />
+          </svg>
 
-                <div className="text-right">
-                  <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider block">სერიული ნომერი</span>
-                  <span className="text-xs sm:text-sm font-mono font-extrabold text-slate-800 bg-slate-100 px-3 py-1 rounded-full border border-slate-200 inline-block mt-0.5">
-                    № {cert.certificateNumber}
-                  </span>
-                </div>
-              </div>
+          {/* Top Brand Logo */}
+          <div className="relative z-10 flex items-center justify-center">
+            <img
+              src="/assets/unarai-logo-light.png"
+              alt="UnarAi"
+              className="h-6 sm:h-9 md:h-11 w-auto object-contain"
+            />
+          </div>
 
-              {/* Certificate Main Title */}
-              <div className="pt-4 space-y-1">
-                <h2 className="font-serif font-black text-3xl sm:text-4xl lg:text-5xl text-slate-900 tracking-wide uppercase">
-                  აკადემიური სერტიფიკატი
-                </h2>
-                <p className="text-xs sm:text-sm font-serif italic text-amber-700 font-semibold tracking-wider">
-                  Certificate of Course Completion & Mastery
-                </p>
-              </div>
+          {/* Center Certificate Body */}
+          <div className="relative z-10 flex flex-col items-center w-full -mt-1 sm:-mt-2">
+            <h2 className="font-black text-2xl sm:text-5xl md:text-[58px] text-[#5D13F7] leading-tight tracking-tight mb-1.5 sm:mb-3">
+              სერტიფიკატი
+            </h2>
 
-              {/* Awarded To Subtitle */}
-              <div className="pt-2">
-                <p className="text-xs uppercase tracking-widest text-slate-500 font-semibold">
-                  წინამდებარე სერტიფიკატი ადასტურებს, რომ:
-                </p>
-              </div>
+            <p className="text-[11px] sm:text-base md:text-lg font-medium text-zinc-700 mb-1.5 sm:mb-3">
+              გადაეცემა
+            </p>
 
-              {/* Student Recipient Name */}
-              <div className="py-2 border-b-2 border-slate-900/80 inline-block px-8 sm:px-16 min-w-[280px]">
-                <h3 className="font-serif font-extrabold text-3xl sm:text-4xl lg:text-5xl text-slate-900 tracking-tight">
-                  {cert.studentName || currentUser?.fullName || 'Gloria Rose'}
-                </h3>
-              </div>
-
-              {/* Course Title & Completion Statement */}
-              <div className="space-y-2 max-w-2xl mx-auto pt-2">
-                <p className="text-xs sm:text-sm text-slate-600 font-medium">
-                  რომელმაც 100%-ით წარმატებით დაასრულა აკრედიტებული სასწავლო პროგრამა:
-                </p>
-                <h4 className="font-poppins font-black text-xl sm:text-2xl text-totc-teal leading-snug">
-                  {cert.courseTitle}
-                </h4>
-                <p className="text-xs text-slate-500 max-w-xl mx-auto leading-relaxed">
-                  სასწავლო მოდულების, პრაქტიკული ლაბორატორიებისა და ფინალური საგამოცდო შეფასების სრული გავლით.
-                </p>
-              </div>
-
-              {/* Signatures & Golden Official Seal */}
-              <div className="pt-8 sm:pt-12 grid grid-cols-3 items-end gap-4 max-w-3xl mx-auto">
-                
-                {/* Lead Instructor */}
-                <div className="text-center space-y-1.5">
-                  <div className="font-serif italic text-lg sm:text-xl text-slate-800 font-bold border-b border-slate-300 pb-1">
-                    {cert.instructorName || 'Lina Wilson'}
-                  </div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
-                    წამყვანი ინსტრუქტორი
-                  </p>
-                </div>
-
-                {/* Golden Official Embossed Seal */}
-                <div className="flex justify-center -mb-2">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-amber-300 via-amber-400 to-amber-600 border-4 border-amber-200/90 shadow-xl flex flex-col items-center justify-center text-slate-950 p-2 text-center ring-4 ring-amber-500/20 transform hover:scale-105 transition-transform">
-                    <span className="text-[8px] font-black uppercase tracking-wider">★ UNARAI ★</span>
-                    <span className="text-[9px] sm:text-[10px] font-black leading-tight uppercase font-serif">OFFICIAL</span>
-                    <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-wider">VERIFIED</span>
-                  </div>
-                </div>
-
-                {/* Issue Date & Authority */}
-                <div className="text-center space-y-1.5">
-                  <div className="font-serif text-sm sm:text-base text-slate-800 font-bold border-b border-slate-300 pb-1">
-                    {issuedDateEn}
-                  </div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">
-                    გაცემის თარიღი
-                  </p>
-                </div>
-
-              </div>
-
-              {/* Cryptographic Footnote */}
-              <div className="pt-8 sm:pt-10 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10px] text-slate-400 font-mono">
-                <div>
-                  კრიპტოგრაფიული ჰეში: <span className="font-bold text-slate-600">{cert.verificationHash || '7e8b2a1c0d4e5f6a7b8c9d0e1f2a3b4c'}</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-emerald-700 font-semibold font-sans">
-                  <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>UnarAi აკადემიური რეესტრი: დამოწმებულია</span>
-                </div>
-              </div>
-
+            <div className="inline-block min-w-[46%] max-w-[82%] border-b-[1.5px] border-zinc-700 px-4 sm:px-8 pb-1 sm:pb-2.5 mb-3 sm:mb-6">
+              <h3 className="font-extrabold text-base sm:text-2xl md:text-[34px] text-[#111111] leading-snug break-words">
+                {displayStudentName}
+              </h3>
             </div>
+
+            <p className="text-[10px] sm:text-base md:text-[19px] font-medium text-[#5D13F7] leading-snug mb-1">
+              მასზედ, რომ წარმატებით დაასრულა UnarAi-ს ტრენინგი
+            </p>
+
+            <h4 className="font-extrabold text-xs sm:text-xl md:text-[25px] text-[#5D13F7] leading-snug max-w-[82%] mb-2 sm:mb-5">
+              “{displayCourseTitle}”
+            </h4>
+
+            <p className="text-[10px] sm:text-sm md:text-base font-medium text-zinc-600 tracking-wide">
+              {issuedDateDot}
+            </p>
+          </div>
+
+          {/* Bottom Instructor Signature Block */}
+          <div className="relative z-10 flex flex-col items-center gap-0.5 sm:gap-1">
+            <span className="text-[10px] sm:text-sm md:text-[15px] font-medium text-zinc-700">
+              ლექტორი
+            </span>
+            <span className="text-xs sm:text-base md:text-[18px] font-extrabold text-[#111111]">
+              {displayInstructorName}
+            </span>
           </div>
         </div>
 
         {/* Credential Details & Permanent Share Link Box */}
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Shareable Link Box */}
-          <div className="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="lg:col-span-2 bg-white border border-zinc-200/80 rounded-2xl p-6 space-y-4 shadow-xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Share2 className="w-4 h-4 text-amber-400" />
-                <h3 className="font-bold text-sm text-white">სერტიფიკატის მუდმივი საჯარო ბმული (Permanent Link)</h3>
+                <Share2 className="w-4 h-4 text-[#6C2BFF]" />
+                <h3 className="font-bold text-sm text-[#0B0719]">სერტიფიკატის მუდმივი საჯარო ბმული</h3>
               </div>
-              <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                 საჯარო წვდომა
               </span>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-zinc-500">
               ეს არის თქვენი სერტიფიკატის უნიკალური ვებ-მისამართი. მისი გაზიარება შეგიძლიათ დამსაქმებლებთან, რეზიუმეში ან სოციალურ ქსელებში.
             </p>
 
-            <div className="flex items-center gap-2 bg-slate-950 p-2 rounded-xl border border-slate-800">
+            <div className="flex items-center gap-2 bg-zinc-50 p-2 rounded-xl border border-zinc-200">
               <input
                 type="text"
                 readOnly
                 value={window.location.href}
-                className="flex-1 bg-transparent text-xs text-slate-300 font-mono px-2 py-1 outline-none"
+                className="flex-1 bg-transparent text-xs text-zinc-700 font-mono px-2 py-1 outline-none"
               />
               <button
                 onClick={handleCopyLink}
-                className="px-4 py-2 rounded-lg bg-totc-teal hover:bg-totc-teal-dark text-white text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2 rounded-lg bg-[#0B0719] hover:bg-zinc-800 text-white text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
               >
                 {copiedLink ? <CheckCheck className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedLink ? 'დაკოპირდა!' : 'კოპირება'}</span>
@@ -409,37 +378,35 @@ export default function CertificateDetailPage({
           </div>
 
           {/* Verification Specs Card */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 space-y-4 shadow-xs">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <h3 className="font-bold text-sm text-white">მონაცემთა ვალიდაცია</h3>
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <h3 className="font-bold text-sm text-[#0B0719]">მონაცემთა ვალიდაცია</h3>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                <span className="text-slate-400">სტატუსი:</span>
-                <span className="text-emerald-400 font-bold flex items-center gap-1">
+              <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+                <span className="text-zinc-500">სტატუსი:</span>
+                <span className="text-emerald-600 font-bold flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   მოქმედი და უვადო
                 </span>
               </div>
-              <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                <span className="text-slate-400">აკრედიტაცია:</span>
-                <span className="text-white font-medium">UnarAi Academy Standards</span>
+              <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+                <span className="text-zinc-500">აკრედიტაცია:</span>
+                <span className="text-[#0B0719] font-medium">UnarAi Academy</span>
               </div>
-              <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                <span className="text-slate-400">შედეგი:</span>
-                <span className="text-amber-400 font-bold">100% (Passed with Distinction)</span>
+              <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+                <span className="text-zinc-500">ლექტორი:</span>
+                <span className="text-[#0B0719] font-semibold">{displayInstructorName}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-400">გაცემის თარიღი:</span>
-                <span className="text-slate-300 font-mono">{issuedDateFormatted}</span>
+                <span className="text-zinc-500">გაცემის თარიღი:</span>
+                <span className="text-zinc-700 font-mono">{issuedDateFormatted}</span>
               </div>
             </div>
           </div>
-
         </div>
-
       </div>
     </div>
   );
