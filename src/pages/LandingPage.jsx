@@ -12,6 +12,7 @@ import {
   LandingMentorsSection,
   LandingFaqSection,
 } from '../components/landing/LandingShowcaseSections';
+import { LandingAiStudioSection } from '../components/landing/LandingAiStudioSection';
 
 export default function LandingPage({
   currentUser,
@@ -465,22 +466,26 @@ export default function LandingPage({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Content Column */}
             <div className="lg:col-span-6 flex flex-col gap-6">
-              <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-[#E4E4E9] text-[#6D28D9] text-[11px] font-semibold tracking-wide shadow-sm">
-                <span className="flex h-2 w-2 shrink-0 rounded-full bg-[#006C49] animate-pulse" />
+              <button
+                type="button"
+                onClick={() => scrollToSection('ai-studio')}
+                className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-white border border-zinc-200 hover:border-zinc-300 text-[#0B0719] text-[11px] font-semibold tracking-wide shadow-2xs transition-colors cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#6C2BFF] shrink-0" />
                 <span>
                   {isLoggedIn
                     ? hasB2B
-                      ? `🏢 ${effectiveUser.activeOrganizationName || 'B2B'} — კორპორატიული პრემიუმ წვდომა აქტიურია`
+                      ? `${effectiveUser.activeOrganizationName || 'B2B'} — კორპორატიული პრემიუმ წვდომა და AI სტუდია`
                       : hasPro
-                      ? '👑 UnarAi Pro წვდომა აქტიურია — ისწავლე შეზღუდვების გარეშე'
+                      ? 'UnarAi Pro წვდომა აქტიურია — კურსები და AI მენტორი შეზღუდვების გარეშე'
                       : isInstructor
-                      ? '🎓 ლექტორის რეჟიმი — შექმენით და მართეთ კურსები'
+                      ? 'ლექტორის რეჟიმი — შექმენით და მართეთ კურსები AI ინსტრუმენტებით'
                       : isAdmin
-                      ? '🛡 ადმინისტრატორის რეჟიმი'
-                      : `👋 გამარჯობა, ${(effectiveUser.fullName || '').split(' ')[0] || 'სტუდენტო'} — აირჩიე შემდეგი კურსი`
-                    : '⚡️ განახლებული პროგრამები & AI სასწავლო ინსტრუმენტები'}
+                      ? 'ადმინისტრატორის რეჟიმი'
+                      : `გამარჯობა, ${(effectiveUser.fullName || '').split(' ')[0] || 'სტუდენტო'} — სცადე AI სასწავლო სტუდია`
+                    : 'პერსონალური AI მენტორი ყოველ ვიდეო ლექციაზე →'}
                 </span>
-              </div>
+              </button>
 
               <h1 className="text-3xl sm:text-5xl font-bold text-[#0B0719] leading-[1.2] tracking-tight">
                 დაეუფლე მოთხოვნად{' '}
@@ -491,7 +496,7 @@ export default function LandingPage({
               </h1>
 
               <p className="text-base sm:text-lg text-[#464555] max-w-2xl leading-relaxed">
-                ქართულენოვანი ონლაინ აკადემია B2C სტუდენტებისა და B2B კორპორატიული გუნდებისთვის. 120+ პრაქტიკული კურსი, ვერიფიცირებული საერთაშორისო სერტიფიკატები და კარიერული წინსვლის სრული მხარდაჭერა.
+                ქართულენოვანი ონლაინ აკადემია B2C სტუდენტებისა და B2B კორპორატიული გუნდებისთვის — პრაქტიკული ვიდეო კურსები, ჩაშენებული AI სასწავლო სტუდია და ვერიფიცირებული სერტიფიკატები.
               </p>
 
               {/* Category Quick Chips */}
@@ -736,16 +741,20 @@ export default function LandingPage({
                   </div>
                 </div>
 
-                {/* Floating Micro Card 2 */}
-                <div className="hidden sm:flex absolute -bottom-5 -right-5 bg-white/95 backdrop-blur-md p-4 rounded-xl shadow-lg items-center gap-4 border border-[#E2E8F0]">
-                  <div className="w-12 h-12 rounded-full bg-[#F1F0F5] flex items-center justify-center text-[#6D28D9] font-bold text-base">
-                    94%
+                {/* Floating Micro Card 2: Interactive AI Mentor Highlight */}
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('ai-studio')}
+                  className="hidden sm:flex absolute -bottom-5 -right-5 bg-white/95 hover:bg-white backdrop-blur-md p-4 rounded-xl shadow-lg items-center gap-3.5 border border-[#E2E8F0] transition-all cursor-pointer text-left"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-[#0B0719] flex items-center justify-center text-violet-300 shrink-0">
+                    <Sparkles className="w-5 h-5" />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[13px] text-[#0B0719] font-semibold">დასაქმების ტემპი</span>
-                    <span className="text-xs text-[#464555]">სწავლის დასრულებიდან 90 დღეში</span>
+                    <span className="text-[13px] text-[#0B0719] font-bold">AI მენტორი 24/7</span>
+                    <span className="text-xs text-[#464555]">ვიდეოს ნებისმიერ წამზე ახსნა</span>
                   </div>
-                </div>
+                </button>
               </div>
               )}
             </div>
@@ -1112,6 +1121,20 @@ export default function LandingPage({
         </div>
       </section>
 
+      {/* SECTION 2.5: INTERACTIVE AI STUDY STUDIO SHOWCASE */}
+      <LandingAiStudioSection
+        isLoggedIn={isLoggedIn}
+        onPrimaryAction={() => {
+          if (isLoggedIn) {
+            setActivePage(isInstructor ? 'instructor-dashboard' : isAdmin ? 'admin-dashboard' : 'dashboard');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            openAuthModal('register');
+          }
+        }}
+        onExploreCourses={() => handleOpenCourses('')}
+      />
+
       {/* SECTION 3: PLATFORM ADVANTAGES / ECOSYSTEM */}
       <section className="w-full py-16 lg:py-24 bg-[#F4F4F6]">
         <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-12">
@@ -1129,14 +1152,14 @@ export default function LandingPage({
 
           <div className="flex md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar -mx-6 px-6 md:mx-0 md:px-0 pb-2 md:pb-0">
             <div className="w-[82vw] max-w-[310px] shrink-0 snap-center md:w-auto md:max-w-none bg-white p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-all flex flex-col gap-4 border border-[#E2E8F0]">
-              <div className="w-14 h-14 rounded-xl bg-[#F1F0F5] flex items-center justify-center text-[#6D28D9]">
+              <div className="w-14 h-14 rounded-xl bg-[#F1F0F5] flex items-center justify-center text-[#0B0719]">
                 <Play className="w-7 h-7" />
               </div>
               <h3 className="text-lg font-semibold text-[#0B0719]">
-                ინტერაქტიული კლასრუმი &amp; Watermark-დაცვა
+                HD კლასრუმი &amp; AI სტუდია
               </h3>
               <p className="text-sm text-[#464555] leading-relaxed">
-                Bunny Stream ულტრა-სწრაფი ვიდეო ფლეიერი, კონსპექტები, გადმოსაწერი რესურსები და სტუდენტის დინამიკური ID-watermark.
+                სწრაფი HD ვიდეო ფლეიერი, თავებად დაყოფილი ლექციები, ავტომატური კონსპექტები და პერსონალური AI ახსნა ერთ ფანჯარაში.
               </p>
             </div>
 

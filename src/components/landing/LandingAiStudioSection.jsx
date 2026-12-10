@@ -1,0 +1,512 @@
+import React, { useState } from 'react';
+import {
+  Sparkles,
+  Play,
+  Pause,
+  FileText,
+  Layers,
+  Brain,
+  CheckCircle2,
+  ArrowRight,
+  Clock,
+  Search,
+  RotateCw,
+  FolderGit2,
+  Lightbulb,
+} from 'lucide-react';
+
+const AI_FEATURES = [
+  {
+    id: 'explain',
+    badge: 'მულტიმოდალური AI',
+    title: '„AI ახსნა“ ვიდეოს ნებისმიერ წამზე',
+    shortTitle: 'ვიდეოს AI ახსნა',
+    description:
+      'დააპაუზე ლექცია გაუგებარ მომენტზე — AI აანალიზებს ზუსტად იმ ეკრანის კადრს და წინა 90 წამის კონტექსტს, შემდეგ კი მარტივად გიხსნის დეტალურად.',
+    highlights: ['კადრისა და ბოლო 90 წამის ანალიზი', 'კითხვა-პასუხი ქართულ ენაზე'],
+    icon: Sparkles,
+  },
+  {
+    id: 'summary',
+    badge: 'ჭკვიანი ნავიგაცია',
+    title: 'ავტომატური კონსპექტი, თავები და ძიება',
+    shortTitle: 'კონსპექტი და თავები',
+    description:
+      'ყოველი ვიდეო ლექცია ავტომატურად იშლება მთავარ თემებად, კლიკებად თაიმსტემპებად და სრულ ტექსტად — საჭირო ადგილს წამებში იპოვი.',
+    highlights: ['თავებად დაყოფილი ვიდეო პლეერი', 'სწრაფი ძიება მთელი კურსის მასშტაბით'],
+    icon: FileText,
+  },
+  {
+    id: 'project',
+    badge: 'პრაქტიკული გამოცდილება',
+    title: 'პერსონალური პროექტი და პრაქტიკული მაგალითები',
+    shortTitle: 'პროექტი და მაგალითები',
+    description:
+      'აირჩიე შენთვის საინტერესო პროექტი და ყოველი ახალი გაკვეთილი ეტაპობრივად აგაწყობინებს მას — დამატებითი 5–6 მაგალითითა და ახსნით.',
+    highlights: ['შენს იდეაზე მორგებული ეტაპები', 'პრაქტიკული ამოცანები პასუხებით'],
+    icon: FolderGit2,
+  },
+  {
+    id: 'exam',
+    badge: 'ცოდნის გამყარება',
+    title: 'სასერტიფიკაციო AI ტესტები და ფლეშბარათები',
+    shortTitle: 'ტესტები და ფლეშბარათები',
+    description:
+      'საერთაშორისო სტანდარტის კონცეპტუალური გამოცდები და შენს შეცდომებზე ავტომატურად აწყობილი სმარტ ფლეშბარათები სუსტი თემების დასახვეწად.',
+    highlights: ['სცენარზე დაფუძნებული საგამოცდო ბანკი', 'შეცდომებიდან შექმნილი ფლეშბარათები'],
+    icon: Brain,
+  },
+];
+
+const CHAPTER_DEMO = [
+  { time: '00:00', title: 'ამოცანის დასმა და სისტემის სტრუქტურა', duration: '06:15' },
+  { time: '06:15', title: 'მონაცემთა ნაკადი და მდგომარეობის მართვა', duration: '08:13' },
+  { time: '14:28', title: 'ოპტიმიზაცია და რეალური ქეისის გარჩევა', duration: '11:40', active: true },
+  { time: '26:08', title: 'შეჯამება და პრაქტიკული დავალება', duration: '05:22' },
+];
+
+export function LandingAiStudioSection({ isLoggedIn, onPrimaryAction, onExploreCourses }) {
+  const [activeId, setActiveId] = useState('explain');
+  const [activeChapterIdx, setActiveChapterIdx] = useState(2);
+  const [flippedCard, setFlippedCard] = useState(false);
+  const [selectedExampleIdx, setSelectedExampleIdx] = useState(0);
+
+  const activeFeature = AI_FEATURES.find((f) => f.id === activeId) || AI_FEATURES[0];
+
+  const examplesDemo = [
+    {
+      title: 'მაგალითი 1: API მოთხოვნის ქეშირება',
+      prompt: 'როგორ შევამციროთ სერვერზე განმეორებითი მოთხოვნები მომხმარებლის პროფილის ჩატვირთვისას?',
+      answer: 'გამოიყენეთ TTL-ზე დაფუძნებული ქეში და ინვალიდაცია მხოლოდ პროფილის განახლების მომენტში — დაყოვნება მცირდება ~70%-ით.',
+    },
+    {
+      title: 'მაგალითი 2: კომპონენტის რენდერის ოპტიმიზაცია',
+      prompt: 'როდის იწვევს დიდი სიის ფილტრაცია ინტერფეისის შენელებას და როგორ მოვაგვაროთ?',
+      answer: 'მემოიზაციით და debounce-ით ძიების ველზე, რათა ყოველ სიმბოლოზე მთელი სია ხელახლა არ გადაითვალოს.',
+    },
+  ];
+
+  return (
+    <section
+      id="ai-studio"
+      className="w-full py-16 lg:py-24 bg-[#FAFAFB] border-y border-zinc-200/70"
+    >
+      <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-10 lg:gap-12">
+        {/* Section Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="max-w-3xl space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-zinc-200 text-[#0B0719] text-[11px] font-bold uppercase tracking-wider shadow-2xs">
+              <Sparkles className="w-3.5 h-3.5 text-[#6C2BFF]" />
+              <span>UnarAi — AI სასწავლო სტუდია</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#0B0719] tracking-tight leading-[1.2]">
+              ხელოვნური ინტელექტი, რომელიც ყოველ ლექციაზე გვერდით გყავს
+            </h2>
+            <p className="text-base text-[#464555] leading-relaxed">
+              უბრალო ვიდეო ჩანაწერების ნაცვლად, თითოეულ კურსს მოჰყვება ჩაშენებული AI სტუდია —
+              მომენტალური ახსნით, კონსპექტებით, პერსონალური პროექტითა და სასერტიფიკაციო ტესტებით.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={onPrimaryAction}
+              className="px-6 py-3 rounded-xl bg-[#0B0719] hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shadow-sm cursor-pointer"
+            >
+              <span>{isLoggedIn ? 'ჩემს სწავლაზე გადასვლა' : 'სცადე AI სტუდია უფასოდ'}</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onExploreCourses}
+              className="px-5 py-3 rounded-xl bg-white hover:bg-zinc-100 text-[#0B0719] border border-zinc-200 text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+            >
+              კურსების ნახვა
+            </button>
+          </div>
+        </div>
+
+        {/* Main Interactive Studio Card (Obsidian Showcase) */}
+        <div className="rounded-[28px] bg-[#0B0719] text-white border border-zinc-800 shadow-2xl overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-12">
+            {/* Left Column: 4 Interactive Feature Tabs */}
+            <div className="lg:col-span-5 p-5 sm:p-7 lg:p-8 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between gap-4">
+              {/* Mobile horizontal compact tab strip */}
+              <div className="flex lg:hidden gap-2 overflow-x-auto no-scrollbar pb-1">
+                {AI_FEATURES.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = item.id === activeId;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveId(item.id)}
+                      className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-white text-[#0B0719]'
+                          : 'bg-white/5 text-zinc-300 border border-white/10 hover:bg-white/10'
+                      }`}
+                    >
+                      <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#6C2BFF]' : 'text-zinc-400'}`} />
+                      <span>{item.shortTitle}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Mobile active description */}
+              <div className="lg:hidden space-y-2 pt-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  {activeFeature.badge}
+                </span>
+                <h3 className="text-lg font-bold text-white leading-snug">
+                  {activeFeature.title}
+                </h3>
+                <p className="text-xs text-zinc-300 leading-relaxed">
+                  {activeFeature.description}
+                </p>
+              </div>
+
+              {/* Desktop full stacked interactive list */}
+              <div className="hidden lg:flex flex-col gap-2.5">
+                {AI_FEATURES.map((item, idx) => {
+                  const Icon = item.icon;
+                  const isActive = item.id === activeId;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveId(item.id)}
+                      className={`w-full text-left p-4 rounded-2xl transition-all border cursor-pointer ${
+                        isActive
+                          ? 'bg-white/[0.08] border-white/20 shadow-lg'
+                          : 'bg-transparent border-transparent hover:bg-white/[0.04] hover:border-white/10'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3.5">
+                        <div
+                          className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                            isActive
+                              ? 'bg-[#6C2BFF] text-white'
+                              : 'bg-white/[0.06] text-zinc-400'
+                          }`}
+                        >
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                              0{idx + 1} · {item.badge}
+                            </span>
+                          </div>
+                          <h3 className={`text-sm font-bold leading-snug ${isActive ? 'text-white' : 'text-zinc-200'}`}>
+                            {item.title}
+                          </h3>
+                          {isActive && (
+                            <div className="pt-1 space-y-2.5">
+                              <p className="text-xs text-zinc-300 leading-relaxed">
+                                {item.description}
+                              </p>
+                              <div className="flex flex-wrap gap-2">
+                                {item.highlights.map((h) => (
+                                  <span
+                                    key={h}
+                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-200 bg-white/[0.06] border border-white/10 px-2.5 py-1 rounded-full"
+                                  >
+                                    <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                                    {h}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Footer micro note */}
+              <div className="hidden lg:flex items-center justify-between pt-4 border-t border-white/10 text-[11px] text-zinc-400">
+                <span>ჩაშენებულია პირდაპირ ვიდეო პლეერში</span>
+                <span className="text-emerald-400 font-semibold">24/7 ხელმისაწვდომი</span>
+              </div>
+            </div>
+
+            {/* Right Column: Live Interactive Preview Panel */}
+            <div className="lg:col-span-7 p-5 sm:p-7 lg:p-9 bg-gradient-to-br from-[#120E24] via-[#0E0B1D] to-[#0B0719] flex flex-col justify-center">
+              {/* PREVIEW 1: Video Pause & AI Explain */}
+              {activeId === 'explain' && (
+                <div className="space-y-4">
+                  {/* Mock Video Player Frame */}
+                  <div className="rounded-2xl overflow-hidden border border-white/15 bg-[#09090F] shadow-xl">
+                    {/* Video Screen Area */}
+                    <div className="relative aspect-[16/9] bg-gradient-to-br from-zinc-900 via-[#151226] to-zinc-950 p-4 sm:p-6 flex flex-col justify-between">
+                      {/* Top row inside player: Module title + UnarAi watermark */}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-[11px] font-medium text-zinc-200">
+                          <Layers className="w-3 h-3 text-zinc-400" />
+                          მოდული 3: არქიტექტურა და Async ნაკადი
+                        </span>
+                        <img
+                          src="/assets/unarai-video-bug.png"
+                          alt="UnarAi"
+                          className="h-5 sm:h-6 w-auto opacity-85"
+                        />
+                      </div>
+
+                      {/* Simulated slide / code visual in lecture frame */}
+                      <div className="my-auto mx-auto w-full max-w-md rounded-xl bg-black/45 border border-white/10 p-3.5 sm:p-4 font-mono text-[11px] sm:text-xs text-zinc-200 space-y-1.5">
+                        <div className="flex items-center justify-between text-[10px] text-zinc-400 pb-1.5 border-b border-white/10">
+                          <span>CacheMiddleware.cs</span>
+                          <span className="text-emerald-400">დაპაუზებულია · 14:28</span>
+                        </div>
+                        <div className="text-zinc-300">
+                          <span className="text-zinc-500">01</span>{' '}
+                          <span className="text-violet-300">var</span> cached ={' '}
+                          <span className="text-emerald-300">await</span> cache.GetAsync(key);
+                        </div>
+                        <div className="text-zinc-300 bg-white/[0.06] -mx-2 px-2 py-0.5 rounded border-l-2 border-[#6C2BFF]">
+                          <span className="text-zinc-500">02</span>{' '}
+                          <span className="text-violet-300">if</span> (cached != null) return cached;
+                        </div>
+                        <div className="text-zinc-400">
+                          <span className="text-zinc-500">03</span>{' '}
+                          <span className="text-violet-300">var</span> fresh = await next();
+                        </div>
+                      </div>
+
+                      {/* Bottom Player Bar */}
+                      <div className="space-y-2">
+                        <div className="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+                          <div className="w-[38%] h-full bg-white rounded-full" />
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 text-xs text-zinc-300">
+                            <span className="w-7 h-7 rounded-full bg-white text-[#0B0719] flex items-center justify-center">
+                              <Pause className="w-3.5 h-3.5 fill-current" />
+                            </span>
+                            <span className="font-mono text-[11px]">14:28 / 38:10</span>
+                          </div>
+
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#16122B] border border-violet-400/40 text-white text-[11px] font-bold shadow-md">
+                            <Sparkles className="w-3.5 h-3.5 text-violet-300" />
+                            <span>AI ახსნა</span>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* AI Instant Explanation Card */}
+                  <div className="rounded-2xl bg-white/[0.05] border border-white/12 p-4 sm:p-5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-bold text-white">
+                        <Sparkles className="w-4 h-4 text-violet-300" />
+                        <span>AI ახსნა · 14:28 მომენტი</span>
+                      </div>
+                      <span className="text-[10px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 rounded-full">
+                        კადრი + ბოლო 90 წმ
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-[13px] text-zinc-200 leading-relaxed">
+                      ამ მომენტში ვამოწმებთ, ინახება თუ არა პასუხი ქეშში — თუ <code className="px-1.5 py-0.5 rounded bg-white/10 text-violet-200">cached</code> უკვე არსებობს, სერვერი ბაზას საერთოდ აღარ ეკითხება და შედეგს მყისიერად აბრუნებს.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* PREVIEW 2: Auto Summary, Chapters & Course Search */}
+              {activeId === 'summary' && (
+                <div className="space-y-4">
+                  <div className="rounded-2xl bg-white/[0.04] border border-white/12 p-4 sm:p-5 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-4 h-4 text-violet-300" />
+                        <span className="text-sm font-bold text-white">ლექციის თავები (დააკლიკე გადასასვლელად)</span>
+                      </div>
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 text-xs text-zinc-300">
+                        <Search className="w-3.5 h-3.5 text-zinc-400" />
+                        <span>ძიება: „ოპტიმიზაცია“</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      {CHAPTER_DEMO.map((ch, idx) => {
+                        const isSelected = idx === activeChapterIdx;
+                        return (
+                          <button
+                            key={ch.time}
+                            type="button"
+                            onClick={() => setActiveChapterIdx(idx)}
+                            className={`w-full flex items-center justify-between gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                              isSelected
+                                ? 'bg-white/[0.09] border-white/25 text-white'
+                                : 'bg-white/[0.02] border-white/5 text-zinc-300 hover:bg-white/[0.05]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span
+                                className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-bold shrink-0 ${
+                                  isSelected ? 'bg-[#6C2BFF] text-white' : 'bg-white/10 text-zinc-300'
+                                }`}
+                              >
+                                {ch.time}
+                              </span>
+                              <span className="text-xs sm:text-sm font-medium truncate">{ch.title}</span>
+                            </div>
+                            <span className="text-[11px] text-zinc-400 font-mono shrink-0">{ch.duration}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="rounded-xl bg-black/35 border border-white/10 p-3.5 space-y-1.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                        AI კონსპექტი · არჩეული მონაკვეთი
+                      </span>
+                      <p className="text-xs text-zinc-200 leading-relaxed">
+                        {activeChapterIdx === 0 && 'განხილულია სისტემის მოთხოვნები, მოდულების დაყოფა და კომპონენტებს შორის კავშირი.'}
+                        {activeChapterIdx === 1 && 'ნაჩვენებია, როგორ მოძრაობს მონაცემი API-დან ინტერფეისამდე ზედმეტი დუბლირების გარეშე.'}
+                        {activeChapterIdx === 2 && 'დეტალურად ირჩევა რეალური წარმადობის პრობლემა, ბაზის ინდექსირება და პასუხის დროის 3x დაჩქარება.'}
+                        {activeChapterIdx === 3 && 'მთავარი დასკვნები, ჩამოსატვირთი ჩექლისტი და მომდევნო ნაბიჯის პრაქტიკული დავალება.'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PREVIEW 3: Personal Project & Practical Examples */}
+              {activeId === 'project' && (
+                <div className="space-y-4">
+                  {/* Personal Project Card */}
+                  <div className="rounded-2xl bg-white/[0.05] border border-white/12 p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <FolderGit2 className="w-4 h-4 text-violet-300" />
+                        <span className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                          შენი პერსონალური კურსის პროექტი
+                        </span>
+                      </div>
+                      <span className="text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 rounded-full">
+                        ეტაპი 3 / 6
+                      </span>
+                    </div>
+                    <h4 className="text-base sm:text-lg font-bold text-white">
+                      პირადი ფინანსებისა და ბიუჯეტის სმარტ პლატფორმა
+                    </h4>
+                    <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                      <div className="w-1/2 h-full bg-emerald-400 rounded-full" />
+                    </div>
+                    <p className="text-xs text-zinc-300 leading-relaxed">
+                      ამ გაკვეთილის დავალება: დაამატე ტრანზაქციების ფილტრაცია კატეგორიების მიხედვით და შეინახე მომხმარებლის თვიური ლიმიტები.
+                    </p>
+                  </div>
+
+                  {/* Interactive Practical Examples Toggle */}
+                  <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 sm:p-5 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-bold text-white">
+                        <Lightbulb className="w-4 h-4 text-amber-300" />
+                        <span>AI პრაქტიკული მაგალითები პასუხებით</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {examplesDemo.map((ex, i) => (
+                          <button
+                            key={ex.title}
+                            type="button"
+                            onClick={() => setSelectedExampleIdx(i)}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                              selectedExampleIdx === i
+                                ? 'bg-white text-[#0B0719]'
+                                : 'bg-white/5 text-zinc-300 hover:bg-white/10'
+                            }`}
+                          >
+                            #{i + 1}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold text-white">
+                        {examplesDemo[selectedExampleIdx].title}
+                      </p>
+                      <p className="text-xs text-zinc-300 leading-relaxed">
+                        {examplesDemo[selectedExampleIdx].prompt}
+                      </p>
+                      <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3 text-xs text-emerald-100 leading-relaxed">
+                        <strong className="text-emerald-300">ამოხსნა: </strong>
+                        {examplesDemo[selectedExampleIdx].answer}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PREVIEW 4: Certification Exams & Interactive Smart Flashcard */}
+              {activeId === 'exam' && (
+                <div className="space-y-4">
+                  {/* Clickable Flip Flashcard */}
+                  <button
+                    type="button"
+                    onClick={() => setFlippedCard((prev) => !prev)}
+                    className="w-full text-left rounded-2xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/15 p-5 sm:p-6 transition-all cursor-pointer space-y-4"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-violet-300">
+                        {flippedCard ? 'სწორი პასუხი და ახსნა' : 'ინტერაქტიული AI ფლეშბარათი'}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-300 bg-white/10 px-2.5 py-1 rounded-full">
+                        <RotateCw className="w-3 h-3" />
+                        <span>{flippedCard ? 'კითხვის ნახვა' : 'დააკლიკე ამოსაბრუნებლად'}</span>
+                      </span>
+                    </div>
+
+                    {!flippedCard ? (
+                      <div className="space-y-2 py-2">
+                        <h4 className="text-base sm:text-lg font-bold text-white leading-snug">
+                          მაღალი დატვირთვის API-ში რომელი მექანიზმი იცავს სერვერს ერთი IP-დან ჭარბი მოთხოვნებისგან?
+                        </h4>
+                        <p className="text-xs text-zinc-400">
+                          შექმნილია შენი წინა საგამოცდო შეცდომის საფუძველზე · თემა: API Security
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2 py-2">
+                        <h4 className="text-base sm:text-lg font-bold text-emerald-300 leading-snug">
+                          Rate Limiting (მოთხოვნების სიხშირის შეზღუდვა)
+                        </h4>
+                        <p className="text-xs sm:text-[13px] text-zinc-200 leading-relaxed">
+                          Rate Limiting განსაზღვრავს კონკრეტულ დროში დაშვებულ მაქსიმალურ მოთხოვნებს და ლიმიტის გადაჭარბებისას აბრუნებს <code className="px-1.5 py-0.5 rounded bg-white/10">429 Too Many Requests</code> სტატუსს.
+                        </p>
+                      </div>
+                    )}
+                  </button>
+
+                  {/* Mini Exam Quality Strip */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="rounded-xl bg-white/[0.03] border border-white/10 p-4 space-y-1">
+                      <span className="text-[11px] font-semibold text-zinc-400">საგამოცდო სტანდარტი</span>
+                      <p className="text-sm font-bold text-white">25-კითხვიანი სასერტიფიკაციო ბანკი</p>
+                      <p className="text-xs text-zinc-400">ყოველ მცდელობაზე უნიკალური კონცეპტუალური კითხვები</p>
+                    </div>
+                    <div className="rounded-xl bg-white/[0.03] border border-white/10 p-4 space-y-1">
+                      <span className="text-[11px] font-semibold text-zinc-400">პერსონალური ანალიტიკა</span>
+                      <p className="text-sm font-bold text-white">სუსტი თემების ავტომატური აღმოჩენა</p>
+                      <p className="text-xs text-zinc-400">შეცდომები ავტომატურად იქცევა სავარჯიშო ბარათებად</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default LandingAiStudioSection;
