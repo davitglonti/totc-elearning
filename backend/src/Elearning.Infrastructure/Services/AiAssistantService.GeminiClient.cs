@@ -379,7 +379,7 @@ public partial class AiAssistantService
         return Path.Combine("protected_uploads", "transcripts", fileName);
     }
 
-    private static async Task<string> ReadTranscriptFromFileOrDbAsync(LessonAiAnalysis? analysis)
+    private static async Task<string> ReadTranscriptFromFileOrDbAsync(LessonAiAnalysis? analysis, int? maxChars = 8000)
     {
         if (analysis == null) return string.Empty;
 
@@ -395,13 +395,18 @@ public partial class AiAssistantService
                 {
                     var fileText = await File.ReadAllTextAsync(fullPath, Encoding.UTF8);
                     if (!string.IsNullOrWhiteSpace(fileText))
-                        return fileText.Length > 8000 ? fileText[..8000] : fileText;
+                        return maxChars.HasValue && fileText.Length > maxChars.Value
+                            ? fileText[..maxChars.Value]
+                            : fileText;
                 }
                 catch { }
             }
         }
 
-        return analysis.TranscriptText ?? string.Empty;
+        var dbText = analysis.TranscriptText ?? string.Empty;
+        return maxChars.HasValue && dbText.Length > maxChars.Value
+            ? dbText[..maxChars.Value]
+            : dbText;
     }
 
     private static StudentLessonTaskDto MapTaskDto(StudentLessonTask entity) => new()

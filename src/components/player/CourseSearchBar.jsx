@@ -108,7 +108,7 @@ export function CourseSearchBar({
                     if (item.seconds !== null && item.seconds !== undefined) {
                       setTimeout(() => {
                         handleSeekToTime(item.seconds);
-                      }, target.id !== activeLesson?.id ? 250 : 0);
+                      }, target.id !== activeLesson?.id ? 450 : 0);
                     }
                   }}
                   className="w-full text-left p-3 rounded-xl bg-[#F4F4F6]/80 hover:bg-[#F4F4F6] border border-[#E2E8F0] hover:border-[#7C3AED]/35 transition-all flex items-start justify-between gap-3 cursor-pointer"

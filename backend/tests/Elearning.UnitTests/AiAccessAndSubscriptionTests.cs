@@ -202,6 +202,68 @@ public class AiAccessAndSubscriptionTests
         ex.Which.Amount.Should().Be(336.00m);
     }
 
+    [Fact]
+    public async Task SearchCourseContentAsync_FindsMatchesPast8000CharsInTranscriptFileWithExactTimestamps()
+    {
+        using var context = CreateDbContext();
+        var user = new User { Email = "searcher@test.ge", FullName = "Search Student", PasswordHash = "x", Role = UserRole.Student };
+        var course = new Course { Title = "UI/UX Course", Price = 0, IsOpenAccess = true };
+        var section = new Section { CourseId = course.Id, Course = course, Title = "UI/UX", OrderIndex = 1 };
+        var lesson = new Lesson
+        {
+            SectionId = section.Id,
+            Section = section,
+            Title = "UI/UX შესავალი",
+            VideoUrl = "/api/media/secure/sample.mp4",
+            OrderIndex = 1
+        };
+
+        var tempFile = Path.Combine(Path.GetTempPath(), $"transcript_search_test_{Guid.NewGuid():N}.txt");
+        try
+        {
+            var padding = string.Concat(Enumerable.Repeat("[01:00] შესავალი ტექსტი დიზაინის საფუძვლებზე და სტრუქტურაზე.\n", 200));
+            var fullTranscript = padding
+                + "[19:29] ხო, შემდეგი არის უკვე მომხმარებლის კონტროლი.\n"
+                + "[19:32] ეხლა მომხმარებლის კონტროლი რას გულისხმობს?\n";
+            await File.WriteAllTextAsync(tempFile, fullTranscript);
+
+            var analysis = new LessonAiAnalysis
+            {
+                LessonId = lesson.Id,
+                SourceType = "Video",
+                Summary = "UI/UX საფუძვლები",
+                TopicsAndKeyPoints = "მომხმარებლის კონტროლი, იერარქია",
+                TranscriptFilePath = tempFile,
+                TranscriptText = fullTranscript[..4000]
+            };
+
+            context.Users.Add(user);
+            context.Courses.Add(course);
+            context.Sections.Add(section);
+            context.Lessons.Add(lesson);
+            context.LessonAiAnalyses.Add(analysis);
+            await context.SaveChangesAsync();
+
+            var config = new ConfigurationBuilder().Build();
+            var aiService = new AiAssistantService(
+                context,
+                new HttpClient(),
+                config,
+                new StubCourseAccessService(),
+                NullLogger<AiAssistantService>.Instance);
+
+            var results = await aiService.SearchCourseContentAsync(user.Id, course.Id, "მომხმარებლის კონტროლი");
+
+            results.Should().Contain(r => r.MatchType == "transcript" && r.TimestampLabel == "19:29" && r.Seconds == 1169);
+            results.Should().Contain(r => r.MatchType == "transcript" && r.TimestampLabel == "19:32" && r.Seconds == 1172);
+            results.First().MatchType.Should().Be("transcript");
+        }
+        finally
+        {
+            if (File.Exists(tempFile)) File.Delete(tempFile);
+        }
+    }
+
     private sealed class MockGeminiHandler : HttpMessageHandler
     {
         private readonly Queue<string> _jsonReplies;

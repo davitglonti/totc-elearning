@@ -386,7 +386,7 @@ public partial class AiAssistantService
                 .FirstOrDefaultAsync(a => a.LessonId == lessonId);
         }
 
-        var savedTranscript = CondenseTranscriptForAnalysisPrompt(await ReadTranscriptFromFileOrDbAsync(analysis), 22000);
+        var savedTranscript = CondenseTranscriptForAnalysisPrompt(await ReadTranscriptFromFileOrDbAsync(analysis, maxChars: null), 22000);
         var hasRealTranscript = !string.IsNullOrWhiteSpace(savedTranscript);
         var courseTitle = lesson.Section?.Course?.Title ?? string.Empty;
         var sourceText = hasRealTranscript

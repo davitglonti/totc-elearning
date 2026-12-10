@@ -178,7 +178,7 @@ public partial class AiAssistantService
               "\n\n"
             : string.Empty;
 
-        var savedTranscript = CondenseTranscriptForAnalysisPrompt(await ReadTranscriptFromFileOrDbAsync(analysis), 22000);
+        var savedTranscript = CondenseTranscriptForAnalysisPrompt(await ReadTranscriptFromFileOrDbAsync(analysis, maxChars: null), 22000);
         var isVideoAnalyzed = analysis != null && IsRealVideoSourceType(analysis.SourceType);
         var sourceDesc = isVideoAnalyzed
             ? $"მიმდინარე გაკვეთილი: {lesson.Title}\n\n" +
@@ -589,8 +589,23 @@ public partial class AiAssistantService
             .Where(a => lessonIds.Contains(a.LessonId))
             .ToDictionaryAsync(a => a.LessonId);
 
-        var results = new List<CourseSearchResultDto>();
-        var timestampRegex = new System.Text.RegularExpressions.Regex(@"\[(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\]");
+        var scoredResults = new List<(int Score, CourseSearchResultDto Dto)>();
+        var timestampRegex = new System.Text.RegularExpressions.Regex(
+            @"(?:\[|\(|^)(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:\]|\)|(?=\s|$|-))");
+
+        var normalizedQuery = NormalizeSearchText(trimmed);
+        var queryTokens = TokenizeSearchText(normalizedQuery);
+
+        // Check if user directly searched a timestamp like "19:29" or "01:19:29"
+        int? querySeconds = null;
+        var qTsMatch = timestampRegex.Match(trimmed);
+        if (qTsMatch.Success && trimmed.Length <= 12)
+        {
+            var qHrs = qTsMatch.Groups[1].Success ? int.Parse(qTsMatch.Groups[1].Value) : 0;
+            var qMins = int.Parse(qTsMatch.Groups[2].Value);
+            var qSecs = int.Parse(qTsMatch.Groups[3].Value);
+            querySeconds = (qHrs * 3600) + (qMins * 60) + qSecs;
+        }
 
         foreach (var lesson in lessons)
         {
@@ -606,11 +621,14 @@ public partial class AiAssistantService
                         var moments = JsonSerializer.Deserialize<List<VideoKeyTimestampDto>>(analysis.KeyTimestampsJson, JsonOptions) ?? new();
                         foreach (var m in moments)
                         {
-                            if ((m.Title?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                                (m.Note?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                                (m.Timestamp?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false))
+                            var combinedMoment = $"{m.Title} {m.Note} {m.Timestamp}";
+                            var momentScore = ComputeSearchMatchScore(combinedMoment, normalizedQuery, queryTokens);
+                            if (momentScore == 0 && querySeconds.HasValue && Math.Abs(m.Seconds - querySeconds.Value) <= 15)
+                                momentScore = 90;
+
+                            if (momentScore > 0)
                             {
-                                results.Add(new CourseSearchResultDto
+                                scoredResults.Add((momentScore + 25, new CourseSearchResultDto
                                 {
                                     LessonId = lesson.Id,
                                     LessonTitle = lesson.Title,
@@ -619,86 +637,199 @@ public partial class AiAssistantService
                                     Snippet = string.IsNullOrWhiteSpace(m.Note) ? (m.Title ?? string.Empty) : $"{m.Title} — {m.Note}",
                                     TimestampLabel = m.Timestamp,
                                     Seconds = m.Seconds
-                                });
+                                }));
                             }
                         }
                     }
                     catch { /* ignore malformed json */ }
                 }
 
-                var transcript = await ReadTranscriptFromFileOrDbAsync(analysis);
+                // Read the FULL transcript (no 8000-char truncation) so 1-3h lectures are 100% searchable
+                var transcript = await ReadTranscriptFromFileOrDbAsync(analysis, maxChars: null);
                 if (!string.IsNullOrWhiteSpace(transcript))
                 {
                     var lines = transcript.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
                     var transcriptMatches = 0;
-                    foreach (var rawLine in lines)
-                    {
-                        var line = rawLine.Trim();
-                        if (!line.Contains(trimmed, StringComparison.OrdinalIgnoreCase)) continue;
+                    int? lastSeconds = null;
+                    string? lastTsLabel = null;
+                    var seenTimestamps = new HashSet<int>();
 
-                        int? seconds = null;
-                        string? tsLabel = null;
+                    for (var idx = 0; idx < lines.Length; idx++)
+                    {
+                        var line = lines[idx].Trim();
+                        if (string.IsNullOrWhiteSpace(line)) continue;
+
+                        int? lineSeconds = null;
+                        string? lineTsLabel = null;
                         var match = timestampRegex.Match(line);
                         if (match.Success)
                         {
                             var hrs = match.Groups[1].Success ? int.Parse(match.Groups[1].Value) : 0;
                             var mins = int.Parse(match.Groups[2].Value);
                             var secs = int.Parse(match.Groups[3].Value);
-                            seconds = (hrs * 3600) + (mins * 60) + secs;
-                            tsLabel = hrs > 0 ? $"{hrs:00}:{mins:00}:{secs:00}" : $"{mins:00}:{secs:00}";
+                            lineSeconds = (hrs * 3600) + (mins * 60) + secs;
+                            lineTsLabel = hrs > 0 ? $"{hrs:00}:{mins:00}:{secs:00}" : $"{mins:00}:{secs:00}";
+                            lastSeconds = lineSeconds;
+                            lastTsLabel = lineTsLabel;
                         }
 
-                        var snippet = line.Length > 180 ? line[..180] + "..." : line;
-                        results.Add(new CourseSearchResultDto
+                        var effectiveSeconds = lineSeconds ?? lastSeconds;
+                        var effectiveTsLabel = lineTsLabel ?? lastTsLabel;
+
+                        var score = ComputeSearchMatchScore(line, normalizedQuery, queryTokens);
+
+                        // Also check across 2 adjacent lines in case a multi-word phrase wraps onto the next timestamped line
+                        var snippetSource = line;
+                        if (score == 0 && queryTokens.Count > 1 && idx + 1 < lines.Length)
+                        {
+                            var nextLine = lines[idx + 1].Trim();
+                            var pairText = $"{line} {nextLine}";
+                            var pairScore = ComputeSearchMatchScore(pairText, normalizedQuery, queryTokens);
+                            if (pairScore > 0)
+                            {
+                                score = Math.Max(1, pairScore - 10);
+                                snippetSource = pairText;
+                            }
+                        }
+
+                        // Direct timestamp proximity match (e.g. searching "19:29")
+                        if (score == 0 && querySeconds.HasValue && lineSeconds.HasValue && Math.Abs(lineSeconds.Value - querySeconds.Value) <= 10)
+                        {
+                            score = 95 - Math.Abs(lineSeconds.Value - querySeconds.Value);
+                        }
+
+                        if (score <= 0) continue;
+
+                        if (effectiveSeconds.HasValue && !seenTimestamps.Add(effectiveSeconds.Value))
+                            continue;
+
+                        var cleanSnippet = timestampRegex.Replace(snippetSource, string.Empty).Trim();
+                        if (string.IsNullOrWhiteSpace(cleanSnippet)) cleanSnippet = snippetSource;
+                        var snippet = cleanSnippet.Length > 200 ? cleanSnippet[..200] + "..." : cleanSnippet;
+
+                        scoredResults.Add((score + (effectiveSeconds.HasValue ? 20 : 0), new CourseSearchResultDto
                         {
                             LessonId = lesson.Id,
                             LessonTitle = lesson.Title,
                             SectionTitle = lesson.SectionTitle,
                             MatchType = "transcript",
                             Snippet = snippet,
-                            TimestampLabel = tsLabel,
-                            Seconds = seconds
-                        });
+                            TimestampLabel = effectiveTsLabel,
+                            Seconds = effectiveSeconds
+                        }));
+
                         transcriptMatches++;
-                        if (transcriptMatches >= 3) break;
+                        if (transcriptMatches >= 15) break;
                     }
                 }
 
-                if ((analysis.Summary?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                    (analysis.TopicsAndKeyPoints?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false))
+                var summaryScore = Math.Max(
+                    ComputeSearchMatchScore(analysis.Summary ?? string.Empty, normalizedQuery, queryTokens),
+                    ComputeSearchMatchScore(analysis.TopicsAndKeyPoints ?? string.Empty, normalizedQuery, queryTokens));
+                if (summaryScore > 0)
                 {
-                    var source = (analysis.Summary?.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ?? false)
-                        ? analysis.Summary!
-                        : analysis.TopicsAndKeyPoints!;
-                    results.Add(new CourseSearchResultDto
+                    var useSummary = ComputeSearchMatchScore(analysis.Summary ?? string.Empty, normalizedQuery, queryTokens) > 0;
+                    var source = useSummary ? analysis.Summary! : analysis.TopicsAndKeyPoints!;
+                    scoredResults.Add((summaryScore - 5, new CourseSearchResultDto
                     {
                         LessonId = lesson.Id,
                         LessonTitle = lesson.Title,
                         SectionTitle = lesson.SectionTitle,
                         MatchType = "summary",
-                        Snippet = source.Length > 180 ? source[..180] + "..." : source
-                    });
+                        Snippet = source.Length > 200 ? source[..200] + "..." : source
+                    }));
                 }
             }
 
-            if (lesson.Title.Contains(trimmed, StringComparison.OrdinalIgnoreCase) ||
-                (!string.IsNullOrWhiteSpace(lesson.ContentText) && lesson.ContentText.Contains(trimmed, StringComparison.OrdinalIgnoreCase)))
+            var lessonScore = Math.Max(
+                ComputeSearchMatchScore(lesson.Title, normalizedQuery, queryTokens),
+                ComputeSearchMatchScore(lesson.ContentText ?? string.Empty, normalizedQuery, queryTokens));
+            if (lessonScore > 0)
             {
-                var snippet = !string.IsNullOrWhiteSpace(lesson.ContentText) && lesson.ContentText.Contains(trimmed, StringComparison.OrdinalIgnoreCase)
-                    ? (lesson.ContentText.Length > 180 ? lesson.ContentText[..180] + "..." : lesson.ContentText)
+                var contentHit = !string.IsNullOrWhiteSpace(lesson.ContentText)
+                    && ComputeSearchMatchScore(lesson.ContentText, normalizedQuery, queryTokens) > 0;
+                var snippet = contentHit
+                    ? (lesson.ContentText!.Length > 200 ? lesson.ContentText[..200] + "..." : lesson.ContentText)
                     : lesson.Title;
-                results.Add(new CourseSearchResultDto
+                scoredResults.Add((lessonScore - 10, new CourseSearchResultDto
                 {
                     LessonId = lesson.Id,
                     LessonTitle = lesson.Title,
                     SectionTitle = lesson.SectionTitle,
                     MatchType = "lesson",
                     Snippet = snippet
-                });
+                }));
             }
         }
 
-        return results.Take(40).ToList();
+        return scoredResults
+            .OrderByDescending(x => x.Score)
+            .ThenBy(x => x.Dto.Seconds ?? int.MaxValue)
+            .Select(x => x.Dto)
+            .Take(40)
+            .ToList();
+    }
+
+    public static string NormalizeSearchText(string raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return string.Empty;
+        var lowered = raw.Trim().ToLowerInvariant();
+        var cleaned = System.Text.RegularExpressions.Regex.Replace(lowered, @"[^\p{L}\p{N}:]+", " ");
+        return System.Text.RegularExpressions.Regex.Replace(cleaned, @"\s+", " ").Trim();
+    }
+
+    public static List<string> TokenizeSearchText(string normalizedText)
+    {
+        if (string.IsNullOrWhiteSpace(normalizedText)) return new List<string>();
+        return normalizedText
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(t => t.Length >= 2)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    public static int ComputeSearchMatchScore(string rawCandidate, string normalizedQuery, List<string> queryTokens)
+    {
+        if (string.IsNullOrWhiteSpace(rawCandidate) || string.IsNullOrWhiteSpace(normalizedQuery))
+            return 0;
+
+        var normalizedCandidate = NormalizeSearchText(rawCandidate);
+        if (string.IsNullOrWhiteSpace(normalizedCandidate))
+            return 0;
+
+        // 1. Exact phrase match (highest priority)
+        if (normalizedCandidate.Contains(normalizedQuery, StringComparison.OrdinalIgnoreCase))
+            return 100;
+
+        if (queryTokens.Count == 0)
+            return 0;
+
+        // 2. All query tokens match (either exact substring or Georgian root prefix for 5+ char words)
+        var exactTokenHits = 0;
+        var stemTokenHits = 0;
+        foreach (var token in queryTokens)
+        {
+            if (normalizedCandidate.Contains(token, StringComparison.OrdinalIgnoreCase))
+            {
+                exactTokenHits++;
+                stemTokenHits++;
+            }
+            else if (token.Length >= 5)
+            {
+                var stem = token[..^2];
+                if (stem.Length >= 4 && normalizedCandidate.Contains(stem, StringComparison.OrdinalIgnoreCase))
+                {
+                    stemTokenHits++;
+                }
+            }
+        }
+
+        if (exactTokenHits == queryTokens.Count)
+            return 85;
+        if (stemTokenHits == queryTokens.Count)
+            return 70;
+
+        return 0;
     }
 
     private async Task EnsureAutoLessonQuizBankAsync(
