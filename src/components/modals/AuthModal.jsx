@@ -18,6 +18,7 @@ import {
 import { api } from '../../services/api';
 import BrandLogo from '../common/BrandLogo';
 import { GoogleAccountChooserModal } from './GoogleAccountChooserModal';
+import { mountGoogleButton } from '../../utils/googleGis';
 
 export function GoogleIcon({ className = "w-4 h-4" }) {
   return (
@@ -126,48 +127,19 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
     await handleGoogleCredentialResponse({ credential: devToken });
   };
 
-  // Render Google GIS Button inside modal
+  // Render Google GIS Button inside modal using shared singleton initializer
   useEffect(() => {
     if (!googleClientId || !isOpen || mode === 'forgot-password' || verificationSentEmail) return;
-
-    const setupGis = () => {
-      if (window.google?.accounts?.id) {
-        try {
-          window.google.accounts.id.initialize({
-            client_id: googleClientId,
-            callback: (res) => googleCallbackRef.current?.(res),
-            auto_select: false,
-            cancel_on_tap_outside: true
-          });
-
-          if (googleBtnContainerRef.current) {
-            googleBtnContainerRef.current.innerHTML = '';
-            const btnWidth = Math.min(340, Math.max(240, googleBtnContainerRef.current.clientWidth || 280));
-            window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
-              theme: 'outline',
-              size: 'medium',
-              width: btnWidth,
-              text: mode === 'login' ? 'signin_with' : 'signup_with',
-              shape: 'pill'
-            });
-          }
-        } catch (e) {
-          console.warn('Google Identity modal notice:', e);
-        }
-      }
-    };
-
-    if (window.google?.accounts?.id) {
-      setupGis();
-    } else {
-      const timer = setInterval(() => {
-        if (window.google?.accounts?.id) {
-          clearInterval(timer);
-          setupGis();
-        }
-      }, 250);
-      return () => clearInterval(timer);
-    }
+    return mountGoogleButton({
+      container: googleBtnContainerRef.current,
+      clientId: googleClientId,
+      text: mode === 'login' ? 'signin_with' : 'signup_with',
+      size: 'large',
+      shape: 'pill',
+      minWidth: 240,
+      maxWidth: 340,
+      onCredential: (res) => googleCallbackRef.current?.(res),
+    });
   }, [googleClientId, isOpen, mode, verificationSentEmail]);
 
   if (!isOpen) return null;

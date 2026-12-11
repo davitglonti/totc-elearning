@@ -24,6 +24,7 @@ import { api } from '../services/api';
 import BrandLogo from '../components/common/BrandLogo';
 import { useSettings } from '../context/SettingsContext';
 import { GoogleAccountChooserModal } from '../components/modals/GoogleAccountChooserModal';
+import { mountGoogleButton } from '../utils/googleGis';
 
 /**
  * Official Google G icon SVG
@@ -184,48 +185,19 @@ export default function AuthPage({
     await handleGoogleCredentialResponse({ credential: devToken });
   };
 
-  // Initialize and Render Official Google Identity Services Button
+  // Initialize and Render Official Google Identity Services Button via shared singleton
   useEffect(() => {
     if (!googleClientId || mode === 'forgot-password' || verificationSentEmail) return;
-
-    const setupGis = () => {
-      if (window.google?.accounts?.id) {
-        try {
-          window.google.accounts.id.initialize({
-            client_id: googleClientId,
-            callback: (res) => googleCallbackRef.current?.(res),
-            auto_select: false,
-            cancel_on_tap_outside: true
-          });
-
-          if (googleBtnContainerRef.current) {
-            googleBtnContainerRef.current.innerHTML = '';
-            const btnWidth = Math.min(360, Math.max(240, googleBtnContainerRef.current.clientWidth || 300));
-            window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
-              theme: 'outline',
-              size: 'large',
-              width: btnWidth,
-              text: mode === 'login' ? 'signin_with' : 'signup_with',
-              shape: 'pill'
-            });
-          }
-        } catch (e) {
-          console.warn('Google Identity initialization notice:', e);
-        }
-      }
-    };
-
-    if (window.google?.accounts?.id) {
-      setupGis();
-    } else {
-      const timer = setInterval(() => {
-        if (window.google?.accounts?.id) {
-          clearInterval(timer);
-          setupGis();
-        }
-      }, 250);
-      return () => clearInterval(timer);
-    }
+    return mountGoogleButton({
+      container: googleBtnContainerRef.current,
+      clientId: googleClientId,
+      text: mode === 'login' ? 'signin_with' : 'signup_with',
+      size: 'large',
+      shape: 'pill',
+      minWidth: 240,
+      maxWidth: 360,
+      onCredential: (res) => googleCallbackRef.current?.(res),
+    });
   }, [googleClientId, mode, inviteToken, verificationSentEmail]);
 
   const handleStandardSubmit = async (e) => {
