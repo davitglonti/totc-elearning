@@ -13,6 +13,7 @@ export default function UserAccountMenu({
   activePage = '',
   setActivePage,
   onLogout,
+  compact = false,
 }) {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
@@ -56,7 +57,9 @@ export default function UserAccountMenu({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex items-center gap-3 p-1.5 pr-3 rounded-full bg-white/90 border border-gray-200/90 hover:border-[#7C3AED]/50 shadow-sm hover:shadow transition-all focus:outline-none group cursor-pointer"
+        className={`flex items-center rounded-full bg-white/90 border border-gray-200/90 hover:border-[#7C3AED]/50 shadow-sm hover:shadow transition-all focus:outline-none group cursor-pointer ${
+          compact ? 'p-1' : 'gap-3 p-1 sm:p-1.5 sm:pr-3'
+        }`}
       >
         <div className="relative shrink-0">
           <img
@@ -66,35 +69,39 @@ export default function UserAccountMenu({
           />
           <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
         </div>
-        <div className="text-left hidden sm:block">
-          <div className="text-xs font-bold text-totc-navy leading-tight truncate max-w-[130px]">
-            {currentUser.fullName}
-          </div>
-          <div className="flex items-center gap-1">
-            <span className="text-[10px] text-totc-gray uppercase font-semibold">
-              {currentUser.role}
-            </span>
-            {currentUser.isSubscribed && (
-              <span className="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-black uppercase tracking-wide">
-                PRO
-              </span>
-            )}
-            {currentUser.hasActiveOrganizationAccess && (
-              <span
-                title={currentUser.activeOrganizationName || 'კორპორატიული წვდომა'}
-                className="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-black uppercase tracking-wide inline-flex items-center gap-0.5"
-              >
-                <Building2 className="w-2.5 h-2.5" />
-                <span>B2B</span>
-              </span>
-            )}
-          </div>
-        </div>
-        <ChevronDown
-          className={`w-4 h-4 text-totc-gray group-hover:text-totc-navy transition-transform duration-200 ${
-            open ? 'rotate-180' : ''
-          }`}
-        />
+        {!compact && (
+          <>
+            <div className="text-left hidden sm:block">
+              <div className="text-xs font-bold text-totc-navy leading-tight truncate max-w-[130px]">
+                {currentUser.fullName}
+              </div>
+              <div className="flex items-center gap-1">
+                <span className="text-[10px] text-totc-gray uppercase font-semibold">
+                  {currentUser.role}
+                </span>
+                {currentUser.isSubscribed && (
+                  <span className="px-1.5 py-0.5 rounded bg-amber-500 text-white text-[9px] font-black uppercase tracking-wide">
+                    PRO
+                  </span>
+                )}
+                {currentUser.hasActiveOrganizationAccess && (
+                  <span
+                    title={currentUser.activeOrganizationName || 'კორპორატიული წვდომა'}
+                    className="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-black uppercase tracking-wide inline-flex items-center gap-0.5"
+                  >
+                    <Building2 className="w-2.5 h-2.5" />
+                    <span>B2B</span>
+                  </span>
+                )}
+              </div>
+            </div>
+            <ChevronDown
+              className={`hidden sm:block w-4 h-4 text-totc-gray group-hover:text-totc-navy transition-transform duration-200 ${
+                open ? 'rotate-180' : ''
+              }`}
+            />
+          </>
+        )}
       </button>
 
       {open && (

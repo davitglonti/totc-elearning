@@ -305,7 +305,16 @@ export default function Navbar({
             <Search className="w-5 h-5" />
           </button>
           {currentUser && (
-            <NotificationBell currentUser={currentUser} setActivePage={setActivePage} />
+            <>
+              <NotificationBell currentUser={currentUser} setActivePage={setActivePage} />
+              <UserAccountMenu
+                currentUser={currentUser}
+                activePage={activePage}
+                setActivePage={setActivePage}
+                onLogout={onLogout}
+                compact
+              />
+            </>
           )}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
