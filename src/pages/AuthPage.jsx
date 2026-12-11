@@ -98,6 +98,7 @@ export default function AuthPage({
   const [isGoogleConfigured, setIsGoogleConfigured] = useState(false);
   const [showGoogleChooser, setShowGoogleChooser] = useState(false);
   const googleBtnContainerRef = useRef(null);
+  const googleCallbackRef = useRef(null);
 
   // Guard: if user is already authenticated on standalone auth pages, redirect them away immediately
   useEffect(() => {
@@ -142,6 +143,8 @@ export default function AuthPage({
     setError('');
     setSuccessMsg('');
     setForgotSuccess(false);
+    setVerificationSentEmail('');
+    setNeedsVerificationLogin(false);
   }, [initialMode]);
 
   /**
@@ -173,6 +176,8 @@ export default function AuthPage({
     }
   };
 
+  googleCallbackRef.current = handleGoogleCredentialResponse;
+
   const handleSelectGoogleAccount = async (account) => {
     setShowGoogleChooser(false);
     const devToken = `dev-google-token:${account.email}:${account.name}:${account.avatar || ''}`;
@@ -181,14 +186,14 @@ export default function AuthPage({
 
   // Initialize and Render Official Google Identity Services Button
   useEffect(() => {
-    if (!googleClientId) return;
+    if (!googleClientId || mode === 'forgot-password' || verificationSentEmail) return;
 
     const setupGis = () => {
       if (window.google?.accounts?.id) {
         try {
           window.google.accounts.id.initialize({
             client_id: googleClientId,
-            callback: handleGoogleCredentialResponse,
+            callback: (res) => googleCallbackRef.current?.(res),
             auto_select: false,
             cancel_on_tap_outside: true
           });
@@ -221,7 +226,7 @@ export default function AuthPage({
       }, 250);
       return () => clearInterval(timer);
     }
-  }, [googleClientId, mode, inviteToken]);
+  }, [googleClientId, mode, inviteToken, verificationSentEmail]);
 
   const handleStandardSubmit = async (e) => {
     e.preventDefault();
@@ -266,9 +271,12 @@ export default function AuthPage({
         if (onAuthSuccess) onAuthSuccess(res.user);
       }
     } catch (err) {
-      const msg = err.message || 'ავტორიზაცია ვერ მოხერხდა. გთხოვთ გადაამოწმოთ მონაცემები.';
+      const rawMsg = err.message || 'ავტორიზაცია ვერ მოხერხდა. გთხოვთ გადაამოწმოთ მონაცემები.';
+      const msg = rawMsg.includes('already exists')
+        ? 'ეს ელ-ფოსტა უკვე რეგისტრირებულია. სცადეთ შესვლა ან დადასტურების ბმულის ხელახლა გაგზავნა.'
+        : rawMsg;
       setError(msg);
-      if (mode === 'login' && msg.includes('დაადასტუროთ')) {
+      if (mode === 'login' && rawMsg.includes('დაადასტუროთ')) {
         setNeedsVerificationLogin(true);
       }
     } finally {
@@ -451,6 +459,8 @@ export default function AuthPage({
                 setMode('login');
                 setError('');
                 setSuccessMsg('');
+                setNeedsVerificationLogin(false);
+                setVerificationSentEmail('');
               }}
               className={`flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${
                 mode === 'login'
@@ -466,6 +476,8 @@ export default function AuthPage({
                 setMode('register');
                 setError('');
                 setSuccessMsg('');
+                setNeedsVerificationLogin(false);
+                setVerificationSentEmail('');
               }}
               className={`flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${
                 mode === 'register'
@@ -512,13 +524,13 @@ export default function AuthPage({
               <Mail className="w-6 h-6" />
             </div>
             <div className="space-y-1.5">
-              <h4 className="font-bold text-base text-[#2F327D]">
+              <h4 className="font-bold text-base text-[#0B0719]">
                 შეამოწმეთ თქვენი ელ-ფოსტა
               </h4>
               <p className="text-xs leading-relaxed text-slate-600">
                 გავგზავნეთ აქტივაციის ბმული მისამართზე{' '}
-                <strong className="text-[#2F327D]">{verificationSentEmail}</strong>.
-                ანგარიშის გასააქტიურებლად გადადით მეილში მოცემულ ბმულზე.
+                <strong className="text-[#0B0719]">{verificationSentEmail}</strong>.
+                ანგარიშის გასააქტიურებლად გადადით მეილში მოცემულ ბმულზე (შეამოწმეთ Spam საქაღალდეც).
               </p>
             </div>
             <div className="flex flex-col gap-2 pt-1">
@@ -526,7 +538,7 @@ export default function AuthPage({
                 type="button"
                 disabled={resendingVerification}
                 onClick={() => handleResendVerification(verificationSentEmail)}
-                className="w-full py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#3DA5A7] text-white font-bold text-xs transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white font-bold text-xs transition-colors shadow-sm cursor-pointer disabled:opacity-50"
               >
                 {resendingVerification ? 'იგზავნება...' : 'ბმულის ხელახლა გაგზავნა'}
               </button>
@@ -551,7 +563,7 @@ export default function AuthPage({
                 <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
                 <h4 className="font-bold text-base text-emerald-950">აღდგენის ბმული გაგზავნილია</h4>
                 <p className="text-xs leading-relaxed text-emerald-800">
-                  თუ მითითებული ელ-ფოსტა რეგისტრირებულია, აღდგენის ინსტრუქცია გაგზავნილია.
+                  თუ მითითებული ელ-ფოსტა რეგისტრირებულია, აღდგენის ინსტრუქცია გაგზავნილია (შეამოწმეთ შემოსული წერილები და Spam საქაღალდე).
                 </p>
                 <button
                   type="button"
@@ -560,7 +572,7 @@ export default function AuthPage({
                     setForgotSuccess(false);
                     setError('');
                   }}
-                  className="w-full py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#3DA5A7] text-white font-bold text-xs transition-colors shadow-sm mt-2 cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white font-bold text-xs transition-colors shadow-sm mt-2 cursor-pointer"
                 >
                   ავტორიზაციაზე დაბრუნება
                 </button>
@@ -582,7 +594,7 @@ export default function AuthPage({
                         setEmail(e.target.value);
                       }}
                       placeholder="name@example.com"
-                      className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-[#F4F4F6]/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-2 focus:ring-[#49BBBD]/20 transition-all"
+                      className="w-full h-11 pl-10 pr-4 rounded-xl border border-slate-200 bg-[#F4F4F6]/50 focus:bg-white text-slate-800 text-sm focus:outline-none focus:border-[#6C2BFF] focus:ring-2 focus:ring-[#6C2BFF]/20 transition-all"
                     />
                   </div>
                 </div>
@@ -590,7 +602,7 @@ export default function AuthPage({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-11 rounded-xl bg-[#7C3AED] hover:bg-[#3DA5A7] text-white font-bold text-sm transition-all shadow-[0_4px_15px_rgba(73,187,189,0.3)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full h-11 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white font-bold text-sm transition-all shadow-[0_4px_15px_rgba(108,43,255,0.28)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? 'იგზავნება...' : 'აღდგენის ბმულის გაგზავნა'}
                 </button>
@@ -743,7 +755,7 @@ export default function AuthPage({
               <button
                 type="submit"
                 disabled={loading || googleLoading}
-                className="w-full h-11 rounded-xl font-bold text-sm text-white bg-[#7C3AED] hover:bg-[#3DA5A7] transition-all duration-200 shadow-[0_4px_15px_rgba(73,187,189,0.3)] hover:shadow-[0_6px_20px_rgba(73,187,189,0.4)] flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50 cursor-pointer pt-0.5"
+                className="w-full h-11 rounded-xl font-bold text-sm text-white bg-[#6C2BFF] hover:bg-[#5218E5] transition-all duration-200 shadow-[0_4px_15px_rgba(108,43,255,0.28)] hover:shadow-[0_6px_20px_rgba(108,43,255,0.38)] flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-50 cursor-pointer pt-0.5"
               >
                 {loading ? (
                   <div className="flex items-center gap-2">

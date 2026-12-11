@@ -165,6 +165,25 @@ public class EmailService : IEmailService
         return string.IsNullOrWhiteSpace(frontendUrl) ? "http://localhost:5173" : frontendUrl;
     }
 
+    private string ResolveFromAddress()
+    {
+        var rawFromAddress = GetConfigValue("Email:FromAddress", "Email__FromAddress");
+        var rawFromName = GetConfigValue("Email:FromName", "Email__FromName");
+        var displayName = string.IsNullOrWhiteSpace(rawFromName) ? "UnarAi" : rawFromName.Trim();
+
+        if (string.IsNullOrWhiteSpace(rawFromAddress))
+        {
+            return $"{displayName} <noreply@unarai.com>";
+        }
+
+        if (rawFromAddress.Contains('<') && rawFromAddress.Contains('>'))
+        {
+            return rawFromAddress;
+        }
+
+        return $"{displayName} <{rawFromAddress}>";
+    }
+
     private async Task SendTransactionalEmailAsync(
         string emailKind,
         string toEmail,
@@ -178,11 +197,7 @@ public class EmailService : IEmailService
         var rawProvider = GetConfigValue("Email:Provider", "Email__Provider");
         var provider = string.IsNullOrWhiteSpace(rawProvider) ? "Console" : rawProvider;
         var apiKey = GetConfigValue("Email:ApiKey", "Email__ApiKey");
-        var fromAddress = GetConfigValue("Email:FromAddress", "Email__FromAddress");
-        if (string.IsNullOrWhiteSpace(fromAddress))
-        {
-            fromAddress = "UnarAi <noreply@unarai.ge>";
-        }
+        var fromAddress = ResolveFromAddress();
 
         _logger.LogInformation("[EmailService] Initiating {EmailKind} email delivery to {Email} via provider '{Provider}'", emailKind, toEmail, provider);
 
@@ -200,7 +215,7 @@ public class EmailService : IEmailService
         }
         else if (provider.Equals("Smtp", StringComparison.OrdinalIgnoreCase))
         {
-            smtpHost = _configuration["Email:SmtpHost"]?.Trim();
+            smtpHost = GetConfigValue("Email:SmtpHost", "Email__SmtpHost");
             if (string.IsNullOrWhiteSpace(smtpHost))
             {
                 HandleUnconfiguredProvider(
@@ -305,11 +320,12 @@ public class EmailService : IEmailService
 
     private async Task SendViaSmtpAsync(string smtpHost, string fromAddress, string toEmail, string subject, string htmlBody)
     {
-        var portStr = _configuration["Email:SmtpPort"];
+        var portStr = GetConfigValue("Email:SmtpPort", "Email__SmtpPort");
         var port = int.TryParse(portStr, out var p) ? p : 587;
-        var smtpUser = _configuration["Email:SmtpUser"]?.Trim();
-        var smtpPassword = _configuration["Email:SmtpPassword"]?.Trim();
-        var enableSsl = bool.TryParse(_configuration["Email:EnableSsl"], out var ssl) && ssl;
+        var smtpUser = GetConfigValue("Email:SmtpUser", "Email__SmtpUser");
+        var smtpPassword = GetConfigValue("Email:SmtpPassword", "Email__SmtpPassword");
+        var enableSslStr = GetConfigValue("Email:EnableSsl", "Email__EnableSsl");
+        var enableSsl = string.IsNullOrWhiteSpace(enableSslStr) || (bool.TryParse(enableSslStr, out var ssl) && ssl);
 
         using var client = new SmtpClient(smtpHost, port)
         {
@@ -321,9 +337,17 @@ public class EmailService : IEmailService
             client.Credentials = new NetworkCredential(smtpUser, smtpPassword ?? string.Empty);
         }
 
-        using var message = new MailMessage(fromAddress, toEmail, subject, htmlBody)
+        var fromMail = MailAddress.TryCreate(fromAddress, out var parsedFrom)
+            ? parsedFrom
+            : new MailAddress("noreply@unarai.com", "UnarAi");
+
+        using var message = new MailMessage(fromMail, new MailAddress(toEmail))
         {
-            IsBodyHtml = true
+            Subject = subject,
+            Body = htmlBody,
+            IsBodyHtml = true,
+            SubjectEncoding = Encoding.UTF8,
+            BodyEncoding = Encoding.UTF8
         };
 
         await client.SendMailAsync(message);
@@ -361,11 +385,11 @@ public class EmailService : IEmailService
                     მივიღეთ თქვენი ანგარიშის პაროლის აღდგენის მოთხოვნა. პაროლის შესაცვლელად და ახალი პაროლის დასაყენებლად დააჭირეთ ქვემოთ მოცემულ ღილაკს:
                 </p>
                 <div style=""text-align: center; margin: 32px 0;"">
-                    <a href=""{resetUrl}"" target=""_blank"" style=""background-color: #4f46e5; color: #ffffff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; display: inline-block; box-shadow: 0 2px 4px rgba(79, 70, 229, 0.3);"">
+                    <a href=""{resetUrl}"" target=""_blank"" style=""background-color: #6c2bff; color: #ffffff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; display: inline-block; box-shadow: 0 4px 12px rgba(108, 43, 255, 0.28);"">
                         პაროლის შეცვლა
                     </a>
                 </div>
-                <div style=""background-color: #f1f5f9; border-left: 4px solid #4f46e5; padding: 12px 16px; border-radius: 4px; margin-bottom: 24px;"">
+                <div style=""background-color: #f3f0ff; border-left: 4px solid #6c2bff; padding: 12px 16px; border-radius: 4px; margin-bottom: 24px;"">
                     <p style=""color: #334155; font-size: 13px; margin: 0; line-height: 1.5;"">
                         ⏰ აღნიშნული ბმული აქტიურია <strong>30 წუთის</strong> განმავლობაში და მისი გამოყენება შესაძლებელია მხოლოდ ერთხელ.
                     </p>
@@ -457,7 +481,7 @@ public class EmailService : IEmailService
                     <a href=""{verifyUrl}"" style=""color: #6c2bff; text-decoration: underline;"">{verifyUrl}</a>
                 </p>";
 
-        return WrapEmailTemplate("დაადასტურეთ თქვენი ელ-ფოსტა", "Verify your email address", body);
+        return WrapEmailTemplate("დაადასტურეთ თქვენი ელ-ფოსტა", "ელ-ფოსტის დადასტურება", body);
     }
 
     private static string WrapEmailTemplate(string title, string subtitle, string bodyContentHtml)

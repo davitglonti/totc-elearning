@@ -69,15 +69,15 @@ services:
       - Google__ClientSecret=${Google__ClientSecret:-}
       - Email__Provider=${Email__Provider:-Console}
       - Email__ApiKey=${Email__ApiKey:-}
-      - Email__FromAddress=${Email__FromAddress:-noreply@totc.ge}
-      - Email__FromName=${Email__FromName:-TOTC Academy}
-      - Email__FrontendUrl=${Email__FrontendUrl:-http://localhost}
+      - Email__FromAddress=${Email__FromAddress:-noreply@unarai.com}
+      - Email__FromName=${Email__FromName:-UnarAi}
+      - Email__FrontendUrl=${Email__FrontendUrl:-https://unarai.com}
       - Email__SmtpHost=${Email__SmtpHost:-}
       - Email__SmtpPort=${Email__SmtpPort:-587}
       - Email__SmtpUser=${Email__SmtpUser:-}
       - Email__SmtpPassword=${Email__SmtpPassword:-}
       - Email__EnableSsl=${Email__EnableSsl:-true}
-      - Auth__RequireEmailVerification=${Auth__RequireEmailVerification:-false}
+      - Auth__RequireEmailVerification=${Auth__RequireEmailVerification:-true}
       - Admin__Email=${Admin__Email:-}
       - Admin__Password=${Admin__Password:-}
     volumes:

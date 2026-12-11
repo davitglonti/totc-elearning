@@ -36,6 +36,25 @@ public class EmailServiceTests
         }
     }
 
+    private sealed class CapturingHttpMessageHandler : HttpMessageHandler
+    {
+        public HttpRequestMessage? LastRequest { get; private set; }
+        public string? LastBody { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            LastRequest = request;
+            if (request.Content != null)
+            {
+                LastBody = await request.Content.ReadAsStringAsync(cancellationToken);
+            }
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("{\"id\":\"mock-email-id\"}")
+            };
+        }
+    }
+
     private sealed class FailingHttpMessageHandler : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
@@ -211,5 +230,32 @@ public class EmailServiceTests
         // Assert
         await act.Should().ThrowAsync<InvalidOperationException>();
         AssertNoResetSecretLogged(logger, resetToken);
+    }
+
+    [Fact]
+    public async Task SendEmailVerificationAsync_WithResendAndFromName_FormatsSenderAndVerificationUrl()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                { "Email:Provider", "Resend" },
+                { "Email:ApiKey", "re_test_dummy_api_key" },
+                { "Email:FromAddress", "noreply@unarai.com" },
+                { "Email:FromName", "UnarAi" },
+                { "Email:FrontendUrl", "https://unarai.com/" }
+            })
+            .Build();
+
+        var handler = new CapturingHttpMessageHandler();
+        using var httpClient = new HttpClient(handler);
+        var logger = new CapturingLogger<EmailService>();
+        var emailService = new EmailService(config, httpClient, logger, CreateProductionHostEnvironment());
+
+        await emailService.SendEmailVerificationAsync("student@example.com", "verify-abc-123", "გიორგი");
+
+        handler.LastRequest.Should().NotBeNull();
+        handler.LastRequest!.RequestUri!.ToString().Should().Be("https://api.resend.com/emails");
+        handler.LastBody.Should().Contain("\"from\":\"UnarAi \\u003Cnoreply@unarai.com\\u003E\"");
+        handler.LastBody.Should().Contain("https://unarai.com/verify-email?token=verify-abc-123");
     }
 }

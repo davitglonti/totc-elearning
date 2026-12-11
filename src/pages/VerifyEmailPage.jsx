@@ -20,12 +20,9 @@ export default function VerifyEmailPage({
   const [resending, setResending] = useState(false);
   const [resendSent, setResendSent] = useState(false);
   const [verifiedUser, setVerifiedUser] = useState(null);
-  const attemptedRef = useRef(false);
+  const attemptedTokenRef = useRef('');
 
   useEffect(() => {
-    if (attemptedRef.current) return;
-    attemptedRef.current = true;
-
     const params = new URLSearchParams(window.location.search);
     const activeToken = (initialToken || params.get('token') || '').trim();
 
@@ -34,6 +31,12 @@ export default function VerifyEmailPage({
       setErrorMsg('დადასტურების ტოკენი ვერ მოიძებნა. გთხოვთ გამოიყენოთ ელ-ფოსტით მიღებული ბმული.');
       return;
     }
+
+    if (attemptedTokenRef.current === activeToken) return;
+    attemptedTokenRef.current = activeToken;
+
+    setStatus('verifying');
+    setErrorMsg('');
 
     (async () => {
       try {

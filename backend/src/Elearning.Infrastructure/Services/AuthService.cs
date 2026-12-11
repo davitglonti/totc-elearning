@@ -161,7 +161,14 @@ public partial class AuthService : IAuthService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "[AuthService] Failed to dispatch verification email to {Email}", user.Email);
+            _logger.LogError(ex, "[AuthService] Failed to dispatch verification email to {Email}; rolling back pending user registration.", user.Email);
+            var devices = await _context.UserDevices.Where(d => d.UserId == user.Id).ToListAsync();
+            if (devices.Count > 0) _context.UserDevices.RemoveRange(devices);
+            var events = await _context.UserSecurityEvents.Where(e => e.UserId == user.Id).ToListAsync();
+            if (events.Count > 0) _context.UserSecurityEvents.RemoveRange(events);
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+            throw new InvalidOperationException("დადასტურების წერილის გაგზავნა ვერ მოხერხდა. გთხოვთ გადაამოწმოთ ელ-ფოსტა ან სცადოთ მოგვიანებით.", ex);
         }
 
         return new AuthResponseDto

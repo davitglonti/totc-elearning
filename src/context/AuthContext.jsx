@@ -71,7 +71,7 @@ export function AuthProvider({ children }) {
 
   const register = useCallback(async (fullName, email, password, role = 'Student', extra = {}) => {
     const result = await api.auth.register(fullName, email, password, role, extra);
-    if (result?.user) {
+    if (result?.token && result?.user && !result?.requiresEmailVerification) {
       setCurrentUser(result.user);
     }
     return result;

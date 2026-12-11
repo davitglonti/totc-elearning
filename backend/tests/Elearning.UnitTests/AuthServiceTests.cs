@@ -303,4 +303,33 @@ public class AuthServiceTests
         });
         login.Token.Should().Be("mock_jwt_token_xyz");
     }
+
+    [Fact]
+    public async Task RegisterAsync_WhenVerificationEmailFails_RollsBackUserAndThrows()
+    {
+        var failingEmail = new Mock<IEmailService>();
+        failingEmail
+            .Setup(e => e.SendEmailVerificationAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+            .ThrowsAsync(new InvalidOperationException("Upstream email error"));
+
+        var authWithFailingMail = new AuthService(
+            _context,
+            _tokenServiceMock.Object,
+            _config,
+            failingEmail.Object,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<AuthService>.Instance);
+
+        var dto = new RegisterDto
+        {
+            FullName = "Retry User",
+            Email = "retry@example.com",
+            Password = "SecurePassword123!",
+            Role = UserRole.Student
+        };
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => authWithFailingMail.RegisterAsync(dto));
+
+        var dbUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == "retry@example.com");
+        dbUser.Should().BeNull();
+    }
 }

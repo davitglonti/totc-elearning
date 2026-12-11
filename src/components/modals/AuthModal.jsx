@@ -34,6 +34,10 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
   const [mode, setMode] = useState(initialMode);
   const [submitted, setSubmitted] = useState(false);
   const [forgotSuccess, setForgotSuccess] = useState(false);
+  const [verificationSentEmail, setVerificationSentEmail] = useState('');
+  const [needsVerificationLogin, setNeedsVerificationLogin] = useState(false);
+  const [resendingVerification, setResendingVerification] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
@@ -51,12 +55,16 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
   const [isGoogleConfigured, setIsGoogleConfigured] = useState(false);
   const [showGoogleChooser, setShowGoogleChooser] = useState(false);
   const googleBtnContainerRef = useRef(null);
+  const googleCallbackRef = useRef(null);
 
   useEffect(() => {
     setMode(initialMode || 'login');
     setError('');
+    setSuccessMsg('');
     setSubmitted(false);
     setForgotSuccess(false);
+    setVerificationSentEmail('');
+    setNeedsVerificationLogin(false);
     setShowPassword(false);
   }, [initialMode, isOpen]);
 
@@ -110,6 +118,8 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
     }
   };
 
+  googleCallbackRef.current = handleGoogleCredentialResponse;
+
   const handleSelectGoogleAccount = async (account) => {
     setShowGoogleChooser(false);
     const devToken = `dev-google-token:${account.email}:${account.name}:${account.avatar || ''}`;
@@ -118,24 +128,25 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
 
   // Render Google GIS Button inside modal
   useEffect(() => {
-    if (!googleClientId || !isOpen) return;
+    if (!googleClientId || !isOpen || mode === 'forgot-password' || verificationSentEmail) return;
 
     const setupGis = () => {
       if (window.google?.accounts?.id) {
         try {
           window.google.accounts.id.initialize({
             client_id: googleClientId,
-            callback: handleGoogleCredentialResponse,
+            callback: (res) => googleCallbackRef.current?.(res),
             auto_select: false,
             cancel_on_tap_outside: true
           });
 
           if (googleBtnContainerRef.current) {
             googleBtnContainerRef.current.innerHTML = '';
+            const btnWidth = Math.min(340, Math.max(240, googleBtnContainerRef.current.clientWidth || 280));
             window.google.accounts.id.renderButton(googleBtnContainerRef.current, {
               theme: 'outline',
               size: 'medium',
-              width: 280,
+              width: btnWidth,
               text: mode === 'login' ? 'signin_with' : 'signup_with',
               shape: 'pill'
             });
@@ -157,13 +168,31 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
       }, 250);
       return () => clearInterval(timer);
     }
-  }, [googleClientId, isOpen, mode]);
+  }, [googleClientId, isOpen, mode, verificationSentEmail]);
 
   if (!isOpen) return null;
+
+  const handleResendVerification = async (targetEmail) => {
+    const cleanEmail = (targetEmail || form.email || '').trim();
+    if (!cleanEmail || resendingVerification) return;
+
+    setResendingVerification(true);
+    setError('');
+    try {
+      await api.auth.resendVerification(cleanEmail);
+      setSuccessMsg(`დადასტურების ბმული ხელახლა გაიგზავნა მისამართზე ${cleanEmail}.`);
+      setNeedsVerificationLogin(false);
+    } catch (err) {
+      setError(err?.message || 'ბმულის გაგზავნა ვერ მოხერხდა.');
+    } finally {
+      setResendingVerification(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSuccessMsg('');
     setLoading(true);
 
     try {
@@ -174,6 +203,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
       }
 
       if (mode === 'login') {
+        setNeedsVerificationLogin(false);
         const res = await api.auth.login(form.email.trim(), form.password);
         if (onAuthSuccess) onAuthSuccess(res.user);
       } else {
@@ -185,6 +215,11 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
           'Student',
           {}
         );
+        if (res?.requiresEmailVerification || !res?.token) {
+          setVerificationSentEmail(form.email.trim());
+          setSuccessMsg('');
+          return;
+        }
         if (onAuthSuccess) onAuthSuccess(res.user);
       }
       setSubmitted(true);
@@ -193,7 +228,14 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
         onClose();
       }, 1000);
     } catch (err) {
-      setError(err.message || 'ავტორიზაცია ვერ მოხერხდა. გთხოვთ შეამოწმოთ მონაცემები.');
+      const rawMsg = err?.message || 'ავტორიზაცია ვერ მოხერხდა. გთხოვთ შეამოწმოთ მონაცემები.';
+      const friendlyMsg = rawMsg.includes('already exists')
+        ? 'ეს ელ-ფოსტა უკვე რეგისტრირებულია. სცადეთ შესვლა ან დადასტურების ბმულის ხელახლა გაგზავნა.'
+        : rawMsg;
+      setError(friendlyMsg);
+      if (mode === 'login' && rawMsg.includes('დაადასტუროთ')) {
+        setNeedsVerificationLogin(true);
+      }
     } finally {
       setLoading(false);
     }
@@ -245,8 +287,8 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
           </div>
 
           {/* Ambient background blur */}
-          <div className="absolute -bottom-10 -right-10 w-44 h-44 bg-[#49BBBD]/25 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute top-0 left-0 w-36 h-36 bg-[#23BDEE]/15 rounded-full blur-xl pointer-events-none" />
+          <div className="absolute -bottom-10 -right-10 w-44 h-44 bg-[#7C3AED]/25 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute top-0 left-0 w-36 h-36 bg-[#6C2BFF]/15 rounded-full blur-xl pointer-events-none" />
         </div>
 
         {/* Right Side Form */}
@@ -254,10 +296,10 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
           {mode === 'forgot-password' ? (
             <div className="space-y-4">
               <div className="text-center space-y-1 mb-2">
-                <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#49BBBD] mx-auto flex items-center justify-center font-bold mb-2 shadow-sm">
+                <div className="w-12 h-12 rounded-2xl bg-[#F5F2FF] text-[#6C2BFF] mx-auto flex items-center justify-center font-bold mb-2 shadow-sm">
                   <KeyRound className="w-6 h-6" />
                 </div>
-                <h4 className="font-poppins font-bold text-xl text-[#2F327D]">პაროლის აღდგენა</h4>
+                <h4 className="font-poppins font-bold text-xl text-[#0B0719]">პაროლის აღდგენა</h4>
                 <p className="text-xs text-slate-500 max-w-xs mx-auto">
                   შეიყვანეთ თქვენი ელ-ფოსტის მისამართი და გამოგიგზავნით აღდგენის ბმულს.
                 </p>
@@ -283,7 +325,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                   <button
                     type="button"
                     onClick={() => { setMode('login'); setForgotSuccess(false); setError(''); }}
-                    className="w-full py-2.5 px-4 rounded-xl bg-[#49BBBD] hover:bg-[#3DA5A7] text-white font-bold text-xs transition-colors shadow-sm"
+                    className="w-full py-2.5 px-4 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white font-bold text-xs transition-colors shadow-sm cursor-pointer"
                   >
                     შესვლაზე დაბრუნება
                   </button>
@@ -291,7 +333,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-[#2F327D] uppercase tracking-wider">
+                    <label className="block text-xs font-bold text-[#0B0719] uppercase tracking-wider">
                       ელ-ფოსტა
                     </label>
                     <div className="relative">
@@ -302,7 +344,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
                         placeholder="student@example.com"
-                        className="w-full pl-10 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-4 focus:ring-[#49BBBD]/15 transition-all shadow-sm"
+                        className="w-full pl-10 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#6C2BFF] focus:ring-4 focus:ring-[#6C2BFF]/15 transition-all shadow-sm"
                       />
                     </div>
                   </div>
@@ -310,7 +352,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3 rounded-2xl text-white font-bold text-sm bg-[#49BBBD] hover:bg-[#3DA5A7] transition-all shadow-[0_6px_20px_rgba(73,187,189,0.3)] active:scale-[0.99] mt-2 flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full py-3 rounded-2xl text-white font-bold text-sm bg-[#6C2BFF] hover:bg-[#5218E5] transition-all shadow-[0_6px_20px_rgba(108,43,255,0.28)] active:scale-[0.99] mt-2 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     {loading ? 'იგზავნება...' : 'აღდგენის ბმულის გაგზავნა'}
                   </button>
@@ -319,7 +361,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                     <button
                       type="button"
                       onClick={() => { setMode('login'); setError(''); setForgotSuccess(false); }}
-                      className="text-xs font-semibold text-[#49BBBD] hover:text-[#3DA5A7] transition-colors inline-flex items-center gap-1"
+                      className="text-xs font-semibold text-[#6C2BFF] hover:text-[#5218E5] transition-colors inline-flex items-center gap-1 cursor-pointer"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
                       <span>შესვლაზე დაბრუნება</span>
@@ -328,28 +370,78 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                 </form>
               )}
             </div>
+          ) : verificationSentEmail ? (
+            <div className="p-5 sm:p-6 rounded-2xl bg-[#F5F2FF]/70 border border-[#6C2BFF]/20 text-slate-800 space-y-4 text-center animate-in fade-in">
+              <div className="w-12 h-12 rounded-2xl bg-[#6C2BFF]/10 text-[#6C2BFF] mx-auto flex items-center justify-center">
+                <Mail className="w-6 h-6" />
+              </div>
+              <div className="space-y-1.5">
+                <h4 className="font-bold text-base text-[#0B0719]">
+                  შეამოწმეთ თქვენი ელ-ფოსტა
+                </h4>
+                <p className="text-xs leading-relaxed text-slate-600">
+                  გავგზავნეთ აქტივაციის ბმული მისამართზე{' '}
+                  <strong className="text-[#0B0719]">{verificationSentEmail}</strong>.
+                  ანგარიშის გასააქტიურებლად გადადით მეილში მოცემულ ბმულზე (შეამოწმეთ Spam საქაღალდეც).
+                </p>
+              </div>
+              {error && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center justify-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+                  <span>{error}</span>
+                </div>
+              )}
+              {successMsg && (
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                  <span>{successMsg}</span>
+                </div>
+              )}
+              <div className="flex flex-col gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={resendingVerification}
+                  onClick={() => handleResendVerification(verificationSentEmail)}
+                  className="w-full py-2.5 rounded-xl bg-[#6C2BFF] hover:bg-[#5218E5] text-white font-bold text-xs transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+                >
+                  {resendingVerification ? 'იგზავნება...' : 'ბმულის ხელახლა გაგზავნა'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setVerificationSentEmail('');
+                    setMode('login');
+                    setError('');
+                    setSuccessMsg('');
+                  }}
+                  className="w-full py-2 rounded-xl text-xs font-bold text-[#0B0719] hover:bg-white transition-colors cursor-pointer"
+                >
+                  ავტორიზაციაზე გადასვლა
+                </button>
+              </div>
+            </div>
           ) : (
             <>
               {/* Mode Switch Tabs */}
               <div className="flex items-center justify-center p-1 bg-slate-100 rounded-2xl mb-4 w-full shadow-inner">
                 <button
                   type="button"
-                  onClick={() => { setMode('login'); setSubmitted(false); setError(''); }}
+                  onClick={() => { setMode('login'); setSubmitted(false); setError(''); setSuccessMsg(''); setNeedsVerificationLogin(false); }}
                   className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${
                     mode === 'login'
-                      ? 'bg-white text-[#2F327D] shadow-sm'
-                      : 'text-slate-500 hover:text-[#2F327D]'
+                      ? 'bg-white text-[#0B0719] shadow-sm'
+                      : 'text-slate-500 hover:text-[#0B0719]'
                   }`}
                 >
                   შესვლა
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setMode('register'); setSubmitted(false); setError(''); }}
+                  onClick={() => { setMode('register'); setSubmitted(false); setError(''); setSuccessMsg(''); setNeedsVerificationLogin(false); }}
                   className={`flex-1 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-200 cursor-pointer ${
                     mode === 'register'
-                      ? 'bg-[#49BBBD] text-white shadow-sm'
-                      : 'text-slate-500 hover:text-[#2F327D]'
+                      ? 'bg-[#6C2BFF] text-white shadow-sm'
+                      : 'text-slate-500 hover:text-[#0B0719]'
                   }`}
                 >
                   რეგისტრაცია
@@ -367,7 +459,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                     type="button"
                     onClick={() => setShowGoogleChooser(true)}
                     disabled={loading || googleLoading}
-                    className="w-full py-2.5 px-3 rounded-2xl border border-slate-200 hover:border-[#49BBBD] hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2.5 transition-all shadow-sm"
+                    className="w-full py-2.5 px-3 rounded-2xl border border-slate-200 hover:border-[#6C2BFF] hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2.5 transition-all shadow-sm cursor-pointer"
                   >
                     <GoogleIcon className="w-4 h-4 shrink-0" />
                     <span>{mode === 'login' ? 'Google-ით შესვლა' : 'Google-ით სწრაფი რეგისტრაცია'}</span>
@@ -375,8 +467,8 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                 )}
 
                 {googleLoading && (
-                  <div className="p-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs flex items-center justify-center gap-2 animate-pulse mt-2">
-                    <div className="w-3.5 h-3.5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
+                  <div className="p-2 rounded-xl bg-[#F5F2FF] border border-[#6C2BFF]/20 text-[#6C2BFF] text-xs flex items-center justify-center gap-2 animate-pulse mt-2">
+                    <div className="w-3.5 h-3.5 border-2 border-[#6C2BFF] border-t-transparent rounded-full animate-spin" />
                     <span>მიმდინარეობს Google ავტორიზაცია...</span>
                   </div>
                 )}
@@ -388,9 +480,28 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
               </div>
 
               {error && (
-                <div className="mb-3.5 p-3 rounded-2xl bg-red-50/90 border border-red-200/90 text-red-700 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
-                  <span>{error}</span>
+                <div className="mb-3.5 p-3 rounded-2xl bg-red-50/90 border border-red-200/90 text-red-700 text-xs space-y-2">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+                    <span>{error}</span>
+                  </div>
+                  {needsVerificationLogin && (
+                    <button
+                      type="button"
+                      disabled={resendingVerification}
+                      onClick={() => handleResendVerification(form.email)}
+                      className="text-xs font-bold text-[#0B0719] hover:text-[#6C2BFF] underline cursor-pointer disabled:opacity-50"
+                    >
+                      {resendingVerification ? 'იგზავნება...' : 'დადასტურების ბმულის ხელახლა გაგზავნა'}
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {successMsg && (
+                <div className="mb-3.5 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                  <span>{successMsg}</span>
                 </div>
               )}
 
@@ -421,14 +532,14 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                           value={form.name}
                           onChange={(e) => setForm({ ...form, name: e.target.value })}
                           placeholder="გიორგი ბერიძე"
-                          className="w-full pl-10 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-4 focus:ring-[#49BBBD]/15 transition-all shadow-sm"
+                          className="w-full pl-10 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#6C2BFF] focus:ring-4 focus:ring-[#6C2BFF]/15 transition-all shadow-sm"
                         />
                       </div>
                     </div>
                   )}
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-[#2F327D] uppercase tracking-wider">
+                    <label className="block text-xs font-bold text-[#0B0719] uppercase tracking-wider">
                       ელ-ფოსტა
                     </label>
                     <div className="relative">
@@ -439,13 +550,13 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                         value={form.email}
                         onChange={(e) => setForm({ ...form, email: e.target.value })}
                         placeholder="student@example.com"
-                        className="w-full pl-10 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-4 focus:ring-[#49BBBD]/15 transition-all shadow-sm"
+                        className="w-full pl-10 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#6C2BFF] focus:ring-4 focus:ring-[#6C2BFF]/15 transition-all shadow-sm"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-[#2F327D] uppercase tracking-wider">
+                    <label className="block text-xs font-bold text-[#0B0719] uppercase tracking-wider">
                       პაროლი
                     </label>
                     <div className="relative">
@@ -457,7 +568,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                         value={form.password}
                         onChange={(e) => setForm({ ...form, password: e.target.value })}
                         placeholder="•••••••• (მინიმუმ 6 სიმბოლო)"
-                        className="w-full pl-10 pr-10 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#49BBBD] focus:ring-4 focus:ring-[#49BBBD]/15 transition-all shadow-sm"
+                        className="w-full pl-10 pr-10 py-2.5 rounded-2xl border border-slate-200 bg-white text-slate-800 text-xs sm:text-sm focus:outline-none focus:border-[#6C2BFF] focus:ring-4 focus:ring-[#6C2BFF]/15 transition-all shadow-sm"
                       />
                       <button
                         type="button"
@@ -473,13 +584,13 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                   {mode === 'login' && (
                     <div className="flex items-center justify-between text-xs text-slate-500 pt-0.5">
                       <label className="flex items-center gap-1.5 cursor-pointer select-none">
-                        <input type="checkbox" className="rounded text-[#49BBBD] focus:ring-[#49BBBD]" />
+                        <input type="checkbox" className="rounded text-[#6C2BFF] focus:ring-[#6C2BFF]" />
                         <span>დამახსოვრება</span>
                       </label>
                       <button
                         type="button"
                         onClick={() => { setMode('forgot-password'); setError(''); setForgotSuccess(false); }}
-                        className="hover:text-[#49BBBD] transition-colors font-medium text-xs text-slate-500"
+                        className="hover:text-[#6C2BFF] transition-colors font-medium text-xs text-slate-500 cursor-pointer"
                       >
                         პაროლი დაგავიწყდა?
                       </button>
@@ -489,7 +600,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
                   <button
                     type="submit"
                     disabled={loading || googleLoading}
-                    className="w-full py-3 rounded-2xl text-white font-bold text-sm bg-[#49BBBD] hover:bg-[#3DA5A7] transition-all shadow-[0_6px_20px_rgba(73,187,189,0.3)] hover:shadow-[0_8px_25px_rgba(73,187,189,0.4)] active:scale-[0.99] mt-2 flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="w-full py-3 rounded-2xl text-white font-bold text-sm bg-[#6C2BFF] hover:bg-[#5218E5] transition-all shadow-[0_6px_20px_rgba(108,43,255,0.28)] hover:shadow-[0_8px_25px_rgba(108,43,255,0.38)] active:scale-[0.99] mt-2 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                   >
                     {loading ? (
                       <div className="flex items-center gap-2">

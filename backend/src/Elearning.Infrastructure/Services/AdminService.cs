@@ -207,6 +207,7 @@ public class AdminService : IAdminService
             Email = normalizedEmail,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
             Role = UserRole.Instructor,
+            IsEmailVerified = true,
             AvatarUrl = !string.IsNullOrWhiteSpace(dto.AvatarUrl) ? dto.AvatarUrl.Trim() : defaultAvatar,
             Headline = !string.IsNullOrWhiteSpace(dto.Headline) ? dto.Headline.Trim() : "EdTech Instructor",
             Bio = !string.IsNullOrWhiteSpace(dto.Bio) ? dto.Bio.Trim() : "Expert instructor at UnarAi.",
