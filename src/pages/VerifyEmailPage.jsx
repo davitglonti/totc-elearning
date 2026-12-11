@@ -77,7 +77,7 @@ export default function VerifyEmailPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#F4F4F6] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-poppins">
+    <div className="min-h-screen bg-[#F4F4F6] flex items-center justify-center pt-24 pb-12 px-4 sm:px-6 lg:px-8 font-poppins">
       <div className="max-w-md w-full bg-white rounded-[28px] p-6 sm:p-8 shadow-xl border border-[#E2E8F0] space-y-6 text-center">
         {status === 'verifying' && (
           <div className="py-6 space-y-4">

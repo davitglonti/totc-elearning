@@ -292,7 +292,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', onAuthSucces
         </div>
 
         {/* Right Side Form */}
-        <div className="w-full md:w-7/12 p-6 sm:p-8 flex flex-col justify-center max-h-[85vh] overflow-y-auto">
+        <div className="w-full md:w-7/12 px-6 pb-6 pt-12 sm:p-8 sm:pt-12 flex flex-col justify-center max-h-[85vh] overflow-y-auto">
           {mode === 'forgot-password' ? (
             <div className="space-y-4">
               <div className="text-center space-y-1 mb-2">
