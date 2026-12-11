@@ -511,7 +511,8 @@ export default function App() {
     const activeTok = targetPage === 'invite' ? (typeof extraData === 'string' ? extraData : inviteToken) : null;
     const newPath = getPathForPage(targetPage, activeC, activeC, extraData || selectedInstructor, activeTok, nextBlogPost);
     const currentFullUrl = newPath.includes('?') ? (window.location.pathname + window.location.search) : window.location.pathname;
-    if (currentFullUrl !== newPath) {
+    const keepAdminSubpath = targetPage === 'admin-dashboard' && window.location.pathname.startsWith('/admin/');
+    if (currentFullUrl !== newPath && !keepAdminSubpath) {
       window.history.pushState({ page: targetPage, path: newPath }, '', newPath);
     }
   };

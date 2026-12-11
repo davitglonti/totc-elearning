@@ -71,11 +71,66 @@ function AdminTabFallback() {
   );
 }
 
+const ADMIN_TAB_PATHS = {
+  overview: '/admin',
+  courses: '/admin/courses',
+  approvals: '/admin/approvals',
+  categories: '/admin/categories',
+  trust_moderation: '/admin/moderation',
+  users: '/admin/users',
+  security: '/admin/security',
+  broadcast: '/admin/broadcast',
+  organizations: '/admin/organizations',
+  corporate_inquiries: '/admin/inquiries',
+  orders: '/admin/orders',
+  membership_cms: '/admin/membership',
+  promo_codes: '/admin/promo-codes',
+  revenue_rules: '/admin/revenue-rules',
+  home_cms: '/admin/cms',
+  blog_cms: '/admin/blog',
+  partners_cms: '/admin/partners',
+  achievement_rewards: '/admin/rewards',
+  branding_settings: '/admin/branding',
+  ai_settings: '/admin/ai-settings',
+  bunny: '/admin/bunny',
+  system: '/admin/system',
+};
+
+function getAdminTabFromPath(pathname) {
+  const normalized = (pathname || '/admin').toLowerCase().replace(/\/+$/, '') || '/admin';
+  if (normalized === '/admin' || normalized === '/admin/overview') return 'overview';
+  const match = Object.entries(ADMIN_TAB_PATHS).find(([, path]) => path === normalized);
+  return match ? match[0] : 'overview';
+}
+
 export { CreateInstructorModal };
 
 export default function AdminDashboardPage({ currentUser, setActivePage, setSelectedCourse }) {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTabState] = useState(() =>
+    typeof window !== 'undefined' ? getAdminTabFromPath(window.location.pathname) : 'overview'
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const setActiveTab = (nextTab) => {
+    setActiveTabState(nextTab);
+    if (typeof window !== 'undefined') {
+      const targetPath = ADMIN_TAB_PATHS[nextTab] || '/admin';
+      const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
+      if (currentPath !== targetPath) {
+        window.history.pushState({ page: 'admin-dashboard', adminTab: nextTab, path: targetPath }, '', targetPath);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (window.location.pathname.startsWith('/admin')) {
+        setActiveTabState(getAdminTabFromPath(window.location.pathname));
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   
   // Real live data states from backend API
   const { settings: globalSettings, updateSettings: updateGlobalSettings, updateHomeContent: updateGlobalHomeContent } = useSettings();
