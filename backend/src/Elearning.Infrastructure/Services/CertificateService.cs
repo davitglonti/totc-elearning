@@ -106,6 +106,16 @@ public class CertificateService : ICertificateService
             };
         }
 
+        if (!certificate.IsPublic)
+        {
+            return new CertificateVerificationDto
+            {
+                IsValid = false,
+                VerificationHash = verificationHash,
+                Message = "ეს სერტიფიკატი პირადია და საჯარო ვერიფიკაცია გამორთულია მფლობელის მიერ."
+            };
+        }
+
         return new CertificateVerificationDto
         {
             IsValid = true,
@@ -241,6 +251,21 @@ public class CertificateService : ICertificateService
             IssuedAt = issuedAt,
             PdfUrl = $"/api/certificates/{serialNumber}/download"
         };
+    }
+
+    public async Task<CertificateDto?> SetCertificateVisibilityAsync(Guid certificateId, Guid userId, bool isPublic)
+    {
+        var certificate = await _context.Certificates
+            .Include(c => c.Course).ThenInclude(c => c!.Instructor)
+            .Include(c => c.User)
+            .FirstOrDefaultAsync(c => c.Id == certificateId && c.UserId == userId);
+
+        if (certificate == null) return null;
+
+        certificate.IsPublic = isPublic;
+        await _context.SaveChangesAsync();
+
+        return MapToDto(certificate);
     }
 
     public async Task<string?> GenerateCertificateHtmlAsync(string certificateNumber)
@@ -556,7 +581,8 @@ public class CertificateService : ICertificateService
             VerificationHash = c.VerificationHash,
             IssuedAt = c.IssuedAt,
             PdfUrl = c.PdfUrl,
-            VerificationUrl = $"/verify/certificate/{c.VerificationHash}"
+            VerificationUrl = $"/verify/certificate/{c.VerificationHash}",
+            IsPublic = c.IsPublic
         };
     }
 }

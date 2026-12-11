@@ -108,12 +108,38 @@ public class CertificatesController : BaseApiController
     }
 
     /// <summary>
+    /// Toggle public sharing visibility for a certificate owned by the authenticated student.
+    /// </summary>
+    [Authorize]
+    [HttpPatch("{id:guid}/visibility")]
+    [ProducesResponseType(typeof(CertificateDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetCertificateVisibility(Guid id, [FromBody] SetCertificateVisibilityDto dto)
+    {
+        if (!CurrentUserId.HasValue) return Unauthorized();
+
+        var cert = await _certificateService.SetCertificateVisibilityAsync(id, CurrentUserId.Value, dto.IsPublic);
+        if (cert == null) return NotFound(new { message = "Certificate not found." });
+
+        return Ok(cert);
+    }
+
+    /// <summary>
     /// Download or render printable official certificate document by certificate serial number.
     /// </summary>
     [AllowAnonymous]
     [HttpGet("{certificateNumber}/download")]
     public async Task<IActionResult> DownloadCertificate(string certificateNumber)
     {
+        var cert = await _certificateService.GetCertificateByNumberAsync(certificateNumber);
+        if (cert == null) return NotFound(new { message = "Certificate not found." });
+
+        var isOwnerOrAdmin = CurrentUserId.HasValue && (cert.UserId == CurrentUserId.Value || User.IsInRole("Admin"));
+        if (!cert.IsPublic && !isOwnerOrAdmin)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "ეს სერტიფიკატი პირადია.", isPrivate = true });
+        }
+
         var html = await _certificateService.GenerateCertificateHtmlAsync(certificateNumber);
         if (html == null) return NotFound(new { message = "Certificate not found." });
 
@@ -126,13 +152,27 @@ public class CertificatesController : BaseApiController
     [AllowAnonymous]
     [HttpGet("public/{identifier}")]
     [ProducesResponseType(typeof(CertificateDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetPublicCertificate(string identifier)
     {
         if (string.IsNullOrWhiteSpace(identifier)) return BadRequest();
 
         var cert = await _certificateService.GetCertificateByNumberAsync(identifier);
-        if (cert != null) return Ok(cert);
+        if (cert != null)
+        {
+            var isOwnerOrAdmin = CurrentUserId.HasValue && (cert.UserId == CurrentUserId.Value || User.IsInRole("Admin"));
+            if (!cert.IsPublic && !isOwnerOrAdmin)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new
+                {
+                    message = "ეს სერტიფიკატი პირადია და საჯარო წვდომა გამორთულია მფლობელის მიერ.",
+                    isPrivate = true
+                });
+            }
+
+            return Ok(cert);
+        }
 
         if (Guid.TryParse(identifier, out var courseId))
         {

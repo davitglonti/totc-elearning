@@ -14,6 +14,7 @@ public interface ICertificateService
     Task<CertificateDto?> GetCertificateByNumberAsync(string certificateNumber);
     Task<CertificateVerificationDto> VerifyCertificateAsync(string verificationHash);
     Task<CertificateDto> IssueCertificateAsync(Guid userId, Guid courseId);
+    Task<CertificateDto?> SetCertificateVisibilityAsync(Guid certificateId, Guid userId, bool isPublic);
     Task<string?> GenerateCertificateHtmlAsync(string certificateNumber);
     Certificate CreateCertificateEntity(Guid userId, Guid courseId);
 }

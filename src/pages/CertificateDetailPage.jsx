@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { 
   Award, ArrowLeft, Printer, Copy, CheckCheck, Share2, 
   ShieldCheck, CheckCircle2, GraduationCap, Calendar, User, 
-  BookOpen, ExternalLink, Sparkles, Download, Clock, Star
+  BookOpen, ExternalLink, Sparkles, Download, Clock, Star,
+  Lock, Globe
 } from 'lucide-react';
-import { api, getCertificateDownloadUrl } from '../services/api';
+import { api } from '../services/api';
 import { buildPageSeoConfig, applyPageSeo } from '../utils/seo';
 
 export default function CertificateDetailPage({ 
@@ -16,7 +17,9 @@ export default function CertificateDetailPage({
   const [cert, setCert] = useState(certificateData || null);
   const [loading, setLoading] = useState(!certificateData);
   const [error, setError] = useState('');
+  const [isPrivateBlocked, setIsPrivateBlocked] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [updatingVisibility, setUpdatingVisibility] = useState(false);
 
   useEffect(() => {
     // If certificateData is already passed, use it
@@ -37,32 +40,43 @@ export default function CertificateDetailPage({
     const loadCert = async () => {
       try {
         setLoading(true);
+        setError('');
+        setIsPrivateBlocked(false);
         // Try public lookup endpoint
         let data = null;
+        let privateBlocked = false;
         try {
           data = await api.certificates.getPublic(identifier);
-        } catch {
-          // If public failed, try verify endpoint
-          try {
-            const ver = await api.certificates.verify(identifier);
-            if (ver && ver.isValid) {
-              data = {
-                courseTitle: ver.courseTitle,
-                studentName: ver.studentName,
-                instructorName: ver.instructorName,
-                certificateNumber: ver.certificateNumber,
-                verificationHash: ver.verificationHash,
-                issuedAt: ver.issuedAt,
-                verificationUrl: `/verify/certificate/${ver.verificationHash}`
-              };
+        } catch (publicErr) {
+          if (publicErr?.status === 403 || String(publicErr?.message || '').includes('პირადია')) {
+            privateBlocked = true;
+          } else {
+            // If public failed, try verify endpoint
+            try {
+              const ver = await api.certificates.verify(identifier);
+              if (ver && ver.isValid) {
+                data = {
+                  courseTitle: ver.courseTitle,
+                  studentName: ver.studentName,
+                  instructorName: ver.instructorName,
+                  certificateNumber: ver.certificateNumber,
+                  verificationHash: ver.verificationHash,
+                  issuedAt: ver.issuedAt,
+                  verificationUrl: `/verify/certificate/${ver.verificationHash}`,
+                  isPublic: true
+                };
+              }
+            } catch {
+              data = null;
             }
-          } catch {
-            data = null;
           }
         }
 
         if (data) {
           setCert(data);
+        } else if (privateBlocked) {
+          setIsPrivateBlocked(true);
+          setError('ეს სერტიფიკატი პირადია და საჯარო წვდომა გამორთულია მფლობელის მიერ.');
         } else {
           setError('მითითებული ნომრით ან ჰეშით ვერიფიცირებული სერტიფიკატი ვერ მოიძებნა.');
         }
@@ -87,21 +101,46 @@ export default function CertificateDetailPage({
   }, [cert, certificateIdentifier]);
 
   const handleCopyLink = () => {
+    if (!cert?.isPublic) return;
     const fullUrl = window.location.href;
     navigator.clipboard.writeText(fullUrl);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2500);
   };
 
-  const handlePrintOrDownload = () => {
+  const handlePrintOrDownload = async () => {
     if (cert?.certificateNumber) {
-      window.open(getCertificateDownloadUrl(cert.certificateNumber), '_blank');
-    } else {
-      window.print();
+      try {
+        const html = await api.certificates.downloadHtml(cert.certificateNumber);
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank');
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        return;
+      } catch {
+        // Fallback to browser print if download fails
+      }
+    }
+    window.print();
+  };
+
+  const handleTogglePublic = async () => {
+    if (!cert?.id || updatingVisibility) return;
+    try {
+      setUpdatingVisibility(true);
+      const updated = await api.certificates.setVisibility(cert.id, !cert.isPublic);
+      if (updated) {
+        setCert(updated);
+      }
+    } catch (err) {
+      console.warn('Visibility toggle error:', err.message);
+    } finally {
+      setUpdatingVisibility(false);
     }
   };
 
   const handleLinkedInShare = () => {
+    if (!cert?.isPublic) return;
     const title = encodeURIComponent(`I earned a verified Certificate for ${cert?.courseTitle || 'Course'} from UnarAi Academy!`);
     const url = encodeURIComponent(window.location.href);
     window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}&title=${title}`, '_blank');
@@ -120,10 +159,14 @@ export default function CertificateDetailPage({
     return (
       <div className="min-h-screen pt-32 pb-24 bg-[#FAFAFB] flex flex-col items-center justify-center text-[#0B0719] px-6">
         <div className="max-w-md w-full bg-white border border-zinc-200 rounded-3xl p-8 text-center space-y-5 shadow-sm">
-          <div className="w-16 h-16 rounded-2xl bg-red-50 text-red-500 mx-auto flex items-center justify-center">
-            <Award className="w-8 h-8" />
+          <div className={`w-16 h-16 rounded-2xl mx-auto flex items-center justify-center ${
+            isPrivateBlocked ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-red-500'
+          }`}>
+            {isPrivateBlocked ? <Lock className="w-8 h-8" /> : <Award className="w-8 h-8" />}
           </div>
-          <h2 className="text-xl font-bold text-[#0B0719]">სერტიფიკატი ვერ მოიძებნა</h2>
+          <h2 className="text-xl font-bold text-[#0B0719]">
+            {isPrivateBlocked ? 'სერტიფიკატი პირადია' : 'სერტიფიკატი ვერ მოიძებნა'}
+          </h2>
           <p className="text-sm text-zinc-500">{error || 'მითითებული ბმულით სერტიფიკატი არ არსებობს.'}</p>
           <button
             onClick={() => setActivePage(currentUser ? 'dashboard' : 'home')}
@@ -208,12 +251,15 @@ export default function CertificateDetailPage({
               <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   onClick={handleCopyLink}
-                  className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 border cursor-pointer active:scale-95 ${
-                    copiedLink
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                      : 'bg-white hover:bg-zinc-50 border-zinc-200 text-zinc-700'
+                  disabled={!cert.isPublic}
+                  className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 border ${
+                    !cert.isPublic
+                      ? 'bg-zinc-100 border-zinc-200 text-zinc-400 cursor-not-allowed'
+                      : copiedLink
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-700 cursor-pointer active:scale-95'
+                      : 'bg-white hover:bg-zinc-50 border-zinc-200 text-zinc-700 cursor-pointer active:scale-95'
                   }`}
-                  title="დააკოპირეთ სერტიფიკატის უნიკალური ბმული"
+                  title={cert.isPublic ? 'დააკოპირეთ სერტიფიკატის უნიკალური ბმული' : 'ჯერ ჩართეთ საჯარო წვდომა ქვემოთ'}
                 >
                   {copiedLink ? (
                     <>
@@ -239,8 +285,13 @@ export default function CertificateDetailPage({
 
                 <button
                   onClick={handleLinkedInShare}
-                  className="px-4 py-2.5 rounded-full text-xs font-semibold bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 transition-all flex items-center gap-1.5 cursor-pointer"
-                  title="LinkedIn პროფილში გაზიარება"
+                  disabled={!cert.isPublic}
+                  className={`px-4 py-2.5 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 ${
+                    !cert.isPublic
+                      ? 'bg-zinc-100 border-zinc-200 text-zinc-400 cursor-not-allowed'
+                      : 'bg-white hover:bg-zinc-50 text-zinc-700 border-zinc-200 cursor-pointer'
+                  }`}
+                  title={cert.isPublic ? 'LinkedIn პროფილში გაზიარება' : 'ჯერ ჩართეთ საჯარო წვდომა'}
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   <span>LinkedIn</span>
@@ -388,36 +439,75 @@ export default function CertificateDetailPage({
         {/* Credential Details & Permanent Share Link Box */}
         {isOwner ? (
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Shareable Link Box */}
+            {/* Shareable Link & Privacy Control Box */}
             <div className="lg:col-span-2 bg-white border border-zinc-200/80 rounded-2xl p-6 space-y-4 shadow-xs">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Share2 className="w-4 h-4 text-[#6C2BFF]" />
-                  <h3 className="font-bold text-sm text-[#0B0719]">სერტიფიკატის მუდმივი საჯარო ბმული</h3>
+                  {cert.isPublic ? (
+                    <Globe className="w-4 h-4 text-emerald-600" />
+                  ) : (
+                    <Lock className="w-4 h-4 text-zinc-500" />
+                  )}
+                  <h3 className="font-bold text-sm text-[#0B0719]">სერტიფიკატის საჯარო ბმული</h3>
                 </div>
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                  საჯარო წვდომა
-                </span>
-              </div>
-              <p className="text-xs text-zinc-500">
-                ეს არის თქვენი სერტიფიკატის უნიკალური ვებ-მისამართი. მისი გაზიარება შეგიძლიათ დამსაქმებლებთან, რეზიუმეში ან სოციალურ ქსელებში.
-              </p>
 
-              <div className="flex items-center gap-2 bg-zinc-50 p-2 rounded-xl border border-zinc-200">
-                <input
-                  type="text"
-                  readOnly
-                  value={window.location.href}
-                  className="flex-1 bg-transparent text-xs text-zinc-700 font-mono px-2 py-1 outline-none"
-                />
-                <button
-                  onClick={handleCopyLink}
-                  className="px-4 py-2 rounded-lg bg-[#0B0719] hover:bg-zinc-800 text-white text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
-                >
-                  {copiedLink ? <CheckCheck className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedLink ? 'დაკოპირდა!' : 'კოპირება'}</span>
-                </button>
+                <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
+                    cert.isPublic
+                      ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                      : 'text-zinc-600 bg-zinc-100 border-zinc-200'
+                  }`}>
+                    {cert.isPublic ? 'საჯარო წვდომა ჩართულია' : 'პირადი (დაფარულია)'}
+                  </span>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={Boolean(cert.isPublic)}
+                    disabled={updatingVisibility}
+                    onClick={handleTogglePublic}
+                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 ${
+                      cert.isPublic ? 'bg-[#6C2BFF]' : 'bg-zinc-300'
+                    }`}
+                    title={cert.isPublic ? 'საჯარო წვდომის გამორთვა' : 'საჯარო წვდომის ჩართვა'}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                        cert.isPublic ? 'translate-x-6' : 'translate-x-1'
+                      }`}
+                    />
+                  </button>
+                </label>
               </div>
+
+              {cert.isPublic ? (
+                <>
+                  <p className="text-xs text-zinc-500">
+                    ბმული საჯაროა — მისი გაზიარება შეგიძლიათ დამსაქმებლებთან, რეზიუმეში ან LinkedIn-ზე. ნებისმიერ დროს შეგიძლიათ კვლავ დახუროთ.
+                  </p>
+                  <div className="flex items-center gap-2 bg-zinc-50 p-2 rounded-xl border border-zinc-200">
+                    <input
+                      type="text"
+                      readOnly
+                      value={window.location.href}
+                      className="flex-1 bg-transparent text-xs text-zinc-700 font-mono px-2 py-1 outline-none"
+                    />
+                    <button
+                      onClick={handleCopyLink}
+                      className="px-4 py-2 rounded-lg bg-[#0B0719] hover:bg-zinc-800 text-white text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
+                    >
+                      {copiedLink ? <CheckCheck className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{copiedLink ? 'დაკოპირდა!' : 'კოპირება'}</span>
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 text-xs text-zinc-600 flex items-start gap-2.5">
+                  <Lock className="w-4 h-4 text-zinc-400 shrink-0 mt-0.5" />
+                  <span>
+                    ეს სერტიფიკატი ამჟამად <strong>პირადია</strong> — სხვა მომხმარებლები ამ ბმულით ვერ ნახავენ და ვერ ჩამოტვირთავენ. გასაზიარებლად ჩართეთ ზემოთ მოცემული გადამრთველი.
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Verification Specs Card */}

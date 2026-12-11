@@ -76,7 +76,8 @@ public class CertificateServiceTests
             Course = course,
             CertificateNumber = "TOTC-2026-TEST1234",
             VerificationHash = "ABCDEF1234567890ABCDEF1234567890",
-            IssuedAt = DateTime.UtcNow
+            IssuedAt = DateTime.UtcNow,
+            IsPublic = true
         };
 
         _context.Users.AddRange(instructor, student);
@@ -193,5 +194,52 @@ public class CertificateServiceTests
         html.Should().Contain("&lt;script&gt;alert(&#39;xss1&#39;)&lt;/script&gt;");
         html.Should().Contain("&lt;script&gt;alert(&#39;xss2&#39;)&lt;/script&gt;");
         html.Should().Contain("&lt;script&gt;alert(&#39;xss3&#39;)&lt;/script&gt;");
+    }
+
+    [Fact]
+    public async Task VerifyCertificateAsync_WhenPrivate_BlocksVerificationUntilOwnerEnablesPublic()
+    {
+        var instructor = new User { Id = Guid.NewGuid(), FullName = "Instructor", Email = "inst_priv@totc.com", Role = UserRole.Instructor };
+        var student = new User { Id = Guid.NewGuid(), FullName = "Private Student", Email = "priv@totc.com", Role = UserRole.Student };
+        var course = new Course { Id = Guid.NewGuid(), Title = "Privacy Course", InstructorId = instructor.Id, Instructor = instructor };
+
+        var cert = new Certificate
+        {
+            Id = Guid.NewGuid(),
+            UserId = student.Id,
+            User = student,
+            CourseId = course.Id,
+            Course = course,
+            CertificateNumber = "UNARAI-2026-PRIV01",
+            VerificationHash = "PRIV1234567890ABCDEF1234567890AB",
+            IssuedAt = DateTime.UtcNow
+        };
+
+        _context.Users.AddRange(instructor, student);
+        _context.Courses.Add(course);
+        _context.Certificates.Add(cert);
+        await _context.SaveChangesAsync();
+
+        // Default must be private
+        cert.IsPublic.Should().BeFalse();
+
+        // Private verification must fail without leaking student/course details
+        var privateVerify = await _service.VerifyCertificateAsync(cert.VerificationHash);
+        privateVerify.IsValid.Should().BeFalse();
+        privateVerify.StudentName.Should().BeNull();
+
+        // Other user cannot toggle visibility
+        var unauthorizedToggle = await _service.SetCertificateVisibilityAsync(cert.Id, Guid.NewGuid(), true);
+        unauthorizedToggle.Should().BeNull();
+
+        // Owner enables public visibility
+        var enabled = await _service.SetCertificateVisibilityAsync(cert.Id, student.Id, true);
+        enabled.Should().NotBeNull();
+        enabled!.IsPublic.Should().BeTrue();
+
+        // Public verification now succeeds
+        var publicVerify = await _service.VerifyCertificateAsync(cert.VerificationHash);
+        publicVerify.IsValid.Should().BeTrue();
+        publicVerify.StudentName.Should().Be("Private Student");
     }
 }

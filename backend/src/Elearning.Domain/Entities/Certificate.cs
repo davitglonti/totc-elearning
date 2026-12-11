@@ -17,4 +17,5 @@ public class Certificate : BaseEntity
     public string VerificationHash { get; set; } = string.Empty;
     public DateTime IssuedAt { get; set; } = DateTime.UtcNow;
     public string? PdfUrl { get; set; }
+    public bool IsPublic { get; set; } = false;
 }

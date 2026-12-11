@@ -13,6 +13,12 @@ public class CertificateDto
     public DateTime IssuedAt { get; set; }
     public string? PdfUrl { get; set; }
     public string VerificationUrl { get; set; } = string.Empty;
+    public bool IsPublic { get; set; }
+}
+
+public class SetCertificateVisibilityDto
+{
+    public bool IsPublic { get; set; }
 }
 
 public class CertificateVerificationDto
