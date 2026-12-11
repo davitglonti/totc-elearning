@@ -108,8 +108,8 @@ services:
         VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
     container_name: totc-lms-frontend
     restart: unless-stopped
-    ports:
-      - "80:80"
+    expose:
+      - "80"
     depends_on:
       backend:
         condition: service_healthy
@@ -124,12 +124,35 @@ services:
       retries: 3
       start_period: 5s
 
+  caddy:
+    image: caddy:2-alpine
+    container_name: totc-lms-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      - totc-edge
+    security_opt:
+      - no-new-privileges:true
+
 volumes:
   pgdata:
     driver: local
   backend-uploads:
     driver: local
   backend-protected-uploads:
+    driver: local
+  caddy-data:
+    driver: local
+  caddy-config:
     driver: local
 
 networks:
