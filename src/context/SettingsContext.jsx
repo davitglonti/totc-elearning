@@ -226,6 +226,12 @@ export const defaultHomeContent = {
   },
   aiStudio: {
     enabled: true,
+    style: {
+      theme: 'obsidian',
+      accent: 'violet',
+      sectionBg: 'white',
+      layout: 'split-5-7',
+    },
     badge: 'UnarAi — AI სასწავლო სტუდია',
     title: 'ხელოვნური ინტელექტი, რომელიც ყოველ ლექციაზე გვერდით გყავს',
     subtitle:
@@ -238,6 +244,8 @@ export const defaultHomeContent = {
     features: [
       {
         id: 'explain',
+        icon: 'sparkles',
+        previewType: 'explain',
         badge: 'მულტიმოდალური AI',
         title: '„AI ახსნა“ ვიდეოს ნებისმიერ წამზე',
         shortTitle: 'ვიდეოს AI ახსნა',
@@ -247,6 +255,8 @@ export const defaultHomeContent = {
       },
       {
         id: 'summary',
+        icon: 'file',
+        previewType: 'summary',
         badge: 'ჭკვიანი ნავიგაცია',
         title: 'ავტომატური კონსპექტი, თავები და ძიება',
         shortTitle: 'კონსპექტი და თავები',
@@ -256,6 +266,8 @@ export const defaultHomeContent = {
       },
       {
         id: 'project',
+        icon: 'folder',
+        previewType: 'project',
         badge: 'პრაქტიკული გამოცდილება',
         title: 'პერსონალური პროექტი და პრაქტიკული მაგალითები',
         shortTitle: 'პროექტი და მაგალითები',
@@ -265,6 +277,8 @@ export const defaultHomeContent = {
       },
       {
         id: 'exam',
+        icon: 'brain',
+        previewType: 'exam',
         badge: 'ცოდნის გამყარება',
         title: 'სასერტიფიკაციო AI ტესტები და ფლეშბარათები',
         shortTitle: 'ტესტები და ფლეშბარათები',
@@ -647,6 +661,10 @@ export function SettingsProvider({ children }) {
               aiStudio: {
                 ...defaultHomeContent.aiStudio,
                 ...(parsed.aiStudio || {}),
+                style: {
+                  ...defaultHomeContent.aiStudio.style,
+                  ...(parsed.aiStudio?.style || {}),
+                },
                 features: Array.isArray(parsed.aiStudio?.features) && parsed.aiStudio.features.length > 0
                   ? parsed.aiStudio.features
                   : defaultHomeContent.aiStudio.features,

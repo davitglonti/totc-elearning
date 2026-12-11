@@ -13,6 +13,10 @@ import {
   RotateCw,
   FolderGit2,
   Lightbulb,
+  Code,
+  Video,
+  Award,
+  ShieldCheck,
 } from 'lucide-react';
 import { resolveBackendUrl } from '../../services/api';
 
@@ -81,22 +85,35 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
     summary: FileText,
     project: FolderGit2,
     exam: Brain,
+    sparkles: Sparkles,
+    file: FileText,
+    folder: FolderGit2,
+    brain: Brain,
+    code: Code,
+    video: Video,
+    lightbulb: Lightbulb,
+    award: Award,
+    shield: ShieldCheck,
+    layers: Layers,
   };
 
   const resolvedFeatures = Array.isArray(cmsConfig?.features) && cmsConfig.features.length > 0
     ? cmsConfig.features.map((feat, idx) => {
         const fallback = AI_FEATURES[idx] || AI_FEATURES[0];
+        const iconKey = feat.icon || feat.id || fallback.id;
         return {
           ...fallback,
           ...feat,
-          id: feat.id || fallback.id,
-          highlights: Array.isArray(feat.highlights) && feat.highlights.length > 0 ? feat.highlights : fallback.highlights,
-          icon: iconById[feat.id || fallback.id] || fallback.icon,
+          id: feat.id || `feature_${idx + 1}`,
+          previewType: feat.previewType || (['explain', 'summary', 'project', 'exam'].includes(feat.id) ? feat.id : 'custom'),
+          highlights: Array.isArray(feat.highlights) ? feat.highlights.filter(Boolean) : fallback.highlights,
+          icon: iconById[iconKey] || fallback.icon,
         };
       })
-    : AI_FEATURES;
+    : AI_FEATURES.map((f) => ({ ...f, previewType: f.id }));
 
   const activeFeature = resolvedFeatures.find((f) => f.id === activeId) || resolvedFeatures[0];
+  const activePreviewType = activeFeature?.previewType || 'explain';
   const sectionBadge = cmsConfig?.badge || 'UnarAi — AI სასწავლო სტუდია';
   const sectionTitle = cmsConfig?.title || 'ხელოვნური ინტელექტი, რომელიც ყოველ ლექციაზე გვერდით გყავს';
   const sectionSubtitle =
@@ -109,10 +126,69 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
   const footerLeft = cmsConfig?.footerLeft || 'ჩაშენებულია პირდაპირ ვიდეო პლეერში';
   const footerRight = cmsConfig?.footerRight || '24/7 ხელმისაწვდომი';
 
+  const styleCfg = cmsConfig?.style || {};
+  const cardTheme = styleCfg.theme || 'obsidian';
+  const accentKey = styleCfg.accent || 'violet';
+  const sectionBgKey = styleCfg.sectionBg || 'white';
+  const layoutKey = styleCfg.layout || 'split-5-7';
+
+  const accentMap = {
+    violet: { bg: 'bg-[#6C2BFF]', text: 'text-[#6C2BFF]', softText: 'text-violet-300', border: 'border-[#6C2BFF]' },
+    blue: { bg: 'bg-blue-600', text: 'text-blue-500', softText: 'text-blue-300', border: 'border-blue-500' },
+    emerald: { bg: 'bg-emerald-600', text: 'text-emerald-500', softText: 'text-emerald-300', border: 'border-emerald-500' },
+    amber: { bg: 'bg-amber-600', text: 'text-amber-500', softText: 'text-amber-300', border: 'border-amber-500' },
+  };
+  const accent = accentMap[accentKey] || accentMap.violet;
+
+  const sectionBgClass =
+    sectionBgKey === 'dark'
+      ? 'bg-[#070512] text-white border-y border-white/10'
+      : sectionBgKey === 'soft'
+      ? 'bg-[#FAFAFB] text-[#0B0719] border-y border-zinc-200/70'
+      : 'bg-white text-[#0B0719] border-y border-zinc-200/70';
+
+  const isLightSection = sectionBgKey !== 'dark';
+  const isLightCard = cardTheme === 'light';
+
+  const cardShellClass =
+    cardTheme === 'light'
+      ? 'bg-white text-[#0B0719] border border-zinc-200 shadow-xl'
+      : cardTheme === 'midnight'
+      ? 'bg-[#0F172A] text-white border border-slate-800 shadow-2xl'
+      : cardTheme === 'royal'
+      ? 'bg-[#160B30] text-white border border-violet-900/60 shadow-2xl'
+      : 'bg-[#0B0719] text-white border border-zinc-800 shadow-2xl';
+
+  const rightPanelBgClass =
+    cardTheme === 'light'
+      ? 'bg-gradient-to-br from-slate-900 via-[#120E24] to-[#0B0719] text-white'
+      : cardTheme === 'midnight'
+      ? 'bg-gradient-to-br from-slate-900 via-slate-950 to-[#090E1A]'
+      : cardTheme === 'royal'
+      ? 'bg-gradient-to-br from-[#211147] via-[#170B33] to-[#0E0720]'
+      : 'bg-gradient-to-br from-[#120E24] via-[#0E0B1D] to-[#0B0719]';
+
+  const leftColSpan = layoutKey === 'split-6-6' ? 'lg:col-span-6' : 'lg:col-span-5';
+  const rightColSpan = layoutKey === 'split-6-6' ? 'lg:col-span-6' : 'lg:col-span-7';
+  const isReversed = layoutKey === 'reversed';
+
   const explainCfg = cmsConfig?.previews?.explain || {};
   const summaryCfg = cmsConfig?.previews?.summary || {};
   const projectCfg = cmsConfig?.previews?.project || {};
   const examCfg = cmsConfig?.previews?.exam || {};
+
+  const examplesDemo = [
+    {
+      title: 'მაგალითი 1: API მოთხოვნის ქეშირება',
+      prompt: 'როგორ შევამციროთ სერვერზე განმეორებითი მოთხოვნები მომხმარებლის პროფილის ჩატვირთვისას?',
+      answer: 'გამოიყენეთ TTL-ზე დაფუძნებული ქეში და ინვალიდაცია მხოლოდ პროფილის განახლების მომენტში — დაყოვნება მცირდება ~70%-ით.',
+    },
+    {
+      title: 'მაგალითი 2: კომპონენტის რენდერის ოპტიმიზაცია',
+      prompt: 'როდის იწვევს დიდი სიის ფილტრაცია ინტერფეისის შენელებას და როგორ მოვაგვაროთ?',
+      answer: 'მემოიზაციით და debounce-ით ძიების ველზე, რათა ყოველ სიმბოლოზე მთელი სია ხელახლა არ გადაითვალოს.',
+    },
+  ];
 
   const chaptersDemo = Array.isArray(summaryCfg.chapters) && summaryCfg.chapters.length > 0
     ? summaryCfg.chapters
@@ -132,36 +208,31 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
   const safeExampleIdx = Math.min(selectedExampleIdx, examplesList.length - 1);
   const safeChapterIdx = Math.min(activeChapterIdx, chaptersDemo.length - 1);
 
-  const examplesDemo = [
-    {
-      title: 'მაგალითი 1: API მოთხოვნის ქეშირება',
-      prompt: 'როგორ შევამციროთ სერვერზე განმეორებითი მოთხოვნები მომხმარებლის პროფილის ჩატვირთვისას?',
-      answer: 'გამოიყენეთ TTL-ზე დაფუძნებული ქეში და ინვალიდაცია მხოლოდ პროფილის განახლების მომენტში — დაყოვნება მცირდება ~70%-ით.',
-    },
-    {
-      title: 'მაგალითი 2: კომპონენტის რენდერის ოპტიმიზაცია',
-      prompt: 'როდის იწვევს დიდი სიის ფილტრაცია ინტერფეისის შენელებას და როგორ მოვაგვაროთ?',
-      answer: 'მემოიზაციით და debounce-ით ძიების ველზე, რათა ყოველ სიმბოლოზე მთელი სია ხელახლა არ გადაითვალოს.',
-    },
-  ];
-
   return (
     <section
       id="ai-studio"
-      className="w-full py-16 lg:py-24 bg-white border-y border-zinc-200/70"
+      className={`w-full py-16 lg:py-24 transition-colors ${sectionBgClass}`}
     >
       <div className="max-w-[1640px] mx-auto px-6 lg:px-12 flex flex-col gap-10 lg:gap-12">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-zinc-200 text-[#0B0719] text-[11px] font-bold uppercase tracking-wider shadow-2xs">
-              <Sparkles className="w-3.5 h-3.5 text-[#6C2BFF]" />
+            <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider shadow-2xs border ${
+              isLightSection
+                ? 'bg-white border-zinc-200 text-[#0B0719]'
+                : 'bg-white/10 border-white/15 text-white'
+            }`}>
+              <Sparkles className={`w-3.5 h-3.5 ${isLightSection ? accent.text : accent.softText}`} />
               <span>{sectionBadge}</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#0B0719] tracking-tight leading-[1.2]">
+            <h2 className={`text-3xl sm:text-4xl font-bold tracking-tight leading-[1.2] ${
+              isLightSection ? 'text-[#0B0719]' : 'text-white'
+            }`}>
               {sectionTitle}
             </h2>
-            <p className="text-base text-[#464555] leading-relaxed">
+            <p className={`text-base leading-relaxed ${
+              isLightSection ? 'text-[#464555]' : 'text-zinc-300'
+            }`}>
               {sectionSubtitle}
             </p>
           </div>
@@ -170,7 +241,11 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
             <button
               type="button"
               onClick={onPrimaryAction}
-              className="px-6 py-3 rounded-xl bg-[#0B0719] hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shadow-sm cursor-pointer"
+              className={`px-6 py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shadow-sm cursor-pointer ${
+                isLightSection
+                  ? 'bg-[#0B0719] hover:bg-zinc-800 text-white'
+                  : 'bg-white hover:bg-zinc-200 text-[#0B0719]'
+              }`}
             >
               <span>{primaryBtnText}</span>
               <ArrowRight className="w-4 h-4" />
@@ -178,23 +253,29 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
             <button
               type="button"
               onClick={onExploreCourses}
-              className="px-5 py-3 rounded-xl bg-white hover:bg-zinc-100 text-[#0B0719] border border-zinc-200 text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+              className={`px-5 py-3 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                isLightSection
+                  ? 'bg-white hover:bg-zinc-100 text-[#0B0719] border-zinc-200'
+                  : 'bg-white/10 hover:bg-white/15 text-white border-white/15'
+              }`}
             >
               {secondaryBtnText}
             </button>
           </div>
         </div>
 
-        {/* Main Interactive Studio Card (Obsidian Showcase) */}
-        <div className="rounded-[28px] bg-[#0B0719] text-white border border-zinc-800 shadow-2xl overflow-hidden">
+        {/* Main Interactive Studio Card */}
+        <div className={`rounded-[28px] overflow-hidden ${cardShellClass}`}>
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Left Column: 4 Interactive Feature Tabs */}
-            <div className="lg:col-span-5 p-5 sm:p-7 lg:p-8 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between gap-4">
+            {/* Feature Tabs Column */}
+            <div className={`${leftColSpan} ${isReversed ? 'lg:order-2 lg:border-l' : 'lg:border-r'} p-5 sm:p-7 lg:p-8 border-b lg:border-b-0 ${
+              isLightCard ? 'border-zinc-200' : 'border-white/10'
+            } flex flex-col justify-between gap-4`}>
               {/* Mobile horizontal compact tab strip */}
               <div className="flex lg:hidden gap-2 overflow-x-auto no-scrollbar pb-1">
                 {resolvedFeatures.map((item) => {
                   const Icon = item.icon;
-                  const isActive = item.id === activeId;
+                  const isActive = item.id === activeFeature?.id;
                   return (
                     <button
                       key={item.id}
@@ -202,11 +283,15 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                       onClick={() => setActiveId(item.id)}
                       className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                         isActive
-                          ? 'bg-white text-[#0B0719]'
-                          : 'bg-white/5 text-zinc-300 border border-white/10 hover:bg-white/10'
+                          ? isLightCard
+                            ? `${accent.bg} text-white`
+                            : 'bg-white text-[#0B0719]'
+                          : isLightCard
+                            ? 'bg-zinc-100 text-zinc-700 border border-zinc-200 hover:bg-zinc-200'
+                            : 'bg-white/5 text-zinc-300 border border-white/10 hover:bg-white/10'
                       }`}
                     >
-                      <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#6C2BFF]' : 'text-zinc-400'}`} />
+                      <Icon className={`w-3.5 h-3.5 ${isActive ? (isLightCard ? 'text-white' : accent.text) : 'text-zinc-400'}`} />
                       <span>{item.shortTitle}</span>
                     </button>
                   );
@@ -215,13 +300,13 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
 
               {/* Mobile active description */}
               <div className="lg:hidden space-y-2 pt-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                <span className={`text-[11px] font-semibold uppercase tracking-wider ${isLightCard ? 'text-zinc-500' : 'text-zinc-400'}`}>
                   {activeFeature.badge}
                 </span>
-                <h3 className="text-lg font-bold text-white leading-snug">
+                <h3 className={`text-lg font-bold leading-snug ${isLightCard ? 'text-[#0B0719]' : 'text-white'}`}>
                   {activeFeature.title}
                 </h3>
-                <p className="text-xs text-zinc-300 leading-relaxed">
+                <p className={`text-xs leading-relaxed ${isLightCard ? 'text-zinc-600' : 'text-zinc-300'}`}>
                   {activeFeature.description}
                 </p>
               </div>
@@ -230,7 +315,7 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
               <div className="hidden lg:flex flex-col gap-2.5">
                 {resolvedFeatures.map((item, idx) => {
                   const Icon = item.icon;
-                  const isActive = item.id === activeId;
+                  const isActive = item.id === activeFeature?.id;
                   return (
                     <button
                       key={item.id}
@@ -238,41 +323,55 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                       onClick={() => setActiveId(item.id)}
                       className={`w-full text-left p-4 rounded-2xl transition-all border cursor-pointer ${
                         isActive
-                          ? 'bg-white/[0.08] border-white/20 shadow-lg'
-                          : 'bg-transparent border-transparent hover:bg-white/[0.04] hover:border-white/10'
+                          ? isLightCard
+                            ? 'bg-zinc-50 border-zinc-300 shadow-sm'
+                            : 'bg-white/[0.08] border-white/20 shadow-lg'
+                          : isLightCard
+                            ? 'bg-transparent border-transparent hover:bg-zinc-50 hover:border-zinc-200'
+                            : 'bg-transparent border-transparent hover:bg-white/[0.04] hover:border-white/10'
                       }`}
                     >
                       <div className="flex items-start gap-3.5">
                         <div
                           className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                             isActive
-                              ? 'bg-[#6C2BFF] text-white'
-                              : 'bg-white/[0.06] text-zinc-400'
+                              ? `${accent.bg} text-white`
+                              : isLightCard
+                                ? 'bg-zinc-100 text-zinc-500'
+                                : 'bg-white/[0.06] text-zinc-400'
                           }`}
                         >
                           <Icon className="w-5 h-5" />
                         </div>
                         <div className="space-y-1 min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-                              0{idx + 1} · {item.badge}
+                            <span className={`text-[10px] font-bold uppercase tracking-wider ${isLightCard ? 'text-zinc-500' : 'text-zinc-400'}`}>
+                              {String(idx + 1).padStart(2, '0')} · {item.badge}
                             </span>
                           </div>
-                          <h3 className={`text-sm font-bold leading-snug ${isActive ? 'text-white' : 'text-zinc-200'}`}>
+                          <h3 className={`text-sm font-bold leading-snug ${
+                            isActive
+                              ? (isLightCard ? 'text-[#0B0719]' : 'text-white')
+                              : (isLightCard ? 'text-zinc-700' : 'text-zinc-200')
+                          }`}>
                             {item.title}
                           </h3>
                           {isActive && (
                             <div className="pt-1 space-y-2.5">
-                              <p className="text-xs text-zinc-300 leading-relaxed">
+                              <p className={`text-xs leading-relaxed ${isLightCard ? 'text-zinc-600' : 'text-zinc-300'}`}>
                                 {item.description}
                               </p>
                               <div className="flex flex-wrap gap-2">
                                 {item.highlights.map((h) => (
                                   <span
                                     key={h}
-                                    className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-200 bg-white/[0.06] border border-white/10 px-2.5 py-1 rounded-full"
+                                    className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full border ${
+                                      isLightCard
+                                        ? 'text-zinc-700 bg-white border-zinc-200'
+                                        : 'text-zinc-200 bg-white/[0.06] border-white/10'
+                                    }`}
                                   >
-                                    <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                                    <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
                                     {h}
                                   </span>
                                 ))}
@@ -287,16 +386,18 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
               </div>
 
               {/* Footer micro note */}
-              <div className="hidden lg:flex items-center justify-between pt-4 border-t border-white/10 text-[11px] text-zinc-400">
+              <div className={`hidden lg:flex items-center justify-between pt-4 border-t text-[11px] ${
+                isLightCard ? 'border-zinc-200 text-zinc-500' : 'border-white/10 text-zinc-400'
+              }`}>
                 <span>{footerLeft}</span>
-                <span className="text-emerald-400 font-semibold">{footerRight}</span>
+                <span className="text-emerald-500 font-semibold">{footerRight}</span>
               </div>
             </div>
 
             {/* Right Column: Live Interactive Preview Panel */}
-            <div className="lg:col-span-7 p-5 sm:p-7 lg:p-9 bg-gradient-to-br from-[#120E24] via-[#0E0B1D] to-[#0B0719] flex flex-col justify-center">
+            <div className={`${rightColSpan} ${isReversed ? 'lg:order-1' : ''} p-5 sm:p-7 lg:p-9 ${rightPanelBgClass} flex flex-col justify-center`}>
               {/* PREVIEW 1: Video Pause & AI Explain */}
-              {activeId === 'explain' && (
+              {activePreviewType === 'explain' && (
                 <div className="space-y-4">
                   {/* Mock Video Player Frame */}
                   <div className="rounded-2xl overflow-hidden border border-white/15 bg-[#09090F] shadow-xl">
@@ -389,7 +490,7 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
               )}
 
               {/* PREVIEW 2: Auto Summary, Chapters & Course Search */}
-              {activeId === 'summary' && (
+              {activePreviewType === 'summary' && (
                 <div className="space-y-4">
                   <div className="rounded-2xl bg-white/[0.04] border border-white/12 p-4 sm:p-5 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
@@ -448,7 +549,7 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
               )}
 
               {/* PREVIEW 3: Personal Project & Practical Examples */}
-              {activeId === 'project' && (
+              {activePreviewType === 'project' && (
                 <div className="space-y-4">
                   {/* Personal Project Card */}
                   <div className="rounded-2xl bg-white/[0.05] border border-white/12 p-4 sm:p-5 space-y-3">
@@ -516,7 +617,7 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
               )}
 
               {/* PREVIEW 4: Certification Exams & Interactive Smart Flashcard */}
-              {activeId === 'exam' && (
+              {activePreviewType === 'exam' && (
                 <div className="space-y-4">
                   {/* Clickable Flip Flashcard */}
                   <button
@@ -584,6 +685,53 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                   </div>
                 </div>
               )}
+
+              {/* PREVIEW 5: Custom Admin Slide / Preview */}
+              {activePreviewType === 'custom' && (() => {
+                const cp = activeFeature?.customPreview || {};
+                const CustomIcon = activeFeature.icon || Sparkles;
+                return (
+                  <div className="space-y-4">
+                    {cp.imageUrl && (
+                      <div className="rounded-2xl overflow-hidden border border-white/15 bg-black/40 shadow-xl">
+                        <img
+                          src={resolveBackendUrl(cp.imageUrl)}
+                          alt={cp.title || activeFeature.title}
+                          className="w-full max-h-72 object-cover"
+                        />
+                      </div>
+                    )}
+
+                    {cp.codeText && (
+                      <pre className="rounded-2xl bg-black/50 border border-white/12 p-4 sm:p-5 font-mono text-xs text-zinc-200 overflow-x-auto leading-relaxed">
+                        {cp.codeText}
+                      </pre>
+                    )}
+
+                    <div className="rounded-2xl bg-white/[0.05] border border-white/12 p-5 sm:p-6 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 text-xs font-bold text-white">
+                          <CustomIcon className={`w-4 h-4 ${accent.softText}`} />
+                          <span>{cp.title || activeFeature.title}</span>
+                        </div>
+                        {(cp.badge || activeFeature.badge) && (
+                          <span className="text-[10px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 rounded-full">
+                            {cp.badge || activeFeature.badge}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs sm:text-[13px] text-zinc-200 leading-relaxed">
+                        {cp.body || activeFeature.description}
+                      </p>
+                      {cp.note && (
+                        <div className="pt-2 border-t border-white/10 text-[11px] text-zinc-400">
+                          {cp.note}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
