@@ -14,6 +14,7 @@ import {
   FolderGit2,
   Lightbulb,
 } from 'lucide-react';
+import { resolveBackendUrl } from '../../services/api';
 
 const AI_FEATURES = [
   {
@@ -105,6 +106,31 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
     ? (cmsConfig?.primaryButtonAuth || 'ჩემს სწავლაზე გადასვლა')
     : (cmsConfig?.primaryButtonGuest || 'სცადე AI სტუდია უფასოდ');
   const secondaryBtnText = cmsConfig?.secondaryButton || 'კურსების ნახვა';
+  const footerLeft = cmsConfig?.footerLeft || 'ჩაშენებულია პირდაპირ ვიდეო პლეერში';
+  const footerRight = cmsConfig?.footerRight || '24/7 ხელმისაწვდომი';
+
+  const explainCfg = cmsConfig?.previews?.explain || {};
+  const summaryCfg = cmsConfig?.previews?.summary || {};
+  const projectCfg = cmsConfig?.previews?.project || {};
+  const examCfg = cmsConfig?.previews?.exam || {};
+
+  const chaptersDemo = Array.isArray(summaryCfg.chapters) && summaryCfg.chapters.length > 0
+    ? summaryCfg.chapters
+    : CHAPTER_DEMO.map((c, idx) => ({
+        ...c,
+        summary: [
+          'განხილულია სისტემის მოთხოვნები, მოდულების დაყოფა და კომპონენტებს შორის კავშირი.',
+          'ნაჩვენებია, როგორ მოძრაობს მონაცემი API-დან ინტერფეისამდე ზედმეტი დუბლირების გარეშე.',
+          'დეტალურად ირჩევა რეალური წარმადობის პრობლემა, ბაზის ინდექსირება და პასუხის დროის 3x დაჩქარება.',
+          'მთავარი დასკვნები, ჩამოსატვირთი ჩექლისტი და მომდევნო ნაბიჯის პრაქტიკული დავალება.',
+        ][idx],
+      }));
+
+  const examplesList = Array.isArray(projectCfg.examples) && projectCfg.examples.length > 0
+    ? projectCfg.examples
+    : examplesDemo;
+  const safeExampleIdx = Math.min(selectedExampleIdx, examplesList.length - 1);
+  const safeChapterIdx = Math.min(activeChapterIdx, chaptersDemo.length - 1);
 
   const examplesDemo = [
     {
@@ -262,8 +288,8 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
 
               {/* Footer micro note */}
               <div className="hidden lg:flex items-center justify-between pt-4 border-t border-white/10 text-[11px] text-zinc-400">
-                <span>ჩაშენებულია პირდაპირ ვიდეო პლეერში</span>
-                <span className="text-emerald-400 font-semibold">24/7 ხელმისაწვდომი</span>
+                <span>{footerLeft}</span>
+                <span className="text-emerald-400 font-semibold">{footerRight}</span>
               </div>
             </div>
 
@@ -277,10 +303,10 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                     {/* Video Screen Area */}
                     <div className="relative aspect-[16/9] bg-gradient-to-br from-zinc-900 via-[#151226] to-zinc-950 p-4 sm:p-6 flex flex-col justify-between">
                       {/* Top row inside player: Module title + UnarAi watermark */}
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center justify-between gap-2 relative z-10">
                         <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-[11px] font-medium text-zinc-200">
                           <Layers className="w-3 h-3 text-zinc-400" />
-                          მოდული 3: არქიტექტურა და Async ნაკადი
+                          {explainCfg.moduleTitle || 'მოდული 3: არქიტექტურა და Async ნაკადი'}
                         </span>
                         <img
                           src="/assets/unarai-video-bug.png"
@@ -289,29 +315,38 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                         />
                       </div>
 
-                      {/* Simulated slide / code visual in lecture frame */}
-                      <div className="my-auto mx-auto w-full max-w-md rounded-xl bg-black/45 border border-white/10 p-3.5 sm:p-4 font-mono text-[11px] sm:text-xs text-zinc-200 space-y-1.5">
-                        <div className="flex items-center justify-between text-[10px] text-zinc-400 pb-1.5 border-b border-white/10">
-                          <span>CacheMiddleware.cs</span>
-                          <span className="text-emerald-400">დაპაუზებულია · 14:28</span>
+                      {/* Simulated slide / code visual or custom uploaded screenshot */}
+                      {explainCfg.mode === 'image' && explainCfg.imageUrl ? (
+                        <div className="my-auto mx-auto w-full max-w-md rounded-xl overflow-hidden border border-white/15 bg-black/40 shadow-lg">
+                          <img
+                            src={resolveBackendUrl(explainCfg.imageUrl)}
+                            alt={explainCfg.moduleTitle || 'AI Studio Preview'}
+                            className="w-full max-h-44 sm:max-h-52 object-cover"
+                          />
                         </div>
-                        <div className="text-zinc-300">
-                          <span className="text-zinc-500">01</span>{' '}
-                          <span className="text-violet-300">var</span> cached ={' '}
-                          <span className="text-emerald-300">await</span> cache.GetAsync(key);
+                      ) : (
+                        <div className="my-auto mx-auto w-full max-w-md rounded-xl bg-black/45 border border-white/10 p-3.5 sm:p-4 font-mono text-[11px] sm:text-xs text-zinc-200 space-y-1.5">
+                          <div className="flex items-center justify-between text-[10px] text-zinc-400 pb-1.5 border-b border-white/10">
+                            <span>{explainCfg.fileName || 'CacheMiddleware.cs'}</span>
+                            <span className="text-emerald-400">{explainCfg.pauseLabel || 'დაპაუზებულია · 14:28'}</span>
+                          </div>
+                          <div className="text-zinc-300 truncate">
+                            <span className="text-zinc-500">01</span>{' '}
+                            {explainCfg.codeLine1 || 'var cached = await cache.GetAsync(key);'}
+                          </div>
+                          <div className="text-zinc-300 bg-white/[0.06] -mx-2 px-2 py-0.5 rounded border-l-2 border-[#6C2BFF] truncate">
+                            <span className="text-zinc-500">02</span>{' '}
+                            {explainCfg.codeLine2 || 'if (cached != null) return cached;'}
+                          </div>
+                          <div className="text-zinc-400 truncate">
+                            <span className="text-zinc-500">03</span>{' '}
+                            {explainCfg.codeLine3 || 'var fresh = await next();'}
+                          </div>
                         </div>
-                        <div className="text-zinc-300 bg-white/[0.06] -mx-2 px-2 py-0.5 rounded border-l-2 border-[#6C2BFF]">
-                          <span className="text-zinc-500">02</span>{' '}
-                          <span className="text-violet-300">if</span> (cached != null) return cached;
-                        </div>
-                        <div className="text-zinc-400">
-                          <span className="text-zinc-500">03</span>{' '}
-                          <span className="text-violet-300">var</span> fresh = await next();
-                        </div>
-                      </div>
+                      )}
 
                       {/* Bottom Player Bar */}
-                      <div className="space-y-2">
+                      <div className="space-y-2 relative z-10">
                         <div className="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
                           <div className="w-[38%] h-full bg-white rounded-full" />
                         </div>
@@ -320,12 +355,14 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                             <span className="w-7 h-7 rounded-full bg-white text-[#0B0719] flex items-center justify-center">
                               <Pause className="w-3.5 h-3.5 fill-current" />
                             </span>
-                            <span className="font-mono text-[11px]">14:28 / 38:10</span>
+                            <span className="font-mono text-[11px]">
+                              {explainCfg.currentTime || '14:28'} / {explainCfg.totalTime || '38:10'}
+                            </span>
                           </div>
 
                           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#16122B] border border-violet-400/40 text-white text-[11px] font-bold shadow-md">
                             <Sparkles className="w-3.5 h-3.5 text-violet-300" />
-                            <span>AI ახსნა</span>
+                            <span>{explainCfg.aiButtonLabel || 'AI ახსნა'}</span>
                           </span>
                         </div>
                       </div>
@@ -337,14 +374,15 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-xs font-bold text-white">
                         <Sparkles className="w-4 h-4 text-violet-300" />
-                        <span>AI ახსნა · 14:28 მომენტი</span>
+                        <span>{explainCfg.explanationTitle || 'AI ახსნა · 14:28 მომენტი'}</span>
                       </div>
                       <span className="text-[10px] font-semibold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 rounded-full">
-                        კადრი + ბოლო 90 წმ
+                        {explainCfg.explanationBadge || 'კადრი + ბოლო 90 წმ'}
                       </span>
                     </div>
                     <p className="text-xs sm:text-[13px] text-zinc-200 leading-relaxed">
-                      ამ მომენტში ვამოწმებთ, ინახება თუ არა პასუხი ქეშში — თუ <code className="px-1.5 py-0.5 rounded bg-white/10 text-violet-200">cached</code> უკვე არსებობს, სერვერი ბაზას საერთოდ აღარ ეკითხება და შედეგს მყისიერად აბრუნებს.
+                      {explainCfg.explanationText ||
+                        'ამ მომენტში ვამოწმებთ, ინახება თუ არა პასუხი ქეშში — თუ cached უკვე არსებობს, სერვერი ბაზას საერთოდ აღარ ეკითხება და შედეგს მყისიერად აბრუნებს.'}
                     </p>
                   </div>
                 </div>
@@ -357,20 +395,22 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
                       <div className="flex items-center gap-2">
                         <Clock className="w-4 h-4 text-violet-300" />
-                        <span className="text-sm font-bold text-white">ლექციის თავები (დააკლიკე გადასასვლელად)</span>
+                        <span className="text-sm font-bold text-white">
+                          {summaryCfg.headerTitle || 'ლექციის თავები (დააკლიკე გადასასვლელად)'}
+                        </span>
                       </div>
                       <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/40 border border-white/10 text-xs text-zinc-300">
                         <Search className="w-3.5 h-3.5 text-zinc-400" />
-                        <span>ძიება: „ოპტიმიზაცია“</span>
+                        <span>{summaryCfg.searchLabel || 'ძიება: „ოპტიმიზაცია“'}</span>
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      {CHAPTER_DEMO.map((ch, idx) => {
-                        const isSelected = idx === activeChapterIdx;
+                      {chaptersDemo.map((ch, idx) => {
+                        const isSelected = idx === safeChapterIdx;
                         return (
                           <button
-                            key={ch.time}
+                            key={`${ch.time}-${idx}`}
                             type="button"
                             onClick={() => setActiveChapterIdx(idx)}
                             className={`w-full flex items-center justify-between gap-3 p-3 rounded-xl border text-left transition-all cursor-pointer ${
@@ -397,13 +437,10 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
 
                     <div className="rounded-xl bg-black/35 border border-white/10 p-3.5 space-y-1.5">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-                        AI კონსპექტი · არჩეული მონაკვეთი
+                        {summaryCfg.summaryLabel || 'AI კონსპექტი · არჩეული მონაკვეთი'}
                       </span>
                       <p className="text-xs text-zinc-200 leading-relaxed">
-                        {activeChapterIdx === 0 && 'განხილულია სისტემის მოთხოვნები, მოდულების დაყოფა და კომპონენტებს შორის კავშირი.'}
-                        {activeChapterIdx === 1 && 'ნაჩვენებია, როგორ მოძრაობს მონაცემი API-დან ინტერფეისამდე ზედმეტი დუბლირების გარეშე.'}
-                        {activeChapterIdx === 2 && 'დეტალურად ირჩევა რეალური წარმადობის პრობლემა, ბაზის ინდექსირება და პასუხის დროის 3x დაჩქარება.'}
-                        {activeChapterIdx === 3 && 'მთავარი დასკვნები, ჩამოსატვირთი ჩექლისტი და მომდევნო ნაბიჯის პრაქტიკული დავალება.'}
+                        {chaptersDemo[safeChapterIdx]?.summary || ''}
                       </p>
                     </div>
                   </div>
@@ -419,21 +456,21 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                       <div className="flex items-center gap-2">
                         <FolderGit2 className="w-4 h-4 text-violet-300" />
                         <span className="text-xs font-bold uppercase tracking-wider text-zinc-300">
-                          შენი პერსონალური კურსის პროექტი
+                          {projectCfg.projectLabel || 'შენი პერსონალური კურსის პროექტი'}
                         </span>
                       </div>
                       <span className="text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 rounded-full">
-                        ეტაპი 3 / 6
+                        {projectCfg.stageLabel || 'ეტაპი 3 / 6'}
                       </span>
                     </div>
                     <h4 className="text-base sm:text-lg font-bold text-white">
-                      პირადი ფინანსებისა და ბიუჯეტის სმარტ პლატფორმა
+                      {projectCfg.projectTitle || 'პირადი ფინანსებისა და ბიუჯეტის სმარტ პლატფორმა'}
                     </h4>
                     <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
                       <div className="w-1/2 h-full bg-emerald-400 rounded-full" />
                     </div>
                     <p className="text-xs text-zinc-300 leading-relaxed">
-                      ამ გაკვეთილის დავალება: დაამატე ტრანზაქციების ფილტრაცია კატეგორიების მიხედვით და შეინახე მომხმარებლის თვიური ლიმიტები.
+                      {projectCfg.projectTask || 'ამ გაკვეთილის დავალება: დაამატე ტრანზაქციების ფილტრაცია კატეგორიების მიხედვით და შეინახე მომხმარებლის თვიური ლიმიტები.'}
                     </p>
                   </div>
 
@@ -442,16 +479,16 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-xs font-bold text-white">
                         <Lightbulb className="w-4 h-4 text-amber-300" />
-                        <span>AI პრაქტიკული მაგალითები პასუხებით</span>
+                        <span>{projectCfg.examplesHeader || 'AI პრაქტიკული მაგალითები პასუხებით'}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        {examplesDemo.map((ex, i) => (
+                        {examplesList.map((ex, i) => (
                           <button
-                            key={ex.title}
+                            key={`${ex.title}-${i}`}
                             type="button"
                             onClick={() => setSelectedExampleIdx(i)}
                             className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
-                              selectedExampleIdx === i
+                              safeExampleIdx === i
                                 ? 'bg-white text-[#0B0719]'
                                 : 'bg-white/5 text-zinc-300 hover:bg-white/10'
                             }`}
@@ -464,14 +501,14 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
 
                     <div className="space-y-2">
                       <p className="text-xs font-semibold text-white">
-                        {examplesDemo[selectedExampleIdx].title}
+                        {examplesList[safeExampleIdx]?.title}
                       </p>
                       <p className="text-xs text-zinc-300 leading-relaxed">
-                        {examplesDemo[selectedExampleIdx].prompt}
+                        {examplesList[safeExampleIdx]?.prompt}
                       </p>
                       <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/20 p-3 text-xs text-emerald-100 leading-relaxed">
                         <strong className="text-emerald-300">ამოხსნა: </strong>
-                        {examplesDemo[selectedExampleIdx].answer}
+                        {examplesList[safeExampleIdx]?.answer}
                       </div>
                     </div>
                   </div>
@@ -489,7 +526,9 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-violet-300">
-                        {flippedCard ? 'სწორი პასუხი და ახსნა' : 'ინტერაქტიული AI ფლეშბარათი'}
+                        {flippedCard
+                          ? (examCfg.answerBadge || 'სწორი პასუხი და ახსნა')
+                          : (examCfg.questionBadge || 'ინტერაქტიული AI ფლეშბარათი')}
                       </span>
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-300 bg-white/10 px-2.5 py-1 rounded-full">
                         <RotateCw className="w-3 h-3" />
@@ -500,19 +539,19 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                     {!flippedCard ? (
                       <div className="space-y-2 py-2">
                         <h4 className="text-base sm:text-lg font-bold text-white leading-snug">
-                          მაღალი დატვირთვის API-ში რომელი მექანიზმი იცავს სერვერს ერთი IP-დან ჭარბი მოთხოვნებისგან?
+                          {examCfg.question || 'მაღალი დატვირთვის API-ში რომელი მექანიზმი იცავს სერვერს ერთი IP-დან ჭარბი მოთხოვნებისგან?'}
                         </h4>
                         <p className="text-xs text-zinc-400">
-                          შექმნილია შენი წინა საგამოცდო შეცდომის საფუძველზე · თემა: API Security
+                          {examCfg.topicHint || 'შექმნილია შენი წინა საგამოცდო შეცდომის საფუძველზე · თემა: API Security'}
                         </p>
                       </div>
                     ) : (
                       <div className="space-y-2 py-2">
                         <h4 className="text-base sm:text-lg font-bold text-emerald-300 leading-snug">
-                          Rate Limiting (მოთხოვნების სიხშირის შეზღუდვა)
+                          {examCfg.answerTitle || 'Rate Limiting (მოთხოვნების სიხშირის შეზღუდვა)'}
                         </h4>
                         <p className="text-xs sm:text-[13px] text-zinc-200 leading-relaxed">
-                          Rate Limiting განსაზღვრავს კონკრეტულ დროში დაშვებულ მაქსიმალურ მოთხოვნებს და ლიმიტის გადაჭარბებისას აბრუნებს <code className="px-1.5 py-0.5 rounded bg-white/10">429 Too Many Requests</code> სტატუსს.
+                          {examCfg.answerBody || 'Rate Limiting განსაზღვრავს კონკრეტულ დროში დაშვებულ მაქსიმალურ მოთხოვნებს და ლიმიტის გადაჭარბებისას აბრუნებს 429 Too Many Requests სტატუსს.'}
                         </p>
                       </div>
                     )}
@@ -521,14 +560,26 @@ export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction,
                   {/* Mini Exam Quality Strip */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="rounded-xl bg-white/[0.03] border border-white/10 p-4 space-y-1">
-                      <span className="text-[11px] font-semibold text-zinc-400">საგამოცდო სტანდარტი</span>
-                      <p className="text-sm font-bold text-white">25-კითხვიანი სასერტიფიკაციო ბანკი</p>
-                      <p className="text-xs text-zinc-400">ყოველ მცდელობაზე უნიკალური კონცეპტუალური კითხვები</p>
+                      <span className="text-[11px] font-semibold text-zinc-400">
+                        {examCfg.card1Label || 'საგამოცდო სტანდარტი'}
+                      </span>
+                      <p className="text-sm font-bold text-white">
+                        {examCfg.card1Title || '25-კითხვიანი სასერტიფიკაციო ბანკი'}
+                      </p>
+                      <p className="text-xs text-zinc-400">
+                        {examCfg.card1Desc || 'ყოველ მცდელობაზე უნიკალური კონცეპტუალური კითხვები'}
+                      </p>
                     </div>
                     <div className="rounded-xl bg-white/[0.03] border border-white/10 p-4 space-y-1">
-                      <span className="text-[11px] font-semibold text-zinc-400">პერსონალური ანალიტიკა</span>
-                      <p className="text-sm font-bold text-white">სუსტი თემების ავტომატური აღმოჩენა</p>
-                      <p className="text-xs text-zinc-400">შეცდომები ავტომატურად იქცევა სავარჯიშო ბარათებად</p>
+                      <span className="text-[11px] font-semibold text-zinc-400">
+                        {examCfg.card2Label || 'პერსონალური ანალიტიკა'}
+                      </span>
+                      <p className="text-sm font-bold text-white">
+                        {examCfg.card2Title || 'სუსტი თემების ავტომატური აღმოჩენა'}
+                      </p>
+                      <p className="text-xs text-zinc-400">
+                        {examCfg.card2Desc || 'შეცდომები ავტომატურად იქცევა სავარჯიშო ბარათებად'}
+                      </p>
                     </div>
                   </div>
                 </div>

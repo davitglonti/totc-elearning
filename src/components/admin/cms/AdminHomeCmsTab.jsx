@@ -23,6 +23,37 @@ export function AdminHomeCmsTab({
   updateBulletCms,
   setActivePage,
 }) {
+  const [uploadingStudioImg, setUploadingStudioImg] = useState(false);
+
+  const updateAiStudioPreview = (previewKey, field, val) => {
+    const currentPreviews = homeCmsForm.aiStudio?.previews || defaultHomeContent.aiStudio.previews;
+    const updatedPreviews = {
+      ...currentPreviews,
+      [previewKey]: {
+        ...(currentPreviews[previewKey] || {}),
+        [field]: val,
+      },
+    };
+    updateNestedCms('aiStudio', 'previews', updatedPreviews);
+  };
+
+  const handleUploadAiStudioImage = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploadingStudioImg(true);
+      const res = await api.uploads.uploadImage(file);
+      const url = res?.url || res?.fileUrl || res;
+      if (url) {
+        updateAiStudioPreview('explain', 'imageUrl', url);
+        updateAiStudioPreview('explain', 'mode', 'image');
+      }
+    } catch (err) {
+      console.warn('Studio preview image upload failed:', err);
+    } finally {
+      setUploadingStudioImg(false);
+    }
+  };
   return (
     <div className="space-y-8">
       <div className="bg-white rounded-[28px] p-6 sm:p-8 border border-[#E2E8F0] shadow-sm space-y-6">
@@ -1526,6 +1557,477 @@ export function AdminHomeCmsTab({
                   );
                 })}
               </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">მარცხენა ქვედა წარწერა</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.aiStudio?.footerLeft ?? defaultHomeContent.aiStudio.footerLeft}
+                    onChange={(e) => updateNestedCms('aiStudio', 'footerLeft', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">მარჯვენა ქვედა წარწერა</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.aiStudio?.footerRight ?? defaultHomeContent.aiStudio.footerRight}
+                    onChange={(e) => updateNestedCms('aiStudio', 'footerRight', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+              </div>
+
+              {/* Right-Side Interactive Previews Control */}
+              {(() => {
+                const previews = homeCmsForm.aiStudio?.previews || defaultHomeContent.aiStudio.previews;
+                const explainP = previews.explain || defaultHomeContent.aiStudio.previews.explain;
+                const summaryP = previews.summary || defaultHomeContent.aiStudio.previews.summary;
+                const projectP = previews.project || defaultHomeContent.aiStudio.previews.project;
+                const examP = previews.exam || defaultHomeContent.aiStudio.previews.exam;
+                const chapters = summaryP.chapters || defaultHomeContent.aiStudio.previews.summary.chapters;
+                const examples = projectP.examples || defaultHomeContent.aiStudio.previews.project.examples;
+
+                return (
+                  <div className="space-y-5 pt-4 border-t border-[#E2E8F0]">
+                    <h5 className="text-sm font-extrabold text-totc-navy">მარჯვენა ეკრანის ინტერაქტიული პრევიუები</h5>
+
+                    {/* Preview 1: Explain */}
+                    <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-totc-teal">1. ვიდეო პლეერისა და AI ახსნის პრევიუ</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => updateAiStudioPreview('explain', 'mode', 'code')}
+                            className={`px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                              (explainP.mode || 'code') === 'code' ? 'bg-totc-teal text-white' : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            კოდის ბლოკი
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateAiStudioPreview('explain', 'mode', 'image')}
+                            className={`px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                              explainP.mode === 'image' ? 'bg-totc-teal text-white' : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            საკუთარი სურათი
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input
+                          type="text"
+                          placeholder="მოდულის სათაური"
+                          value={explainP.moduleTitle || ''}
+                          onChange={(e) => updateAiStudioPreview('explain', 'moduleTitle', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="მიმდინარე დრო (მაგ. 14:28)"
+                          value={explainP.currentTime || ''}
+                          onChange={(e) => updateAiStudioPreview('explain', 'currentTime', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-mono"
+                        />
+                        <input
+                          type="text"
+                          placeholder="სრული დრო (მაგ. 38:10)"
+                          value={explainP.totalTime || ''}
+                          onChange={(e) => updateAiStudioPreview('explain', 'totalTime', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-mono"
+                        />
+                      </div>
+
+                      {explainP.mode === 'image' ? (
+                        <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg bg-slate-50 border border-[#E2E8F0]">
+                          <input
+                            type="text"
+                            placeholder="სურათის URL (/uploads/...)"
+                            value={explainP.imageUrl || ''}
+                            onChange={(e) => updateAiStudioPreview('explain', 'imageUrl', e.target.value)}
+                            className="flex-1 min-w-[200px] px-3 py-2 rounded-lg border border-[#E2E8F0] bg-white text-xs"
+                          />
+                          <label className="px-3 py-2 rounded-lg bg-totc-navy text-white text-xs font-bold cursor-pointer inline-flex items-center gap-1.5">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>{uploadingStudioImg ? 'იტვირთება...' : 'სურათის ატვირთვა'}</span>
+                            <input type="file" accept="image/*" onChange={handleUploadAiStudioImage} className="hidden" />
+                          </label>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <input
+                              type="text"
+                              placeholder="ფაილის სახელი (მაგ. CacheMiddleware.cs)"
+                              value={explainP.fileName || ''}
+                              onChange={(e) => updateAiStudioPreview('explain', 'fileName', e.target.value)}
+                              className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-mono"
+                            />
+                            <input
+                              type="text"
+                              placeholder="სტატუსი (მაგ. დაპაუზებულია · 14:28)"
+                              value={explainP.pauseLabel || ''}
+                              onChange={(e) => updateAiStudioPreview('explain', 'pauseLabel', e.target.value)}
+                              className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                            />
+                          </div>
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <input
+                              type="text"
+                              placeholder="კოდის ხაზი 01"
+                              value={explainP.codeLine1 || ''}
+                              onChange={(e) => updateAiStudioPreview('explain', 'codeLine1', e.target.value)}
+                              className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-mono"
+                            />
+                            <input
+                              type="text"
+                              placeholder="კოდის ხაზი 02 (მონიშნული)"
+                              value={explainP.codeLine2 || ''}
+                              onChange={(e) => updateAiStudioPreview('explain', 'codeLine2', e.target.value)}
+                              className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-mono"
+                            />
+                            <input
+                              type="text"
+                              placeholder="კოდის ხაზი 03"
+                              value={explainP.codeLine3 || ''}
+                              onChange={(e) => updateAiStudioPreview('explain', 'codeLine3', e.target.value)}
+                              className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-mono"
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input
+                          type="text"
+                          placeholder="პლეერის AI ღილაკი"
+                          value={explainP.aiButtonLabel || ''}
+                          onChange={(e) => updateAiStudioPreview('explain', 'aiButtonLabel', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="ქვედა ახსნის სათაური"
+                          value={explainP.explanationTitle || ''}
+                          onChange={(e) => updateAiStudioPreview('explain', 'explanationTitle', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="ქვედა ახსნის ბეჯი"
+                          value={explainP.explanationBadge || ''}
+                          onChange={(e) => updateAiStudioPreview('explain', 'explanationBadge', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                        />
+                      </div>
+                      <textarea
+                        rows={2}
+                        placeholder="AI ახსნის ტექსტი"
+                        value={explainP.explanationText || ''}
+                        onChange={(e) => updateAiStudioPreview('explain', 'explanationText', e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                      />
+                    </div>
+
+                    {/* Preview 2: Chapters & Summary */}
+                    <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-totc-teal">2. ლექციის თავები და კონსპექტი</span>
+                        <button
+                          type="button"
+                          onClick={() => updateAiStudioPreview('summary', 'chapters', [...chapters, { time: '30:00', title: 'ახალი თავი', duration: '05:00', summary: 'მოკლე კონსპექტი' }])}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-totc-navy text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" /> თავის დამატება
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input
+                          type="text"
+                          placeholder="სათაური"
+                          value={summaryP.headerTitle || ''}
+                          onChange={(e) => updateAiStudioPreview('summary', 'headerTitle', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="ძიების ტექსტი"
+                          value={summaryP.searchLabel || ''}
+                          onChange={(e) => updateAiStudioPreview('summary', 'searchLabel', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="კონსპექტის ლეიბლი"
+                          value={summaryP.summaryLabel || ''}
+                          onChange={(e) => updateAiStudioPreview('summary', 'summaryLabel', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                        />
+                      </div>
+                      {chapters.map((ch, cIdx) => (
+                        <div key={cIdx} className="p-3 rounded-lg bg-slate-50 border border-[#E2E8F0] space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <input
+                              type="text"
+                              placeholder="00:00"
+                              value={ch.time || ''}
+                              onChange={(e) => {
+                                const next = [...chapters];
+                                next[cIdx] = { ...next[cIdx], time: e.target.value };
+                                updateAiStudioPreview('summary', 'chapters', next);
+                              }}
+                              className="w-20 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-mono"
+                            />
+                            <input
+                              type="text"
+                              placeholder="თავის სათაური"
+                              value={ch.title || ''}
+                              onChange={(e) => {
+                                const next = [...chapters];
+                                next[cIdx] = { ...next[cIdx], title: e.target.value };
+                                updateAiStudioPreview('summary', 'chapters', next);
+                              }}
+                              className="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-semibold"
+                            />
+                            <input
+                              type="text"
+                              placeholder="06:15"
+                              value={ch.duration || ''}
+                              onChange={(e) => {
+                                const next = [...chapters];
+                                next[cIdx] = { ...next[cIdx], duration: e.target.value };
+                                updateAiStudioPreview('summary', 'chapters', next);
+                              }}
+                              className="w-20 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-mono"
+                            />
+                            {chapters.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => updateAiStudioPreview('summary', 'chapters', chapters.filter((_, i) => i !== cIdx))}
+                                className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            type="text"
+                            placeholder="ამ თავის AI კონსპექტი"
+                            value={ch.summary || ''}
+                            onChange={(e) => {
+                              const next = [...chapters];
+                              next[cIdx] = { ...next[cIdx], summary: e.target.value };
+                              updateAiStudioPreview('summary', 'chapters', next);
+                            }}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs"
+                          />
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Preview 3: Project & Examples */}
+                    <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-totc-teal">3. პერსონალური პროექტი და მაგალითები</span>
+                        <button
+                          type="button"
+                          onClick={() => updateAiStudioPreview('project', 'examples', [...examples, { title: `მაგალითი ${examples.length + 1}`, prompt: '', answer: '' }])}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-totc-navy text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Plus className="w-3 h-3" /> მაგალითის დამატება
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input
+                          type="text"
+                          placeholder="პროექტის ლეიბლი"
+                          value={projectP.projectLabel || ''}
+                          onChange={(e) => updateAiStudioPreview('project', 'projectLabel', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="ეტაპი (მაგ. ეტაპი 3 / 6)"
+                          value={projectP.stageLabel || ''}
+                          onChange={(e) => updateAiStudioPreview('project', 'stageLabel', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="მაგალითების სათაური"
+                          value={projectP.examplesHeader || ''}
+                          onChange={(e) => updateAiStudioPreview('project', 'examplesHeader', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="პროექტის დასახელება"
+                        value={projectP.projectTitle || ''}
+                        onChange={(e) => updateAiStudioPreview('project', 'projectTitle', e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-bold"
+                      />
+                      <textarea
+                        rows={2}
+                        placeholder="გაკვეთილის დავალება"
+                        value={projectP.projectTask || ''}
+                        onChange={(e) => updateAiStudioPreview('project', 'projectTask', e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                      />
+                      {examples.map((ex, eIdx) => (
+                        <div key={eIdx} className="p-3 rounded-lg bg-slate-50 border border-[#E2E8F0] space-y-2">
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              placeholder="მაგალითის სათაური"
+                              value={ex.title || ''}
+                              onChange={(e) => {
+                                const next = [...examples];
+                                next[eIdx] = { ...next[eIdx], title: e.target.value };
+                                updateAiStudioPreview('project', 'examples', next);
+                              }}
+                              className="flex-1 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-bold"
+                            />
+                            {examples.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => updateAiStudioPreview('project', 'examples', examples.filter((_, i) => i !== eIdx))}
+                                className="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            type="text"
+                            placeholder="კითხვა / პირობა"
+                            value={ex.prompt || ''}
+                            onChange={(e) => {
+                              const next = [...examples];
+                              next[eIdx] = { ...next[eIdx], prompt: e.target.value };
+                              updateAiStudioPreview('project', 'examples', next);
+                            }}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs"
+                          />
+                          <input
+                            type="text"
+                            placeholder="ამოხსნა"
+                            value={ex.answer || ''}
+                            onChange={(e) => {
+                              const next = [...examples];
+                              next[eIdx] = { ...next[eIdx], answer: e.target.value };
+                              updateAiStudioPreview('project', 'examples', next);
+                            }}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs"
+                          />
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Preview 4: Exam & Flashcard */}
+                    <div className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                      <span className="text-xs font-extrabold text-totc-teal block">4. გამოცდა და ფლეშბარათი</span>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          placeholder="ბარათის წინა ბეჯი"
+                          value={examP.questionBadge || ''}
+                          onChange={(e) => updateAiStudioPreview('exam', 'questionBadge', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="ბარათის უკანა ბეჯი"
+                          value={examP.answerBadge || ''}
+                          onChange={(e) => updateAiStudioPreview('exam', 'answerBadge', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="ფლეშბარათის კითხვა"
+                        value={examP.question || ''}
+                        onChange={(e) => updateAiStudioPreview('exam', 'question', e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-bold"
+                      />
+                      <input
+                        type="text"
+                        placeholder="თემის მინიშნება"
+                        value={examP.topicHint || ''}
+                        onChange={(e) => updateAiStudioPreview('exam', 'topicHint', e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                      />
+                      <input
+                        type="text"
+                        placeholder="სწორი პასუხის სათაური"
+                        value={examP.answerTitle || ''}
+                        onChange={(e) => updateAiStudioPreview('exam', 'answerTitle', e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-bold"
+                      />
+                      <textarea
+                        rows={2}
+                        placeholder="სწორი პასუხის განმარტება"
+                        value={examP.answerBody || ''}
+                        onChange={(e) => updateAiStudioPreview('exam', 'answerBody', e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                      />
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                        <div className="p-3 rounded-lg bg-slate-50 border border-[#E2E8F0] space-y-2">
+                          <input
+                            type="text"
+                            placeholder="ქვედა ბარათი 1 ლეიბლი"
+                            value={examP.card1Label || ''}
+                            onChange={(e) => updateAiStudioPreview('exam', 'card1Label', e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs"
+                          />
+                          <input
+                            type="text"
+                            placeholder="ქვედა ბარათი 1 სათაური"
+                            value={examP.card1Title || ''}
+                            onChange={(e) => updateAiStudioPreview('exam', 'card1Title', e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-bold"
+                          />
+                          <input
+                            type="text"
+                            placeholder="ქვედა ბარათი 1 აღწერა"
+                            value={examP.card1Desc || ''}
+                            onChange={(e) => updateAiStudioPreview('exam', 'card1Desc', e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs"
+                          />
+                        </div>
+                        <div className="p-3 rounded-lg bg-slate-50 border border-[#E2E8F0] space-y-2">
+                          <input
+                            type="text"
+                            placeholder="ქვედა ბარათი 2 ლეიბლი"
+                            value={examP.card2Label || ''}
+                            onChange={(e) => updateAiStudioPreview('exam', 'card2Label', e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs"
+                          />
+                          <input
+                            type="text"
+                            placeholder="ქვედა ბარათი 2 სათაური"
+                            value={examP.card2Title || ''}
+                            onChange={(e) => updateAiStudioPreview('exam', 'card2Title', e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs font-bold"
+                          />
+                          <input
+                            type="text"
+                            placeholder="ქვედა ბარათი 2 აღწერა"
+                            value={examP.card2Desc || ''}
+                            onChange={(e) => updateAiStudioPreview('exam', 'card2Desc', e.target.value)}
+                            className="w-full px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] bg-white text-xs"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
 

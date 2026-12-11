@@ -233,6 +233,8 @@ export const defaultHomeContent = {
     primaryButtonGuest: 'სცადე AI სტუდია უფასოდ',
     primaryButtonAuth: 'ჩემს სწავლაზე გადასვლა',
     secondaryButton: 'კურსების ნახვა',
+    footerLeft: 'ჩაშენებულია პირდაპირ ვიდეო პლეერში',
+    footerRight: '24/7 ხელმისაწვდომი',
     features: [
       {
         id: 'explain',
@@ -271,6 +273,69 @@ export const defaultHomeContent = {
         highlights: ['სცენარზე დაფუძნებული საგამოცდო ბანკი', 'შეცდომებიდან შექმნილი ფლეშბარათები'],
       },
     ],
+    previews: {
+      explain: {
+        mode: 'code',
+        imageUrl: '',
+        moduleTitle: 'მოდული 3: არქიტექტურა და Async ნაკადი',
+        fileName: 'CacheMiddleware.cs',
+        pauseLabel: 'დაპაუზებულია · 14:28',
+        codeLine1: 'var cached = await cache.GetAsync(key);',
+        codeLine2: 'if (cached != null) return cached;',
+        codeLine3: 'var fresh = await next();',
+        currentTime: '14:28',
+        totalTime: '38:10',
+        aiButtonLabel: 'AI ახსნა',
+        explanationTitle: 'AI ახსნა · 14:28 მომენტი',
+        explanationBadge: 'კადრი + ბოლო 90 წმ',
+        explanationText:
+          'ამ მომენტში ვამოწმებთ, ინახება თუ არა პასუხი ქეშში — თუ cached უკვე არსებობს, სერვერი ბაზას საერთოდ აღარ ეკითხება და შედეგს მყისიერად აბრუნებს.',
+      },
+      summary: {
+        headerTitle: 'ლექციის თავები (დააკლიკე გადასასვლელად)',
+        searchLabel: 'ძიება: „ოპტიმიზაცია“',
+        summaryLabel: 'AI კონსპექტი · არჩეული მონაკვეთი',
+        chapters: [
+          { time: '00:00', title: 'ამოცანის დასმა და სისტემის სტრუქტურა', duration: '06:15', summary: 'განხილულია სისტემის მოთხოვნები, მოდულების დაყოფა და კომპონენტებს შორის კავშირი.' },
+          { time: '06:15', title: 'მონაცემთა ნაკადი და მდგომარეობის მართვა', duration: '08:13', summary: 'ნაჩვენებია, როგორ მოძრაობს მონაცემი API-დან ინტერფეისამდე ზედმეტი დუბლირების გარეშე.' },
+          { time: '14:28', title: 'ოპტიმიზაცია და რეალური ქეისის გარჩევა', duration: '11:40', summary: 'დეტალურად ირჩევა რეალური წარმადობის პრობლემა, ბაზის ინდექსირება და პასუხის დროის 3x დაჩქარება.' },
+          { time: '26:08', title: 'შეჯამება და პრაქტიკული დავალება', duration: '05:22', summary: 'მთავარი დასკვნები, ჩამოსატვირთი ჩექლისტი და მომდევნო ნაბიჯის პრაქტიკული დავალება.' },
+        ],
+      },
+      project: {
+        projectLabel: 'შენი პერსონალური კურსის პროექტი',
+        stageLabel: 'ეტაპი 3 / 6',
+        projectTitle: 'პირადი ფინანსებისა და ბიუჯეტის სმარტ პლატფორმა',
+        projectTask: 'ამ გაკვეთილის დავალება: დაამატე ტრანზაქციების ფილტრაცია კატეგორიების მიხედვით და შეინახე მომხმარებლის თვიური ლიმიტები.',
+        examplesHeader: 'AI პრაქტიკული მაგალითები პასუხებით',
+        examples: [
+          {
+            title: 'მაგალითი 1: API მოთხოვნის ქეშირება',
+            prompt: 'როგორ შევამციროთ სერვერზე განმეორებითი მოთხოვნები მომხმარებლის პროფილის ჩატვირთვისას?',
+            answer: 'გამოიყენეთ TTL-ზე დაფუძნებული ქეში და ინვალიდაცია მხოლოდ პროფილის განახლების მომენტში — დაყოვნება მცირდება ~70%-ით.',
+          },
+          {
+            title: 'მაგალითი 2: კომპონენტის რენდერის ოპტიმიზაცია',
+            prompt: 'როდის იწვევს დიდი სიის ფილტრაცია ინტერფეისის შენელებას და როგორ მოვაგვაროთ?',
+            answer: 'მემოიზაციით და debounce-ით ძიების ველზე, რათა ყოველ სიმბოლოზე მთელი სია ხელახლა არ გადაითვალოს.',
+          },
+        ],
+      },
+      exam: {
+        questionBadge: 'ინტერაქტიული AI ფლეშბარათი',
+        answerBadge: 'სწორი პასუხი და ახსნა',
+        question: 'მაღალი დატვირთვის API-ში რომელი მექანიზმი იცავს სერვერს ერთი IP-დან ჭარბი მოთხოვნებისგან?',
+        topicHint: 'შექმნილია შენი წინა საგამოცდო შეცდომის საფუძველზე · თემა: API Security',
+        answerTitle: 'Rate Limiting (მოთხოვნების სიხშირის შეზღუდვა)',
+        answerBody: 'Rate Limiting განსაზღვრავს კონკრეტულ დროში დაშვებულ მაქსიმალურ მოთხოვნებს და ლიმიტის გადაჭარბებისას აბრუნებს 429 Too Many Requests სტატუსს.',
+        card1Label: 'საგამოცდო სტანდარტი',
+        card1Title: '25-კითხვიანი სასერტიფიკაციო ბანკი',
+        card1Desc: 'ყოველ მცდელობაზე უნიკალური კონცეპტუალური კითხვები',
+        card2Label: 'პერსონალური ანალიტიკა',
+        card2Title: 'სუსტი თემების ავტომატური აღმოჩენა',
+        card2Desc: 'შეცდომები ავტომატურად იქცევა სავარჯიშო ბარათებად',
+      },
+    },
   },
 };
 
@@ -585,6 +650,24 @@ export function SettingsProvider({ children }) {
                 features: Array.isArray(parsed.aiStudio?.features) && parsed.aiStudio.features.length > 0
                   ? parsed.aiStudio.features
                   : defaultHomeContent.aiStudio.features,
+                previews: {
+                  explain: { ...defaultHomeContent.aiStudio.previews.explain, ...(parsed.aiStudio?.previews?.explain || {}) },
+                  summary: {
+                    ...defaultHomeContent.aiStudio.previews.summary,
+                    ...(parsed.aiStudio?.previews?.summary || {}),
+                    chapters: Array.isArray(parsed.aiStudio?.previews?.summary?.chapters) && parsed.aiStudio.previews.summary.chapters.length > 0
+                      ? parsed.aiStudio.previews.summary.chapters
+                      : defaultHomeContent.aiStudio.previews.summary.chapters,
+                  },
+                  project: {
+                    ...defaultHomeContent.aiStudio.previews.project,
+                    ...(parsed.aiStudio?.previews?.project || {}),
+                    examples: Array.isArray(parsed.aiStudio?.previews?.project?.examples) && parsed.aiStudio.previews.project.examples.length > 0
+                      ? parsed.aiStudio.previews.project.examples
+                      : defaultHomeContent.aiStudio.previews.project.examples,
+                  },
+                  exam: { ...defaultHomeContent.aiStudio.previews.exam, ...(parsed.aiStudio?.previews?.exam || {}) },
+                },
               },
               faq: {
                 ...defaultHomeContent.faq,
