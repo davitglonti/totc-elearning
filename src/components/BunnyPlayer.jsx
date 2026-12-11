@@ -5,7 +5,8 @@ import {
   Tv, Film, SlidersHorizontal, Sparkles, Shield, ShieldAlert, Lock,
   ChevronRight, ChevronLeft, ListVideo
 } from 'lucide-react';
-import { api, resolveAuthorizedMediaUrl } from '../services/api';
+import { api, resolveAuthorizedMediaUrl, resolveBackendUrl } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 import { PlayerAiHandRaiseChat } from './player/PlayerAiHandRaiseChat';
 import BunnyPlayerControlsBar from './player/BunnyPlayerControlsBar';
 
@@ -35,6 +36,10 @@ export default function BunnyPlayer({
   onGenerateChapters = null,
   generatingChapters = false,
 }) {
+  const { settings } = useSettings();
+  const watermarkSrc = settings?.videoWatermarkUrl
+    ? resolveBackendUrl(settings.videoWatermarkUrl)
+    : '/assets/unarai-video-bug.png';
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const activeUser = currentUser || api.auth.getCurrentUser();
@@ -903,8 +908,8 @@ export default function BunnyPlayer({
       <div className="relative w-full h-full bg-black rounded-2xl sm:rounded-[24px] overflow-hidden shadow-2xl border border-slate-800 group">
         {/* Persistent Top-Right UnarAi Broadcast Watermark (Netflix / HBO style) */}
         <img
-          src="/assets/unarai-video-bug.png"
-          alt="UnarAi"
+          src={watermarkSrc}
+          alt={settings?.siteName || 'UnarAi'}
           draggable={false}
           className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-7 h-7 sm:w-8 sm:h-8 object-contain pointer-events-none select-none opacity-85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]"
         />
@@ -1130,8 +1135,8 @@ export default function BunnyPlayer({
 
       {/* Persistent Top-Right UnarAi Broadcast Watermark (Netflix / HBO style) */}
       <img
-        src="/assets/unarai-video-bug.png"
-        alt="UnarAi"
+        src={watermarkSrc}
+        alt={settings?.siteName || 'UnarAi'}
         draggable={false}
         className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-7 h-7 sm:w-9 sm:h-9 object-contain pointer-events-none select-none opacity-85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]"
       />

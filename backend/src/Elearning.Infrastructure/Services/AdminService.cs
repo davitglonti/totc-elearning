@@ -15,15 +15,18 @@ public class AdminService : IAdminService
     private readonly ElearningDbContext _context;
     private readonly IRefundService _refundService;
     private readonly INotificationService _notificationService;
+    private readonly IEmailService? _emailService;
 
     public AdminService(
         ElearningDbContext context,
         IRefundService? refundService = null,
-        INotificationService? notificationService = null)
+        INotificationService? notificationService = null,
+        IEmailService? emailService = null)
     {
         _context = context;
         _refundService = refundService ?? new RefundService(_context);
         _notificationService = notificationService ?? new NotificationService(_context);
+        _emailService = emailService;
     }
 
     public async Task<AdminStatsDto> GetStatsAsync()
@@ -626,5 +629,211 @@ public class AdminService : IAdminService
                 BufferDaysRemaining = el.DaysRemaining
             };
         }).ToList();
+    }
+
+    public async Task<List<AdminCertificateItemDto>> GetCertificatesAsync(string? search = null)
+    {
+        var query = _context.Certificates
+            .AsNoTracking()
+            .Include(c => c.User)
+            .Include(c => c.Course).ThenInclude(c => c!.Instructor)
+            .OrderByDescending(c => c.IssuedAt)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLowerInvariant();
+            query = query.Where(c =>
+                c.CertificateNumber.ToLower().Contains(term) ||
+                c.VerificationHash.ToLower().Contains(term) ||
+                (c.User != null && (c.User.FullName.ToLower().Contains(term) || c.User.Email.ToLower().Contains(term))) ||
+                (c.Course != null && c.Course.Title.ToLower().Contains(term)));
+        }
+
+        return await query
+            .Take(200)
+            .Select(c => new AdminCertificateItemDto
+            {
+                Id = c.Id,
+                CertificateNumber = c.CertificateNumber,
+                VerificationHash = c.VerificationHash,
+                UserId = c.UserId,
+                StudentName = c.User != null ? c.User.FullName : "Unknown",
+                StudentEmail = c.User != null ? c.User.Email : string.Empty,
+                CourseId = c.CourseId,
+                CourseTitle = c.Course != null ? c.Course.Title : "Course",
+                InstructorName = c.Course != null && c.Course.Instructor != null ? c.Course.Instructor.FullName : "UnarAi",
+                IssuedAt = c.IssuedAt
+            })
+            .ToListAsync();
+    }
+
+    public async Task<bool> RevokeCertificateAsync(Guid certificateId)
+    {
+        var cert = await _context.Certificates.FirstOrDefaultAsync(c => c.Id == certificateId)
+            ?? throw new KeyNotFoundException("Certificate not found.");
+
+        cert.IsDeleted = true;
+        cert.DeletedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<List<AdminReviewItemDto>> GetReviewsAsync(string? search = null)
+    {
+        var query = _context.Reviews
+            .AsNoTracking()
+            .Include(r => r.User)
+            .Include(r => r.Course)
+            .OrderByDescending(r => r.CreatedAt)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLowerInvariant();
+            query = query.Where(r =>
+                r.Comment.ToLower().Contains(term) ||
+                (r.User != null && (r.User.FullName.ToLower().Contains(term) || r.User.Email.ToLower().Contains(term))) ||
+                (r.Course != null && r.Course.Title.ToLower().Contains(term)));
+        }
+
+        return await query
+            .Take(200)
+            .Select(r => new AdminReviewItemDto
+            {
+                Id = r.Id,
+                CourseId = r.CourseId,
+                CourseTitle = r.Course != null ? r.Course.Title : "Course",
+                UserId = r.UserId,
+                UserName = r.User != null ? r.User.FullName : "Unknown",
+                UserEmail = r.User != null ? r.User.Email : string.Empty,
+                Rating = r.Rating,
+                Comment = r.Comment,
+                CreatedAt = r.CreatedAt
+            })
+            .ToListAsync();
+    }
+
+    public async Task<bool> DeleteReviewAsync(Guid reviewId)
+    {
+        var review = await _context.Reviews.FirstOrDefaultAsync(r => r.Id == reviewId)
+            ?? throw new KeyNotFoundException("Review not found.");
+
+        review.IsDeleted = true;
+        review.DeletedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<AdminBroadcastResultDto> SendBroadcastAsync(AdminBroadcastRequestDto dto)
+    {
+        var title = (dto.Title ?? string.Empty).Trim();
+        var message = (dto.Message ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("შეტყობინების სათაური სავალდებულოა.");
+        if (string.IsNullOrWhiteSpace(message))
+            throw new ArgumentException("შეტყობინების ტექსტი სავალდებულოა.");
+
+        var audience = (dto.Audience ?? "All").Trim();
+        var channel = (dto.Channel ?? "Both").Trim();
+        var sendInApp = string.Equals(channel, "InApp", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(channel, "Both", StringComparison.OrdinalIgnoreCase);
+        var sendEmail = string.Equals(channel, "Email", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(channel, "Both", StringComparison.OrdinalIgnoreCase);
+
+        if (!sendInApp && !sendEmail)
+            throw new ArgumentException("გთხოვთ აირჩიოთ გაგზავნის არხი (პლატფორმა, ელ-ფოსტა ან ორივე).");
+
+        var now = DateTime.UtcNow;
+        var usersQuery = _context.Users.AsNoTracking().Where(u => !u.IsDeleted && !u.IsSuspended);
+
+        if (string.Equals(audience, "Students", StringComparison.OrdinalIgnoreCase))
+        {
+            usersQuery = usersQuery.Where(u => u.Role == UserRole.Student);
+        }
+        else if (string.Equals(audience, "Instructors", StringComparison.OrdinalIgnoreCase))
+        {
+            usersQuery = usersQuery.Where(u => u.Role == UserRole.Instructor);
+        }
+        else if (string.Equals(audience, "Pro", StringComparison.OrdinalIgnoreCase))
+        {
+            usersQuery = usersQuery.Where(u => u.IsSubscribed && (u.SubscriptionExpiresAt == null || u.SubscriptionExpiresAt > now));
+        }
+        else if (string.Equals(audience, "B2B", StringComparison.OrdinalIgnoreCase))
+        {
+            var b2bUserIds = _context.OrganizationMembers
+                .AsNoTracking()
+                .Where(m => !m.IsDeleted
+                    && m.UserId.HasValue
+                    && m.Status == OrganizationMemberStatus.Active
+                    && m.Organization != null
+                    && !m.Organization.IsDeleted
+                    && m.Organization.IsActive
+                    && m.Organization.SubscriptionEndAt > now)
+                .Select(m => m.UserId!.Value);
+            usersQuery = usersQuery.Where(u => b2bUserIds.Contains(u.Id));
+        }
+
+        var recipients = await usersQuery
+            .Select(u => new { u.Id, u.Email, u.FullName })
+            .ToListAsync();
+
+        var notificationsSent = 0;
+        if (sendInApp && recipients.Count > 0)
+        {
+            var safeTitle = title.Length > 200 ? title[..200] : title;
+            var safeMessage = message.Length > 1000 ? message[..1000] : message;
+            var safeTarget = string.IsNullOrWhiteSpace(dto.TargetPage)
+                ? null
+                : (dto.TargetPage.Trim().Length > 64 ? dto.TargetPage.Trim()[..64] : dto.TargetPage.Trim());
+
+            var batch = recipients.Select(r => new Notification
+            {
+                UserId = r.Id,
+                Type = NotificationType.Announcement,
+                Title = safeTitle,
+                Message = safeMessage,
+                TargetPage = safeTarget,
+                IsRead = false,
+                CreatedAt = now
+            }).ToList();
+
+            await _context.Notifications.AddRangeAsync(batch);
+            await _context.SaveChangesAsync();
+            notificationsSent = batch.Count;
+        }
+
+        var emailsSent = 0;
+        var emailFailures = 0;
+        if (sendEmail && _emailService != null && recipients.Count > 0)
+        {
+            foreach (var r in recipients)
+            {
+                if (string.IsNullOrWhiteSpace(r.Email)) continue;
+                try
+                {
+                    await _emailService.SendBroadcastEmailAsync(r.Email, r.FullName, title, message);
+                    emailsSent++;
+                }
+                catch
+                {
+                    emailFailures++;
+                }
+            }
+        }
+        else if (sendEmail && _emailService == null)
+        {
+            emailFailures = recipients.Count;
+        }
+
+        return new AdminBroadcastResultDto
+        {
+            TargetUsers = recipients.Count,
+            NotificationsSent = notificationsSent,
+            EmailsSent = emailsSent,
+            EmailFailures = emailFailures,
+            Audience = audience,
+            Channel = channel
+        };
     }
 }

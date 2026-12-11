@@ -154,3 +154,49 @@ public class AdminOrderListItemDto
     public bool IsBufferCleared { get; set; }
     public int BufferDaysRemaining { get; set; }
 }
+
+public class AdminCertificateItemDto
+{
+    public Guid Id { get; set; }
+    public string CertificateNumber { get; set; } = string.Empty;
+    public string VerificationHash { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
+    public string StudentName { get; set; } = string.Empty;
+    public string StudentEmail { get; set; } = string.Empty;
+    public Guid CourseId { get; set; }
+    public string CourseTitle { get; set; } = string.Empty;
+    public string InstructorName { get; set; } = string.Empty;
+    public DateTime IssuedAt { get; set; }
+}
+
+public class AdminReviewItemDto
+{
+    public Guid Id { get; set; }
+    public Guid CourseId { get; set; }
+    public string CourseTitle { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
+    public string UserName { get; set; } = string.Empty;
+    public string UserEmail { get; set; } = string.Empty;
+    public int Rating { get; set; }
+    public string Comment { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
+}
+
+public class AdminBroadcastRequestDto
+{
+    public string Audience { get; set; } = "All"; // All | Students | Instructors | Pro | B2B
+    public string Channel { get; set; } = "Both"; // InApp | Email | Both
+    public string Title { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+    public string? TargetPage { get; set; }
+}
+
+public class AdminBroadcastResultDto
+{
+    public int TargetUsers { get; set; }
+    public int NotificationsSent { get; set; }
+    public int EmailsSent { get; set; }
+    public int EmailFailures { get; set; }
+    public string Audience { get; set; } = string.Empty;
+    public string Channel { get; set; } = string.Empty;
+}

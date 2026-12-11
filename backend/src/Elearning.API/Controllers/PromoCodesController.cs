@@ -94,4 +94,44 @@ public class PromoCodesController : BaseApiController
             return BadRequest(new { message = ex.Message });
         }
     }
+
+    /// <summary>
+    /// Toggle active status of a promotional discount code (Admin only).
+    /// </summary>
+    [HttpPatch("{id:guid}/toggle")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(PromoCodeDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> TogglePromoCode(Guid id)
+    {
+        try
+        {
+            var updated = await _promoCodeService.ToggleActiveAsync(id);
+            return Ok(updated);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Delete a promotional discount code (Admin only).
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeletePromoCode(Guid id)
+    {
+        try
+        {
+            await _promoCodeService.DeletePromoCodeAsync(id);
+            return Ok(new { message = "Promo code deleted successfully." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
 }

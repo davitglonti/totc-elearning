@@ -13,5 +13,6 @@ public enum NotificationType
     Enrollment = 5,
     Review = 6,
     Organization = 7,
-    CorporateInquiry = 8
+    CorporateInquiry = 8,
+    Announcement = 9
 }

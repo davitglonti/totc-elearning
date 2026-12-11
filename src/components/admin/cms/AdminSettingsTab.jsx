@@ -7,7 +7,8 @@ import {
   Code, Camera, Briefcase, TrendingUp, Terminal, Cpu, Database, Palette, Music, Video,
   BookOpen, PenTool, Upload, Loader2, Check, Gift
 } from 'lucide-react';
-import { api } from '../../../services/api';
+import { api, resolveBackendUrl } from '../../../services/api';
+import { adminApi } from '../../../services/api/adminApi';
 import { defaultHomeContent, defaultAchievementRewards, useSettings } from '../../../context/SettingsContext';
 
 export function AdminSettingsTab({
@@ -19,6 +20,59 @@ export function AdminSettingsTab({
 }) {
   const showBranding = mode === 'all' || mode === 'branding';
   const showRevenue = mode === 'all' || mode === 'revenue';
+  const [uploadingField, setUploadingField] = useState('');
+  const [uploadError, setUploadError] = useState('');
+
+  const handleAssetUpload = async (field, file) => {
+    if (!file) return;
+    setUploadingField(field);
+    setUploadError('');
+    try {
+      const res = await adminApi.uploadAsset(file);
+      if (res?.url) {
+        setSettingsForm((prev) => ({ ...prev, [field]: res.url }));
+      }
+    } catch (err) {
+      setUploadError(err.message || 'ფაილის ატვირთვა ვერ მოხერხდა.');
+    } finally {
+      setUploadingField('');
+    }
+  };
+
+  const brandingAssets = [
+    {
+      field: 'logoUrl',
+      label: 'ძირითადი ლოგო (Light ფონი — ნავბარი / პლეერი)',
+      fallbackSrc: '/assets/unarai-logo-light.png',
+      darkPreview: false,
+      hint: 'გამჭვირვალე PNG, WebP ან ბმული (ცარიელი = სტანდარტული UnarAi ლოგო).',
+      accept: '.png,.jpg,.jpeg,.webp,.gif',
+    },
+    {
+      field: 'darkLogoUrl',
+      label: 'მუქი ფონის ლოგო (Dark — ფუტერი / ავტორიზაცია)',
+      fallbackSrc: '/assets/unarai-logo-dark.png',
+      darkPreview: true,
+      hint: 'თეთრი ტექსტით ლოგო მუქი სექციებისთვის.',
+      accept: '.png,.jpg,.jpeg,.webp,.gif',
+    },
+    {
+      field: 'faviconUrl',
+      label: 'ფავიკონი (ბრაუზერის ტაბის აიქონი)',
+      fallbackSrc: '/favicon.png',
+      darkPreview: false,
+      hint: 'რეკომენდებულია კვადრატული 64x64 / 128x128 PNG ან ICO.',
+      accept: '.png,.ico,.webp,.jpg,.jpeg',
+    },
+    {
+      field: 'videoWatermarkUrl',
+      label: 'ვიდეოს Watermark ლოგო (ზედა მარჯვენა კუთხე)',
+      fallbackSrc: '/assets/unarai-video-bug.png',
+      darkPreview: true,
+      hint: 'კომპაქტური ემბლემა ყველა ვიდეო ლექციის კუთხისთვის.',
+      accept: '.png,.webp',
+    },
+  ];
 
   return (
     <div className="space-y-8">
@@ -47,66 +101,92 @@ export function AdminSettingsTab({
         <form onSubmit={handleSaveSettings} className="space-y-8">
           {showBranding && (
           <>
-          {/* 1. Logo Branding Section */}
-          <div className="p-5 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-4">
-            <h4 className="font-poppins font-bold text-sm text-totc-navy flex items-center gap-2">
-              <Image className="w-4 h-4 text-totc-teal" />
-              <span>პლატფორმის ლოგო (Logo Management)</span>
-            </h4>
+          {/* 1. Logo, Dark Logo, Favicon & Watermark Management */}
+          <div className="p-5 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-poppins font-bold text-sm text-totc-navy flex items-center gap-2">
+                <Image className="w-4 h-4 text-[#6C2BFF]" />
+                <span>პლატფორმის ლოგოები, ფავიკონი და ვიდეო Watermark</span>
+              </h4>
+              <span className="text-[11px] text-zinc-500">შეგიძლიათ ატვირთოთ ფაილი ან ჩასვათ URL</span>
+            </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-6">
-              {/* Live Preview */}
-              <div className="w-48 h-20 rounded-2xl bg-white border-2 border-dashed border-[#E2E8F0] p-2 flex items-center justify-center shadow-inner shrink-0">
-                {settingsForm.logoUrl ? (
-                  <img
-                    src={settingsForm.logoUrl}
-                    alt="Logo Preview"
-                    className="max-h-full max-w-full object-contain"
-                    onError={(e) => { e.target.style.display = 'none'; }}
-                  />
-                ) : (
-                  <div className="flex items-center gap-2 text-totc-gray text-xs">
-                    <div className="w-8 h-8 rounded-lg bg-totc-teal flex items-center justify-center text-white font-black text-xs">
-                      {(settingsForm.siteName || 'T').charAt(0)}
+            {uploadError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+                {uploadError}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {brandingAssets.map((asset) => {
+                const rawVal = settingsForm[asset.field] || '';
+                const previewSrc = rawVal ? resolveBackendUrl(rawVal) : asset.fallbackSrc;
+                const isUploading = uploadingField === asset.field;
+                return (
+                  <div
+                    key={asset.field}
+                    className="bg-white rounded-2xl border border-[#E2E8F0] p-4 space-y-3 flex flex-col justify-between"
+                  >
+                    <div className="flex items-start gap-4">
+                      <div
+                        className={`w-28 h-16 rounded-xl border border-dashed border-zinc-300 p-2 flex items-center justify-center shrink-0 ${
+                          asset.darkPreview ? 'bg-[#0B0719]' : 'bg-[#FAFAFB]'
+                        }`}
+                      >
+                        <img
+                          src={previewSrc}
+                          alt={asset.label}
+                          className="max-h-full max-w-full object-contain"
+                          onError={(e) => { e.currentTarget.src = asset.fallbackSrc; }}
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <p className="text-xs font-bold text-[#0B0719] leading-snug">{asset.label}</p>
+                        <p className="text-[11px] text-zinc-500 leading-relaxed">{asset.hint}</p>
+                      </div>
                     </div>
-                    <span className="font-bold text-totc-navy">{settingsForm.siteName || 'UnarAi'}</span>
-                  </div>
-                )}
-              </div>
 
-              {/* Logo URL Input */}
-              <div className="flex-1 space-y-2 w-full">
-                <label className="text-xs font-bold text-totc-navy">ლოგოს სურათის ბმული (Image URL)</label>
-                <input
-                  type="url"
-                  placeholder="https://example.com/logo.png ან SVG ბმული"
-                  value={settingsForm.logoUrl}
-                  onChange={(e) => setSettingsForm({ ...settingsForm, logoUrl: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
-                />
-                <p className="text-[11px] text-totc-gray">
-                  მიუთითეთ პირდაპირი ბმული გამჭვირვალე PNG ან SVG ლოგოზე. თუ ველი ცარიელია, გამოიყენება სტანდარტული UnarAi ემბლემა.
-                </p>
-                
-                {/* Presets */}
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="text-[10px] font-semibold text-totc-gray">სწრაფი ნიმუშები:</span>
-                  <button
-                    type="button"
-                    onClick={() => setSettingsForm({ ...settingsForm, logoUrl: '' })}
-                    className="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-[10px] font-bold text-totc-navy hover:bg-gray-100"
-                  >
-                    სტანდარტული ემბლემა
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSettingsForm({ ...settingsForm, logoUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80' })}
-                    className="px-2.5 py-1 rounded-lg bg-white border border-[#E2E8F0] text-[10px] font-bold text-indigo-600 hover:bg-indigo-50"
-                  >
-                    Modern Geometric
-                  </button>
-                </div>
-              </div>
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <input
+                        type="text"
+                        placeholder="https://... ან /uploads/..."
+                        value={rawVal}
+                        onChange={(e) => setSettingsForm({ ...settingsForm, [asset.field]: e.target.value })}
+                        className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#E2E8F0] focus:border-[#6C2BFF] outline-none text-xs text-[#0B0719]"
+                      />
+                      <label className="px-3 py-2 rounded-xl bg-[#0B0719] hover:bg-zinc-800 text-white text-[11px] font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors">
+                        {isUploading ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="w-3.5 h-3.5" />
+                        )}
+                        <span>{isUploading ? 'იტვირთება...' : 'ატვირთვა'}</span>
+                        <input
+                          type="file"
+                          accept={asset.accept}
+                          className="hidden"
+                          disabled={isUploading}
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            e.target.value = '';
+                            if (f) handleAssetUpload(asset.field, f);
+                          }}
+                        />
+                      </label>
+                      {rawVal && (
+                        <button
+                          type="button"
+                          onClick={() => setSettingsForm({ ...settingsForm, [asset.field]: '' })}
+                          className="px-2.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-[11px] font-semibold cursor-pointer shrink-0"
+                          title="სტანდარტულზე დაბრუნება"
+                        >
+                          განულება
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

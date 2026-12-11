@@ -22,4 +22,9 @@ public interface IAdminService
     Task<bool> RejectCourseDeletionRequestAsync(Guid courseId);
     Task<bool> DeleteCourseAsync(Guid courseId);
     Task<List<AdminOrderListItemDto>> GetOrdersAsync();
+    Task<List<AdminCertificateItemDto>> GetCertificatesAsync(string? search = null);
+    Task<bool> RevokeCertificateAsync(Guid certificateId);
+    Task<List<AdminReviewItemDto>> GetReviewsAsync(string? search = null);
+    Task<bool> DeleteReviewAsync(Guid reviewId);
+    Task<AdminBroadcastResultDto> SendBroadcastAsync(AdminBroadcastRequestDto dto);
 }

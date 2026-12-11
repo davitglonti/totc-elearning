@@ -16,6 +16,9 @@ public class SettingsService : ISettingsService
     private readonly IMemoryCache? _cache;
 
     private const string KeyLogoUrl = "SiteSetting:LogoUrl";
+    private const string KeyDarkLogoUrl = "SiteSetting:DarkLogoUrl";
+    private const string KeyFaviconUrl = "SiteSetting:FaviconUrl";
+    private const string KeyVideoWatermarkUrl = "SiteSetting:VideoWatermarkUrl";
     private const string KeySiteName = "SiteSetting:SiteName";
     private const string KeyHeroTitle = "SiteSetting:HeroTitle";
     private const string KeyHeroSubtitle = "SiteSetting:HeroSubtitle";
@@ -26,6 +29,7 @@ public class SettingsService : ISettingsService
     private const string KeyMembershipContent = "SiteSetting:MembershipContent";
     private const string KeyAchievementRewards = "SiteSetting:AchievementRewards";
     private const string KeyPartners = "SiteSetting:Partners";
+    private const string KeyBlogPosts = "SiteSetting:BlogPosts";
 
     private static readonly string DefaultPartnersJson = """
     [
@@ -288,6 +292,9 @@ public class SettingsService : ISettingsService
         var result = new SiteSettingsDto
         {
             LogoUrl = dict.GetValueOrDefault(KeyLogoUrl, string.Empty),
+            DarkLogoUrl = dict.GetValueOrDefault(KeyDarkLogoUrl, string.Empty),
+            FaviconUrl = dict.GetValueOrDefault(KeyFaviconUrl, string.Empty),
+            VideoWatermarkUrl = dict.GetValueOrDefault(KeyVideoWatermarkUrl, string.Empty),
             SiteName = dict.GetValueOrDefault(KeySiteName, "UnarAi"),
             HeroTitle = dict.GetValueOrDefault(KeyHeroTitle, "ისწავლეთ ონლაინ შეუზღუდავად"),
             HeroSubtitle = dict.GetValueOrDefault(KeyHeroSubtitle, "თანამედროვე საგანმანათლებლო პლატფორმა პროფესიონალური კურსებით, სერტიფიკატებითა და ინტერაქტიული ლექციებით."),
@@ -302,6 +309,7 @@ public class SettingsService : ISettingsService
             PartnersJson = string.IsNullOrWhiteSpace(dict.GetValueOrDefault(KeyPartners))
                 ? DefaultPartnersJson
                 : dict[KeyPartners],
+            BlogPostsJson = dict.GetValueOrDefault(KeyBlogPosts, string.Empty),
 
             // Revenue and Payout configurations
             InstructorReferralShare = ParseIntOrDefault(KeyInstructorReferralShare, 80),
@@ -343,6 +351,9 @@ public class SettingsService : ISettingsService
         }
 
         Upsert(KeyLogoUrl, dto.LogoUrl);
+        Upsert(KeyDarkLogoUrl, dto.DarkLogoUrl);
+        Upsert(KeyFaviconUrl, dto.FaviconUrl);
+        Upsert(KeyVideoWatermarkUrl, dto.VideoWatermarkUrl);
         Upsert(KeySiteName, dto.SiteName);
         Upsert(KeyHeroTitle, dto.HeroTitle);
         Upsert(KeyHeroSubtitle, dto.HeroSubtitle);
@@ -353,6 +364,7 @@ public class SettingsService : ISettingsService
         Upsert(KeyMembershipContent, dto.MembershipContentJson);
         Upsert(KeyAchievementRewards, dto.AchievementRewardsJson);
         Upsert(KeyPartners, dto.PartnersJson);
+        Upsert(KeyBlogPosts, dto.BlogPostsJson);
 
         // Revenue Share Settings
         if (dto.InstructorReferralShare.HasValue) Upsert(KeyInstructorReferralShare, dto.InstructorReferralShare.Value.ToString());

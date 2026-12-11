@@ -151,4 +151,69 @@ export const adminApi = {
       body: JSON.stringify({ suspend, reason }),
     });
   },
+
+  // Promo Codes Management
+  async getPromoCodes() {
+    return request('/promocodes');
+  },
+
+  async createPromoCode(dto) {
+    return request('/promocodes', {
+      method: 'POST',
+      body: JSON.stringify(dto),
+    });
+  },
+
+  async togglePromoCode(id) {
+    return request(`/promocodes/${encodeURIComponent(id)}/toggle`, {
+      method: 'PATCH',
+    });
+  },
+
+  async deletePromoCode(id) {
+    return request(`/promocodes/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  // Certificates Registry & Reviews Moderation
+  async getCertificates(search = '') {
+    const q = search && search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+    return request(`/admin/certificates${q}`);
+  },
+
+  async revokeCertificate(id) {
+    return request(`/admin/certificates/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  async getReviews(search = '') {
+    const q = search && search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+    return request(`/admin/reviews${q}`);
+  },
+
+  async deleteReview(id) {
+    return request(`/admin/reviews/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+  },
+
+  // 1-Click Broadcast (In-App + Email)
+  async sendBroadcast(dto) {
+    return request('/admin/broadcast', {
+      method: 'POST',
+      body: JSON.stringify(dto),
+    });
+  },
+
+  // Admin Public Asset Upload (Logo / Favicon / Watermark / Blog cover)
+  async uploadAsset(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return request('/admin/media/upload', {
+      method: 'POST',
+      body: formData,
+    });
+  },
 };

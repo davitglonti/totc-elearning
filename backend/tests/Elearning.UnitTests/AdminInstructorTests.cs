@@ -1,10 +1,12 @@
 using Elearning.Application.DTOs;
+using Elearning.Application.Interfaces;
 using Elearning.Domain.Entities;
 using Elearning.Domain.Enums;
 using Elearning.Infrastructure.Data;
 using Elearning.Infrastructure.Services;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using Moq;
 using Xunit;
 
 namespace Elearning.UnitTests;
@@ -163,5 +165,73 @@ public class AdminInstructorTests
         var unchanged = await context.Users.FindAsync(admin.Id);
         unchanged!.Role.Should().Be(UserRole.Admin);
         unchanged.TokenVersion.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task AdminService_CertificatesReviewsAndBroadcast_WorkEndToEnd()
+    {
+        using var context = CreateInMemoryDbContext();
+        var student = new User { FullName = "Test Student", Email = "s@unarai.ge", PasswordHash = "h", Role = UserRole.Student };
+        var instructor = new User { FullName = "Test Instructor", Email = "i@unarai.ge", PasswordHash = "h", Role = UserRole.Instructor };
+        var course = new Course { Title = "AI Mastery", InstructorId = instructor.Id, Instructor = instructor, Price = 100 };
+        var cert = new Certificate
+        {
+            UserId = student.Id,
+            User = student,
+            CourseId = course.Id,
+            Course = course,
+            CertificateNumber = "UNARAI-2026-ADM1",
+            VerificationHash = "hash123",
+            IssuedAt = DateTime.UtcNow
+        };
+        var review = new Review
+        {
+            UserId = student.Id,
+            User = student,
+            CourseId = course.Id,
+            Course = course,
+            Rating = 1,
+            Comment = "Spam comment here"
+        };
+
+        context.Users.AddRange(student, instructor);
+        context.Courses.Add(course);
+        context.Certificates.Add(cert);
+        context.Reviews.Add(review);
+        await context.SaveChangesAsync();
+
+        var emailMock = new Mock<IEmailService>();
+        var adminService = new AdminService(context, emailService: emailMock.Object);
+
+        // 1. Certificates lookup & revoke
+        var certs = await adminService.GetCertificatesAsync("ADM1");
+        certs.Should().HaveCount(1);
+        await adminService.RevokeCertificateAsync(cert.Id);
+        (await adminService.GetCertificatesAsync()).Should().BeEmpty();
+
+        // 2. Reviews lookup & delete
+        var reviews = await adminService.GetReviewsAsync("Spam");
+        reviews.Should().HaveCount(1);
+        await adminService.DeleteReviewAsync(review.Id);
+        (await adminService.GetReviewsAsync()).Should().BeEmpty();
+
+        // 3. 1-Click Broadcast to Students (Both In-App & Email)
+        var broadcastResult = await adminService.SendBroadcastAsync(new AdminBroadcastRequestDto
+        {
+            Audience = "Students",
+            Channel = "Both",
+            Title = "მნიშვნელოვანი განახლება",
+            Message = "დაემატა ახალი კურსები.",
+            TargetPage = "courses"
+        });
+
+        broadcastResult.TargetUsers.Should().Be(1);
+        broadcastResult.NotificationsSent.Should().Be(1);
+        broadcastResult.EmailsSent.Should().Be(1);
+        emailMock.Verify(e => e.SendBroadcastEmailAsync("s@unarai.ge", "Test Student", "მნიშვნელოვანი განახლება", "დაემატა ახალი კურსები."), Times.Once);
+
+        var notifications = await context.Notifications.Where(n => n.UserId == student.Id).ToListAsync();
+        notifications.Should().HaveCount(1);
+        notifications[0].Type.Should().Be(NotificationType.Announcement);
     }
 }

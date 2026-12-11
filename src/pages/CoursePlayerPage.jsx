@@ -29,6 +29,7 @@ import {
   FALLBACK_EXAM_QUIZ,
 } from '../components/player/playerFallbackData';
 import { isGuid, formatSeconds } from '../utils/formatters';
+import { useSettings } from '../context/SettingsContext';
 
 const LessonAiMentorTab = lazy(() =>
   import('../components/player/LessonAiMentorTab').then((m) => ({ default: m.LessonAiMentorTab || m.default }))
@@ -36,6 +37,7 @@ const LessonAiMentorTab = lazy(() =>
 import { useLessonRatingsLive, getLiveLessonRating, isGuidValue } from '../hooks/useLessonRatingsLive';
 
 export default function CoursePlayerPage({ activeCourse, setActivePage, currentUser, onLogout }) {
+  const { settings } = useSettings();
   const [courseContent, setCourseContent] = useState(null);
   const [activeLesson, setActiveLesson] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -1268,7 +1270,13 @@ export default function CoursePlayerPage({ activeCourse, setActivePage, currentU
             onClick={() => setActivePage('home')}
             className="flex items-center gap-2 text-left cursor-pointer shrink-0"
           >
-            <BrandLogo variant="light" size="sm" siteName="UnarAi" badgeLabel="PRO" />
+            <BrandLogo
+              variant="light"
+              size="sm"
+              customLogoUrl={settings?.logoUrl}
+              siteName={settings?.siteName || 'UnarAi'}
+              badgeLabel="PRO"
+            />
           </button>
 
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">

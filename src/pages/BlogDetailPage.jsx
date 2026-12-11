@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, ArrowLeft, Share2, Bookmark, ThumbsUp, Check, Lock, Copy, ExternalLink } from 'lucide-react';
 import { BLOG_POSTS } from '../data/blogPosts';
-import { api } from '../services/api';
+import { api, resolveBackendUrl } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 
 function copyTextFallback(text) {
   try {
@@ -23,7 +24,11 @@ function copyTextFallback(text) {
 }
 
 export default function BlogDetailPage({ setActivePage, post, currentUser }) {
-  const article = post || BLOG_POSTS[0];
+  const { settings } = useSettings();
+  const dynamicList = Array.isArray(settings?.blogPosts) && settings.blogPosts.length > 0
+    ? settings.blogPosts
+    : BLOG_POSTS;
+  const article = (post && dynamicList.find((p) => p.slug === post.slug || p.id === post.id)) || post || dynamicList[0];
   const resolvedUser = currentUser || api.auth.getCurrentUser();
   const isAuthenticated = Boolean(resolvedUser && api.auth.getToken());
 
@@ -207,7 +212,7 @@ export default function BlogDetailPage({ setActivePage, post, currentUser }) {
         {/* Hero Photo */}
         <div className="rounded-[28px] overflow-hidden shadow-2xl mb-12 bg-slate-100">
           <img
-            src={article.image}
+            src={resolveBackendUrl(article.image)}
             alt={article.title}
             className="w-full h-[360px] sm:h-[480px] object-cover"
           />

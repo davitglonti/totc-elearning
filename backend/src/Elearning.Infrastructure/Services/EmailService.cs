@@ -116,6 +116,41 @@ public class EmailService : IEmailService
             expiryNote: "24 hours from registration");
     }
 
+    public async Task SendBroadcastEmailAsync(string toEmail, string recipientName, string subject, string messageBody)
+    {
+        var frontendUrl = ResolveFrontendUrl();
+        var cleanSubject = string.IsNullOrWhiteSpace(subject) ? "სიახლე UnarAi-სგან" : subject.Replace("\r", string.Empty).Replace("\n", string.Empty).Trim();
+        var safeRecipient = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(recipientName) ? "მომხმარებელო" : recipientName);
+        var safeSubject = WebUtility.HtmlEncode(cleanSubject);
+        var formattedParagraphs = string.Join("", (messageBody ?? string.Empty)
+            .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(line => $@"<p style=""color: #475569; font-size: 15px; line-height: 1.65; margin: 0 0 14px;"">{WebUtility.HtmlEncode(line)}</p>"));
+
+        var body = $@"
+                <h2 style=""color: #1e293b; font-size: 20px; font-weight: 600; margin-top: 0; margin-bottom: 16px;"">გამარჯობა, {safeRecipient},</h2>
+                {formattedParagraphs}
+                <div style=""margin: 28px 0;"">
+                    <a href=""{frontendUrl}"" target=""_blank"" style=""background-color: #6c2bff; color: #ffffff; padding: 13px 26px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; display: inline-block; box-shadow: 0 4px 12px rgba(108, 43, 255, 0.25);"">
+                        პლატფორმაზე გადასვლა
+                    </a>
+                </div>
+                <p style=""color: #0b0719; font-size: 14px; font-weight: 600; margin-top: 0; margin-bottom: 0;"">
+                    UnarAi-ს გუნდი
+                </p>";
+
+        var htmlBody = WrapEmailTemplate(safeSubject, "ოფიციალური შეტყობინება", body);
+
+        await SendTransactionalEmailAsync(
+            emailKind: "admin broadcast",
+            toEmail: toEmail,
+            recipientLabel: recipientName,
+            subject: $"{cleanSubject} — UnarAi",
+            htmlBody: htmlBody,
+            actionUrl: frontendUrl,
+            actionLabel: "Open Platform",
+            expiryNote: "Official announcement");
+    }
+
     private string? GetConfigValue(string colonKey, string doubleUnderscoreKey)
     {
         return (_configuration[colonKey]

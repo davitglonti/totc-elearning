@@ -4,7 +4,8 @@ import {
   CheckCircle, BookOpen, DollarSign, CreditCard, 
   RefreshCw, AlertCircle, X, ArrowUpRight, CheckSquare,
   Video, Layers, Settings as SettingsIcon, Layout, Bell, Sparkles, UserPlus,
-  Menu, ChevronRight, Database, Building2, Bot, ShieldAlert, Percent, Gift, Handshake, Loader2
+  Menu, ChevronRight, Database, Building2, Bot, ShieldAlert, Percent, Gift, Handshake, Loader2,
+  Tag, Newspaper, Award, Send
 } from 'lucide-react';
 import { api, getSwaggerUrl } from '../services/api';
 import { adminApi } from '../services/api/adminApi';
@@ -48,6 +49,18 @@ const AdminOrganizationsTab = lazy(() =>
   import('../components/admin/AdminOrganizationsTab').then((m) => ({ default: m.AdminOrganizationsTab || m.default }))
 );
 const AdminPartnersTab = lazy(() => import('../components/admin/AdminPartnersTab'));
+const AdminPromoCodesTab = lazy(() =>
+  import('../components/admin/AdminPromoCodesTab').then((m) => ({ default: m.AdminPromoCodesTab || m.default }))
+);
+const AdminBlogTab = lazy(() =>
+  import('../components/admin/AdminBlogTab').then((m) => ({ default: m.AdminBlogTab || m.default }))
+);
+const AdminTrustModerationTab = lazy(() =>
+  import('../components/admin/AdminTrustModerationTab').then((m) => ({ default: m.AdminTrustModerationTab || m.default }))
+);
+const AdminBroadcastTab = lazy(() =>
+  import('../components/admin/AdminBroadcastTab').then((m) => ({ default: m.AdminBroadcastTab || m.default }))
+);
 
 function AdminTabFallback() {
   return (
@@ -93,6 +106,9 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
   // Site Settings & Logo form state
   const [settingsForm, setSettingsForm] = useState({
     logoUrl: '',
+    darkLogoUrl: '',
+    faviconUrl: '',
+    videoWatermarkUrl: '',
     siteName: 'UnarAi',
     heroTitle: 'ისწავლეთ ონლაინ შეუზღუდავად',
     heroSubtitle: '',
@@ -143,6 +159,9 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
     if (globalSettings) {
       setSettingsForm({
         logoUrl: globalSettings.logoUrl || '',
+        darkLogoUrl: globalSettings.darkLogoUrl || '',
+        faviconUrl: globalSettings.faviconUrl || '',
+        videoWatermarkUrl: globalSettings.videoWatermarkUrl || '',
         siteName: globalSettings.siteName || 'UnarAi',
         heroTitle: globalSettings.heroTitle || 'ისწავლეთ ონლაინ შეუზღუდავად',
         heroSubtitle: globalSettings.heroSubtitle || 'UnarAi არის თანამედროვე საგანმანათლებლო პლატფორმა, რომელიც აერთიანებს ონლაინ და ფიზიკურ სწავლებას.',
@@ -640,6 +659,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
         { id: 'courses', label: 'კურსების კატალოგი', icon: BookOpen, count: coursesList.length || null, alert: false },
         { id: 'approvals', label: 'მოდერაცია & წაშლა', icon: CheckSquare, count: pendingReviewTotal > 0 ? pendingReviewTotal : null, alert: pendingReviewTotal > 0 },
         { id: 'categories', label: 'კატეგორიები', icon: Layers, count: categoriesList.length || null, alert: false },
+        { id: 'trust_moderation', label: 'სერტიფიკატები & შეფასებები', icon: Award, count: null, alert: false },
       ],
     },
     {
@@ -651,6 +671,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       subTabs: [
         { id: 'users', label: 'ყველა მომხმარებელი', icon: Users, count: usersList.length || null, alert: false },
         { id: 'security', label: 'საეჭვო აქტივობა', icon: ShieldAlert, count: highRiskCount > 0 ? highRiskCount : null, alert: highRiskCount > 0 },
+        { id: 'broadcast', label: 'მასობრივი შეტყობინება', icon: Send, count: null, alert: false },
       ],
     },
     {
@@ -673,6 +694,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       subTabs: [
         { id: 'orders', label: 'შეკვეთები & დაბრუნება', icon: CreditCard, count: pendingRefundsCount > 0 ? pendingRefundsCount : (ordersList.length || null), alert: pendingRefundsCount > 0 },
         { id: 'membership_cms', label: 'გამოწერის პაკეტები', icon: Sparkles, count: null, alert: false },
+        { id: 'promo_codes', label: 'პრომო კოდები', icon: Tag, count: null, alert: false },
         { id: 'revenue_rules', label: '80/20 განაწილების წესები', icon: Percent, count: null, alert: false },
       ],
     },
@@ -684,6 +706,7 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       alertCount: 0,
       subTabs: [
         { id: 'home_cms', label: 'მთავარი გვერდის CMS', icon: Layout, count: null, alert: false },
+        { id: 'blog_cms', label: 'ბლოგის სტატიები', icon: Newspaper, count: null, alert: false },
         { id: 'partners_cms', label: 'პარტნიორი კომპანიები', icon: Handshake, count: Array.isArray(globalSettings?.partners) ? globalSettings.partners.length : null, alert: false },
         { id: 'achievement_rewards', label: 'მიღწევების ჯილდოები', icon: Gift, count: null, alert: false },
         { id: 'branding_settings', label: 'ბრენდინგი & კონტაქტი', icon: SettingsIcon, count: null, alert: false },
@@ -786,6 +809,30 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
       category: 'კონტენტი & ჯილდოები',
       description: 'პარტნიორების გვერდზე გამოტანილი კომპანიების დამატება, რედაქტირება, ლოგოები და თანმიმდევრობა.',
       icon: Handshake
+    },
+    blog_cms: {
+      title: 'ბლოგის სტატიების მართვა',
+      category: 'კონტენტი & ჯილდოები',
+      description: 'ბლოგის სტატიების დამატება, რედაქტირება, გარეკანის სურათის ატვირთვა და წაშლა.',
+      icon: Newspaper
+    },
+    promo_codes: {
+      title: 'პრომო კოდები და ფასდაკლებები',
+      category: 'ფინანსები & ტარიფები',
+      description: 'ფასდაკლების კოდების შექმნა, ვადებისა და ლიმიტების კონტროლი და სტატუსის მართვა.',
+      icon: Tag
+    },
+    trust_moderation: {
+      title: 'სერტიფიკატების რეესტრი და შეფასებების მოდერაცია',
+      category: 'კურსები',
+      description: 'გაცემული სერტიფიკატების ძებნა/გაუქმება და კურსების შეფასებების მოდერაცია.',
+      icon: Award
+    },
+    broadcast: {
+      title: '1-Click მასობრივი შეტყობინება & Email',
+      category: 'მომხმარებლები',
+      description: 'სტუდენტებისთვის, ლექტორებისთვის ან B2B გუნდებისთვის ერთი კლიკით ზარისა და ელ-ფოსტის გაგზავნა.',
+      icon: Send
     },
     achievement_rewards: {
       title: 'მიღწევების დონეები და ჯილდოები',
@@ -1373,6 +1420,22 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
 
         {activeTab === 'partners_cms' && (
           <AdminPartnersTab setActivePage={setActivePage} />
+        )}
+
+        {activeTab === 'blog_cms' && (
+          <AdminBlogTab setActionMessage={setActionMessage} setActivePage={setActivePage} />
+        )}
+
+        {activeTab === 'promo_codes' && (
+          <AdminPromoCodesTab setActionMessage={setActionMessage} />
+        )}
+
+        {activeTab === 'trust_moderation' && (
+          <AdminTrustModerationTab setActionMessage={setActionMessage} setActivePage={setActivePage} />
+        )}
+
+        {activeTab === 'broadcast' && (
+          <AdminBroadcastTab setActionMessage={setActionMessage} />
         )}
 
         {/* Tabs: Categories, Home CMS, Achievement Rewards, Branding Settings, Revenue Rules */}

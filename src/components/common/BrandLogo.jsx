@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveBackendUrl } from '../../services/api/httpClient';
 
 const SIZE_MAP = {
   xs: { full: 'h-6', icon: 'h-6 w-6', badge: 'text-[9px] px-1.5 py-0.5' },
@@ -35,7 +36,8 @@ export default function BrandLogo({
 
   const isDark = variant === 'dark';
   const isCompactMark = variant === 'icon' || variant === 'badge';
-  const src = hasCustomOverride ? trimmedCustom : (ASSET_MAP[variant] || ASSET_MAP.light);
+  const resolvedCustom = hasCustomOverride ? resolveBackendUrl(trimmedCustom) : '';
+  const src = resolvedCustom || ASSET_MAP[variant] || ASSET_MAP.light;
 
   return (
     <span className={`inline-flex items-center gap-2 select-none ${className}`}>

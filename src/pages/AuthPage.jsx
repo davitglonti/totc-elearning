@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import BrandLogo from '../components/common/BrandLogo';
+import { useSettings } from '../context/SettingsContext';
 import { GoogleAccountChooserModal } from '../components/modals/GoogleAccountChooserModal';
 
 /**
@@ -61,6 +62,7 @@ export default function AuthPage({
   inviteRole = '',
   embedded = false
 }) {
+  const { settings } = useSettings();
   const [mode, setMode] = useState(initialMode);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -295,7 +297,12 @@ export default function AuthPage({
     <div className="lg:col-span-5 hidden lg:flex flex-col justify-between bg-gradient-to-br from-[#0B0719] via-[#1E1047] to-[#6D28D9] p-8 xl:p-10 text-white relative overflow-hidden">
       <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-[#A855F7]/25 rounded-full blur-3xl pointer-events-none" />
       <div className="space-y-6 relative z-10">
-        <BrandLogo variant="dark" size="sm" siteName="UnarAi" />
+        <BrandLogo
+          variant="dark"
+          size="sm"
+          customLogoUrl={settings?.darkLogoUrl || settings?.logoUrl}
+          siteName={settings?.siteName || 'UnarAi'}
+        />
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/12 border border-white/15 text-[11px] font-semibold">
           <Sparkles className="w-3.5 h-3.5 text-[#C084FC]" />
           <span>{mode === 'login' ? 'UnarAi ციფრული აკადემიის პლატფორმა' : 'მიღება დაწყებულია'}</span>

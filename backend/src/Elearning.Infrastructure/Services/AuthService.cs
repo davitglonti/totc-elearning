@@ -61,6 +61,7 @@ public partial class AuthService : IAuthService
         public Task SendPasswordResetEmailAsync(string toEmail, string resetToken, string recipientName) => Task.CompletedTask;
         public Task SendOrganizationInviteEmailAsync(string toEmail, string organizationName, string inviteToken, string roleLabel) => Task.CompletedTask;
         public Task SendEmailVerificationAsync(string toEmail, string verificationToken, string recipientName) => Task.CompletedTask;
+        public Task SendBroadcastEmailAsync(string toEmail, string recipientName, string subject, string messageBody) => Task.CompletedTask;
     }
 
     public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto, string? deviceId = null, string? userAgent = null, string? ipAddress = null)

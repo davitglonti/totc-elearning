@@ -1,8 +1,10 @@
 import React from 'react';
 import { Globe, Headphones, PlayCircle, ShieldCheck } from 'lucide-react';
 import BrandLogo from './common/BrandLogo';
+import { useSettings } from '../context/SettingsContext';
 
 export default function Footer({ setActivePage }) {
+  const { settings } = useSettings();
   const go = (page) => {
     if (setActivePage) {
       setActivePage(page);
@@ -22,12 +24,18 @@ export default function Footer({ setActivePage }) {
               type="button"
               onClick={() => go('home')}
               className="flex items-center gap-2.5 w-fit cursor-pointer focus:outline-none"
-              aria-label="UnarAi"
+              aria-label={settings?.siteName || 'UnarAi'}
             >
-              <BrandLogo variant="dark" size="md" siteName="UnarAi" />
+              <BrandLogo
+                variant="dark"
+                size="md"
+                customLogoUrl={settings?.darkLogoUrl || settings?.logoUrl}
+                siteName={settings?.siteName || 'UnarAi'}
+              />
             </button>
             <p className="text-sm text-[#B8B2CC] leading-relaxed">
-              ინოვაციური საგანმანათლებლო ეკოსისტემა. თანამედროვე ციფრული უნარები, პერსონალური AI მენტორი, საერთაშორისო სერტიფიკაცია და კარიერული წინსვლა ერთ პლატფორმაზე.
+              {settings?.footerText ||
+                'ინოვაციური საგანმანათლებლო ეკოსისტემა. თანამედროვე ციფრული უნარები, პერსონალური AI მენტორი, საერთაშორისო სერტიფიკაცია და კარიერული წინსვლა ერთ პლატფორმაზე.'}
             </p>
             <div className="flex items-center gap-2 pt-1">
               <span className="text-[11px] px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 font-semibold">

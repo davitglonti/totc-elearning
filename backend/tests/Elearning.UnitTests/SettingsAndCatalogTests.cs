@@ -62,6 +62,26 @@ public class SettingsAndCatalogTests
     }
 
     [Fact]
+    public async Task SettingsService_UpdateSettings_PersistsFaviconDarkLogoWatermarkAndBlogPosts()
+    {
+        using var db = CreateInMemoryDbContext();
+        var service = new SettingsService(db);
+
+        var updated = await service.UpdateSettingsAsync(new UpdateSiteSettingsDto
+        {
+            DarkLogoUrl = "/uploads/public/dark.png",
+            FaviconUrl = "/uploads/public/favicon.ico",
+            VideoWatermarkUrl = "/uploads/public/wm.png",
+            BlogPostsJson = "[{\"id\":1,\"slug\":\"hello\",\"title\":\"Hello\"}]"
+        });
+
+        Assert.Equal("/uploads/public/dark.png", updated.DarkLogoUrl);
+        Assert.Equal("/uploads/public/favicon.ico", updated.FaviconUrl);
+        Assert.Equal("/uploads/public/wm.png", updated.VideoWatermarkUrl);
+        Assert.Contains("\"slug\":\"hello\"", updated.BlogPostsJson);
+    }
+
+    [Fact]
     public async Task CourseService_CategoryCRUD_WorksCorrectly()
     {
         using var db = CreateInMemoryDbContext();

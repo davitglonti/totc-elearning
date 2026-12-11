@@ -29,4 +29,9 @@ public interface IEmailService
     /// <param name="verificationToken">The raw, unhashed 32-byte cryptographic token.</param>
     /// <param name="recipientName">The recipient's full name for personalization.</param>
     Task SendEmailVerificationAsync(string toEmail, string verificationToken, string recipientName);
+
+    /// <summary>
+    /// Sends an administrator platform announcement email to a user.
+    /// </summary>
+    Task SendBroadcastEmailAsync(string toEmail, string recipientName, string subject, string messageBody);
 }

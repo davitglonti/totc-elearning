@@ -70,20 +70,14 @@ export function AdminHomeCmsTab({
           </div>
         </div>
 
-        {/* Sub-Navigation Pills for CMS Sections (Wrapped Grid — No Horizontal Scroll Clutter) */}
+        {/* Sub-Navigation Pills for Active Home CMS Sections */}
         <div className="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-[#F8FAFC] border border-[#E2E8F0]">
           {[
             { id: 'hero', label: '1. Hero ბანერი', icon: Home },
-            { id: 'stats', label: '2. წარმატების სტატისტიკა', icon: Activity },
-            { id: 'cloudSoftware', label: '3. ღრუბლოვანი პროგრამა', icon: Cloud },
-            { id: 'whatIsTotc', label: '4. რა არის UnarAi?', icon: HelpCircle },
-            { id: 'classroom', label: '5. ფიზიკური აუდიტორია', icon: School },
-            { id: 'features', label: '6. შესაძლებლობები', icon: Award },
-            { id: 'testimonials', label: '7. შეფასებები', icon: MessageSquare },
-            { id: 'news', label: '8. სიახლეების ბლოკი', icon: Newspaper },
-            { id: 'learningPaths', label: '9. მიმართულებები', icon: Layers },
-            { id: 'mentors', label: '10. ინსტრუქტორები', icon: Users },
-            { id: 'faq', label: '11. FAQ კითხვები', icon: HelpCircle },
+            { id: 'learningPaths', label: '2. მიმართულებები', icon: Layers },
+            { id: 'mentors', label: '3. ინსტრუქტორები', icon: Users },
+            { id: 'testimonials', label: '4. შეფასებები', icon: MessageSquare },
+            { id: 'faq', label: '5. FAQ კითხვები', icon: HelpCircle },
           ].map(sec => {
             const SecIcon = sec.icon;
             const isCurrent = cmsSection === sec.id;

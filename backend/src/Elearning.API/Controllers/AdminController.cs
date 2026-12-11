@@ -523,4 +523,113 @@ public class AdminController : BaseApiController
             return BadRequest(new { message = ex.Message });
         }
     }
+
+    /// <summary>
+    /// Retrieve issued certificates registry for administrative lookup and optional revocation.
+    /// </summary>
+    [HttpGet("certificates")]
+    [ProducesResponseType(typeof(List<AdminCertificateItemDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetCertificates([FromQuery] string? search = null)
+    {
+        var items = await _adminService.GetCertificatesAsync(search);
+        return Ok(items);
+    }
+
+    /// <summary>
+    /// Revoke (soft-delete) an issued certificate.
+    /// </summary>
+    [HttpDelete("certificates/{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RevokeCertificate(Guid id)
+    {
+        try
+        {
+            await _adminService.RevokeCertificateAsync(id);
+            return Ok(new { success = true, message = "სერტიფიკატი გაუქმდა." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Retrieve course reviews for moderation.
+    /// </summary>
+    [HttpGet("reviews")]
+    [ProducesResponseType(typeof(List<AdminReviewItemDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetReviews([FromQuery] string? search = null)
+    {
+        var items = await _adminService.GetReviewsAsync(search);
+        return Ok(items);
+    }
+
+    /// <summary>
+    /// Remove an abusive or spam review.
+    /// </summary>
+    [HttpDelete("reviews/{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeleteReview(Guid id)
+    {
+        try
+        {
+            await _adminService.DeleteReviewAsync(id);
+            return Ok(new { success = true, message = "შეფასება წაიშალა." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Send a 1-click platform notification and/or email broadcast to a selected audience.
+    /// </summary>
+    [HttpPost("broadcast")]
+    [ProducesResponseType(typeof(AdminBroadcastResultDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> SendBroadcast([FromBody] AdminBroadcastRequestDto dto)
+    {
+        try
+        {
+            var result = await _adminService.SendBroadcastAsync(dto);
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Upload a public branding/blog image or favicon asset directly from Admin Panel.
+    /// </summary>
+    [HttpPost("media/upload")]
+    [RequestSizeLimit(20 * 1024 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 20 * 1024 * 1024)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> UploadAdminAsset(
+        IFormFile file,
+        [FromServices] IMediaService mediaService)
+    {
+        if (file == null || file.Length == 0)
+            return BadRequest(new { message = "ფაილი არ არის არჩეული." });
+
+        if (file.Length > 20 * 1024 * 1024)
+            return BadRequest(new { message = "ფაილის ზომა არ უნდა აღემატებოდეს 20 MB-ს." });
+
+        try
+        {
+            using var stream = file.OpenReadStream();
+            var url = await mediaService.UploadFileAsync(stream, file.FileName, file.ContentType, isPublic: true);
+            return Ok(new { url });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }

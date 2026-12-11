@@ -174,4 +174,26 @@ public class PromoCodeServiceTests
         result.FinalAmount.Should().Be(100.00m);
         result.Message.Should().Be($"Promo code '{code}' is not valid.");
     }
+
+    [Fact]
+    public async Task ToggleAndDeletePromoCodeAsync_TogglesActiveAndSoftDeletes()
+    {
+        var created = await _service.CreatePromoCodeAsync(new CreatePromoCodeRequestDto
+        {
+            Code = "UNAR25",
+            DiscountPercentage = 25m,
+            MaxUsageCount = 50
+        });
+
+        created.IsActive.Should().BeTrue();
+
+        var toggledOff = await _service.ToggleActiveAsync(created.Id);
+        toggledOff.IsActive.Should().BeFalse();
+
+        var deleted = await _service.DeletePromoCodeAsync(created.Id);
+        deleted.Should().BeTrue();
+
+        var all = await _service.GetAllPromoCodesAsync();
+        all.Should().NotContain(p => p.Id == created.Id);
+    }
 }

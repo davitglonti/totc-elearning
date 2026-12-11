@@ -28,6 +28,7 @@ public class LocalMediaService : IMediaService
         { ".png", new[] { "image/png" } },
         { ".webp", new[] { "image/webp" } },
         { ".gif", new[] { "image/gif" } },
+        { ".ico", new[] { "image/x-icon", "image/vnd.microsoft.icon", "image/ico" } },
         { ".pdf", new[] { "application/pdf" } },
         { ".zip", new[] { "application/zip", "application/x-zip-compressed", "application/octet-stream" } },
         { ".mp4", new[] { "video/mp4" } },
@@ -70,7 +71,7 @@ public class LocalMediaService : IMediaService
     public Task<string> UploadFileAsync(Stream fileStream, string fileName, string contentType)
     {
         var ext = Path.GetExtension(fileName)?.ToLowerInvariant();
-        var isImage = ext is ".jpg" or ".jpeg" or ".png" or ".webp" or ".gif";
+        var isImage = ext is ".jpg" or ".jpeg" or ".png" or ".webp" or ".gif" or ".ico";
         return UploadFileAsync(fileStream, fileName, contentType, isPublic: isImage);
     }
 
@@ -108,7 +109,7 @@ public class LocalMediaService : IMediaService
             }
         }
 
-        var isImage = ext is ".jpg" or ".jpeg" or ".png" or ".webp" or ".gif";
+        var isImage = ext is ".jpg" or ".jpeg" or ".png" or ".webp" or ".gif" or ".ico";
         // Only images may be stored publicly; documents and videos are strictly stored in protected storage
         var shouldBePublic = isPublic && isImage;
 

@@ -142,6 +142,40 @@ public class PromoCodeService : IPromoCodeService
         };
     }
 
+    public async Task<PromoCodeDto> ToggleActiveAsync(Guid id)
+    {
+        var promo = await _context.PromoCodes.FirstOrDefaultAsync(p => p.Id == id)
+            ?? throw new KeyNotFoundException("Promo code not found.");
+
+        promo.IsActive = !promo.IsActive;
+        await _context.SaveChangesAsync();
+
+        return new PromoCodeDto
+        {
+            Id = promo.Id,
+            Code = promo.Code,
+            DiscountPercentage = promo.DiscountPercentage,
+            MaxDiscountAmount = promo.MaxDiscountAmount,
+            ValidFrom = promo.ValidFrom,
+            ValidUntil = promo.ValidUntil,
+            MaxUsageCount = promo.MaxUsageCount,
+            CurrentUsageCount = promo.CurrentUsageCount,
+            IsActive = promo.IsActive,
+            CreatedAt = promo.CreatedAt
+        };
+    }
+
+    public async Task<bool> DeletePromoCodeAsync(Guid id)
+    {
+        var promo = await _context.PromoCodes.FirstOrDefaultAsync(p => p.Id == id)
+            ?? throw new KeyNotFoundException("Promo code not found.");
+
+        promo.IsDeleted = true;
+        promo.DeletedAt = DateTime.UtcNow;
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
     private static PromoCodeValidationResultDto BuildSuccessfulResult(
         string code,
         decimal discountPercentage,

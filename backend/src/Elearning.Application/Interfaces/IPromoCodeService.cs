@@ -21,4 +21,14 @@ public interface IPromoCodeService
     /// Creates a new promotional discount code.
     /// </summary>
     Task<PromoCodeDto> CreatePromoCodeAsync(CreatePromoCodeRequestDto dto);
+
+    /// <summary>
+    /// Toggles active state of a promotional discount code.
+    /// </summary>
+    Task<PromoCodeDto> ToggleActiveAsync(Guid id);
+
+    /// <summary>
+    /// Deletes a promotional discount code.
+    /// </summary>
+    Task<bool> DeletePromoCodeAsync(Guid id);
 }

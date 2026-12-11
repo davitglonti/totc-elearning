@@ -3,6 +3,9 @@ namespace Elearning.Application.DTOs;
 public class SiteSettingsDto
 {
     public string LogoUrl { get; set; } = string.Empty;
+    public string DarkLogoUrl { get; set; } = string.Empty;
+    public string FaviconUrl { get; set; } = string.Empty;
+    public string VideoWatermarkUrl { get; set; } = string.Empty;
     public string SiteName { get; set; } = "UnarAi";
     public string HeroTitle { get; set; } = "ისწავლეთ ონლაინ შეუზღუდავად";
     public string HeroSubtitle { get; set; } = "თანამედროვე საგანმანათლებლო პლატფორმა პროფესიონალური კურსებით, სერტიფიკატებითა და ინტერაქტიული ლექციებით.";
@@ -13,6 +16,7 @@ public class SiteSettingsDto
     public string? MembershipContentJson { get; set; }
     public string? AchievementRewardsJson { get; set; }
     public string? PartnersJson { get; set; }
+    public string? BlogPostsJson { get; set; }
 
     // Revenue Sharing and Payout Rules
     public int InstructorReferralShare { get; set; } = 80;
@@ -29,6 +33,9 @@ public class SiteSettingsDto
 public class UpdateSiteSettingsDto
 {
     public string? LogoUrl { get; set; }
+    public string? DarkLogoUrl { get; set; }
+    public string? FaviconUrl { get; set; }
+    public string? VideoWatermarkUrl { get; set; }
     public string? SiteName { get; set; }
     public string? HeroTitle { get; set; }
     public string? HeroSubtitle { get; set; }
@@ -39,6 +46,7 @@ public class UpdateSiteSettingsDto
     public string? MembershipContentJson { get; set; }
     public string? AchievementRewardsJson { get; set; }
     public string? PartnersJson { get; set; }
+    public string? BlogPostsJson { get; set; }
 
     // Revenue Sharing and Payout Rules
     public int? InstructorReferralShare { get; set; }

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { api } from '../services/api';
+import { api, resolveBackendUrl } from '../services/api';
+import { BLOG_POSTS } from '../data/blogPosts';
 
 export const defaultHomeContent = {
   hero: {
@@ -320,6 +321,9 @@ export const defaultMembershipContent = {
 
 const defaultSettings = {
   logoUrl: '',
+  darkLogoUrl: '',
+  faviconUrl: '',
+  videoWatermarkUrl: '',
   siteName: 'UnarAi',
   heroTitle: 'ისწავლეთ ონლაინ შეუზღუდავად',
   heroSubtitle: 'თანამედროვე საგანმანათლებლო პლატფორმა პროფესიონალური კურსებით, სერტიფიკატებითა და ინტერაქტიული ლექციებით.',
@@ -337,6 +341,7 @@ const defaultSettings = {
   refundBufferDays: 14,
   homeContent: defaultHomeContent,
   membershipContent: defaultMembershipContent,
+  blogPosts: BLOG_POSTS,
   achievementRewards: [
     { levelNumber: 1, levelTitle: 'დამწყები მკვლევარი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 1-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
     { levelNumber: 2, levelTitle: 'აქტიური სტუდენტი', rewardEnabled: false, rewardType: 'open', rewardTitle: 'ჯილდო მალე დაემატება', rewardDescription: 'დონე 2-ის დახურვის ჯილდოს ადმინისტრატორი განსაზღვრავს', rewardValue: 0 },
@@ -588,8 +593,23 @@ export function SettingsProvider({ children }) {
           }
         }
 
+        let parsedBlogPosts = BLOG_POSTS;
+        if (data.blogPostsJson) {
+          try {
+            const rawPosts = JSON.parse(data.blogPostsJson);
+            if (Array.isArray(rawPosts) && rawPosts.length > 0) {
+              parsedBlogPosts = rawPosts;
+            }
+          } catch (e) {
+            console.warn('Could not parse blogPostsJson:', e.message);
+          }
+        }
+
         setSettings({
           logoUrl: data.logoUrl || '',
+          darkLogoUrl: data.darkLogoUrl || '',
+          faviconUrl: data.faviconUrl || '',
+          videoWatermarkUrl: data.videoWatermarkUrl || '',
           siteName: data.siteName || 'UnarAi',
           heroTitle: data.heroTitle || defaultSettings.heroTitle,
           heroSubtitle: data.heroSubtitle || defaultSettings.heroSubtitle,
@@ -609,6 +629,7 @@ export function SettingsProvider({ children }) {
           membershipContent: parsedMembership,
           achievementRewards: parsedRewards,
           partners: parsedPartners,
+          blogPosts: parsedBlogPosts,
         });
       }
     } catch (err) {
@@ -621,6 +642,23 @@ export function SettingsProvider({ children }) {
   useEffect(() => {
     fetchSettings();
   }, [fetchSettings]);
+
+  // Apply dynamic favicon from Admin branding settings whenever updated
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const rawFavicon = (settings?.faviconUrl || '').trim();
+    const resolvedFavicon = rawFavicon ? resolveBackendUrl(rawFavicon) : '/favicon.png';
+    const resolvedApple = rawFavicon ? resolveBackendUrl(rawFavicon) : '/apple-touch-icon.png';
+
+    const iconLink = document.head.querySelector('link[rel="icon"]');
+    if (iconLink) {
+      iconLink.setAttribute('href', resolvedFavicon);
+    }
+    const appleLink = document.head.querySelector('link[rel="apple-touch-icon"]');
+    if (appleLink) {
+      appleLink.setAttribute('href', resolvedApple);
+    }
+  }, [settings?.faviconUrl]);
 
   const updateSettings = async (newData) => {
     const payload = { ...newData };
@@ -639,6 +677,10 @@ export function SettingsProvider({ children }) {
     if (payload.partners) {
       payload.partnersJson = JSON.stringify(payload.partners);
       delete payload.partners;
+    }
+    if (payload.blogPosts) {
+      payload.blogPostsJson = JSON.stringify(payload.blogPosts);
+      delete payload.blogPosts;
     }
     const updated = await api.settings.update(payload);
     await fetchSettings();
@@ -677,6 +719,14 @@ export function SettingsProvider({ children }) {
     return updated;
   };
 
+  const updateBlogPosts = async (newBlogPosts) => {
+    const updated = await api.settings.update({
+      blogPostsJson: JSON.stringify(newBlogPosts),
+    });
+    await fetchSettings();
+    return updated;
+  };
+
   return (
     <SettingsContext.Provider
       value={{
@@ -688,6 +738,7 @@ export function SettingsProvider({ children }) {
         updateMembershipContent,
         updateAchievementRewards,
         updatePartners,
+        updateBlogPosts,
       }}
     >
       {children}

@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Calendar, Clock, ArrowRight, ThumbsUp } from 'lucide-react';
 import { BLOG_POSTS } from '../data/blogPosts';
-import { api } from '../services/api';
+import { api, resolveBackendUrl } from '../services/api';
+import { useSettings } from '../context/SettingsContext';
 
 export default function BlogPage({ setActivePage }) {
-  const posts = BLOG_POSTS;
+  const { settings } = useSettings();
+  const posts = Array.isArray(settings?.blogPosts) && settings.blogPosts.length > 0
+    ? settings.blogPosts
+    : BLOG_POSTS;
   const [likeCounts, setLikeCounts] = useState({});
 
   useEffect(() => {
@@ -51,7 +55,7 @@ export default function BlogPage({ setActivePage }) {
         >
           <div className="lg:col-span-7 h-[340px] sm:h-[440px] overflow-hidden">
             <img
-              src={posts[0].image}
+              src={resolveBackendUrl(posts[0].image)}
               alt={posts[0].title}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
             />
@@ -98,7 +102,7 @@ export default function BlogPage({ setActivePage }) {
               <div>
                 <div className="h-56 overflow-hidden bg-gray-100">
                   <img
-                    src={p.image}
+                    src={resolveBackendUrl(p.image)}
                     alt={p.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
