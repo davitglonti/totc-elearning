@@ -130,6 +130,44 @@ public class SecuritySprintStage1Tests
     }
 
     [Fact]
+    public async Task CourseService_PublicCatalogAndDetail_DoNotExposeInstructorEmail()
+    {
+        using var context = CreateInMemoryDbContext();
+        var category = new Category { Id = Guid.NewGuid(), Name = "Dev", Slug = "dev" };
+        var instructor = new User
+        {
+            Id = Guid.NewGuid(),
+            FullName = "Public Instructor",
+            Email = "secret.instructor@unarai.com",
+            PasswordHash = "hash",
+            Role = UserRole.Instructor
+        };
+        var course = new Course
+        {
+            Id = Guid.NewGuid(),
+            Title = "Secure API Course",
+            Description = "Desc",
+            InstructorId = instructor.Id,
+            CategoryId = category.Id,
+            IsPublished = true,
+            Price = 100m
+        };
+        context.Categories.Add(category);
+        context.Users.Add(instructor);
+        context.Courses.Add(course);
+        await context.SaveChangesAsync();
+
+        var courseService = new CourseService(context);
+        var catalog = await courseService.GetCoursesAsync(new Elearning.Application.DTOs.CourseFilterParams());
+        var detail = await courseService.GetCourseByIdAsync(course.Id, null);
+
+        catalog.Items.Should().ContainSingle();
+        catalog.Items.First().InstructorEmail.Should().BeEmpty();
+        detail.Should().NotBeNull();
+        detail!.InstructorEmail.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task SeedData_InProductionWithoutConfig_DoesNotSeedDefaultAdminOrDemoAccounts()
     {
         // Arrange

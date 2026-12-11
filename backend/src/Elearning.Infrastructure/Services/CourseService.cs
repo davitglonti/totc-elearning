@@ -138,7 +138,7 @@ public class CourseService : ICourseService
                 InstructorName = c.Instructor != null ? c.Instructor.FullName : string.Empty,
                 InstructorAvatar = c.Instructor != null ? c.Instructor.AvatarUrl : null,
                 InstructorId = c.InstructorId,
-                InstructorEmail = c.Instructor != null ? c.Instructor.Email : string.Empty,
+                InstructorEmail = string.Empty, // Do not expose private account email in public catalog
                 AverageRating = c.Reviews.Any() ? Math.Round(c.Reviews.Average(r => r.Rating), 1) : 5.0,
                 ReviewsCount = c.Reviews.Count,
                 TotalDurationMinutes = c.Sections.SelectMany(s => s.Lessons).Sum(l => (int?)l.DurationMinutes) ?? 0,
@@ -258,7 +258,7 @@ public class CourseService : ICourseService
             InstructorName = course.Instructor?.FullName ?? string.Empty,
             InstructorAvatar = course.Instructor?.AvatarUrl,
             InstructorId = course.InstructorId,
-            InstructorEmail = course.Instructor?.Email ?? string.Empty,
+            InstructorEmail = string.Empty, // Do not expose private account email in public course detail
             AverageRating = course.Reviews.Any() ? Math.Round(course.Reviews.Average(r => r.Rating), 1) : 5.0,
             ReviewsCount = course.Reviews.Count,
             LessonAverageRating = courseLessonAverageRating,
@@ -607,7 +607,7 @@ public class CourseService : ICourseService
             InstructorName = c.Instructor?.FullName ?? string.Empty,
             InstructorAvatar = c.Instructor?.AvatarUrl,
             InstructorId = c.InstructorId,
-            InstructorEmail = c.Instructor?.Email ?? string.Empty,
+            InstructorEmail = string.Empty, // Do not expose private account email in public DTO mapping
             AverageRating = c.Reviews != null && c.Reviews.Any() ? Math.Round(c.Reviews.Average(r => r.Rating), 1) : 5.0,
             ReviewsCount = c.Reviews?.Count ?? 0,
             LessonAverageRating = lessonAverageRating,

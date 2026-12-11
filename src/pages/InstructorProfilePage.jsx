@@ -58,7 +58,7 @@ export default function InstructorProfilePage({
           setProfile({
             id: instructor?.id || '20000000-0000-0000-0000-000000000002',
             fullName: fallbackName,
-            email: instructor?.email || instructor?.instructorEmail || 'lina@unarai.ge',
+            email: null,
             role: 'Instructor',
             avatarUrl: instructor?.avatarUrl || instructor?.instructorAvatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
             headline: instructor?.headline || 'მთავარი ქლაუდ არქიტექტორი და EdTech კონსულტანტი',
