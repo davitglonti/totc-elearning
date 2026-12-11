@@ -746,7 +746,7 @@ public class AdminService : IAdminService
             throw new ArgumentException("გთხოვთ აირჩიოთ გაგზავნის არხი (პლატფორმა, ელ-ფოსტა ან ორივე).");
 
         var now = DateTime.UtcNow;
-        var usersQuery = _context.Users.AsNoTracking().Where(u => !u.IsDeleted && !u.IsSuspended);
+        var usersQuery = _context.Users.AsNoTracking().Where(u => !u.IsDeleted && !u.IsSuspended && u.IsEmailVerified);
 
         if (string.Equals(audience, "Students", StringComparison.OrdinalIgnoreCase))
         {

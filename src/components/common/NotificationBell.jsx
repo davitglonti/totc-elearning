@@ -89,10 +89,11 @@ export function NotificationBell({ currentUser, setActivePage }) {
   const [loading, setLoading] = useState(false);
   const containerRef = useRef(null);
 
-  const isAuthenticated = Boolean(currentUser && api.auth.getToken());
+  const currentUserId = currentUser?.id || null;
+  const isAuthenticated = Boolean(currentUserId && api.auth.getToken());
 
   const fetchNotifications = useCallback(async (showSpinner = false) => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || !currentUserId) {
       setItems([]);
       setUnreadCount(0);
       return;
@@ -108,10 +109,14 @@ export function NotificationBell({ currentUser, setActivePage }) {
     } finally {
       if (showSpinner) setLoading(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, currentUserId]);
 
   useEffect(() => {
-    if (!isAuthenticated) return undefined;
+    setItems([]);
+    setUnreadCount(0);
+    setOpen(false);
+
+    if (!isAuthenticated || !currentUserId) return undefined;
 
     fetchNotifications(false);
 
@@ -130,7 +135,7 @@ export function NotificationBell({ currentUser, setActivePage }) {
       window.removeEventListener('focus', handleFocus);
       window.removeEventListener('totc-notifications-refresh', handleCustomRefresh);
     };
-  }, [isAuthenticated, fetchNotifications]);
+  }, [isAuthenticated, currentUserId, fetchNotifications]);
 
   useEffect(() => {
     if (!open) return undefined;

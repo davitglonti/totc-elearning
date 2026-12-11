@@ -16,20 +16,34 @@ public class NotificationService : INotificationService
         _context = context;
     }
 
+    private async Task<DateTime?> GetUserCreatedAtUtcAsync(Guid userId, CancellationToken ct)
+    {
+        var createdAt = await _context.Users
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(u => (DateTime?)u.CreatedAt)
+            .FirstOrDefaultAsync(ct);
+
+        return createdAt.HasValue
+            ? DateTime.SpecifyKind(createdAt.Value, DateTimeKind.Utc)
+            : null;
+    }
+
     public async Task<NotificationListResponseDto> GetUserNotificationsAsync(
         Guid userId,
         int limit = 30,
         CancellationToken ct = default)
     {
         var clampedLimit = Math.Clamp(limit, 1, 100);
+        var createdAfter = await GetUserCreatedAtUtcAsync(userId, ct);
 
-        var unreadCount = await _context.Notifications
+        var query = _context.Notifications
             .AsNoTracking()
-            .CountAsync(n => n.UserId == userId && !n.IsRead, ct);
+            .Where(n => n.UserId == userId && (!createdAfter.HasValue || n.CreatedAt >= createdAfter.Value));
 
-        var items = await _context.Notifications
-            .AsNoTracking()
-            .Where(n => n.UserId == userId)
+        var unreadCount = await query.CountAsync(n => !n.IsRead, ct);
+
+        var items = await query
             .OrderByDescending(n => n.CreatedAt)
             .Take(clampedLimit)
             .Select(n => new NotificationDto
@@ -54,9 +68,10 @@ public class NotificationService : INotificationService
 
     public async Task<int> GetUnreadCountAsync(Guid userId, CancellationToken ct = default)
     {
+        var createdAfter = await GetUserCreatedAtUtcAsync(userId, ct);
         return await _context.Notifications
             .AsNoTracking()
-            .CountAsync(n => n.UserId == userId && !n.IsRead, ct);
+            .CountAsync(n => n.UserId == userId && !n.IsRead && (!createdAfter.HasValue || n.CreatedAt >= createdAfter.Value), ct);
     }
 
     public async Task<bool> MarkAsReadAsync(Guid userId, Guid notificationId, CancellationToken ct = default)
@@ -133,7 +148,7 @@ public class NotificationService : INotificationService
     {
         var userIds = await _context.Users
             .AsNoTracking()
-            .Where(u => !u.IsDeleted)
+            .Where(u => !u.IsDeleted && !u.IsSuspended && u.IsEmailVerified)
             .Select(u => u.Id)
             .ToListAsync(ct);
 
