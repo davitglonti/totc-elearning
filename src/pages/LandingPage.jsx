@@ -1107,6 +1107,7 @@ export default function LandingPage({
       {/* SECTION 4: INTERACTIVE AI STUDY STUDIO SHOWCASE */}
       <LandingAiStudioSection
         isLoggedIn={isLoggedIn}
+        cmsConfig={settings?.homeContent?.aiStudio}
         onPrimaryAction={() => {
           if (isLoggedIn) {
             setActivePage(isInstructor ? 'instructor-dashboard' : isAdmin ? 'admin-dashboard' : 'dashboard');

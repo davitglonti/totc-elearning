@@ -78,6 +78,7 @@ export function AdminHomeCmsTab({
             { id: 'mentors', label: '3. ინსტრუქტორები', icon: Users },
             { id: 'testimonials', label: '4. შეფასებები', icon: MessageSquare },
             { id: 'faq', label: '5. FAQ კითხვები', icon: HelpCircle },
+            { id: 'aiStudio', label: '6. AI სასწავლო სტუდია', icon: Sparkles },
           ].map(sec => {
             const SecIcon = sec.icon;
             const isCurrent = cmsSection === sec.id;
@@ -1371,6 +1372,159 @@ export function AdminHomeCmsTab({
                     />
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* 12. AI STUDY STUDIO SECTION */}
+          {cmsSection === 'aiStudio' && (
+            <div className="p-6 rounded-2xl bg-[#F4F4F6] border border-[#E2E8F0]/80 space-y-6 animate-in fade-in duration-200">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h4 className="font-poppins font-bold text-base text-totc-navy flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-totc-teal" />
+                  <span>AI სასწავლო სტუდიის სექცია (მთავარი გვერდი)</span>
+                </h4>
+                <label className="inline-flex items-center gap-2 text-xs font-bold text-totc-navy cursor-pointer bg-white px-3 py-1.5 rounded-xl border border-[#E2E8F0]">
+                  <input
+                    type="checkbox"
+                    checked={homeCmsForm.aiStudio?.enabled !== false}
+                    onChange={(e) => updateNestedCms('aiStudio', 'enabled', e.target.checked)}
+                    className="accent-totc-teal"
+                  />
+                  <span>მთავარ გვერდზე ჩვენება</span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">ზედა ბეჯი</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.aiStudio?.badge ?? defaultHomeContent.aiStudio.badge}
+                    onChange={(e) => updateNestedCms('aiStudio', 'badge', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">მთავარი სათაური</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.aiStudio?.title ?? defaultHomeContent.aiStudio.title}
+                    onChange={(e) => updateNestedCms('aiStudio', 'title', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-totc-navy">ქვესათაური / აღწერა</label>
+                <textarea
+                  rows={2}
+                  value={homeCmsForm.aiStudio?.subtitle ?? defaultHomeContent.aiStudio.subtitle}
+                  onChange={(e) => updateNestedCms('aiStudio', 'subtitle', e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs outline-none focus:border-totc-teal"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">მთავარი ღილაკი (სტუმარი)</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.aiStudio?.primaryButtonGuest ?? defaultHomeContent.aiStudio.primaryButtonGuest}
+                    onChange={(e) => updateNestedCms('aiStudio', 'primaryButtonGuest', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">მთავარი ღილაკი (ავტორიზებული)</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.aiStudio?.primaryButtonAuth ?? defaultHomeContent.aiStudio.primaryButtonAuth}
+                    onChange={(e) => updateNestedCms('aiStudio', 'primaryButtonAuth', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-totc-navy">მეორადი ღილაკი</label>
+                  <input
+                    type="text"
+                    value={homeCmsForm.aiStudio?.secondaryButton ?? defaultHomeContent.aiStudio.secondaryButton}
+                    onChange={(e) => updateNestedCms('aiStudio', 'secondaryButton', e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs font-semibold outline-none focus:border-totc-teal"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-2">
+                <p className="text-xs font-bold text-totc-navy">4 ინტერაქტიული AI ფუნქცია</p>
+                {(homeCmsForm.aiStudio?.features || defaultHomeContent.aiStudio.features).map((feat, idx) => {
+                  const updateFeature = (field, val) => {
+                    const currentList = [...(homeCmsForm.aiStudio?.features || defaultHomeContent.aiStudio.features)];
+                    currentList[idx] = { ...currentList[idx], [field]: val };
+                    updateNestedCms('aiStudio', 'features', currentList);
+                  };
+                  const updateHighlight = (hIdx, val) => {
+                    const currentList = [...(homeCmsForm.aiStudio?.features || defaultHomeContent.aiStudio.features)];
+                    const nextHighlights = [...(currentList[idx]?.highlights || ['', ''])];
+                    nextHighlights[hIdx] = val;
+                    currentList[idx] = { ...currentList[idx], highlights: nextHighlights };
+                    updateNestedCms('aiStudio', 'features', currentList);
+                  };
+                  return (
+                    <div key={feat.id || idx} className="p-4 rounded-xl bg-white border border-[#E2E8F0] space-y-3">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-extrabold text-totc-teal">0{idx + 1} • {feat.shortTitle || feat.title}</span>
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <input
+                          type="text"
+                          placeholder="ბეჯი (მაგ. მულტიმოდალური AI)"
+                          value={feat.badge || ''}
+                          onChange={(e) => updateFeature('badge', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="მოკლე სათაური (მობილური ტაბი)"
+                          value={feat.shortTitle || ''}
+                          onChange={(e) => updateFeature('shortTitle', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="სრული სათაური"
+                          value={feat.title || ''}
+                          onChange={(e) => updateFeature('title', e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs font-bold"
+                        />
+                      </div>
+                      <textarea
+                        rows={2}
+                        placeholder="აღწერა"
+                        value={feat.description || ''}
+                        onChange={(e) => updateFeature('description', e.target.value)}
+                        className="w-full px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs text-totc-gray"
+                      />
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          placeholder="პუნქტი 1"
+                          value={feat.highlights?.[0] || ''}
+                          onChange={(e) => updateHighlight(0, e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                        />
+                        <input
+                          type="text"
+                          placeholder="პუნქტი 2"
+                          value={feat.highlights?.[1] || ''}
+                          onChange={(e) => updateHighlight(1, e.target.value)}
+                          className="px-3 py-2 rounded-lg border border-[#E2E8F0] text-xs"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}

@@ -224,6 +224,54 @@ export const defaultHomeContent = {
       },
     ],
   },
+  aiStudio: {
+    enabled: true,
+    badge: 'UnarAi — AI სასწავლო სტუდია',
+    title: 'ხელოვნური ინტელექტი, რომელიც ყოველ ლექციაზე გვერდით გყავს',
+    subtitle:
+      'უბრალო ვიდეო ჩანაწერების ნაცვლად, თითოეულ კურსს მოჰყვება ჩაშენებული AI სტუდია — მომენტალური ახსნით, კონსპექტებით, პერსონალური პროექტითა და სასერტიფიკაციო ტესტებით.',
+    primaryButtonGuest: 'სცადე AI სტუდია უფასოდ',
+    primaryButtonAuth: 'ჩემს სწავლაზე გადასვლა',
+    secondaryButton: 'კურსების ნახვა',
+    features: [
+      {
+        id: 'explain',
+        badge: 'მულტიმოდალური AI',
+        title: '„AI ახსნა“ ვიდეოს ნებისმიერ წამზე',
+        shortTitle: 'ვიდეოს AI ახსნა',
+        description:
+          'დააპაუზე ლექცია გაუგებარ მომენტზე — AI აანალიზებს ზუსტად იმ ეკრანის კადრს და წინა 90 წამის კონტექსტს, შემდეგ კი მარტივად გიხსნის დეტალურად.',
+        highlights: ['კადრისა და ბოლო 90 წამის ანალიზი', 'კითხვა-პასუხი ქართულ ენაზე'],
+      },
+      {
+        id: 'summary',
+        badge: 'ჭკვიანი ნავიგაცია',
+        title: 'ავტომატური კონსპექტი, თავები და ძიება',
+        shortTitle: 'კონსპექტი და თავები',
+        description:
+          'ყოველი ვიდეო ლექცია ავტომატურად იშლება მთავარ თემებად, კლიკებად თაიმსტემპებად და სრულ ტექსტად — საჭირო ადგილს წამებში იპოვი.',
+        highlights: ['თავებად დაყოფილი ვიდეო პლეერი', 'სწრაფი ძიება მთელი კურსის მასშტაბით'],
+      },
+      {
+        id: 'project',
+        badge: 'პრაქტიკული გამოცდილება',
+        title: 'პერსონალური პროექტი და პრაქტიკული მაგალითები',
+        shortTitle: 'პროექტი და მაგალითები',
+        description:
+          'აირჩიე შენთვის საინტერესო პროექტი და ყოველი ახალი გაკვეთილი ეტაპობრივად აგაწყობინებს მას — დამატებითი 5–6 მაგალითითა და ახსნით.',
+        highlights: ['შენს იდეაზე მორგებული ეტაპები', 'პრაქტიკული ამოცანები პასუხებით'],
+      },
+      {
+        id: 'exam',
+        badge: 'ცოდნის გამყარება',
+        title: 'სასერტიფიკაციო AI ტესტები და ფლეშბარათები',
+        shortTitle: 'ტესტები და ფლეშბარათები',
+        description:
+          'საერთაშორისო სტანდარტის კონცეპტუალური გამოცდები და შენს შეცდომებზე ავტომატურად აწყობილი სმარტ ფლეშბარათები სუსტი თემების დასახვეწად.',
+        highlights: ['სცენარზე დაფუძნებული საგამოცდო ბანკი', 'შეცდომებიდან შექმნილი ფლეშბარათები'],
+      },
+    ],
+  },
 };
 
 export const defaultMembershipContent = {
@@ -531,6 +579,13 @@ export function SettingsProvider({ children }) {
               news: { ...defaultHomeContent.news, ...(parsed.news || {}) },
               learningPaths: { ...defaultHomeContent.learningPaths, ...(parsed.learningPaths || {}) },
               mentors: { ...defaultHomeContent.mentors, ...(parsed.mentors || {}) },
+              aiStudio: {
+                ...defaultHomeContent.aiStudio,
+                ...(parsed.aiStudio || {}),
+                features: Array.isArray(parsed.aiStudio?.features) && parsed.aiStudio.features.length > 0
+                  ? parsed.aiStudio.features
+                  : defaultHomeContent.aiStudio.features,
+              },
               faq: {
                 ...defaultHomeContent.faq,
                 ...(parsed.faq || {}),

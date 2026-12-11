@@ -65,13 +65,46 @@ const CHAPTER_DEMO = [
   { time: '26:08', title: 'შეჯამება და პრაქტიკული დავალება', duration: '05:22' },
 ];
 
-export function LandingAiStudioSection({ isLoggedIn, onPrimaryAction, onExploreCourses }) {
+export function LandingAiStudioSection({ isLoggedIn, cmsConfig, onPrimaryAction, onExploreCourses }) {
   const [activeId, setActiveId] = useState('explain');
   const [activeChapterIdx, setActiveChapterIdx] = useState(2);
   const [flippedCard, setFlippedCard] = useState(false);
   const [selectedExampleIdx, setSelectedExampleIdx] = useState(0);
 
-  const activeFeature = AI_FEATURES.find((f) => f.id === activeId) || AI_FEATURES[0];
+  if (cmsConfig?.enabled === false) {
+    return null;
+  }
+
+  const iconById = {
+    explain: Sparkles,
+    summary: FileText,
+    project: FolderGit2,
+    exam: Brain,
+  };
+
+  const resolvedFeatures = Array.isArray(cmsConfig?.features) && cmsConfig.features.length > 0
+    ? cmsConfig.features.map((feat, idx) => {
+        const fallback = AI_FEATURES[idx] || AI_FEATURES[0];
+        return {
+          ...fallback,
+          ...feat,
+          id: feat.id || fallback.id,
+          highlights: Array.isArray(feat.highlights) && feat.highlights.length > 0 ? feat.highlights : fallback.highlights,
+          icon: iconById[feat.id || fallback.id] || fallback.icon,
+        };
+      })
+    : AI_FEATURES;
+
+  const activeFeature = resolvedFeatures.find((f) => f.id === activeId) || resolvedFeatures[0];
+  const sectionBadge = cmsConfig?.badge || 'UnarAi — AI სასწავლო სტუდია';
+  const sectionTitle = cmsConfig?.title || 'ხელოვნური ინტელექტი, რომელიც ყოველ ლექციაზე გვერდით გყავს';
+  const sectionSubtitle =
+    cmsConfig?.subtitle ||
+    'უბრალო ვიდეო ჩანაწერების ნაცვლად, თითოეულ კურსს მოჰყვება ჩაშენებული AI სტუდია — მომენტალური ახსნით, კონსპექტებით, პერსონალური პროექტითა და სასერტიფიკაციო ტესტებით.';
+  const primaryBtnText = isLoggedIn
+    ? (cmsConfig?.primaryButtonAuth || 'ჩემს სწავლაზე გადასვლა')
+    : (cmsConfig?.primaryButtonGuest || 'სცადე AI სტუდია უფასოდ');
+  const secondaryBtnText = cmsConfig?.secondaryButton || 'კურსების ნახვა';
 
   const examplesDemo = [
     {
@@ -97,14 +130,13 @@ export function LandingAiStudioSection({ isLoggedIn, onPrimaryAction, onExploreC
           <div className="max-w-3xl space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-zinc-200 text-[#0B0719] text-[11px] font-bold uppercase tracking-wider shadow-2xs">
               <Sparkles className="w-3.5 h-3.5 text-[#6C2BFF]" />
-              <span>UnarAi — AI სასწავლო სტუდია</span>
+              <span>{sectionBadge}</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold text-[#0B0719] tracking-tight leading-[1.2]">
-              ხელოვნური ინტელექტი, რომელიც ყოველ ლექციაზე გვერდით გყავს
+              {sectionTitle}
             </h2>
             <p className="text-base text-[#464555] leading-relaxed">
-              უბრალო ვიდეო ჩანაწერების ნაცვლად, თითოეულ კურსს მოჰყვება ჩაშენებული AI სტუდია —
-              მომენტალური ახსნით, კონსპექტებით, პერსონალური პროექტითა და სასერტიფიკაციო ტესტებით.
+              {sectionSubtitle}
             </p>
           </div>
 
@@ -114,7 +146,7 @@ export function LandingAiStudioSection({ isLoggedIn, onPrimaryAction, onExploreC
               onClick={onPrimaryAction}
               className="px-6 py-3 rounded-xl bg-[#0B0719] hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 shadow-sm cursor-pointer"
             >
-              <span>{isLoggedIn ? 'ჩემს სწავლაზე გადასვლა' : 'სცადე AI სტუდია უფასოდ'}</span>
+              <span>{primaryBtnText}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
@@ -122,7 +154,7 @@ export function LandingAiStudioSection({ isLoggedIn, onPrimaryAction, onExploreC
               onClick={onExploreCourses}
               className="px-5 py-3 rounded-xl bg-white hover:bg-zinc-100 text-[#0B0719] border border-zinc-200 text-xs sm:text-sm font-semibold transition-all cursor-pointer"
             >
-              კურსების ნახვა
+              {secondaryBtnText}
             </button>
           </div>
         </div>
@@ -134,7 +166,7 @@ export function LandingAiStudioSection({ isLoggedIn, onPrimaryAction, onExploreC
             <div className="lg:col-span-5 p-5 sm:p-7 lg:p-8 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between gap-4">
               {/* Mobile horizontal compact tab strip */}
               <div className="flex lg:hidden gap-2 overflow-x-auto no-scrollbar pb-1">
-                {AI_FEATURES.map((item) => {
+                {resolvedFeatures.map((item) => {
                   const Icon = item.icon;
                   const isActive = item.id === activeId;
                   return (
@@ -170,7 +202,7 @@ export function LandingAiStudioSection({ isLoggedIn, onPrimaryAction, onExploreC
 
               {/* Desktop full stacked interactive list */}
               <div className="hidden lg:flex flex-col gap-2.5">
-                {AI_FEATURES.map((item, idx) => {
+                {resolvedFeatures.map((item, idx) => {
                   const Icon = item.icon;
                   const isActive = item.id === activeId;
                   return (
