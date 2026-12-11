@@ -59,8 +59,35 @@ public partial class StudentLearningInsightsService
         };
     }
 
+    private async Task EnsureUserHasLessonCourseAccessAsync(Guid userId, Guid courseId, Guid instructorId)
+    {
+        if (instructorId == userId)
+            return;
+
+        var isAdmin = await _context.Users
+            .AsNoTracking()
+            .AnyAsync(u => u.Id == userId && u.Role == Elearning.Domain.Enums.UserRole.Admin);
+        if (isAdmin)
+            return;
+
+        var hasCourseAccess = await _courseAccessService.HasCourseAccessAsync(userId, courseId);
+        if (!hasCourseAccess)
+            throw new UnauthorizedAccessException("ამ კურსზე წვდომა არ გაქვთ.");
+    }
+
     public async Task<List<FlashcardDto>> GetLessonFlashcardsAsync(Guid userId, Guid lessonId)
     {
+        var lesson = await _context.Lessons
+            .AsNoTracking()
+            .Include(l => l.Section)
+                .ThenInclude(s => s!.Course)
+            .FirstOrDefaultAsync(l => l.Id == lessonId);
+
+        if (lesson?.Section?.Course != null)
+        {
+            await EnsureUserHasLessonCourseAccessAsync(userId, lesson.Section.Course.Id, lesson.Section.Course.InstructorId);
+        }
+
         var now = DateTime.UtcNow;
         var cards = await _context.StudentFlashcards
             .AsNoTracking()
@@ -168,6 +195,8 @@ public partial class StudentLearningInsightsService
         }
 
         var course = lesson.Section.Course;
+        await EnsureUserHasLessonCourseAccessAsync(userId, course.Id, course.InstructorId);
+
         var analysis = await _context.LessonAiAnalyses
             .AsNoTracking()
             .FirstOrDefaultAsync(a => a.LessonId == lessonId);

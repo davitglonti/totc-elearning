@@ -20,6 +20,7 @@ public partial class StudentLearningInsightsService : IStudentLearningInsightsSe
 
     private readonly ElearningDbContext _context;
     private readonly IAiAssistantService _aiAssistantService;
+    private readonly ICourseAccessService _courseAccessService;
     private readonly HttpClient _httpClient;
     private readonly IConfiguration _configuration;
 
@@ -27,12 +28,14 @@ public partial class StudentLearningInsightsService : IStudentLearningInsightsSe
         ElearningDbContext context,
         IAiAssistantService aiAssistantService,
         HttpClient httpClient,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        ICourseAccessService? courseAccessService = null)
     {
         _context = context;
         _aiAssistantService = aiAssistantService;
         _httpClient = httpClient;
         _configuration = configuration;
+        _courseAccessService = courseAccessService ?? new CourseAccessService(context);
     }
 
     private async Task<(string ApiKey, string Model)> ResolveGeminiConfigAsync()

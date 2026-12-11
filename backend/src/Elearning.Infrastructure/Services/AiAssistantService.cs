@@ -104,10 +104,11 @@ public partial class AiAssistantService : IAiAssistantService
         if (message.Length > 4000)
             throw new ArgumentException("შეტყობინება არ უნდა აღემატებოდეს 4000 სიმბოლოს.");
 
-        var (config, apiKey, usedToday) = await EnsureUserCanCallAiAsync(userId, dto.CourseId);
+        var effectiveCourseId = await ResolveEffectiveCourseIdAsync(dto.CourseId, dto.LessonId);
+        var (config, apiKey, usedToday) = await EnsureUserCanCallAiAsync(userId, effectiveCourseId);
         var asksAboutProject = message.Contains("პროექტ", StringComparison.OrdinalIgnoreCase)
             || message.Contains("დავალებ", StringComparison.OrdinalIgnoreCase);
-        var contextBlock = await BuildCourseLessonContextAsync(dto.CourseId, dto.LessonId, userId, includeStudentProject: asksAboutProject);
+        var contextBlock = await BuildCourseLessonContextAsync(effectiveCourseId, dto.LessonId, userId, includeStudentProject: asksAboutProject);
 
         var systemText = BuildSystemInstruction(config.SystemPrompt, contextBlock) +
             "\n\n--- ჩატის მკაცრი წესები (ტოკენების დაზოგვა და თემის შეზღუდვა) ---\n" +
@@ -138,7 +139,7 @@ public partial class AiAssistantService : IAiAssistantService
         });
 
         var (reply, promptTokens, completionTokens) = await CallGeminiAsync(apiKey, config.Model, systemText, contents, maxOutputTokens: 450);
-        await LogUsageAsync(userId, dto.CourseId, dto.LessonId, "Chat", config.Model, promptTokens, completionTokens);
+        await LogUsageAsync(userId, effectiveCourseId, dto.LessonId, "Chat", config.Model, promptTokens, completionTokens);
         var newUsed = usedToday + 1;
 
         return new AiResponseDto
@@ -153,8 +154,9 @@ public partial class AiAssistantService : IAiAssistantService
 
     public async Task<AiResponseDto> SummarizeLessonAsync(Guid userId, AiSummarizeRequestDto dto)
     {
-        var (config, apiKey, usedToday) = await EnsureUserCanCallAiAsync(userId, dto.CourseId);
-        var contextBlock = await BuildCourseLessonContextAsync(dto.CourseId, dto.LessonId, userId, includeStudentProject: false);
+        var effectiveCourseId = await ResolveEffectiveCourseIdAsync(dto.CourseId, dto.LessonId);
+        var (config, apiKey, usedToday) = await EnsureUserCanCallAiAsync(userId, effectiveCourseId);
+        var contextBlock = await BuildCourseLessonContextAsync(effectiveCourseId, dto.LessonId, userId, includeStudentProject: false);
 
         var systemText = BuildSystemInstruction(config.SystemPrompt, contextBlock) +
             "\n\n--- ჩატის პასუხის წესი ---\n" +
@@ -172,7 +174,7 @@ public partial class AiAssistantService : IAiAssistantService
         };
 
         var (reply, promptTokens, completionTokens) = await CallGeminiAsync(apiKey, config.Model, systemText, contents);
-        await LogUsageAsync(userId, dto.CourseId, dto.LessonId, "Summarize", config.Model, promptTokens, completionTokens);
+        await LogUsageAsync(userId, effectiveCourseId, dto.LessonId, "Summarize", config.Model, promptTokens, completionTokens);
         var newUsed = usedToday + 1;
 
         return new AiResponseDto
@@ -190,8 +192,9 @@ public partial class AiAssistantService : IAiAssistantService
         if (dto.Mistakes == null || dto.Mistakes.Count == 0)
             throw new ArgumentException("ასახსნელი შეცდომები არ მოიძებნა.");
 
-        var (config, apiKey, usedToday) = await EnsureUserCanCallAiAsync(userId, dto.CourseId);
-        var contextBlock = await BuildCourseLessonContextAsync(dto.CourseId, dto.LessonId, userId, includeStudentProject: false);
+        var effectiveCourseId = await ResolveEffectiveCourseIdAsync(dto.CourseId, dto.LessonId);
+        var (config, apiKey, usedToday) = await EnsureUserCanCallAiAsync(userId, effectiveCourseId);
+        var contextBlock = await BuildCourseLessonContextAsync(effectiveCourseId, dto.LessonId, userId, includeStudentProject: false);
         var systemText = BuildSystemInstruction(config.SystemPrompt, contextBlock) +
             "\n\n--- ჩატის პასუხის წესი ---\n" +
             "1. უპასუხე მხოლოდ და უშუალოდ დასმულ კითხვას მოკლედ, ზუსტად და ლაკონურად — ზედმეტი გაფორმებისა და დამატებითი შეკითხვების დასმის გარეშე.\n" +
@@ -214,7 +217,7 @@ public partial class AiAssistantService : IAiAssistantService
         };
 
         var (reply, promptTokens, completionTokens) = await CallGeminiAsync(apiKey, config.Model, systemText, contents);
-        await LogUsageAsync(userId, dto.CourseId, dto.LessonId, "ExplainQuiz", config.Model, promptTokens, completionTokens);
+        await LogUsageAsync(userId, effectiveCourseId, dto.LessonId, "ExplainQuiz", config.Model, promptTokens, completionTokens);
         var newUsed = usedToday + 1;
 
         return new AiResponseDto
@@ -292,6 +295,26 @@ public partial class AiAssistantService : IAiAssistantService
 
         await _context.SaveChangesAsync();
         return await GetAdminSettingsAsync();
+    }
+
+    private async Task<Guid?> ResolveEffectiveCourseIdAsync(Guid? requestedCourseId, Guid? lessonId)
+    {
+        if (!lessonId.HasValue || lessonId.Value == Guid.Empty)
+            return requestedCourseId;
+
+        var lessonInfo = await _context.Lessons
+            .AsNoTracking()
+            .Where(l => l.Id == lessonId.Value)
+            .Select(l => new
+            {
+                CourseId = l.Section != null ? (Guid?)l.Section.CourseId : null
+            })
+            .FirstOrDefaultAsync();
+
+        if (lessonInfo == null)
+            throw new KeyNotFoundException("გაკვეთილი ვერ მოიძებნა.");
+
+        return lessonInfo.CourseId ?? requestedCourseId;
     }
 
     private async Task EnsureUserCanReadLessonAiAsync(Guid userId, Guid? courseId)
