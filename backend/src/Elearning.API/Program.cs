@@ -176,10 +176,6 @@ builder.Services.AddCors(options =>
 
 static string ResolveClientIpKey(HttpContext httpContext)
 {
-    var forwarded = httpContext.Request.Headers["X-Real-IP"].FirstOrDefault()
-        ?? httpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',')[0].Trim();
-    if (!string.IsNullOrWhiteSpace(forwarded))
-        return forwarded;
     return httpContext.Connection.RemoteIpAddress?.ToString() ?? "global";
 }
 

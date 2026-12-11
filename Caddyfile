@@ -16,14 +16,5 @@ unarai.com {
 }
 
 :80 {
-    request_body {
-        max_size 2100MB
-    }
-    reverse_proxy frontend:80 {
-        transport http {
-            read_timeout 1800s
-            write_timeout 1800s
-            dial_timeout 30s
-        }
-    }
+    redir https://unarai.com{uri} permanent
 }
