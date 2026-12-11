@@ -126,10 +126,10 @@ export default function CertificateDetailPage({
           <h2 className="text-xl font-bold text-[#0B0719]">სერტიფიკატი ვერ მოიძებნა</h2>
           <p className="text-sm text-zinc-500">{error || 'მითითებული ბმულით სერტიფიკატი არ არსებობს.'}</p>
           <button
-            onClick={() => setActivePage('dashboard')}
+            onClick={() => setActivePage(currentUser ? 'dashboard' : 'home')}
             className="w-full py-3 rounded-full bg-[#6C2BFF] hover:bg-[#5B1DF0] text-white font-semibold text-sm transition-all cursor-pointer"
           >
-            ჩემს სასწავლო სივრცეში დაბრუნება
+            {currentUser ? 'ჩემს სასწავლო სივრცეში დაბრუნება' : 'მთავარ გვერდზე დაბრუნება'}
           </button>
         </div>
       </div>
@@ -162,76 +162,118 @@ export default function CertificateDetailPage({
   const displayCourseTitle = cert.courseTitle || 'სასწავლო პროგრამა';
   const displayInstructorName = cert.instructorName || 'UnarAi';
 
+  const isOwner = Boolean(
+    currentUser && (
+      (cert.userId && String(cert.userId).toLowerCase() === String(currentUser.id).toLowerCase()) ||
+      (!cert.userId && certificateData)
+    )
+  );
+
+  const handleViewCourse = () => {
+    if (!cert.courseId) return;
+    setActivePage('course-detail', { id: cert.courseId, title: displayCourseTitle });
+  };
+
   return (
     <div className="min-h-screen pt-24 pb-24 bg-[#FAFAFB] text-[#0B0719]">
       {/* Top Navigation & Action Header */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 mb-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-zinc-200">
-          {/* Breadcrumb & Back */}
-          <div className="space-y-1.5">
-            <button
-              onClick={() => setActivePage('dashboard')}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-500 hover:text-[#0B0719] transition-colors cursor-pointer group"
-            >
-              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-              <span>ჩემს სასწავლო სივრცეში დაბრუნება</span>
-            </button>
-            <div className="flex items-center gap-2 text-xs text-zinc-400">
-              <span>მთავარი</span>
-              <span>/</span>
-              <span>ჩემი სწავლა</span>
-              <span>/</span>
-              <span>სერტიფიკატები</span>
-              <span>/</span>
-              <span className="text-[#6C2BFF] font-mono font-bold">{cert.certificateNumber}</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0719]">
-              ოფიციალური სერტიფიკატი
-            </h1>
-          </div>
+          {isOwner ? (
+            <>
+              {/* Owner Breadcrumb & Back */}
+              <div className="space-y-1.5">
+                <button
+                  onClick={() => setActivePage('dashboard')}
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-500 hover:text-[#0B0719] transition-colors cursor-pointer group"
+                >
+                  <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                  <span>ჩემს სასწავლო სივრცეში დაბრუნება</span>
+                </button>
+                <div className="flex items-center gap-2 text-xs text-zinc-400">
+                  <span>მთავარი</span>
+                  <span>/</span>
+                  <span>ჩემი სწავლა</span>
+                  <span>/</span>
+                  <span>სერტიფიკატები</span>
+                  <span>/</span>
+                  <span className="text-[#6C2BFF] font-mono font-bold">{cert.certificateNumber}</span>
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0719]">
+                  ოფიციალური სერტიფიკატი
+                </h1>
+              </div>
 
-          {/* Action Toolbar */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              onClick={handleCopyLink}
-              className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 border cursor-pointer active:scale-95 ${
-                copiedLink
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                  : 'bg-white hover:bg-zinc-50 border-zinc-200 text-zinc-700'
-              }`}
-              title="დააკოპირეთ სერტიფიკატის უნიკალური ბმული"
-            >
-              {copiedLink ? (
-                <>
-                  <CheckCheck className="w-4 h-4 text-emerald-600" />
-                  <span>ბმული დაკოპირდა!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-4 h-4" />
-                  <span>ბმულის კოპირება</span>
-                </>
+              {/* Owner Action Toolbar */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  onClick={handleCopyLink}
+                  className={`px-4 py-2.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 border cursor-pointer active:scale-95 ${
+                    copiedLink
+                      ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                      : 'bg-white hover:bg-zinc-50 border-zinc-200 text-zinc-700'
+                  }`}
+                  title="დააკოპირეთ სერტიფიკატის უნიკალური ბმული"
+                >
+                  {copiedLink ? (
+                    <>
+                      <CheckCheck className="w-4 h-4 text-emerald-600" />
+                      <span>ბმული დაკოპირდა!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      <span>ბმულის კოპირება</span>
+                    </>
+                  )}
+                </button>
+
+                <button
+                  onClick={handlePrintOrDownload}
+                  className="px-5 py-2.5 rounded-full text-xs font-extrabold bg-[#6C2BFF] hover:bg-[#5B1DF0] text-white shadow-md shadow-[#6C2BFF]/20 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+                  title="სერტიფიკატის PDF ფორმატში ჩამოტვირთვა"
+                >
+                  <Printer className="w-4 h-4 text-white" />
+                  <span>PDF / ბეჭდვა</span>
+                </button>
+
+                <button
+                  onClick={handleLinkedInShare}
+                  className="px-4 py-2.5 rounded-full text-xs font-semibold bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 transition-all flex items-center gap-1.5 cursor-pointer"
+                  title="LinkedIn პროფილში გაზიარება"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>LinkedIn</span>
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Public Verifier Header */}
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 text-xs text-zinc-500 font-medium">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <span>UnarAi Academy</span>
+                  <span>•</span>
+                  <span>სერტიფიკატის ვერიფიკაცია</span>
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B0719]">
+                  ოფიციალური სერტიფიკატი
+                </h1>
+              </div>
+
+              {cert.courseId && (
+                <button
+                  onClick={handleViewCourse}
+                  className="self-start md:self-auto px-4 py-2.5 rounded-full text-xs font-semibold bg-white hover:bg-zinc-50 text-[#0B0719] border border-zinc-200 transition-all flex items-center gap-2 cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-[#6C2BFF]" />
+                  <span>კურსის ნახვა</span>
+                  <ExternalLink className="w-3.5 h-3.5 text-zinc-400" />
+                </button>
               )}
-            </button>
-
-            <button
-              onClick={handlePrintOrDownload}
-              className="px-5 py-2.5 rounded-full text-xs font-extrabold bg-[#6C2BFF] hover:bg-[#5B1DF0] text-white shadow-md shadow-[#6C2BFF]/20 transition-all flex items-center gap-2 cursor-pointer active:scale-95"
-              title="სერტიფიკატის PDF ფორმატში ჩამოტვირთვა"
-            >
-              <Printer className="w-4 h-4 text-white" />
-              <span>PDF / ბეჭდვა</span>
-            </button>
-
-            <button
-              onClick={handleLinkedInShare}
-              className="px-4 py-2.5 rounded-full text-xs font-semibold bg-white hover:bg-zinc-50 text-zinc-700 border border-zinc-200 transition-all flex items-center gap-1.5 cursor-pointer"
-              title="LinkedIn პროფილში გაზიარება"
-            >
-              <Share2 className="w-3.5 h-3.5" />
-              <span>LinkedIn</span>
-            </button>
-          </div>
+            </>
+          )}
         </div>
 
         {/* Verification Status Pill */}
@@ -344,69 +386,103 @@ export default function CertificateDetailPage({
         </div>
 
         {/* Credential Details & Permanent Share Link Box */}
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Shareable Link Box */}
-          <div className="lg:col-span-2 bg-white border border-zinc-200/80 rounded-2xl p-6 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Share2 className="w-4 h-4 text-[#6C2BFF]" />
-                <h3 className="font-bold text-sm text-[#0B0719]">სერტიფიკატის მუდმივი საჯარო ბმული</h3>
-              </div>
-              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                საჯარო წვდომა
-              </span>
-            </div>
-            <p className="text-xs text-zinc-500">
-              ეს არის თქვენი სერტიფიკატის უნიკალური ვებ-მისამართი. მისი გაზიარება შეგიძლიათ დამსაქმებლებთან, რეზიუმეში ან სოციალურ ქსელებში.
-            </p>
-
-            <div className="flex items-center gap-2 bg-zinc-50 p-2 rounded-xl border border-zinc-200">
-              <input
-                type="text"
-                readOnly
-                value={window.location.href}
-                className="flex-1 bg-transparent text-xs text-zinc-700 font-mono px-2 py-1 outline-none"
-              />
-              <button
-                onClick={handleCopyLink}
-                className="px-4 py-2 rounded-lg bg-[#0B0719] hover:bg-zinc-800 text-white text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
-              >
-                {copiedLink ? <CheckCheck className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedLink ? 'დაკოპირდა!' : 'კოპირება'}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Verification Specs Card */}
-          <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 space-y-4 shadow-xs">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <h3 className="font-bold text-sm text-[#0B0719]">მონაცემთა ვალიდაცია</h3>
-            </div>
-
-            <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-                <span className="text-zinc-500">სტატუსი:</span>
-                <span className="text-emerald-600 font-bold flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  მოქმედი და უვადო
+        {isOwner ? (
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Shareable Link Box */}
+            <div className="lg:col-span-2 bg-white border border-zinc-200/80 rounded-2xl p-6 space-y-4 shadow-xs">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Share2 className="w-4 h-4 text-[#6C2BFF]" />
+                  <h3 className="font-bold text-sm text-[#0B0719]">სერტიფიკატის მუდმივი საჯარო ბმული</h3>
+                </div>
+                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                  საჯარო წვდომა
                 </span>
               </div>
-              <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-                <span className="text-zinc-500">აკრედიტაცია:</span>
-                <span className="text-[#0B0719] font-medium">UnarAi Academy</span>
+              <p className="text-xs text-zinc-500">
+                ეს არის თქვენი სერტიფიკატის უნიკალური ვებ-მისამართი. მისი გაზიარება შეგიძლიათ დამსაქმებლებთან, რეზიუმეში ან სოციალურ ქსელებში.
+              </p>
+
+              <div className="flex items-center gap-2 bg-zinc-50 p-2 rounded-xl border border-zinc-200">
+                <input
+                  type="text"
+                  readOnly
+                  value={window.location.href}
+                  className="flex-1 bg-transparent text-xs text-zinc-700 font-mono px-2 py-1 outline-none"
+                />
+                <button
+                  onClick={handleCopyLink}
+                  className="px-4 py-2 rounded-lg bg-[#0B0719] hover:bg-zinc-800 text-white text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5"
+                >
+                  {copiedLink ? <CheckCheck className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedLink ? 'დაკოპირდა!' : 'კოპირება'}</span>
+                </button>
               </div>
-              <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-                <span className="text-zinc-500">ლექტორი:</span>
-                <span className="text-[#0B0719] font-semibold">{displayInstructorName}</span>
+            </div>
+
+            {/* Verification Specs Card */}
+            <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 space-y-4 shadow-xs">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <h3 className="font-bold text-sm text-[#0B0719]">მონაცემთა ვალიდაცია</h3>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-zinc-500">გაცემის თარიღი:</span>
-                <span className="text-zinc-700 font-mono">{issuedDateFormatted}</span>
+
+              <div className="space-y-3 text-xs">
+                <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+                  <span className="text-zinc-500">სტატუსი:</span>
+                  <span className="text-emerald-600 font-bold flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    მოქმედი და უვადო
+                  </span>
+                </div>
+                <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+                  <span className="text-zinc-500">აკრედიტაცია:</span>
+                  <span className="text-[#0B0719] font-medium">UnarAi Academy</span>
+                </div>
+                <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+                  <span className="text-zinc-500">ლექტორი:</span>
+                  <span className="text-[#0B0719] font-semibold">{displayInstructorName}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-zinc-500">გაცემის თარიღი:</span>
+                  <span className="text-zinc-700 font-mono">{issuedDateFormatted}</span>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className="mt-8 bg-white border border-zinc-200/80 rounded-2xl p-6 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-zinc-100">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <h3 className="font-bold text-sm text-[#0B0719]">ვერიფიკაციის დეტალები</h3>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                მოქმედი და უვადო
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
+              <div className="space-y-1">
+                <span className="text-zinc-400 block">მფლობელი</span>
+                <span className="text-[#0B0719] font-bold text-sm block">{displayStudentName}</span>
+              </div>
+              <div className="space-y-1">
+                <span className="text-zinc-400 block">პროგრამა</span>
+                <span className="text-[#0B0719] font-semibold block">{displayCourseTitle}</span>
+              </div>
+              <div className="space-y-1">
+                <span className="text-zinc-400 block">ლექტორი</span>
+                <span className="text-[#0B0719] font-semibold block">{displayInstructorName}</span>
+              </div>
+              <div className="space-y-1">
+                <span className="text-zinc-400 block">გაცემის თარიღი • გამცემი</span>
+                <span className="text-zinc-700 font-medium block">{issuedDateFormatted} • UnarAi Academy</span>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
