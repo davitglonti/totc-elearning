@@ -283,6 +283,41 @@ export function AdminSettingsTab({
                 />
               </div>
             </div>
+
+            <div className="pt-4 border-t border-[#E2E8F0] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h5 className="font-poppins font-bold text-xs text-totc-navy">სოციალური ქსელების ბმულები (Footer)</h5>
+                <span className="text-[11px] text-totc-gray">ცარიელი ველი ფუტერში არ გამოჩნდება</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[
+                  { key: 'facebook', label: 'Facebook URL', placeholder: 'https://facebook.com/...' },
+                  { key: 'instagram', label: 'Instagram URL', placeholder: 'https://instagram.com/...' },
+                  { key: 'linkedin', label: 'LinkedIn URL', placeholder: 'https://linkedin.com/company/...' },
+                  { key: 'youtube', label: 'YouTube URL', placeholder: 'https://youtube.com/@...' },
+                  { key: 'discord', label: 'Discord URL', placeholder: 'https://discord.gg/...' },
+                ].map((item) => (
+                  <div key={item.key} className="space-y-1.5">
+                    <label className="text-[11px] font-bold text-totc-navy">{item.label}</label>
+                    <input
+                      type="url"
+                      value={settingsForm.socialLinks?.[item.key] ?? ''}
+                      onChange={(e) =>
+                        setSettingsForm({
+                          ...settingsForm,
+                          socialLinks: {
+                            ...(settingsForm.socialLinks || {}),
+                            [item.key]: e.target.value,
+                          },
+                        })
+                      }
+                      placeholder={item.placeholder}
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#E2E8F0] focus:border-totc-teal outline-none text-xs text-totc-navy"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
           </>
           )}

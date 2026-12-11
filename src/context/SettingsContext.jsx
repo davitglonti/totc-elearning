@@ -224,6 +224,13 @@ export const defaultHomeContent = {
       },
     ],
   },
+  socialLinks: {
+    facebook: 'https://facebook.com',
+    instagram: 'https://instagram.com',
+    linkedin: 'https://linkedin.com',
+    youtube: 'https://youtube.com',
+    discord: 'https://discord.com',
+  },
   aiStudio: {
     enabled: true,
     style: {
@@ -658,6 +665,7 @@ export function SettingsProvider({ children }) {
               news: { ...defaultHomeContent.news, ...(parsed.news || {}) },
               learningPaths: { ...defaultHomeContent.learningPaths, ...(parsed.learningPaths || {}) },
               mentors: { ...defaultHomeContent.mentors, ...(parsed.mentors || {}) },
+              socialLinks: { ...defaultHomeContent.socialLinks, ...(parsed.socialLinks || {}) },
               aiStudio: {
                 ...defaultHomeContent.aiStudio,
                 ...(parsed.aiStudio || {}),

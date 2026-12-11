@@ -179,6 +179,13 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
     minimumPayoutThreshold: 50,
     payoutScheduleDays: '5-10',
     refundBufferDays: 14,
+    socialLinks: {
+      facebook: 'https://facebook.com',
+      instagram: 'https://instagram.com',
+      linkedin: 'https://linkedin.com',
+      youtube: 'https://youtube.com',
+      discord: 'https://discord.com',
+    },
   });
   const [savingSettings, setSavingSettings] = useState(false);
 
@@ -232,6 +239,14 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
         minimumPayoutThreshold: globalSettings.minimumPayoutThreshold ?? 50,
         payoutScheduleDays: globalSettings.payoutScheduleDays || '5-10',
         refundBufferDays: globalSettings.refundBufferDays ?? 14,
+        socialLinks: {
+          facebook: 'https://facebook.com',
+          instagram: 'https://instagram.com',
+          linkedin: 'https://linkedin.com',
+          youtube: 'https://youtube.com',
+          discord: 'https://discord.com',
+          ...(globalSettings.homeContent?.socialLinks || {}),
+        },
       });
       if (globalSettings.homeContent) {
         setHomeCmsForm(globalSettings.homeContent);
@@ -542,7 +557,14 @@ export default function AdminDashboardPage({ currentUser, setActivePage, setSele
     if (e && e.preventDefault) e.preventDefault();
     setSavingSettings(true);
     try {
-      await updateGlobalSettings(settingsForm);
+      const { socialLinks, ...restSettings } = settingsForm;
+      await updateGlobalSettings({
+        ...restSettings,
+        homeContent: {
+          ...(globalSettings?.homeContent || {}),
+          socialLinks,
+        },
+      });
       setActionMessage({ 
         type: 'success', 
         text: '✓ საიტის პარამეტრები და ლოგო წარმატებით განახლდა! ცვლილებები მყისიერად აისახა ნავბარში, ფუტერსა და სისტემაში.' 
