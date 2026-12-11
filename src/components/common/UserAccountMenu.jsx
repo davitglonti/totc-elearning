@@ -325,6 +325,30 @@ export default function UserAccountMenu({
               <Settings className="w-4 h-4 text-[#7C3AED]" />
               <span>სეთინგები</span>
             </button>
+
+            {compact && (
+              <div className="mt-1 pt-1 border-t border-gray-100">
+                {[
+                  { id: 'courses', label: 'კურსები' },
+                  { id: 'membership', label: 'გამოწერა' },
+                  { id: 'partners', label: 'პარტნიორები' },
+                  { id: 'blog', label: 'ბლოგი' },
+                ].map((navItem) => (
+                  <button
+                    key={navItem.id}
+                    type="button"
+                    onClick={() => handleNavClick(navItem.id)}
+                    className={`w-full px-4 py-1.5 text-left text-xs font-semibold transition-colors cursor-pointer ${
+                      activePage === navItem.id
+                        ? 'text-totc-teal bg-totc-teal-light/60'
+                        : 'text-totc-gray hover:text-totc-navy hover:bg-gray-50'
+                    }`}
+                  >
+                    {navItem.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="pt-1 border-t border-gray-100">

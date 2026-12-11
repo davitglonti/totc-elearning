@@ -304,7 +304,7 @@ export default function Navbar({
           >
             <Search className="w-5 h-5" />
           </button>
-          {currentUser && (
+          {currentUser ? (
             <>
               <NotificationBell currentUser={currentUser} setActivePage={setActivePage} />
               <UserAccountMenu
@@ -315,16 +315,17 @@ export default function Navbar({
                 compact
               />
             </>
+          ) : (
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className={`p-2 rounded-lg transition-colors ${
+                isLightNav ? 'text-totc-navy hover:bg-gray-100' : 'text-white hover:bg-white/20'
+              }`}
+              aria-label="მენიუ"
+            >
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            </button>
           )}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`p-2 rounded-lg transition-colors ${
-              isLightNav ? 'text-totc-navy hover:bg-gray-100' : 'text-white hover:bg-white/20'
-            }`}
-            aria-label="მენიუ"
-          >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
         </div>
       </div>
 
